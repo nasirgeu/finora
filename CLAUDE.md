@@ -198,6 +198,8 @@ Also run `node scripts/e2e.js`: it drives the real UI (add/edit/delete/undo a tr
 
 `window.FIN` exposes `{S(), go, goTab, SC, A, rr, tab, MISS}` for tests. `MISS` lists icon names missing from `icons.js`.
 
+Also run `node scripts/ai.js` (Finora AI answers 13 core questions from app data, on demo and empty data, with no NaN/undefined or generic fallback; prints `ALL AI CHECKS PASSED`). New AI intents go at the top of `cfoLocal()` and must read from the engine, label projections, and handle empty data.
+
 Also run `node scripts/kb.js` (simulated iOS keyboard on four phone sizes: shell shrinks to `visualViewport`, composer/sheets/fields stay above it, tab bar and Create button hide, everything restores; prints `ALL KEYBOARD CHECKS PASSED`). The keyboard is handled in ONE place, `kbSync()` in `ui.js`: it sets `body.kb`, `--vvh`, `--vvt`; never add other keyboard listeners or fixed offsets. New screens with a bottom composer use the sticky `.cfoc` pattern.
 
 Also run `node scripts/empty.js` (every create form must save after "Delete all data"; prints `EMPTY-STATE FORMS OK`), and `node scripts/unit.js`: validation (negative/zero/decimal/exponent amounts, dates), formulas (EMI, FD maturity), net worth = assets − liabilities, budget/balance reaction to an expense, and a pasted-negative check on every form. It must print `ALL UNIT CHECKS PASSED`. Validators `amtErr`, `txErr`, `validDate` live in `calc.js`; the sheet-level number guard (`numKey`, `numIn`, `numCheck`) is in `ui.js` — a field may accept negatives only via `data-neg` or the `NEGOK` id list.
@@ -209,7 +211,7 @@ Also check by hand at phone width (390 px) and desktop (1280 px), in light and d
 ## 7. Known gaps and backlog (in priority order)
 
 1. **Custom mutual funds.** `FUNDDEF` has 3 fixed sample funds. Let the user add their own Groww funds (name, AMC, category, units, NAV entered or updated by hand), stored in `S`, with migration and SIPs pointing to them.
-2. **Salary credit account.** `salForm` and the record-salary flow always credit `'hdfc'`. Add an account picker, defaulting to the first "Salary account".
+2. ~~Salary credit account~~ — done: salary form has an account picker.
 3. **Hard-coded `'hdfc'` defaults** in several forms (`txForm`, `recForm`, SMS fallback, PPF, card payment). After "Delete all data" these accounts don't exist. Replace them with a helper like `defAcct()` (salary account, then first bank, then cash).
 4. **Gold rate and NAV entry.** Manual NAV update per fund, and CAS PDF import in the native app.
 5. **Native iPhone app (SwiftUI).** Port the engine in `calc.js` and the screens. Uses SwiftData, Keychain, LocalAuthentication, UserNotifications, PDFKit, Swift Charts, and App Intents for a "Log bank SMS" Shortcuts automation. Needs a Mac or cloud build plus TestFlight with a personal Apple Developer account.
