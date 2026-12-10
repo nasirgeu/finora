@@ -67,7 +67,7 @@ const full=await ev(()=>JSON.stringify({finora:'backup',v:1,at:'2026-12-10',stat
 const before=(await snap()).n;const bf=path.join(os.tmpdir(),'e2e-backup.json');fs.writeFileSync(bf,full);
 await ev(()=>{FIN.S().txns.splice(0,50)});ok((await snap()).n==before-50,'backup test: 50 transactions removed');
 await clear();await ev(()=>FIN.goTab('more','backup',{}));await p.waitForTimeout(300);await p.setInputFiles('input[data-ch=bkFile]',bf);await p.waitForTimeout(500);
-await p.click('.dlg [data-r="1"]');await p.waitForTimeout(500);
+await p.click('input[name=rmode][value=replace]');await p.click('.sheet [data-x=ok]');await p.waitForTimeout(500);await p.click('.dlg [data-r="1"]');await p.waitForTimeout(700);
 ok((await snap()).n==before,'restore: all '+before+' transactions are back');
 // ---- 13. final persistence of imported + new data
 await p.waitForTimeout(600);await boot();ok(await ev(()=>FIN.S().txns.some(t=>t.mer.includes('E2E IMPORT ONE'))),'persistence: imported rows survive reload');
