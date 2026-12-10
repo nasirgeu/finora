@@ -1,0 +1,210 @@
+# CLAUDE.md — Finora developer guide
+
+Read this before changing anything. It explains what Finora is, how the code is organised, the rules to keep, and how to build, test and publish.
+
+---
+
+## 1. What Finora is
+
+- **What it does:** a **private personal finance app** for one person in India: salary, expenses, bank accounts, credit cards, mutual funds and SIPs (Groww), stocks and ETFs, gold, FDs, PPF, EPF, NPS, loans, budgets, goals, net worth, analytics, tax and planning.
+- **How it runs:** an **installable web app (PWA)** hosted on GitHub Pages at **https://nasirgeu.github.io/finora/** (repo `nasirgeu/finora`, branch `main`, served from the root). The owner installs it on iPhone via Safari → Share → Add to Home Screen with "Open as Web App" on.
+- **Where data lives:** **local-first.** All user data is stored only on the device (`localStorage`, key `finora.v1`). There is no backend, no analytics, no accounts, no ads. **Never add network calls that send user data anywhere.**
+- **Design:** iOS look, with an iPhone frame on desktop by default, an optional sidebar layout, and full-screen with bottom tabs on phones. Light and dark mode.
+- **Money format:** rupees, Indian grouping (₹1,25,000, ₹1.25 L, ₹1.2 Cr). Amounts are stored as **integer rupees**.
+- **Long-term plan:** a native SwiftUI iPhone app. This web app is the working reference for it.
+
+---
+
+## 2. Repository layout
+
+```
+index.html              BUILT app (single file, everything inlined). GitHub Pages serves this. Do not hand-edit.
+sw.js                   Service worker: offline cache. build.sh bumps its cache name.
+manifest.webmanifest    PWA name, icons, standalone display.
+icon-192.png, icon-512.png, apple-touch-icon.png
+xlsx.mini.min.js        SheetJS (Apache-2.0), lazy-loaded only for Excel import/export.
+.nojekyll               Serve files as they are on GitHub Pages.
+src/                    SOURCE. Edit here.
+scripts/build.sh        Concatenates src/ → build/app.html → index.html (via make_pwa.py), bumps sw cache.
+scripts/make_pwa.py     Adds manifest/meta, iOS safe-area CSS, a download fallback (share sheet) and service-worker registration.
+README.md               Product overview.
+HANDOFF.md              First-publish instructions.
+CLAUDE.md               This file.
+```
+
+### Build
+
+```bash
+bash scripts/build.sh        # then commit index.html, sw.js and src/
+```
+
+`build.sh` wraps all of `src/*.js` in one `(()=>{ ... })()` inside a single `<script>`, in this exact order:
+
+`icons.js data.js calc.js ui.js s_home.js s_inv.js s_money.js s_an.js s_plan.js s_auto.js s_more.js s_v2.js main.js`
+
+If you add a new source file, add it to `build.sh` before `main.js`.
+
+### Publish
+
+```bash
+bash scripts/build.sh
+git add -A && git commit -m "<what changed>" && git push origin main
+gh api repos/nasirgeu/finora/pages/builds/latest --jq .status   # wait for "built"
+```
+
+On the iPhone, the owner opens Finora while online, closes it, and opens it again to get the update. User data is kept.
+
+---
+
+## 3. Architecture
+
+There's no framework and no bundler: plain JavaScript functions, HTML strings and one shared state object.
+
+### State (`S`)
+
+One global object, saved with `save()` (debounced 250 ms, flushed on `pagehide` and `visibilitychange`). **Every module reads and writes `S`; there are no separate data stores.**
+
+| Key | Meaning |
+|---|---|
+| `S.v` | Schema version (1). |
+| `S.mig`, `S.mig3` | Migration markers (see §5). |
+| `S.start` | First month tracked, `'YYYY-MM'`. |
+| `S.txns[]` | **All money movement**: `{id,date:'YYYY-MM-DD',time:'HH:MM',amt(int ₹),type:'expense'|'income'|'transfer',cat,sub,mer(merchant/title),method,acct,to,note,tags[],ref(UPI/bank ref),src:'demo'|'manual'|'sms'|'import'|'voice'|'receipt'|'recurring',fp(fingerprint),loan,rec,recId,sal,receipt(dataURL)}` |
+| `S.accounts[]` | `{id,name,kind:'Bank'|'Cash',type,provider,sub,last,open}`. Balance = `open` + transactions. |
+| `S.cards[]` | `{id,name,bank,last,limit,bill(day),due(day),fee,waive,rate,benefits,color,open}` |
+| `S.sal[]` | Payslips `{id,m:'YYYY-MM',basic,hra,special,other,pf,tds,pt,od,ctc}`. One per month (enforced). |
+| `S.sips[]` | `{id,fund,amt,day,freq,start,acct,on}` |
+| `S.mf` | `{nav:{fundId:number},navAt,lastCas}` (simulated NAVs) |
+| `S.gold[]`, `S.goldRate` | Holdings `{type,karat,g,price,date,note}`; rate `{k24,at,src}` |
+| `S.fds[]` | `{bank,P,rate,start,months,comp,type,acct,remind}` |
+| `S.ppf`, `S.epf` | Opening balances, rate, and an optional `manual:{bal,d}` override |
+| `S.stocks[]` | `{type:'Stock'|'ETF',name,qty,avg,price,date}`, plus `S.stockAt` |
+| `S.otherAssets[]`, `S.otherLiabs[]` | Manual items (NPS, property, other debts) |
+| `S.loans[]` | `{id,name,lender,type,P,rate,n,emi,first,disb,acct}` |
+| `S.budgets[]` | `{cat,limit,cf(rollover)}` |
+| `S.goals[]` | `{name,ic,target,date,link:''|'mf'|'acct:<id>',monthly,contribs[]}` |
+| `S.recurring[]` | `{name,cat,sub,amt,day,method,acct,freq,type,startM,key}` |
+| `S.reminders[]` | `{name,date,repeat:'Once'|'Monthly'|'Yearly',amt,on}` |
+| `S.insurance[]`, `S.rules[]`, `S.inbox[]` (SMS), `S.files[]` (import history), `S.audit[]` | |
+| `S.set` | Settings: `theme`, `fmt`, `fyStart`, `budDay`, `lock`, `auto`, `hide`, `saveRate`, `notif{}`, `dash{order,off}`, `pin`, `view:'phone'|'auto'`, `bio` (passkey credential id), `onboarded` |
+| `S.taxRules` | User-edited tax rules (`null` means built-in) |
+| `S.lastBackup`, `S.lastBackupTs`, `S.changedAt`, `S.snoozeBk` | Backup reminder |
+| `S.empty` | `true` after "Delete all data" (no demo seeding) |
+
+### Golden rule: transactions drive everything
+
+- **Accounts:** a bank balance is `acctBal(id)`, the opening balance plus every transaction where `acct` or `to` is that account.
+- **Cards:** card dues are `cardOut(id)`. Statements use `cardInfo(c)` with the billing day.
+- **Investments:** money into an investment is a `transfer` with `to` set to `mf:<fund>`, `ppf`, `fd:<id>` or `gold:<id>`. The bank goes down and the holding is counted once in net worth.
+- **Loans:** the outstanding balance comes **only** from recorded EMI transactions (`loan:<id>`, cat `EMI`) and prepayments (`type:'transfer'`, cat `Loan prepayment`). See `loanInfo()`.
+- **Spending** = `type:'expense'` only. Transfers, card payments, investments and prepayments are **not** spending.
+- **Never double count.** Don't add an asset that's already derived from transactions.
+
+### Calculation engine (`src/calc.js`)
+
+`acctBal`, `cardOut`, `cardInfo`, `buildNav`/`navAt`/`fundHold`/`mfAll`/`xirr`, `goldAll`, `fdVal`/`fdAll`/`fdMat`, `ppfCalc`/`ppfBal`, `epfCalc`/`epfBal`, `loanPays`/`loanInfo`, `nw(at)` (net worth now or at a past date), `agg()` (cached monthly aggregates; cache cleared by `save()`), `nwHist()`, `periodTx`, `sumUp`, `period()` (budget period), `upcoming(from,to)` (bills, SIPs, EMIs, card dues, insurance, FD maturity and reminders, salary, PPF deadline, custom reminders), `safe()` (safe to spend), `budInfo` (thresholds 75/90/100), `health()` (7 weighted, explained components), `goalInfo`, `suggestCat`/`autoSub`/`KW` (categorisation), `parseSMS`, `migrate`, `fpOf` (fingerprint).
+
+Keep calculations here, separate from the UI.
+
+### Reference data (`src/data.js`)
+
+Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`, `mdiff`, `ddiff`, `fyOf`), `CATS` (icon and colour), `EXPCATS`, `INCCATS`, `TRCATS`, `SUBS` (subcategories), `METHODS`, `ACCTYPES`, `FUNDDEF` (**currently 3 fixed sample funds**), `GOLDTYPES`, `TAXRULES` (+ `taxNew`/`taxOld`), `emiOf`, `sched`, and `gen()` (deterministic demo data generator, seeded RNG).
+
+### UI framework (`src/ui.js`)
+
+- **Screens:** `SC.<name> = (params) => ({title, sub?, right?, body, large?, wide?, mount?(el)})`, where `body` is an HTML string.
+- **Navigation:** five tab stacks (`home`, `txns`, `inv`, `an`, `more`). `go(screen,params)`, `back()`, `goTab(tab,screen,params)`, `rr()` (re-render the current screen, keeping scroll).
+- **Events:** delegation only. Use no inline `onclick`.
+  - `data-act="name"` calls `A.name(dataset, el, event)`.
+  - `gp(screen, params)` returns attributes for navigation links.
+  - `data-in="name"` calls `I.name(el)` on input; `data-ch="name"` calls `I.name(el)` on change.
+- **Components:** `li({icon,t1,t2,rt,rt2,go,p,act,ds,chev})`, `txRow(t)`, `ib(cat)`, `ibx(icon,color)`, `ic(name)` (inline Lucide icons from `icons.js`; regenerate `icons.js` if you need a new icon), `seg(act,opts,cur)`, `toggle(act,on,ds)`, `bar(pct)`, `stackBar(items)`, `note(html,icon)`, `empty(icon,title,sub)`.
+- **Charts** (SVG, with tooltips through `data-tip`): `cBars`, `cLine`, `cDonut`, `ring`, `hbars`.
+- **Overlays:** `sheet({title,body,ok,onOk(sb),mount,full})` (return `false` from `onOk` to keep it open), `closeSheet()`, `await ask(title,msg,ok,danger)` (confirm dialog), `toast(msg, undoFn?)`, `ferr(sb,msg)` (inline form error), `fv(sb,'#id')` (field value).
+- **Formatting:** always use `M(n)` (₹ full) or `MS(n)` (₹ L/Cr short). They respect "hide balances". Use `P(n)` and `PS(n)` for percentages, and `esc()` for every user string placed into HTML.
+- **Files:** `saveFile(name,data,mime)` (downloads, or the iOS share sheet in the PWA), `loadXLSX()`, `toCSV()`.
+- **Layout:** `setLayout()` sets the body class `full` (under 760 px, phones), `framed` (iPhone frame on desktop, the default) or `desk` (sidebar). The sidebar items are in `NAV`.
+- **Lock:** `lockNow()`, Face ID through WebAuthn passkeys (`bioAvail`/`bioSetup`/`bioVerify`) in the Home Screen app, PIN fallback (`S.set.pin`, default 1234), auto-lock.
+- **Backups:** `backupNudge()` and `bkNeeded()`. iOS gives no uninstall hook, so Finora reminds the user to back up instead.
+
+### Screens by file
+
+- `s_home.js`: dashboard (`SC.home`, sections are keys in `S.set.dash.order`), `insights()`, transactions (list, timeline, filters, bulk edit), `SC.txn` detail, `txForm()` add/edit, search.
+- `s_inv.js`: investments overview, mutual funds and fund detail, SIP form, gold, FD (with calculator), PPF, EPF, stocks, other assets, capital gains, diversification.
+- `s_money.js`: net worth, account detail, cards, income/salary (`salForm`), loans (`payEmi`, `prepayRec`, `loanForm`), budgets, goals, calendar, recurring, insurance.
+- `s_an.js`: analytics (month, year, lifetime, custom range; category filters).
+- `s_plan.js`: Finora AI (`cfoLocal` on-device answers; uses Claude `sample` only inside claude.ai), health, forecast, retirement/FIRE, tax planner (always April–March).
+- `s_auto.js`: SMS inbox, import wizard (`impParse`, fingerprints, idempotent re-import), reconciliation, rules, detections, receipt scan, voice entry.
+- `s_more.js`: Profile menu, reports (CSV, Excel, JSON), backup and restore (AES-256-GCM, PBKDF2), audit, settings, privacy.
+- `s_v2.js`: accounts list, card form, reminders, tax-rules editor, PIN change, `emptyState()`, delete all data, load demo.
+
+---
+
+## 4. Rules to keep
+
+1. **Privacy first.** No analytics, trackers, external APIs or uploads of user data. External scripts only for things already used: SheetJS is bundled locally, Google Fonts' Inter is fine. Finora must work offline.
+2. **One source of truth.** New features read and write `S` and use the engine. Don't duplicate data or calculations in screens.
+3. **Money as integer rupees.** Round when storing. Use `M()` and `MS()` for display.
+4. **Every button does something.** Validate forms with inline errors, confirm destructive actions with `ask()`, offer undo where practical, and call `audit()` for changes to records.
+5. **Be honest about simulations.** Live NAVs, stock and gold prices, SMS reading and notifications are simulated, and the UI labels them (`.demo` pill or note). Never claim a bank, Groww, Paytm or EPFO connection.
+6. **Indian context.** Use ₹ with lakh/crore. Tax is FY April–March, using `TAXRULES`, which the user can edit; never hard-code slabs elsewhere.
+7. **Handle empty data.** The app must work after "Delete all data" (`S.empty`, no accounts except cash, no funds or loans). Guard against empty arrays and divide-by-zero.
+8. **Escape user text** with `esc()`.
+9. **Keep it fast.** About 2,600 transactions in demo data. Use `agg()` (cached) for monthly totals, and paginate lists.
+10. **Keep the iOS look.** Use the existing CSS classes (`card`, `list`/`li`, `stat`, `btn`, `seg`, `chip`, `pill`, `sheet`), with light and dark mode through CSS variables. Design for a 390 px-wide phone first.
+
+---
+
+## 5. Changing the data shape (migrations)
+
+The owner's real data is in their phone's `localStorage`. **Never break existing saved data.**
+
+- When you add a field, default it where it's read (`x.field ?? default`) or add a step in `migrate(S)` in `calc.js`.
+- `migrate()` runs on every load. Guard new steps with a marker, for example `if(!S.mig4){ ...; S.mig4=1 }`, so each runs once and is idempotent.
+- Don't rename or remove keys without migrating them. Keep `LSKEY='finora.v1'`.
+- `restore()` (backup import) also calls `migrate()`, so old backups keep working.
+
+---
+
+## 6. Testing
+
+Run before every push: `node scripts/test.js` from the repo root. Install `playwright` first if needed (`npm i playwright && npx playwright install chromium`). The script is:
+
+```js
+// test.js — opens every screen with demo data and after "Delete all data"; fails on any error
+const {chromium}=require('playwright');
+const screens=['home','txns','inv','an','more'].map(t=>[t,t]).concat(['networth','accounts','cards','salary','loans','budgets','goals','calendar','reminders','recurring','insurance','cfo','health','forecast','retire','tax','taxrules','inbox','import','reconcile','rules','detect','reports','backup','audit','settings','privacy','search'].map(s=>['more',s]),['mf','gold','fd','ppf','epf','stocks','capgains','allocation'].map(s=>['inv',s]));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
+await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);
+for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(100)}
+const run=async l=>{for(const[t,s]of screens){await p.evaluate(([t,s])=>FIN.goTab(t,s,{}),[t,s]);await p.waitForTimeout(30);
+ const e=await p.evaluate(()=>[...document.querySelectorAll('.note')].map(n=>n.textContent).find(x=>x.includes('hit an error'))||'');if(e)errs.push(l+' '+s+': '+e)}};
+await run('demo');await p.evaluate(()=>{FIN.S().txns=[]});await run('no-txns');
+console.log(errs.length?errs.join('\n'):'ALL SCREENS OK');await b.close();process.exit(errs.length?1:0)})();
+```
+
+`window.FIN` exposes `{S(), go, goTab, SC, A, rr, tab, MISS}` for tests. `MISS` lists icon names missing from `icons.js`.
+
+Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.
+
+---
+
+## 7. Known gaps and backlog (in priority order)
+
+1. **Custom mutual funds.** `FUNDDEF` has 3 fixed sample funds. Let the user add their own Groww funds (name, AMC, category, units, NAV entered or updated by hand), stored in `S`, with migration and SIPs pointing to them.
+2. **Salary credit account.** `salForm` and the record-salary flow always credit `'hdfc'`. Add an account picker, defaulting to the first "Salary account".
+3. **Hard-coded `'hdfc'` defaults** in several forms (`txForm`, `recForm`, SMS fallback, PPF, card payment). After "Delete all data" these accounts don't exist. Replace them with a helper like `defAcct()` (salary account, then first bank, then cash).
+4. **Gold rate and NAV entry.** Manual NAV update per fund, and CAS PDF import in the native app.
+5. **Native iPhone app (SwiftUI).** Port the engine in `calc.js` and the screens. Uses SwiftData, Keychain, LocalAuthentication, UserNotifications, PDFKit, Swift Charts, and App Intents for a "Log bank SMS" Shortcuts automation. Needs a Mac or cloud build plus TestFlight with a personal Apple Developer account.
+
+---
+
+## 8. Workflow for any change
+
+1. Read the relevant `src/` file(s) and this guide.
+2. Make the change in `src/` (plus a `migrate` step if the data shape changes).
+3. `bash scripts/build.sh`
+4. Run `node scripts/test.js` and fix any errors.
+5. Commit `src/`, `index.html` and `sw.js` with a clear message, and push to `main`.
+6. Wait for GitHub Pages to build, check that https://nasirgeu.github.io/finora/ loads, then tell the owner to reopen Finora on the iPhone while online.
