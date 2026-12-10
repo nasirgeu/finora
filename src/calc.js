@@ -3,7 +3,15 @@ let S=null,CACHE=null;
 const LSKEY='finora.v1';
 function load(){try{const j=localStorage.getItem(LSKEY);if(j){const o=JSON.parse(j);if(o&&o.v==1&&o.txns)return o}}catch(e){}return null}
 let saveT=0;
-function flush(){clearTimeout(saveT);saveT=0;try{S&&localStorage.setItem(LSKEY,JSON.stringify(S))}catch(e){}}
+// Primary store: localStorage (synchronous). Safety copy: IndexedDB, used to recover if iOS clears localStorage.
+let IDBP=null,STORE_ERR=false;
+function idb(){if(!IDBP)IDBP=new Promise((res,rej)=>{try{const r=indexedDB.open('finora',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return IDBP}
+function idbPut(j){return idb().then(d=>new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(j,'state');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})).catch(()=>{})}
+function idbGet(){return idb().then(d=>new Promise((res,rej)=>{const r=d.transaction('kv').objectStore('kv').get('state');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})).catch(()=>null)}
+function idbDel(){return idb().then(d=>new Promise(res=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').delete('state');tx.oncomplete=res;tx.onerror=res})).catch(()=>{})}
+function flush(){clearTimeout(saveT);saveT=0;if(!S)return;let j;try{j=JSON.stringify(S)}catch(e){return}
+ try{localStorage.setItem(LSKEY,j);STORE_ERR=false}catch(e){if(!STORE_ERR){STORE_ERR=true;setTimeout(()=>{try{toast('Couldn’t save to this phone’s storage. Export a backup now.',null,'triangle-alert')}catch(x){}},0)}}
+ idbPut(j)}
 function save(){CACHE=null;if(S)S.changedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,250)}
 addEventListener('pagehide',()=>{if(saveT)flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)flush()});
 function audit(a,d){S.audit.unshift({at:TD+' '+new Date().toTimeString().slice(0,5),a,d:d||''});if(S.audit.length>300)S.audit.length=300}

@@ -8,7 +8,7 @@ Read this before changing anything. It explains what Finora is, how the code is 
 
 - **What it does:** a **private personal finance app** for one person in India: salary, expenses, bank accounts, credit cards, mutual funds and SIPs (Groww), stocks and ETFs, gold, FDs, PPF, EPF, NPS, loans, budgets, goals, net worth, analytics, tax and planning.
 - **How it runs:** an **installable web app (PWA)** hosted on GitHub Pages at **https://nasirgeu.github.io/finora/** (repo `nasirgeu/finora`, branch `main`, served from the root). The owner installs it on iPhone via Safari → Share → Add to Home Screen with "Open as Web App" on.
-- **Where data lives:** **local-first.** All user data is stored only on the device (`localStorage`, key `finora.v1`). There is no backend, no analytics, no accounts, no ads. **Never add network calls that send user data anywhere.**
+- **Where data lives:** **local-first.** All user data is stored only on the device: `localStorage` key `finora.v1` is the primary store, and every save is also mirrored to IndexedDB (`finora` › `kv` › `state`) as a safety copy. If localStorage is found empty, `init()` restores from IndexedDB; wipe paths (`forgotPin`) must call `idbDel()` too. Finora also asks the browser for persistent storage. There is no backend, no analytics, no accounts, no ads. **Never add network calls that send user data anywhere.**
 - **Design:** iOS look, with an iPhone frame on desktop by default, an optional sidebar layout, and full-screen with bottom tabs on phones. Light and dark mode.
 - **Money format:** rupees, Indian grouping (₹1,25,000, ₹1.25 L, ₹1.2 Cr). Amounts are stored as **integer rupees**.
 - **Long-term plan:** a native SwiftUI iPhone app. This web app is the working reference for it.
@@ -183,6 +183,8 @@ const run=async l=>{for(const[t,s]of screens){await p.evaluate(([t,s])=>FIN.goTa
 await run('demo');await p.evaluate(()=>{FIN.S().txns=[]});await run('no-txns');
 console.log(errs.length?errs.join('\n'):'ALL SCREENS OK');await b.close();process.exit(errs.length?1:0)})();
 ```
+
+Also run `node scripts/e2e.js`: it drives the real UI (add/edit/delete/undo a transaction, duplicate guard, reload persistence, budget/net-worth/loan recalculation, CSV import and idempotent re-import, search, backup restore, IndexedDB recovery) and must print `ALL E2E CHECKS PASSED`.
 
 `window.FIN` exposes `{S(), go, goTab, SC, A, rr, tab, MISS}` for tests. `MISS` lists icon names missing from `icons.js`.
 

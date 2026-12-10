@@ -116,7 +116,7 @@ A.tab=d=>tab(d.t);A.back=()=>back();A.go=d=>{if(SHEETS.length)closeSheet();go(d.
 A.goTab=d=>{if(SHEETS.length)closeSheet();goTab(d.t,d.s==d.t?undefined:d.s,JSON.parse(d.p||'{}'))};A.viewPhone=()=>{S.set.view='phone';save();setLayout();toast('iPhone view · use “Sidebar view” at the top right for the wide layout')};
 
 /* ---------- lock & onboarding ---------- */
-const APPVER='2.1';
+const APPVER='2.2';
 let LOCKED=false,HIDDEN_AT=0;
 const b64u=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -150,7 +150,7 @@ function passSetup(o={}){return new Promise(res=>{let first=null;const T=o.title
 // Settings → Set/Change passcode. First time: create one, turn App lock on, then offer Face ID.
 function setPinFlow(offerFace=true){return passSetup({title:'Create a Passcode',sub:'Choose a 6-digit passcode to keep Finora private',cancel:true}).then(ok=>{if(ok){S.set.lock=true;save();rr();toast('App lock is on');if(offerFace)setTimeout(bioAsk,900)}return ok})}
 function changePin(){if(!S.set.pinSet){setPinFlow();return}verifyPad({title:'Enter Current Passcode'}).then(ok=>ok&&passSetup({title:'New Passcode',sub:'Choose a new 6-digit passcode',cancel:true})).then(r=>r&&toast('Passcode changed'))}
-function forgotPin(){ask('Forgot your passcode?','Finora can’t recover it, because everything stays on this iPhone. You can erase Finora and start again, then restore from a backup file if you made one.','Erase Finora',true).then(ok=>{if(ok)ask('Erase everything?','All Finora data on this iPhone will be deleted. This can’t be undone.','Erase everything',true).then(y=>{if(y){try{localStorage.removeItem(LSKEY)}catch(e){}location.reload()}})})}
+function forgotPin(){ask('Forgot your passcode?','Finora can’t recover it, because everything stays on this iPhone. You can erase Finora and start again, then restore from a backup file if you made one.','Erase Finora',true).then(ok=>{if(ok)ask('Erase everything?','All Finora data on this iPhone will be deleted. This can’t be undone.','Erase everything',true).then(y=>{if(y){try{localStorage.removeItem(LSKEY)}catch(e){}idbDel().then(()=>location.reload())}})})}
 function tryBio(api){if(BIOBUSY||!document.getElementById('lock'))return;BIOBUSY=true;api.msg('');bioVerify().then(ok=>{BIOBUSY=false;if(ok){FAILS=0;unlocked()}}).catch(e=>{BIOBUSY=false;api.msg(e&&e.name=='NotAllowedError'?'Tap the Face ID button to try again, or enter your passcode.':'Face ID isn’t available right now. Enter your passcode.')})}
 function lockNow(){if(LOCKED||!S.set.pinSet)return;LOCKED=true;const bio=bioOn();
  const api=passPad({title:'Enter Passcode',sub:'',len:S.set.pinLen||4,bio,forgot:true,onBio:tryBio,onForgot:forgotPin,async onDone(c){

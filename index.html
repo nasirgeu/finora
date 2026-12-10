@@ -377,7 +377,15 @@ let S=null,CACHE=null;
 const LSKEY='finora.v1';
 function load(){try{const j=localStorage.getItem(LSKEY);if(j){const o=JSON.parse(j);if(o&&o.v==1&&o.txns)return o}}catch(e){}return null}
 let saveT=0;
-function flush(){clearTimeout(saveT);saveT=0;try{S&&localStorage.setItem(LSKEY,JSON.stringify(S))}catch(e){}}
+// Primary store: localStorage (synchronous). Safety copy: IndexedDB, used to recover if iOS clears localStorage.
+let IDBP=null,STORE_ERR=false;
+function idb(){if(!IDBP)IDBP=new Promise((res,rej)=>{try{const r=indexedDB.open('finora',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return IDBP}
+function idbPut(j){return idb().then(d=>new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(j,'state');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})).catch(()=>{})}
+function idbGet(){return idb().then(d=>new Promise((res,rej)=>{const r=d.transaction('kv').objectStore('kv').get('state');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})).catch(()=>null)}
+function idbDel(){return idb().then(d=>new Promise(res=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').delete('state');tx.oncomplete=res;tx.onerror=res})).catch(()=>{})}
+function flush(){clearTimeout(saveT);saveT=0;if(!S)return;let j;try{j=JSON.stringify(S)}catch(e){return}
+ try{localStorage.setItem(LSKEY,j);STORE_ERR=false}catch(e){if(!STORE_ERR){STORE_ERR=true;setTimeout(()=>{try{toast('Couldn’t save to this phone’s storage. Export a backup now.',null,'triangle-alert')}catch(x){}},0)}}
+ idbPut(j)}
 function save(){CACHE=null;if(S)S.changedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,250)}
 addEventListener('pagehide',()=>{if(saveT)flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)flush()});
 function audit(a,d){S.audit.unshift({at:TD+' '+new Date().toTimeString().slice(0,5),a,d:d||''});if(S.audit.length>300)S.audit.length=300}
@@ -665,7 +673,7 @@ A.tab=d=>tab(d.t);A.back=()=>back();A.go=d=>{if(SHEETS.length)closeSheet();go(d.
 A.goTab=d=>{if(SHEETS.length)closeSheet();goTab(d.t,d.s==d.t?undefined:d.s,JSON.parse(d.p||'{}'))};A.viewPhone=()=>{S.set.view='phone';save();setLayout();toast('iPhone view · use “Sidebar view” at the top right for the wide layout')};
 
 /* ---------- lock & onboarding ---------- */
-const APPVER='2.1';
+const APPVER='2.2';
 let LOCKED=false,HIDDEN_AT=0;
 const b64u=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -699,7 +707,7 @@ function passSetup(o={}){return new Promise(res=>{let first=null;const T=o.title
 // Settings → Set/Change passcode. First time: create one, turn App lock on, then offer Face ID.
 function setPinFlow(offerFace=true){return passSetup({title:'Create a Passcode',sub:'Choose a 6-digit passcode to keep Finora private',cancel:true}).then(ok=>{if(ok){S.set.lock=true;save();rr();toast('App lock is on');if(offerFace)setTimeout(bioAsk,900)}return ok})}
 function changePin(){if(!S.set.pinSet){setPinFlow();return}verifyPad({title:'Enter Current Passcode'}).then(ok=>ok&&passSetup({title:'New Passcode',sub:'Choose a new 6-digit passcode',cancel:true})).then(r=>r&&toast('Passcode changed'))}
-function forgotPin(){ask('Forgot your passcode?','Finora can’t recover it, because everything stays on this iPhone. You can erase Finora and start again, then restore from a backup file if you made one.','Erase Finora',true).then(ok=>{if(ok)ask('Erase everything?','All Finora data on this iPhone will be deleted. This can’t be undone.','Erase everything',true).then(y=>{if(y){try{localStorage.removeItem(LSKEY)}catch(e){}location.reload()}})})}
+function forgotPin(){ask('Forgot your passcode?','Finora can’t recover it, because everything stays on this iPhone. You can erase Finora and start again, then restore from a backup file if you made one.','Erase Finora',true).then(ok=>{if(ok)ask('Erase everything?','All Finora data on this iPhone will be deleted. This can’t be undone.','Erase everything',true).then(y=>{if(y){try{localStorage.removeItem(LSKEY)}catch(e){}idbDel().then(()=>location.reload())}})})}
 function tryBio(api){if(BIOBUSY||!document.getElementById('lock'))return;BIOBUSY=true;api.msg('');bioVerify().then(ok=>{BIOBUSY=false;if(ok){FAILS=0;unlocked()}}).catch(e=>{BIOBUSY=false;api.msg(e&&e.name=='NotAllowedError'?'Tap the Face ID button to try again, or enter your passcode.':'Face ID isn’t available right now. Enter your passcode.')})}
 function lockNow(){if(LOCKED||!S.set.pinSet)return;LOCKED=true;const bio=bioOn();
  const api=passPad({title:'Enter Passcode',sub:'',len:S.set.pinLen||4,bio,forgot:true,onBio:tryBio,onForgot:forgotPin,async onDone(c){
@@ -1604,9 +1612,10 @@ function emptyState(){const E=gen();Object.assign(E,{txns:[],sal:[],files:[],inb
  E.accounts=[{id:'cash',name:'Cash wallet',kind:'Cash',type:'Cash wallet',provider:'',sub:'Cash in hand',last:'',open:0}];E.ppf={...E.ppf,bal0:0,asOf:CURM+'-01',acct:'cash',manual:null};E.epf={...E.epf,bal0:0,asOf:CURM+'-01',uan:'—',employer:'—',manual:null};E.mf={nav:{},navAt:'—',lastCas:TD};E.audit=[{at:TD,a:'Started with empty data',d:''}];E.set.onboarded=true;E.mig=0;return migrate(E)}
 A.delAll=async()=>{if(!await ask('Delete all data?','Every transaction, account, investment, loan, goal and setting in this browser will be erased. Export a backup first if you might need it.','Continue',true))return;if(!await ask('Are you sure?','This can’t be undone.','Delete everything',true))return;S=keepSec(emptyState());CACHE=null;applyTax(true);buildNav();try{localStorage.removeItem(LSKEY)}catch(e){}save();applyTheme();Object.keys(STK).forEach(k=>STK[k].length=1);goTab('home');toast('All data deleted')};
 A.loadDemo=async()=>{if(!await ask('Load demo data?','Sample data replaces what’s here now.','Load'))return;S=keepSec(migrate(gen()));S.set.onboarded=true;CACHE=null;applyTax(true);buildNav();save();Object.keys(STK).forEach(k=>STK[k].length=1);goTab('home');toast('Demo data loaded')};
-function init(){S=load();const fresh=!S;if(!S)S=gen();S=migrate(S);applyTax();buildNav();shell();applyTheme();save();render('');
+async function init(){S=load();let recovered=false;if(!S){const j=await idbGet();if(j){try{const o=JSON.parse(j);if(o&&o.v==1&&Array.isArray(o.txns)){S=o;recovered=true}}catch(e){}}}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}const fresh=!S;if(!S)S=gen();S=migrate(S);applyTax();buildNav();shell();applyTheme();save();render('');
  if(!S.set.onboarded)onboard();else if(S.set.lock&&S.set.pinSet)lockNow();else setTimeout(()=>{bioAsk()||backupNudge()},1200);
- window.FIN={MISS,S:()=>S,go,goTab,SC,A,rr,tab};}
+ if(recovered)setTimeout(()=>toast('Restored your data from Finora’s safety copy',null,'database-backup'),1500);
+ window.FIN={MISS,S:()=>S,go,goTab,SC,A,rr,tab,calc:{acctBal,nw,agg,budInfo,loanInfo,mfAll,fdAll,goldAll,safe,period,fpOf,goalInfo}};}
 init();
 })();
 </script>
