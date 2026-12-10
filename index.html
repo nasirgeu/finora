@@ -33,7 +33,8 @@ body{margin:0;background:var(--page);font:15px/1.4 Inter,-apple-system,"SF Pro T
 .phone[data-mode=light]{color-scheme:light}.phone[data-mode=dark]{color-scheme:dark}
 .phone-in{position:absolute;inset:0}
 .side{display:none}.vbtn{display:none}
-body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .scr .nb{padding-top:max(10px,env(safe-area-inset-top))!important;min-height:56px}
+body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .scr .nb{padding-top:max(8px,var(--sat,0px))!important;min-height:calc(var(--sat,0px) + 52px)}
+html:has(body.full),body.full{background:light-dark(#F6F7FB,#0B1220)}
 body.framed .vbtn{display:inline-flex;position:fixed;top:16px;right:16px;z-index:5;align-items:center;gap:6px;border:0;border-radius:12px;padding:9px 14px;background:light-dark(#fff,#151E2E);color:light-dark(#635BFF,#8178FF);font:inherit;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 body.desk{display:block}
 body.desk .side{display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;width:248px;padding:18px 12px;border-right:.5px solid var(--line);background:var(--card);overflow-y:auto;z-index:5}
@@ -124,11 +125,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .note{font-size:12.5px;color:var(--sub);line-height:1.5;padding:10px 12px;border-radius:12px;background:var(--card2);margin-bottom:12px;display:flex;gap:8px}.note .ic{width:16px;height:16px;flex:none;margin-top:1px}
 .demo{display:inline-flex;gap:4px;align-items:center;font-size:11px;font-weight:600;color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);padding:2px 7px;border-radius:6px}
 .tg{position:relative;width:51px;height:31px;flex:none}.tg input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}.tg i{position:absolute;inset:0;border-radius:16px;background:var(--fill);transition:.2s}.tg i::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}.tg input:checked+i{background:var(--pos)}.tg input:checked+i::after{transform:translateX(20px)}
-.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:flex-start;padding:6px 4px 0;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top:.5px solid var(--line);z-index:30}
-.tab{flex:1;border:0;background:none;color:var(--sub);font:inherit;font-size:10.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:2px;cursor:pointer}
-.tab .ic{width:25px;height:25px;stroke-width:1.8}.tab.on{color:var(--acc)}
-.fab{flex:none;width:56px;height:56px;border-radius:28px;border:0;background:var(--acc);color:var(--on);margin:-20px 4px 0;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 45%,transparent)}
-.fab .ic{width:28px;height:28px;stroke-width:2.4}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;display:grid;grid-template-columns:1.5fr 1.5fr 68px 1fr 1fr 1fr;align-items:start;padding:6px 0 0;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-top:.5px solid var(--line);z-index:30}
+.tab{min-width:0;border:0;background:none;color:var(--sub);font:inherit;font-size:10.5px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:2px;cursor:pointer}
+.tab span{font-size:9.5px;letter-spacing:-.01em;white-space:nowrap}@media (max-width:385px){.tab span{font-size:9px}}.tab .ic{width:25px;height:25px;stroke-width:1.8}.tab.on{color:var(--acc)}
+.fab{justify-self:center;width:56px;height:56px;border-radius:28px;border:0;padding:0;background:var(--acc);color:var(--on);margin-top:-34px;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 5px var(--bg),0 8px 20px color-mix(in srgb,var(--acc) 40%,transparent);position:relative;z-index:2}.fab:active{background:var(--accp)}
+.fab .ic{display:block;width:26px;height:26px;stroke-width:2.4;margin:0}
 .ov{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;animation:fade .2s}
 .sheet{width:100%;max-height:93%;background:var(--bg);border-radius:16px 16px 0 0;display:flex;flex-direction:column;animation:up .34s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .sheet.full{height:93%}
@@ -144,9 +145,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .toast .ic{width:18px;height:18px}.toast button{margin-left:auto;border:0;background:none;color:#E0DEFF;font:inherit;font-weight:700;cursor:pointer}
 .tip{position:absolute;z-index:70;pointer-events:none;background:light-dark(#1d1d20,#eee);color:light-dark(#fff,#111);font-size:12px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;font-variant-numeric:tabular-nums}
 .ch{width:100%;display:block;overflow:visible}.ch text{font-family:inherit;fill:var(--sub);font-size:10px}.ch .gl{stroke:var(--line);stroke-width:.6}.ch [data-tip]{cursor:pointer}
-.hero{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(150deg,#6D66FF 0%,#5249E8 55%,#3A32B8 100%);position:relative;overflow:hidden;margin-bottom:12px}
-.hero::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}
-.hero .l{font-size:13px;opacity:.8}.hero .big{color:#fff}.hero .eye{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.hero{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#5145CD 0%,#6D63E8 100%);box-shadow:light-dark(0 10px 26px -12px rgba(81,69,205,.5),0 10px 28px -14px rgba(109,99,232,.45)),0 1px 3px rgba(81,69,205,.2);position:relative;overflow:hidden;margin-bottom:12px}
+.hero::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%)}
+.hero .l,.hero .small,.hero .sub,.hero .t2{color:#E0E7FF;opacity:1}.hero .l{font-size:13px}.hero .big{color:#fff}.hero .eye{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
 .hero .row{border-color:rgba(255,255,255,.15)}
 .ring{display:block}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
@@ -187,7 +188,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numer
 body.full .tabbar{height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
 body.full .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 body.full .sheet .sb{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
-body.full .lock,body.full .ob{padding-top:calc(30px + env(safe-area-inset-top))}
+body.full .lock,body.full .ob{padding-top:calc(30px + var(--sat,0px))}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
@@ -655,7 +656,9 @@ const toCSV=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\n');
 
 /* ---------- shell ---------- */
 const NAV=[['Dashboard','house','home','home'],['Transactions','list','txns','txns'],['Income','briefcase','more','salary'],['Budgets','gauge','more','budgets'],['Investments','chart-pie','inv','inv'],['Loans','hand-coins','more','loans'],['Net worth','scale','more','networth'],['Goals','target','more','goals'],['Analytics','chart-column','an','an'],['Finora AI','sparkles','more','cfo'],['Tax planning','receipt-indian-rupee','more','tax'],['Credit cards','credit-card','more','cards'],['Accounts','landmark','more','accounts'],['Reminders','bell','more','reminders'],['Import center','file-up','more','import'],['Reports','file-chart-column','more','reports'],['Settings','settings','more','settings']];
-function setLayout(){const w=window.innerWidth;const desk=w>=760&&S&&S.set.view!='phone';const was=document.body.classList.contains('desk');document.body.classList.toggle('desk',desk);document.body.classList.toggle('full',w<760);document.body.classList.toggle('framed',w>=760&&!desk);if(STAGE&&was!=desk)rr()}
+// Measure the real top inset once: if iOS draws the status bar above the page (standalone 'default' bar) the page must not pad for it again
+function fitInsets(){if(!document.body)return;const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)';document.body.appendChild(pr);const top=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();const sa=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;const under=top>0&&(!sa||window.innerHeight>=screen.height-top/2);document.documentElement.style.setProperty('--sat',(under?top:0)+'px')}
+function setLayout(){fitInsets();const w=window.innerWidth;const desk=w>=760&&S&&S.set.view!='phone';const was=document.body.classList.contains('desk');document.body.classList.toggle('desk',desk);document.body.classList.toggle('full',w<760);document.body.classList.toggle('framed',w>=760&&!desk);if(STAGE&&was!=desk)rr()}
 function shell(){document.body.innerHTML=`<button class="vbtn" data-vw="auto">${ic('panel-left')} Sidebar view</button><div class="phone" id="ph"><aside class="side" aria-label="Sections"><div class="logo"><span class="lg">${ic('wallet')}</span><b>Finora</b><span class="demo" style="margin-left:auto">Demo</span></div><button class="btn" data-act="add" style="margin:4px 0 10px">${ic('plus')} Add transaction</button><nav>${NAV.map(([l,i,t,s])=>`<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">${ic(i)}<span>${l}</span></button>`).join('')}</nav><div class="sfoot"><button class="sn" data-act="viewPhone">${ic('smartphone')}<span>iPhone view</span></button><button class="sn" data-act="lockNow">${ic('lock')}<span>Lock</span></button></div></aside><div class="phone-in"><div class="sbar" aria-hidden="true"><span id="clk"></span><span class="isl"></span><span class="r">${ic('signal')}${ic('wifi')}${ic('battery-full')}</span></div><div class="stage" id="stage"></div>
  <nav class="tabbar" aria-label="Main">${TABS.slice(0,2).map(t=>`<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`).join('')}<button class="fab" data-act="add" aria-label="Add transaction">${ic('plus')}</button>${TABS.slice(2).map(t=>`<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`).join('')}</nav><div class="tip" id="tip"></div></div></div>`;
  PH=document.getElementById('ph');STAGE=document.getElementById('stage');setLayout();window.addEventListener('resize',setLayout);document.querySelector('.vbtn').onclick=()=>{S.set.view='auto';save();setLayout()};
@@ -668,7 +671,7 @@ function shell(){document.body.innerHTML=`<button class="vbtn" data-vw="auto">${
  PH.addEventListener('pointerover',showTip);PH.addEventListener('pointerdown',showTip);PH.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('[data-tip]')&&e.pointerType=='mouse')tip.style.display='none'});
  PH.addEventListener('scroll',()=>tip.style.display='none',true);
  document.addEventListener('keydown',e=>{if(e.key=='Escape'){const d=PH.querySelector('.dlg');if(d)return;if(SHEETS.length)closeSheet()}})}
-function applyTheme(){const t=S.set.theme;if(t=='system')PH.removeAttribute('data-mode');else PH.dataset.mode=t}
+function applyTheme(){const t=S.set.theme;const r=document.documentElement;if(t=='system'){PH.removeAttribute('data-mode');r.removeAttribute('data-theme')}else{PH.dataset.mode=t;r.dataset.theme=t}}
 A.tab=d=>tab(d.t);A.back=()=>back();A.go=d=>{if(SHEETS.length)closeSheet();go(d.s,JSON.parse(d.p||'{}'))};
 A.goTab=d=>{if(SHEETS.length)closeSheet();goTab(d.t,d.s==d.t?undefined:d.s,JSON.parse(d.p||'{}'))};A.viewPhone=()=>{S.set.view='phone';save();setLayout();toast('iPhone view · use “Sidebar view” at the top right for the wide layout')};
 
@@ -758,7 +761,7 @@ SC.home=()=>{const order=S.set.dash.order.filter(x=>!S.set.dash.off.includes(x))
  const sec={
  nw:()=>`<div class="hero tap span" ${gp('networth')}><button class="eye" data-act="hide" aria-label="${S.set.hide?'Show':'Hide'} amounts">${ic(S.set.hide?'eye-off':'eye')}</button><div class="l">Net worth</div><div class="big" style="margin:4px 0 2px">${M(N.net)}</div>
   <div class="small" style="opacity:.9">${S.set.hide?'':`<b>${MS(chg,{plus:true})}</b> (${PS(prev?chg/Math.abs(prev)*100:0)}) this month`}</div>
-  <div style="margin:10px -4px 4px;opacity:.95">${cLine({labels:h.slice(-12).map(x=>mlab(x.k)),series:[{vals:h.slice(-12).map(x=>x.v),col:'#9ff0e4',area:true,name:'Net worth'}],h:60,noAxis:true})}</div>
+  <div style="margin:10px -4px 4px;opacity:.95">${cLine({labels:h.slice(-12).map(x=>mlab(x.k)),series:[{vals:h.slice(-12).map(x=>x.v),col:'#A5F3FC',area:true,name:'Net worth'}],h:60,noAxis:true})}</div>
   <div class="g3" style="font-size:13px"><div><div style="opacity:.75">Assets</div><div class="num" style="font-weight:600">${MS(N.A)}</div></div><div><div style="opacity:.75">Liabilities</div><div class="num" style="font-weight:600">${MS(N.L)}</div></div><div><div style="opacity:.75">Investments</div><div class="num" style="font-weight:600">${MS(h.length?h[h.length-1].inv:0)}</div></div></div></div>`,
  month:()=>{const bud=HP=='cur'?sum(S.budgets,x=>Math.max(0,budInfo(x).left)):null;return`<div class="span"><div class="sh"><span>Overview · ${esc(hl)}</span><a ${gp('an')}>Analytics</a></div>${seg('hp',[['cur','Month'],['prev','Last'],['q','Quarter'],['y','Year'],['life','Lifetime']],HP)}<div class="card">
   <div class="g3"><div><div class="tiny sub">Income</div><div class="num pos" style="font-weight:600">${MS(ps.inc)}</div></div><div><div class="tiny sub">Expenses</div><div class="num" style="font-weight:600">${MS(ps.exp)}</div></div><div><div class="tiny sub">Savings</div><div class="num ${ps.sav<0?'neg':''}" style="font-weight:600">${MS(ps.sav)}</div></div></div>

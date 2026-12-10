@@ -16,7 +16,7 @@ s=s.replace('<meta name="viewport" content="width=device-width,initial-scale=1">
 s=s.replace('</style>','''body.full .tabbar{height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
 body.full .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 body.full .sheet .sb{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
-body.full .lock,body.full .ob{padding-top:calc(30px + env(safe-area-inset-top))}
+body.full .lock,body.full .ob{padding-top:calc(30px + var(--sat,0px))}
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
