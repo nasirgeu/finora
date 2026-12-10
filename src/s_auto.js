@@ -38,7 +38,7 @@ function impParse(){const h=IMP.rows[0],mp=IMP.map,acct=IMP.acct;const seen={};r
  if(ok){const ex=S.txns.find(t=>(t.acct==acct||t.to==acct)&&normMer(t.mer)==normMer(mer)&&t.amt==row.amt&&t.date==date);if(type=='income'&&ex)row.type=ex.type;
   let fp=ref?'ref:'+ref:'fp:'+hash([acct,date,row.amt,type,normMer(mer)].join('|'));seen[fp]=(seen[fp]||0)+1;if(seen[fp]>1)fp+='#'+seen[fp];row.fp=fp;
   const exact=S.txns.find(t=>t.fp==fp)||(!ref&&S.txns.find(t=>(t.acct==acct||t.to==acct)&&t.amt==row.amt&&t.date==date&&normMer(t.mer)==normMer(mer)));
-  const fuzzy=!exact&&S.txns.find(t=>(t.acct==acct)&&t.amt==row.amt&&Math.abs(ddiff(t.date,date))<=1);row.st=exact?'dup':fuzzy?'maybe':'new';row.match=exact||fuzzy;row.inc=row.st=='new'}
+  const fd=!exact&&findDup({type,amt:row.amt,date,acct,to:'',mer,ref}),fuzzy=fd&&fd.tx;row.st=exact?'dup':fuzzy?'maybe':'new';row.match=exact||fuzzy;row.inc=row.st=='new'}
  else row.st='fail';return row})}
 SC.import=()=>{const s=IMP.step;const names=['Select file','Preview','Map columns','Categorize','Check duplicates','Confirm','Summary'];let b=`<div class="steps">${names.map((_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}</div><div class="small sub" style="margin:-6px 0 12px">Step ${s} of 7 · ${names[s-1]}</div>`;
  if(s==1){const sf=sampleFiles();b+=`<div class="list">${sf.map((f,i)=>li({icon:ibx(f.kind=='pdf'?'file-text':f.kind=='card'?'credit-card':'file-spreadsheet',f.kind=='pdf'?'#00b9f1':f.kind=='card'?'#232f3e':'#1b3a6b'),t1:esc(f.name),t2:f.desc+(S.files.some(x=>x.hash==hash(JSON.stringify(f.rows)))?' · imported before':''),act:'impPick',ds:`data-i="${i}"`,chev:1})).join('')}</div>

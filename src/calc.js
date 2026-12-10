@@ -159,6 +159,20 @@ function decOK(v,n=2){const m=String(v).trim().match(/^\d+(\.(\d+))?$/);return !
 function amtErr(v,label='Amount',o={}){const s=String(v).trim();if(s==='')return 'Enter '+label.toLowerCase()+'.';if(/^-/.test(s))return label+' can’t be negative.';if(!/^\d+(\.\d*)?$/.test(s))return label+' has invalid characters.';if(!decOK(s,o.dec??2))return label+' can have at most '+(o.dec??2)+' decimal places.';const n=+s;if(!isFinite(n))return label+' is not a valid number.';if(!o.zero&&n<=0)return label+' must be greater than zero.';if(n>(o.max||MAXAMT))return label+' looks too large.';return ''}
 const TXTYPES=['expense','income','transfer'];
 function txErr(t){if(!t||typeof t!='object')return 'not a record';if(!TXTYPES.includes(t.type))return 'invalid type';if(!(typeof t.amt=='number'&&isFinite(t.amt)&&t.amt>0&&t.amt<=MAXAMT))return 'amount must be above zero';if(!validDate(t.date))return 'invalid date';if(!String(t.mer||'').trim())return 'missing title';return ''}
+/* ---- One duplicate detector for manual entries AND imports (same ledger, same rules) ----
+   exact  = same reference/UTR; likely = same account, date, amount and similar caption;
+   possible = same amount/type within 2 days and (same account or similar caption). Never auto-deletes. */
+const DUPSTOP=/^(upi|paid|to|from|the|and|for|payment|transfer|neft|imps|ref|txn|via|bank|ltd|pvt)$/;
+function dupTok(s){return new Set(String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!DUPSTOP.test(w)&&!/^\d{6,}$/.test(w)))}
+function capSim(a,b){const x=dupTok(a),y=dupTok(b);if(!x.size||!y.size)return normMer(a)&&normMer(a)==normMer(b)?1:0;let c=0;x.forEach(w=>{if(y.has(w))c++});return c/Math.min(x.size,y.size)}
+function findDup(c,ignoreId){let best=null;const rk={exact:3,likely:2,possible:1};
+ for(const t of S.txns){if(ignoreId&&t.id===ignoreId)continue;
+  if(c.ref&&t.ref&&String(c.ref)===String(t.ref))return{lvl:'exact',tx:t};
+  if(t.amt!==c.amt||t.type!==c.type)continue;const dd=Math.abs(ddiff(t.date,c.date));if(dd>2)continue;
+  const sameAcct=t.acct==c.acct&&(t.to||'')==(c.to||''),sim=capSim(t.mer,c.mer);let lvl=null;
+  if(dd==0&&sameAcct&&sim>=.5)lvl='likely';else if(sameAcct||sim>=.5)lvl='possible';
+  if(lvl&&(!best||rk[lvl]>rk[best.lvl]))best={lvl,tx:t}}
+ return best}
 function migrate(S){if(S.mig>=2){if(!S.mig6){S.mig6=1;mergeBudgets(S)}if(!S.mig3){S.set.view='phone';S.mig3=1}if(!S.mig5){S.mig5=1;if(!S.set.pinSet)S.set.lock=false}if(!S.mig4){S.mig4=1;if(S.set.pin&&S.set.pin!='1234'&&!S.set.pinH){S.set.pinSet=true;S.set.pinLen=String(S.set.pin).length}}return S}S.mig3=1;S.set.view='phone';
  const TRN=/uber|\bola\b|rapido|namma metro|auto rickshaw|parking/i;
  const mc=(c,m)=>c=='Electricity'?['Utilities','Electricity']:c=='Mobile recharge'?['Utilities','Mobile recharge']:c=='Gym'?['Personal care','Gym']:(c=='Travel'||c=='Miscellaneous')&&TRN.test(m||'')?['Transportation','']:/sent to ammi|family support/i.test(m||'')?['Family','Parents']:[c,''];

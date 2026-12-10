@@ -206,6 +206,8 @@ Also run `node scripts/e2e.js`: it drives the real UI (add/edit/delete/undo a tr
 
 Also run `node scripts/backup.js` (merge restore adds only what is missing and is idempotent; replace keeps a safety copy in IndexedDB with undo; corrupt files are rejected untouched; prints `ALL BACKUP CHECKS PASSED`). Restore logic: `restore()`, `mergeState()`, `undoRestore()` in `s_more.js`.
 
+Also run `node scripts/update.js` (Update finances hub; duplicate detection across manual entries and imports via the single `findDup()` in `calc.js`: exact = same reference, likely = same account/date/amount/caption, possible = same amount within 2 days; never auto-deletes; prints `ALL UPDATE CHECKS PASSED`). Manual entry and import both write to `S.txns` — never create a second store.
+
 Also run `node scripts/ai.js` (Finora AI answers 13 core questions from app data, on demo and empty data, with no NaN/undefined or generic fallback; prints `ALL AI CHECKS PASSED`). New AI intents go at the top of `cfoLocal()` and must read from the engine, label projections, and handle empty data.
 
 Also run `node scripts/kb.js` (simulated iOS keyboard on four phone sizes: shell shrinks to `visualViewport`, composer/sheets/fields stay above it, tab bar and Create button hide, everything restores; prints `ALL KEYBOARD CHECKS PASSED`). The keyboard is handled in ONE place, `kbSync()` in `ui.js`: it sets `body.kb`, `--vvh`, `--vvt`; never add other keyboard listeners or fixed offsets. New screens with a bottom composer use the sticky `.cfoc` pattern.
