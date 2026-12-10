@@ -20,7 +20,7 @@ function bar(pct,col){return`<div class="bar"><i style="width:${clamp(pct,0,100)
 function stackBar(items){const t=sum(items,i=>Math.max(0,i.val))||1;return`<div class="stack">${items.filter(i=>i.val>0).map(i=>`<i style="width:${i.val/t*100}%;background:${i.col}" data-tip="${esc(i.label)}: ${esc(MS(i.val))} · ${Math.round(i.val/t*100)}%"></i>`).join('')}</div><div class="legend">${items.filter(i=>i.val>0).map(i=>`<span><b style="background:${i.col}"></b>${esc(i.label)} ${Math.round(i.val/t*100)}%</span>`).join('')}</div>`}
 function note(t,n='info'){return`<div class="note">${ic(n)}<div>${t}</div></div>`}
 function empty(n,t,s){return`<div class="empty">${ic(n)}<div style="font-weight:600;color:var(--ink)">${t}</div><div class="small" style="margin-top:4px">${s||''}</div></div>`}
-const PAL=['#0B5D63','#E0673A','#3A7BD5','#D9A100','#A25BD0','#3E9B5B','#D14D86','#8C6A3B','#2C8FBF','#8E8E93'];
+const PAL=['#635BFF','#E0673A','#3A7BD5','#D9A100','#A25BD0','#3E9B5B','#D14D86','#8C6A3B','#2C8FBF','#8E8E93'];
 
 /* ---------- charts (SVG) ---------- */
 function niceMax(v){if(v<=0)return 1;const p=10**Math.floor(Math.log10(v));const n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
@@ -116,6 +116,7 @@ A.tab=d=>tab(d.t);A.back=()=>back();A.go=d=>{if(SHEETS.length)closeSheet();go(d.
 A.goTab=d=>{if(SHEETS.length)closeSheet();goTab(d.t,d.s==d.t?undefined:d.s,JSON.parse(d.p||'{}'))};A.viewPhone=()=>{S.set.view='phone';save();setLayout();toast('iPhone view · use “Sidebar view” at the top right for the wide layout')};
 
 /* ---------- lock & onboarding ---------- */
+const APPVER='2.1';
 let LOCKED=false,HIDDEN_AT=0;
 const b64u=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -164,7 +165,7 @@ function cover(on){let c=document.getElementById('cover');if(on){if(c||!S||!S.se
 function bioAsk(){if(LOCKED||SHEETS.length||!S||!S.set.onboarded||!S.set.pinSet||!S.set.lock||!bioAvail()||S.set.bio||S.set.bioAsked||(S.set.bioTry||0)>=3)return false;S.set.bioTry=(S.set.bioTry||0)+1;save();ask('Use Face ID to unlock Finora?','Unlock with a glance instead of typing your passcode. Your face data stays on this iPhone and is never shared with Finora. You can change this any time in Profile → Settings.','Turn on Face ID',false,'Not now').then(async ok=>{if(!ok){S.set.bioAsked=true;save();return}try{await bioSetup();S.set.bioAsked=true;save();toast('Face ID is on. Finora will ask for it when it opens.',null,'scan-face');setTimeout(backupNudge,1500)}catch(e){await ask('Face ID wasn’t set up',e&&e.name=='NotAllowedError'?'It was cancelled. Finora will offer again next time, or you can turn it on in Profile → Settings → Face ID.':'This iPhone didn’t allow it. Check that Face ID is on in iPhone Settings and that Finora is opened from its Home Screen icon.','OK',false,'');backupNudge()}});return true}
 document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidden){HIDDEN_AT=Date.now();cover(true)}else{if(S.set.lock&&HIDDEN_AT&&Date.now()-HIDDEN_AT>=S.set.auto*60000)lockNow();cover(false)}});
 let IDLE=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>IDLE=Date.now()));
-setInterval(()=>{if(S&&S.set.lock&&S.set.auto>0&&Date.now()-IDLE>S.set.auto*60000*3)lockNow()},15000);
+setInterval(()=>{if(S&&S.set.lock&&S.set.pinSet&&S.set.auto>0&&Date.now()-IDLE>S.set.auto*60000)lockNow()},5000);
 function bkDays(){return S.lastBackupTs?Math.floor((Date.now()-S.lastBackupTs)/864e5):null}
 function bkNeeded(){if(!S||!S.txns.length)return false;const last=S.lastBackupTs||0;return last==0||(S.changedAt||0)>last}
 function backupNudge(force){if(LOCKED||SHEETS.length||!S)return;if(!force&&!bkNeeded())return;const d=bkDays();
@@ -174,6 +175,6 @@ function backupNudge(force){if(LOCKED||SHEETS.length||!S)return;if(!force&&!bkNe
  mount(sb,ov){sb.querySelector('[data-x=bk]').onclick=()=>{closeSheet(ov);goTab('more','backup')}}})}
 function onboard(){const pages=[['wallet','Welcome to Finora','Your salary, spending, investments and loans in one private place, in rupees.'],['shield-check','Private by design','Everything stays on this device — no bank logins, no servers, no ads. Removing the app deletes its data, so Finora will remind you to back up.'],['sparkles','Explore with demo data','We’ve filled Finora with about five years of realistic sample data so you can try every screen. Reset it any time in Settings.']];let i=0;
  const d=document.createElement('div');d.className='ob';PH.appendChild(d);
- const draw=()=>{const p=pages[i];d.innerHTML=`<div class="art"><div style="width:120px;height:120px;border-radius:34px;background:linear-gradient(150deg,#0e6b70,#083a3f);display:grid;place-items:center;color:#fff">${ic(p[0],'')}</div></div><h1 class="lt" style="text-align:center">${p[1]}</h1><p class="sub" style="text-align:center;font-size:16px;line-height:1.5;margin:0 0 28px">${p[2]}</p><div class="steps" style="width:80px;margin:0 auto 22px">${pages.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button class="btn" id="obn">${i<2?'Continue':'Start using Finora'}</button><button class="btn plain" id="obs" style="margin-top:8px;background:none">${i<2?'Skip':''}</button>`;icons();d.querySelector('.art svg')&&(d.querySelector('.art svg').style.cssText='width:56px;height:56px;stroke-width:1.6');
+ const draw=()=>{const p=pages[i];d.innerHTML=`<div class="art"><div style="width:120px;height:120px;border-radius:34px;background:linear-gradient(150deg,#6D66FF,#3E36CC);display:grid;place-items:center;color:#fff">${ic(p[0],'')}</div></div><h1 class="lt" style="text-align:center">${p[1]}</h1><p class="sub" style="text-align:center;font-size:16px;line-height:1.5;margin:0 0 28px">${p[2]}</p><div class="steps" style="width:80px;margin:0 auto 22px">${pages.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button class="btn" id="obn">${i<2?'Continue':'Start using Finora'}</button><button class="btn plain" id="obs" style="margin-top:8px;background:none">${i<2?'Skip':''}</button>`;icons();d.querySelector('.art svg')&&(d.querySelector('.art svg').style.cssText='width:56px;height:56px;stroke-width:1.6');
   d.querySelector('#obn').onclick=()=>{if(i<2){i++;draw()}else fin()};d.querySelector('#obs').onclick=fin};
  const fin=()=>{S.set.onboarded=true;save();d.remove();setTimeout(backupNudge,700)};draw()}
