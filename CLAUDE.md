@@ -140,6 +140,12 @@ Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`
 
 ---
 
+### Categories (simple on the surface, exact underneath)
+
+- Users see only **12 main categories**: Food & Dining, Shopping, Transport, Bills, Housing, Family & Personal, Health, Financial, Entertainment, Other (expense) plus **Income** and **Transfers** (`MAINCATS`, `mainOf()`, `mainOfTx(t)` in `data.js`). No subcategory UI; the detail lives in the caption (`t.mer`, plus `t.cap` = original statement text on imports).
+- `t.cat` stays an internal **engine tag** (Salary, EMI, Investment, Loan prepayment, Card payment, Refunds, Rent…) that calculations rely on. Never show it; always display `mainOfTx(t)`. New picks go through `catFromPick()`, which keeps the existing tag if it already belongs to the chosen main. Group, filter, budget and chart by `mainOf`/`mainOfTx`, never by `t.cat`.
+- Budgets are per main category (`mergeBudgets` in migration mig6). Manual corrections are remembered in `S.learn` and used first by `suggestCat`. Run `node scripts/cat.js` after touching categories.
+
 ### Design system (one look everywhere)
 
 - **Tokens** live once on `.phone` in `src/head.html`: colours (`--bg --card --ink --sub --line --acc --accp --acc2 --pos --neg --warn --info`), radii (`--r-card 16px`, `--r-ctl 12px`, `--r-hero 20px`, `--r-sheet 24px`) and the brand gradient `--grad` (#5145CD → #6D63E8). Don't hard-code colours or radii in screens.

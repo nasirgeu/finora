@@ -11,7 +11,7 @@ A.lockNow=()=>{if(!S.set.pinSet){changePin();return}S.set.lock=true;save();lockN
 
 /* ================= REPORTS ================= */
 function reportRows(kind){const c=agg();const tx=S.txns;const k=addM(CURM,-1),y=+CURM.slice(0,4);
- const R={monthly:()=>[['Date','Merchant','Category','Type','Method','Account','Amount'],...tx.filter(t=>mkOf(t.date)==k).map(t=>[t.date,t.mer,t.cat,t.type,t.method,acctName(t.acct),t.amt])],
+ const R={monthly:()=>[['Date','Merchant','Category','Type','Method','Account','Amount'],...tx.filter(t=>mkOf(t.date)==k).map(t=>[t.date,t.mer,mainOfTx(t),t.type,t.method,acctName(t.acct),t.amt])],
   annual:()=>[['Month','Income','Expenses','Savings','Savings rate %'],...c.keys.filter(x=>+x.slice(0,4)==y).map(x=>[x,c.by[x].inc,c.by[x].exp,c.by[x].sav,Math.round(c.by[x].rate)])],
   lifetime:()=>[['Year','Income','Expenses','Savings'],...[...new Set(c.keys.map(x=>x.slice(0,4)))].map(yy=>{const b=c.keys.filter(x=>x.startsWith(yy)).map(x=>c.by[x]);return[yy,sum(b,z=>z.inc),sum(b,z=>z.exp),sum(b,z=>z.sav)]})],
   salary:()=>[['Month','Basic','HRA','Special','Other','Gross','PF','TDS','PT','Net','CTC'],...S.sal.map(s=>[s.m,s.basic,s.hra,s.special,s.other,salGross(s),s.pf,s.tds,s.pt,salNet(s),s.ctc])],
@@ -21,7 +21,7 @@ function reportRows(kind){const c=agg();const tx=S.txns;const k=addM(CURM,-1),y=
   budget:()=>[['Category','Limit','Carried over','Spent','Left','% used'],...S.budgets.map(b=>{const i=budInfo(b);return[b.cat,b.limit,i.carry,i.spent,i.left,Math.round(i.pct)]})],
   loan:()=>[['Loan','Lender','Principal','Rate','EMI','Outstanding','EMIs paid','Interest paid'],...S.loans.map(l=>{const i=loanInfo(l);return[l.name,l.lender,l.P,l.rate,l.emi,Math.round(i.out),i.paid,Math.round(i.intPaid)]})],
   tax:()=>{const t=taxData(fyA(CURM));return[['Item','Amount'],['Salary gross',t.g],['Bonus',t.bonus],['Other income',Math.round(t.other)],['Old regime tax',t.tOld],['New regime tax',t.tNew],['TDS',t.tdsProj]]},
-  all:()=>[['Date','Time','Merchant','Category','Type','Method','Account','To','Amount','Reference','Tags','Note','Source'],...tx.map(t=>[t.date,t.time,t.mer,t.cat,t.type,t.method,acctName(t.acct),t.to?acctName(t.to):'',t.amt,t.ref,(t.tags||[]).join(' '),t.note,t.src])]};return R[kind]()}
+  all:()=>[['Date','Time','Merchant','Category','Type','Method','Account','To','Amount','Reference','Tags','Note','Source'],...tx.map(t=>[t.date,t.time,t.mer,mainOfTx(t),t.type,t.method,acctName(t.acct),t.to?acctName(t.to):'',t.amt,t.ref,(t.tags||[]).join(' '),t.note,t.src])]};return R[kind]()}
 const REPORTS=[['monthly','Monthly expense report','calendar-days',()=>mlong(addM(CURM,-1))],['annual','Annual financial report','calendar-range',()=>CURM.slice(0,4)],['lifetime','Lifetime financial report','infinity',()=>'Since '+mlab(S.start)],['salary','Salary report','briefcase',()=>S.sal.length+' months'],['cashflow','Cash flow report','arrow-left-right',()=>'Last 12 months'],['networth','Net worth report','scale',()=>'Month by month'],['investment','Investment report','chart-line',()=>'All holdings'],['tax','Tax report','receipt-indian-rupee',()=>fyLabA(fyA(CURM))],['budget','Budget report','gauge',()=>'This period'],['loan','Loan report','landmark',()=>S.loans.length+' loans'],['all','All transactions','list',()=>S.txns.length.toLocaleString('en-IN')+' rows']];
 SC.reports=()=>({title:'Reports',body:`<div class="list">${REPORTS.map(([k,n,i,s])=>li({icon:ibx(i,'#635BFF'),t1:n,t2:s(),go:'report',p:{k}})).join('')}</div>${note('Open a report to view it, then export CSV or JSON. PDF export is available in the iPhone app.','info')}`});
 SC.report=p=>{const r=REPORTS.find(x=>x[0]==p.k);const rows=reportRows(p.k);const show=rows.slice(0,61);const numCols=rows[0].map((_,j)=>rows.slice(1).every(x=>x[j]===''||typeof x[j]=='number'));
@@ -64,6 +64,7 @@ function mergeState(cur,bk){const out=JSON.parse(JSON.stringify(cur)),B=JSON.par
  B.txns.forEach(t=>{const lk=[t.acct,t.date,t.amt,t.type,normMer(t.mer)].join('|');if(ids.has(t.id)||(t.fp&&fps.has(t.fp))||(t.ref&&refs.has(t.acct+'|'+t.ref))||loose.has(lk)){skip.txns++;return}out.txns.push(t);ids.add(t.id);if(t.fp)fps.add(t.fp);loose.add(lk);add.txns++});
  out.txns.sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
  const have=new Set(out.accounts.map(a=>a.id));out.txns.forEach(t=>{[t.acct,t.to].forEach(id=>{if(id&&!have.has(id)&&B.accounts.some(a=>a.id==id)){out.accounts.push(B.accounts.find(a=>a.id==id));have.add(id)}})});
+ if(B.learn){out.learn=out.learn||{};Object.keys(B.learn).forEach(k=>{if(!out.learn[k])out.learn[k]=B.learn[k]})}
  out.empty=false;return{state:out,added:add,skipped:skip}}
 
 /* ================= AUDIT ================= */

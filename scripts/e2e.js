@@ -9,17 +9,17 @@ const url='file://'+process.cwd()+'/index.html';
 const clear=()=>p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.remove()));
 const boot=async()=>{await p.goto(url);await p.waitForTimeout(1700);await clear()};
 const ev=(f,a)=>p.evaluate(f,a);
-const snap=()=>ev(()=>{const c=FIN.calc,S=FIN.S();const f=S.budgets.find(x=>x.cat=='Food');return{n:S.txns.length,hdfc:c.acctBal('hdfc'),food:c.budInfo(f).spent,nw:c.nw().net,out:c.loanInfo(S.loans[0]).out}});
+const snap=()=>ev(()=>{const c=FIN.calc,S=FIN.S();const f=S.budgets.find(x=>x.cat=='Food & Dining');return{n:S.txns.length,hdfc:c.acctBal('hdfc'),food:c.budInfo(f).spent,nw:c.nw().net,out:c.loanInfo(S.loans[0]).out}});
 await p.goto(url);await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(80)}
 await p.waitForTimeout(1500);await clear();
 const s0=await snap();
 // ---- 1. add expense through the real form
 const fill=async o=>{await clear();await ev(()=>FIN.A.add());await p.waitForTimeout(200);await p.fill('#fa',String(o.amt));await p.fill('#fm',o.mer);if(o.cat)await p.selectOption('#fc',o.cat);if(o.type=='income'){}await p.click('.sheet:has(#fa) [data-x=ok]');await p.waitForTimeout(300)};
-await fill({amt:2500,mer:'E2E Dinner',cat:'Food'});
+await fill({amt:2500,mer:'E2E Dinner',cat:'Food & Dining'});
 let s1=await snap();
 ok(s1.n==s0.n+1,'add expense: transaction count +1');ok(near(s1.hdfc,s0.hdfc-2500),'add expense: HDFC balance -2500');ok(near(s1.food,s0.food+2500),'add expense: Food budget spent +2500');ok(near(s1.nw,s0.nw-2500),'add expense: net worth -2500');
 // ---- 2. duplicate guard
-await fill({amt:2500,mer:'E2E Dinner',cat:'Food'});
+await fill({amt:2500,mer:'E2E Dinner',cat:'Food & Dining'});
 const dlg=await p.$('.dlg');ok(!!dlg&&(await dlg.textContent()).includes('Possible duplicate'),'duplicate warning shown');
 await p.click('.dlg [data-r="0"]');await p.waitForTimeout(200);await p.evaluate(()=>document.querySelectorAll('.ov').forEach(e=>e.remove()));
 ok((await snap()).n==s1.n,'duplicate cancelled: nothing added');
