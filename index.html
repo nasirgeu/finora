@@ -33,7 +33,7 @@ body{margin:0;background:var(--page);font:15px/1.4 Inter,-apple-system,"SF Pro T
 .phone[data-mode=light]{color-scheme:light}.phone[data-mode=dark]{color-scheme:dark}
 .phone-in{position:absolute;inset:0}
 .side{display:none}.vbtn{display:none}
-body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .scr .nb{padding-top:max(8px,var(--sat,0px))!important;min-height:calc(var(--sat,0px) + 52px)}
+body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .scr .nb{padding-top:max(8px,var(--sat,0px))!important;min-height:calc(var(--sat,0px) + 52px)}body.full .scr .nb.hd{min-height:0}body.desk .nb.hd{padding:16px 24px 6px}
 html:has(body.full),body.full{background:light-dark(#F6F7FB,#0B1220)}
 body.framed .vbtn{display:inline-flex;position:fixed;top:16px;right:16px;z-index:5;align-items:center;gap:6px;border:0;border-radius:12px;padding:9px 14px;background:light-dark(#fff,#151E2E);color:light-dark(#635BFF,#8178FF);font:inherit;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 body.desk{display:block}
@@ -72,7 +72,11 @@ i.ic{display:inline-block}
 .nbtn .ic{width:19px;height:19px}.nbtn .dot{position:absolute;top:5px;right:6px;min-width:16px;height:16px;border-radius:8px;background:var(--neg);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 3px}
 .body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 120px;overscroll-behavior:contain;scrollbar-width:thin}
 .lt{font-size:32px;font-weight:700;letter-spacing:-.025em;margin:0 0 12px;line-height:1.1}
-.ltsub{color:var(--sub);font-size:14px;margin:-8px 0 14px}
+.lt:has(+.ltsub){margin-bottom:4px}.ltsub{color:var(--sub);font-size:14px;margin:0 0 14px}
+/* top-level header: Title left, actions right, one row; greeting/date row sits below */
+.nb.hd{padding:52px 16px 4px;min-height:0;gap:4px}.nb.hd .lt{margin:0;font-size:30px;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nb.hd.sc{border-bottom:.5px solid var(--line)}
+.nb.hd .nbtn{width:44px;height:44px;border-radius:12px;background:none;margin:0!important;flex:none}.nb.hd .nbtn:active{background:var(--fill)}.nb.hd .nbtn .ic{width:22px;height:22px}.nb.hd .lnk{padding:0 4px}
+.nb.hd+.body .ltsub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-top:2px}.nb.hd+.body .wrap>.ltsub:first-child{margin-top:0}
 .card{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
 .card.tap{cursor:pointer}.card.tap:active,.li.tap:active{background:var(--card2)}
 .sh{font-size:13px;color:var(--sub);margin:20px 4px 7px;display:flex;justify-content:space-between;align-items:baseline;font-weight:500}
@@ -614,12 +618,13 @@ function render(dir){const st=STK[CUR],top=st[st.length-1];let r;
  try{r=SC[top.s](top.p||{})}catch(e){console.error(e);r={title:'Something went wrong',body:note('This screen hit an error: '+esc(e.message)+'. Go back and try again.','triangle-alert')}}
  top.title=r.title;const prev=st.length>1?st[st.length-2].title:'';
  const el=document.createElement('div');el.className='scr'+(dir?' '+dir:'');
- el.innerHTML=`<div class="nb ${r.large===false?'small':''}">${st.length>1?`<button class="bk" data-act="back" aria-label="Back">${ic('chevron-left')}<span>${esc(prev||'Back')}</span></button>`:''}<div class="t">${esc(r.title)}</div><div class="sp"></div>${r.right||''}</div><div class="body"><div class="wrap ${r.wide?'wide':''}">${r.large===false?'':`<h1 class="lt">${esc(r.title)}</h1>`}${r.sub?`<p class="ltsub">${r.sub}</p>`:''}${r.body}</div></div>`;
+ const hd=st.length==1&&r.large!==false; // top-level screens: title and actions share one header row
+ el.innerHTML=`<div class="nb ${hd?'hd':r.large===false?'small':''}">${hd?`<h1 class="lt">${esc(r.title)}</h1>`:`${st.length>1?`<button class="bk" data-act="back" aria-label="Back">${ic('chevron-left')}<span>${esc(prev||'Back')}</span></button>`:''}<div class="t">${esc(r.title)}</div>`}<div class="sp"></div>${r.right||''}</div><div class="body"><div class="wrap ${r.wide?'wide':''}">${(r.large===false||hd)?'':`<h1 class="lt">${esc(r.title)}</h1>`}${r.sub?`<p class="ltsub">${r.sub}</p>`:''}${r.body}</div></div>`;
  const old=[...STAGE.children];STAGE.appendChild(el);
  if(dir=='in'||dir=='back'){setTimeout(()=>old.forEach(o=>o.remove()),340)}else old.forEach(o=>o.remove());
  const body=el.querySelector('.body'),nb=el.querySelector('.nb');
  if(!dir&&top.scroll)body.scrollTop=top.scroll;
- if(r.large!==false){const f=()=>nb.classList.toggle('small',body.scrollTop>38);body.addEventListener('scroll',f,{passive:true});f()}
+ if(hd){const f=()=>nb.classList.toggle('sc',body.scrollTop>2);body.addEventListener('scroll',f,{passive:true});f()}else if(r.large!==false){const f=()=>nb.classList.toggle('small',body.scrollTop>38);body.addEventListener('scroll',f,{passive:true});f()}
  body.addEventListener('scroll',()=>{top.scroll=body.scrollTop},{passive:true});
  r.mount&&r.mount(el);icons();
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==CUR));const sd=document.querySelector('.side .demo');if(sd)sd.style.display=S.empty?'none':'';const ts=top.s;document.querySelectorAll('.side [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.t==CUR&&(b.dataset.s==ts||(st.length>1&&b.dataset.s==st[1].s))))}
