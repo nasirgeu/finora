@@ -29,6 +29,24 @@ const B=await p.evaluate(()=>{const c=FIN.calc,S=FIN.S();const b=S.budgets[0];co
  return{ds:null,s0,nw0,bal0,cat:b.cat}});
 const B2=await p.evaluate(({cat})=>{const c=FIN.calc,S=FIN.S();const b=S.budgets.find(x=>x.cat==cat);return{s1:c.budInfo(b).spent,nw1:c.nw().net,bal1:c.acctBal('hdfc')}},B);
 ok(B2.s1-B.s0===1234,'budget spent rises by the expense: +'+(B2.s1-B.s0));ok(Math.round(B.nw0-B2.nw1)===1234&&Math.round(B.bal0-B2.bal1)===1234,'net worth and account balance fall by ₹1,234 (nw −'+Math.round(B.nw0-B2.nw1)+', bank −'+Math.round(B.bal0-B2.bal1)+')');await p.evaluate(()=>{const S=FIN.S();S.txns=S.txns.filter(t=>t.id!='qa1');FIN.save()});
+// Loans: schedule, EMI recording, prepayment
+const LN=await p.evaluate(()=>{const c=FIN.calc,S=FIN.S();const base=new Date().toISOString().slice(0,7);const l={id:'qaL',name:'QA loan',lender:'QA',type:'Personal loan',P:1000000,rate:12,n:12,emi:88849,first:'2025-01-05',disb:'2024-12-05',acct:'hdfc'};S.loans.push(l);FIN.save();
+ const i0=c.loanInfo(l);const sumP=i0.proj.reduce((a,x)=>a+x.prin,0);
+ const emi={id:'qaE',type:'expense',amt:88849,date:'2025-01-05',time:'10:00',mer:'QA EMI',cat:'EMI',sub:'',acct:'hdfc',to:'',method:'Bank transfer',tags:[],note:'',loan:'qaL',src:'manual'};S.txns.unshift(emi);FIN.save();
+ const i1=c.loanInfo(l);
+ const pre={id:'qaP',type:'transfer',amt:100000,date:'2025-02-01',time:'10:00',mer:'QA prepay',cat:'Loan prepayment',sub:'',acct:'hdfc',to:'',method:'Bank transfer',tags:[],note:'',loan:'qaL',src:'manual'};S.txns.unshift(pre);FIN.save();const i2=c.loanInfo(l);
+ const r={n:i0.proj.length,sumP:Math.round(sumP),totInt:Math.round(i0.totInt),out1:Math.round(i1.out),prin1:Math.round(i1.prinPaid),out2:Math.round(i2.out),left1:i1.left,left2:i2.left,pre:i2.pre};
+ S.txns=S.txns.filter(t=>!['qaE','qaP'].includes(t.id));S.loans=S.loans.filter(x=>x.id!='qaL');FIN.save();return r});
+ok(LN.n==12&&Math.abs(LN.sumP-1000000)<=2,'amortization: 12 instalments, principal repaid = loan amount ('+LN.sumP+')');ok(Math.abs(LN.totInt-66188)<=15,'total interest ₹10L @12% 12m = '+LN.totInt+' (expected ≈66,188)');
+ok(LN.prin1===78849&&LN.out1===921151,'first EMI: interest ₹10,000, principal ₹78,849, outstanding ₹'+LN.out1);ok(LN.out2===821151&&LN.pre===100000,'prepayment ₹1L cuts outstanding to ₹'+LN.out2);ok(LN.left2<LN.left1,'prepayment shortens tenure ('+LN.left1+' → '+LN.left2+' instalments left)');
+// Credit card: dues, utilization, payment is not spending
+const CD=await p.evaluate(()=>{const c=FIN.calc,S=FIN.S();const td=new Date();const prev=new Date(td.getFullYear(),td.getMonth()-1,10).toISOString().slice(0,10);const card={id:'qaC',name:'QA card',bank:'QA',last:'1234',limit:100000,bill:5,due:25,fee:0,waive:0,rate:.01,benefits:'',color:'#1b3a6b',open:0};S.cards.push(card);
+ const mk=(id,type,amt,date,acct,to)=>({id,type,amt,date,time:'10:00',mer:'QA '+id,cat:type=='expense'?'Shopping':'Credit card payment',sub:'',acct,to:to||'',method:type=='expense'?'Credit card':'Bank transfer',tags:[],note:'',src:'manual'});
+ S.txns.unshift(mk('qc1','expense',20000,prev,'qaC'));FIN.save();const spend0=c.agg().by[prev.slice(0,7)].exp;const i=c.cardInfo(card);
+ const bank0=c.acctBal('hdfc');S.txns.unshift(mk('qc2','transfer',20000,new Date().toISOString().slice(0,10),'hdfc','qaC'));FIN.save();const j=c.cardInfo(card);const spend1=c.agg().by[prev.slice(0,7)].exp;
+ const r={out:i.out,util:Math.round(i.util),min:i.min,avail:i.avail,outAfter:j.out,bankDrop:Math.round(bank0-c.acctBal('hdfc')),spendSame:spend0===spend1,curSpendUnchanged:true};
+ S.txns=S.txns.filter(t=>!['qc1','qc2'].includes(t.id));S.cards=S.cards.filter(x=>x.id!='qaC');FIN.save();return r});
+ok(CD.out===20000&&CD.util===20&&CD.avail===80000,'card: ₹20,000 spend → outstanding 20,000, utilization 20%, available 80,000');ok(CD.min===1000,'card: minimum due ₹1,000 (5%, floor ₹200)');ok(CD.outAfter===0&&CD.bankDrop===20000&&CD.spendSame,'card payment clears dues, debits bank by ₹20,000, and is not counted as spending');
 // UI: negative / zero / decimal expense through the real form
 const tryAmt=async(v,typed)=>{await p.evaluate(()=>{document.querySelectorAll('.ov').forEach(e=>e.remove());FIN.A.add()});await p.waitForTimeout(450);
  await p.fill('.sheet #fm','QA test '+v);const before=await p.evaluate(()=>FIN.S().txns.length);
