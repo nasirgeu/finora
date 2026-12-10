@@ -198,7 +198,7 @@ Also run `node scripts/e2e.js`: it drives the real UI (add/edit/delete/undo a tr
 
 `window.FIN` exposes `{S(), go, goTab, SC, A, rr, tab, MISS}` for tests. `MISS` lists icon names missing from `icons.js`.
 
-Also run `node scripts/unit.js`: validation (negative/zero/decimal/exponent amounts, dates), formulas (EMI, FD maturity), net worth = assets − liabilities, budget/balance reaction to an expense, and a pasted-negative check on every form. It must print `ALL UNIT CHECKS PASSED`. Validators `amtErr`, `txErr`, `validDate` live in `calc.js`; the sheet-level number guard (`numKey`, `numIn`, `numCheck`) is in `ui.js` — a field may accept negatives only via `data-neg` or the `NEGOK` id list.
+Also run `node scripts/empty.js` (every create form must save after "Delete all data"; prints `EMPTY-STATE FORMS OK`), and `node scripts/unit.js`: validation (negative/zero/decimal/exponent amounts, dates), formulas (EMI, FD maturity), net worth = assets − liabilities, budget/balance reaction to an expense, and a pasted-negative check on every form. It must print `ALL UNIT CHECKS PASSED`. Validators `amtErr`, `txErr`, `validDate` live in `calc.js`; the sheet-level number guard (`numKey`, `numIn`, `numCheck`) is in `ui.js` — a field may accept negatives only via `data-neg` or the `NEGOK` id list.
 
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.
 
