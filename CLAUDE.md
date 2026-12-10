@@ -140,6 +140,16 @@ Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`
 
 ---
 
+### Design system (one look everywhere)
+
+- **Tokens** live once on `.phone` in `src/head.html`: colours (`--bg --card --ink --sub --line --acc --accp --acc2 --pos --neg --warn --info`), radii (`--r-card 16px`, `--r-ctl 12px`, `--r-hero 20px`, `--r-sheet 24px`) and the brand gradient `--grad` (#5145CD → #6D63E8). Don't hard-code colours or radii in screens.
+- **Icon chips:** soft tint + coloured glyph. `ibx(icon,colour)` = navigation/action chip (always brand indigo; only `var(--pos|neg|warn|info)` or red keep their meaning). `ibd(icon,colour)` = data identity colour (asset class, fund, event kind). `ib(cat)` = category colour. Large status badges stay solid.
+- **Headers:** top-level screens use one row (title left, actions right); pushed screens use back button + large title.
+- **Sheets:** `sheet()` is the only modal: 24px top corners, grab handle, centred title, fixed header, slide-down close. Switches (`toggle()`) are indigo.
+- Green = positive money only, red = negative/destructive, amber = warning.
+
+---
+
 ## 4. Rules to keep
 
 1. **Privacy first.** No analytics, trackers, external APIs or uploads of user data. External scripts only for things already used: SheetJS is bundled locally, Google Fonts' Inter is fine. Finora must work offline.
