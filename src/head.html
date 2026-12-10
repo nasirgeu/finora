@@ -24,7 +24,7 @@ body{margin:0;background:var(--page);font:15px/1.4 Inter,-apple-system,"SF Pro T
 .phone[data-mode=light]{color-scheme:light}.phone[data-mode=dark]{color-scheme:dark}
 .phone-in{position:absolute;inset:0}
 .side{display:none}.vbtn{display:none}
-body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .scr .nb{padding-top:max(8px,var(--sat,0px))!important;min-height:calc(var(--sat,0px) + 52px)}body.full .scr .nb.hd{min-height:0}body.desk .nb.hd{padding:16px 24px 6px}
+body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:var(--vvh,100dvh);border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .scr .nb{padding-top:max(8px,var(--sat,0px))!important;min-height:calc(var(--sat,0px) + 52px)}body.full .scr .nb.hd{min-height:0}body.desk .nb.hd{padding:16px 24px 6px}
 html:has(body.full),body.full{background:light-dark(#F6F7FB,#0B1220)}
 body.framed .vbtn{display:inline-flex;position:fixed;top:16px;right:16px;z-index:5;align-items:center;gap:6px;border:0;border-radius:12px;padding:9px 14px;background:light-dark(#fff,#151E2E);color:light-dark(#635BFF,#8178FF);font:inherit;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 body.desk{display:block}
@@ -186,6 +186,21 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numer
 .cz .li{min-height:46px;padding:5px 12px 5px 16px;gap:6px}.cz .li .t1{font-size:16px}.cz .li+.li::before{left:16px}
 .cz .mv{width:30px;height:30px;border-radius:15px;border:0;background:var(--fill);color:var(--acc);display:grid;place-items:center;padding:0;cursor:pointer;flex:none;margin-right:2px}.cz .mv .ic{width:15px;height:15px;stroke-width:2.2}.cz .mv:active{background:var(--acc2)}.cz .mv:disabled{opacity:.3;cursor:default}.cz .tg{margin-left:6px}
 .cz .li{will-change:transform}
+/* Keyboard open (body.kb): app shell follows the visible viewport; tab bar + Create button step aside */
+body.full{--tbh:calc(64px + env(safe-area-inset-bottom))}
+body.kb{--tbh:0px}body.kb .phone{transform:translateY(var(--vvt,0px))}
+.tabbar{transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}
+body.kb .tabbar{transform:translateY(120%);opacity:0;pointer-events:none}
+body.kb .sheet .sb,body.full.kb .sheet .sb{padding-bottom:16px}
+body.kb .body{padding-bottom:4px}
+/* Finora AI composer */
+.body:has(.cfoc){padding-bottom:0}
+.cfoc{position:sticky;bottom:var(--tbh,84px);z-index:5;background:var(--bg);padding:6px 0 40px}
+.cfoc .chips{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;margin:0}.cfoc .chips::-webkit-scrollbar{display:none}.cfoc .chip{white-space:nowrap}
+.cfoc form{display:flex;align-items:flex-end;gap:8px;background:var(--card);border:.5px solid var(--line);border-radius:22px;padding:4px 4px 4px 16px;box-shadow:var(--shadow)}
+.cfoc textarea{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;line-height:22px;color:var(--ink);resize:none;outline:0;padding:9px 0;min-height:40px;max-height:112px;overflow-y:auto}
+.cfoc .snd{width:36px;height:36px;border-radius:18px;border:0;background:var(--acc);color:var(--on);display:grid;place-items:center;flex:none;margin:2px 0;padding:0;cursor:pointer;transition:opacity .15s}.cfoc .snd:disabled{opacity:.35}.cfoc .snd .ic{width:18px;height:18px;stroke-width:2.6}
+body.kb .cfoc{bottom:0;padding-bottom:8px}body.kb .cfoc .chips{display:none}
 </style>
 </head>
 <body>
