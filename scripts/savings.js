@@ -17,8 +17,16 @@ ok(r.inc==0,'the loan is not income');
 ok(Math.abs(r.net-(r.A-r.L))<1,'net worth = assets − liabilities');
 ok(r.v.inv>=600000&&r.L>=600000,'the loan-funded FD still counts as an asset ('+Math.round(r.v.inv)+') and the loan as a liability ('+Math.round(r.L)+')');
 const acc=await p.evaluate(()=>FIN.calc.fdVal(FIN.S().fds[0])-600000);ok(Math.abs(r.net-acc)<2,'its net worth contribution is only the FD interest earned so far ('+Math.round(r.net)+' vs '+Math.round(acc)+'), the principal nets to 0');
+// own money vs borrowed money: only the part of investments beyond the loan money counts as your saving
+await p.evaluate(()=>{const S=FIN.S();S.txns.push({id:'x1',date:'2026-11-05',time:'11:00',amt:100000,type:'transfer',cat:'Investment',mer:'SIP',acct:'a',to:'mf:x',method:'Bank transfer',tags:[],note:'',ref:'',src:'manual'});FIN.save()});
+await p.evaluate(()=>{const S=FIN.S();S.txns.push({id:'in1',date:'2026-11-03',time:'09:00',amt:150000,type:'income',cat:'Salary',mer:'Salary',acct:'a',to:'',method:'Bank transfer',tags:[],note:'',ref:'',src:'manual'});FIN.save()});
+const sv=await p.evaluate(()=>FIN.calc.agg().by['2026-11'].inv);ok(sv==100000,'the 6,00,000 FD bought with loan money is not your saving; only the extra 1,00,000 you invested counts ('+sv+')');
+// moving older savings into an FD is not new saving: a month can't save more than it earned and did not spend
+await p.evaluate(()=>{const S=FIN.S();S.txns.push({id:'old',date:'2026-11-20',time:'11:00',amt:500000,type:'transfer',cat:'Investment',mer:'FD from old savings',acct:'a',to:'mf:y',method:'Bank transfer',tags:[],note:'',ref:'',src:'manual'});FIN.save()});
+const cp=await p.evaluate(()=>FIN.calc.agg().by['2026-11'].sav);ok(cp==150000,'investing 5,00,000 of older money in a month with 1,50,000 income and no spending counts only 1,50,000 ('+cp+')');
+await p.evaluate(()=>{const S=FIN.S();S.txns=S.txns.filter(t=>t.id!='old'&&t.id!='in1');FIN.save()});
 // repay principal: net worth rises by exactly that principal, actual savings does not double count it
-const before=r;await p.evaluate(()=>{const S=FIN.S();S.txns.push({id:'e1',date:'2026-12-05',time:'07:30',amt:28245,type:'transfer',cat:'EMI',mer:'EMI',acct:'a',to:'loan:l1',loan:'l1',method:'Bank transfer',tags:[],note:'',ref:'',src:'manual'});FIN.save()});
+const before=await p.evaluate(()=>{const c=FIN.calc;return{v:c.svInfo(),net:c.nw().net}});await p.evaluate(()=>{const S=FIN.S();S.txns.push({id:'e1',date:'2026-12-05',time:'07:30',amt:28245,type:'transfer',cat:'EMI',mer:'EMI',acct:'a',to:'loan:l1',loan:'l1',method:'Bank transfer',tags:[],note:'',ref:'',src:'manual'});FIN.save()});
 r=await p.evaluate(()=>{const c=FIN.calc,v=c.svInfo(),n=c.nw(),h=c.loanInfo(FIN.S().loans[0]).hist[0];return{v,net:n.net,prin:h.prin,intr:h.int}});
 ok(Math.abs(r.v.debt-Math.round(r.prin))<=1,'debt reduction = the principal part only ('+r.v.debt+')');
 ok(Math.abs((r.net-before.net)-(r.prin-28245))<2,'net worth moves by principal − EMI paid from the bank; interest is a cost, not a gain');
@@ -29,6 +37,18 @@ await p.evaluate(()=>{const S=FIN.S();S.given=[{id:'g1',who:'Father',amt:100000,
 const f=await p.evaluate(()=>{const c=FIN.calc,v=c.svInfo();return{fam:v.fam,net:c.nw().net,actual:v.actual,prog:v.progress}});
 ok(f.fam==100000,'only the family entry marked Savings counts ('+f.fam+')');
 ok(Math.abs(f.prog-(f.actual+100000+r.v.debt))<1,'it adds to overall progress but not to actual savings');
+// one-time purchase through the form: out of spending, in as an asset
+await p.evaluate(()=>FIN.goTab('txns','txns',{}));await p.waitForTimeout(150);
+const nb=await p.evaluate(()=>FIN.calc.nw().net),ne=await p.evaluate(()=>FIN.calc.agg().by['2026-12'].exp);
+await p.evaluate(()=>FIN.A.add());await p.waitForTimeout(250);
+const hasForm=await p.evaluate(()=>!!document.querySelector('#fot'));
+if(hasForm){await p.fill('#fa','50000');await p.fill('#fm','New phone');await p.fill('#fd','2026-12-08');await p.check('#fot');await p.click('.sheet button:has-text("Save")');await p.waitForTimeout(300);
+ const q=await p.evaluate(()=>{const c=FIN.calc;return{exp:c.agg().by['2026-12'].exp,asset:FIN.S().otherAssets.some(o=>o.name=='New phone'&&o.val==50000)}});
+ ok(q.exp==ne&&q.asset,'a one-time purchase stays out of monthly spending and becomes an asset');}else ok(false,'the add form has the one-time purchase option');
+// an entry with no known date counts in overall progress but in no month
+await p.evaluate(()=>{const S=FIN.S();S.given.push({id:'g3',who:'Sister',amt:7000,date:'2024-01-01',acct:'',note:'',kind:'saving',nodate:true});FIN.save()});
+const nd=await p.evaluate(()=>{const c=FIN.calc;return{fam:c.svInfo().fam,m:Object.values(c.agg().by).some(b=>b.inv>=107000)}});
+ok(nd.fam==107000&&!nd.m,'an entry with no known date is in overall progress but in no month ('+nd.fam+')');
 // UI switch
 await p.evaluate(()=>FIN.goTab('home','home',{}));await p.waitForTimeout(200);
 let t=await p.evaluate(()=>document.querySelector('.phone').innerText);ok(/Actual savings/i.test(t)&&/Overall progress/i.test(t)&&/Net worth/.test(t),'Home shows the switch and Net worth separately');

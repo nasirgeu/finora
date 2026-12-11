@@ -93,20 +93,25 @@ function nw(at){const d=at||TD;const parts=[],lp=[];
 /* ---------- aggregates (cached) ---------- */
 function agg(){if(CACHE)return CACHE;const by={};const keys=[];for(let k=S.start;k<=CURM;k=addM(k,1)){keys.push(k);by[k]={k,inc:0,exp:0,cats:{},meth:{},n:0,max:null,days:{}}}
  for(const t of S.txns){const k=mkOf(t.date);const b=by[k];if(!b)continue;b.n++;if(t.type=='income')b.inc+=t.amt;else if(t.type=='expense'){b.exp+=t.amt;{const mc=mainOfTx(t);b.cats[mc]=(b.cats[mc]||0)+t.amt};b.meth[t.method]=(b.meth[t.method]||0)+t.amt;const dd=+t.date.slice(8);b.days[dd]=(b.days[dd]||0)+t.amt;if(!b.max||t.amt>b.max.amt)b.max=t}}
- keys.forEach(k=>{const b=by[k];b.inv=invSavedIn(k+'-01',k+'-31');b.debt=debtSavedIn(k+'-01',k+'-31');b.sav=b.inv+b.debt;b.rate=b.inc?b.sav/b.inc*100:0});
+ keys.forEach(k=>{const b=by[k];const cs=capSave(invSavedIn(k+'-01',k+'-31'),debtSavedIn(k+'-01',k+'-31'),b.inc,b.exp);b.inv=cs.inv;b.debt=cs.debt;b.sav=cs.sav;b.kept=cs.kept;b.rate=b.inc?b.sav/b.inc*100:0});
  CACHE={by,keys};return CACHE}
 /* Two savings views. Actual savings = what you hold now (all assets, not family money or repaid loans). Overall progress = actual savings + family savings + loan principal repaid (a tracking number, never part of net worth). */
-function svInfo(){const N=nw(),cash=sum(N.parts.filter(p=>p.k=='acct'),p=>p.val),inv=sum(N.parts.filter(p=>p.grp=='Investments'||p.grp=='Retirement'),p=>p.val),oth=sum(N.parts.filter(p=>p.k=='oa'),p=>p.val);
+function svInfo(){const N=nw(),cash=sum(N.parts.filter(p=>p.k=='acct'),p=>p.val),inv=sum(N.parts.filter(p=>p.grp=='Investments'||p.grp=='Retirement'||(p.k=='oa'&&p.inv)),p=>p.val),oth=sum(N.parts.filter(p=>p.k=='oa'&&!p.inv),p=>p.val);
  const fam=sum((S.given||[]).filter(g=>g.kind!='expense'&&g.date<=TD),g=>g.amt),debt=debtSavedIn('0000-01-01',TD),actual=N.A;return{cash,inv,oth,actual,fam,debt,progress:actual+fam+debt,net:N.net}}
 function nwHist(){const c=agg();if(c.nwh)return c.nwh;c.nwh=c.keys.map(k=>{const n=k==CURM?nw():nw(dayK(k,31));return{k,v:n.net,A:n.A,L:n.L,inv:sum(n.parts.filter(p=>p.grp=='Investments'||p.grp=='Retirement'||(p.k=='oa'&&p.inv)),p=>p.val)}});return c.nwh}
 function periodTx(from,to,f){return S.txns.filter(t=>t.date>=from&&t.date<=to&&(!f||f(t)))}
 /* Saving = money you put aside: transfers into SIP/mutual funds, gold, FDs, PPF/EPF/NPS, stocks, plus Family 'saving' entries. Not income minus spending, never negative. */
 function isSaveTx(t){return t.type=='transfer'&&/^(mf:|gold:|fd:|ppf|epf|nps|stock|etf)/.test(t.to||'')}
-function invSavedIn(from,to){return sum(S.txns.filter(t=>t.date>=from&&t.date<=to&&isSaveTx(t)),t=>t.amt)+sum((S.given||[]).filter(g=>g.kind!='expense'&&g.date>=from&&g.date<=to),g=>g.amt)}
+/* Money borrowed is not your saving: loan money received is a pool that the next investments use up first (oldest first); only the rest counts as saved from your own money. */
+function ownSaves(){const ev=S.txns.filter(t=>t.type=='transfer'&&((t.acct||'').startsWith('loan:')&&!(t.to||'').startsWith('loan:')||isSaveTx(t))).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));let pool=0;const m=new Map();for(const t of ev){if(isSaveTx(t)){const b=Math.min(pool,t.amt);pool-=b;m.set(t,t.amt-b)}else pool+=t.amt}return m}
+function invSavedIn(from,to){const own=ownSaves();return sum(S.txns.filter(t=>t.date>=from&&t.date<=to&&own.has(t)),t=>own.get(t))+sum((S.given||[]).filter(g=>g.kind!='expense'&&!g.nodate&&g.date>=from&&g.date<=to),g=>g.amt)}
 /* Debt reduction saving = principal part of loan repayments (interest, fees and GST are neither spending nor saving) */
 function debtSavedIn(from,to){let a=0;for(const l of S.loans||[])for(const h of loanInfo(l,to).hist)if(h.date>=from&&h.date<=to)a+=h.prin;return Math.round(a)}
+/* Saved = income − spending (never below 0): money you kept in the bank counts, and so does money you put into FDs, funds, gold, loan principal or family. Those are only the places it went.
+   You can't save more in a month than you earned and didn't spend. Money moved from older savings into an FD or fund is a change of form, not new saving, so it stays out of the month's "saved". */
+function capSave(inv,debt,inc,exp){const cap=Math.max(0,inc-exp),i=Math.min(inv,cap),d=Math.min(debt,cap-i);return{inv:i,debt:d,sav:cap,kept:cap-i-d}}
 function savedIn(from,to){return invSavedIn(from,to)+debtSavedIn(from,to)}
-function sumUp(tx){const inc=sum(tx.filter(t=>t.type=='income'),t=>t.amt),exp=sum(tx.filter(t=>t.type=='expense'),t=>t.amt);const ds=tx.map(t=>t.date).sort(),iv=ds.length?invSavedIn(ds[0],ds[ds.length-1]):0,dv=ds.length?debtSavedIn(ds[0],ds[ds.length-1]):0;return{inc,exp,inv:iv,debt:dv,sav:iv+dv,rate:inc?(iv+dv)/inc*100:0}}
+function sumUp(tx){const inc=sum(tx.filter(t=>t.type=='income'),t=>t.amt),exp=sum(tx.filter(t=>t.type=='expense'),t=>t.amt);const ds=tx.map(t=>t.date).sort(),cs=capSave(ds.length?invSavedIn(ds[0],ds[ds.length-1]):0,ds.length?debtSavedIn(ds[0],ds[ds.length-1]):0,inc,exp);return{inc,exp,inv:cs.inv,debt:cs.debt,kept:cs.kept,sav:cs.sav,rate:inc?cs.sav/inc*100:0}}
 
 /* ---------- budget period & safe to spend ---------- */
 function period(){const b=S.set.budDay||1;let s=dayK(CURM,b);if(TD<s)s=dayK(addM(CURM,-1),b);const e=addD(dayK(addM(mkOf(s),1),b),-1);return{s,e,days:ddiff(s,e)+1,left:ddiff(TD,e)+1}}
@@ -186,7 +191,7 @@ function findDup(c,ignoreId){let best=null;const rk={exact:3,likely:2,possible:1
   if(lvl&&(!best||rk[lvl]>rk[best.lvl]))best={lvl,tx:t}}
  return best}
 function sortTx(S){if(Array.isArray(S.txns))S.txns.sort((a,b)=>(b.date+(b.time||'00:00')).localeCompare(a.date+(a.time||'00:00')));return S}
-function migrate(S){sortTx(S);if(!S.mig9&&S.set&&S.set.dash){S.mig9=1;S.set.dash.order=S.set.dash.order.filter(k=>k!='sv')}if(!S.mig8){S.mig8=1;(S.txns||[]).forEach(t=>{if(t.cat=='EMI'&&t.type=='expense'){const l=(S.loans||[]).find(x=>x.id==t.loan);if(l){t.type='transfer';t.to='loan:'+l.id}else{t.tags=t.tags||[];if(!t.tags.includes('Needs review'))t.tags.push('Needs review')}}})}if(S.set&&S.set.dash&&!S.mig7){S.mig7=1;S.set.dash.off=S.set.dash.off||[];['safe','insights','health','upcoming'].forEach(k=>{if(!S.set.dash.off.includes(k))S.set.dash.off.push(k)})}if(S.mig>=2){if(!S.mig6){S.mig6=1;mergeBudgets(S)}if(!S.mig3){S.set.view='phone';S.mig3=1}if(!S.mig5){S.mig5=1;if(!S.set.pinSet)S.set.lock=false}if(!S.mig4){S.mig4=1;if(S.set.pin&&S.set.pin!='1234'&&!S.set.pinH){S.set.pinSet=true;S.set.pinLen=String(S.set.pin).length}}return S}S.mig3=1;S.set.view='phone';
+function migrate(S){sortTx(S);if(!S.mig10&&S.set&&S.set.dash){S.mig10=1;const keep=['spent','nw','top','recent'],all=[...new Set([...keep,...S.set.dash.order.filter(k=>k!='sv')])];S.set.dash.order=all;S.set.dash.off=all.filter(k=>!keep.includes(k))}if(!S.mig9&&S.set&&S.set.dash){S.mig9=1;S.set.dash.order=S.set.dash.order.filter(k=>k!='sv')}if(!S.mig8){S.mig8=1;(S.txns||[]).forEach(t=>{if(t.cat=='EMI'&&t.type=='expense'){const l=(S.loans||[]).find(x=>x.id==t.loan);if(l){t.type='transfer';t.to='loan:'+l.id}else{t.tags=t.tags||[];if(!t.tags.includes('Needs review'))t.tags.push('Needs review')}}})}if(S.set&&S.set.dash&&!S.mig7){S.mig7=1;S.set.dash.off=S.set.dash.off||[];['safe','insights','health','upcoming'].forEach(k=>{if(!S.set.dash.off.includes(k))S.set.dash.off.push(k)})}if(S.mig>=2){if(!S.mig6){S.mig6=1;mergeBudgets(S)}if(!S.mig3){S.set.view='phone';S.mig3=1}if(!S.mig5){S.mig5=1;if(!S.set.pinSet)S.set.lock=false}if(!S.mig4){S.mig4=1;if(S.set.pin&&S.set.pin!='1234'&&!S.set.pinH){S.set.pinSet=true;S.set.pinLen=String(S.set.pin).length}}return S}S.mig3=1;S.set.view='phone';
  const TRN=/uber|\bola\b|rapido|namma metro|auto rickshaw|parking/i;
  const mc=(c,m)=>c=='Electricity'?['Utilities','Electricity']:c=='Mobile recharge'?['Utilities','Mobile recharge']:c=='Gym'?['Personal care','Gym']:(c=='Travel'||c=='Miscellaneous')&&TRN.test(m||'')?['Transportation','']:/sent to ammi|family support/i.test(m||'')?['Family','Parents']:[c,''];
  S.txns.forEach(t=>{const[c,sb]=mc(t.cat,t.mer);t.cat=c;t.sub=t.sub||sb||autoSub(t.mer,c)});
@@ -201,7 +206,7 @@ function migrate(S){sortTx(S);if(!S.mig9&&S.set&&S.set.dash){S.mig9=1;S.set.dash
   const gm={o1:10000,o2:15000,o3:20000};S.goals.forEach(g=>{if(g.monthly==null)g.monthly=gm[g.id]||0});
   S.reminders=S.reminders||[{id:'x1',name:'Car PUC renewal',amt:150,date:addD(TD,18),repeat:'Yearly',on:true},{id:'x2',name:'Review monthly budget',amt:0,date:dayK(addM(CURM,1),1),repeat:'Monthly',on:true}]}
  S.reminders=S.reminders||[];S.fds.forEach(f=>{if(f.remind==null)f.remind=true});
- S.set.pin=S.set.pin||'1234';S.set.dash={order:['nw','month','safe','kpi','ive','savings','cats','alloc','goals','upcoming','recent','insights','health'],off:['safe','insights','health','upcoming']};S.mig7=1;S.mig9=1;
+ S.set.pin=S.set.pin||'1234';S.set.dash={order:['spent','nw','top','recent','month','safe','kpi','ive','savings','cats','alloc','goals','upcoming','recent','insights','health'],off:['month','safe','kpi','ive','savings','cats','alloc','goals','upcoming','insights','health']};S.mig7=1;S.mig9=1;S.mig10=1;
  S.mig4=1;S.mig5=1;S.mig6=1;S.mig=2;mergeBudgets(S);return S}
 /* budgets are per main category; fold old fine-category budgets (e.g. Food + Groceries) into one */
 function mergeBudgets(S){if(!Array.isArray(S.budgets))return;const o={};S.budgets.forEach(b=>{const m=mainOf(b.cat);if(o[m]){o[m].limit+=b.limit;o[m].cf=o[m].cf||b.cf}else o[m]={...b,cat:m}});S.budgets=Object.values(o)}

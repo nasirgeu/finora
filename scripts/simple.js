@@ -11,5 +11,10 @@ for(const w of ['Retirement','Tax planner','Finora AI','Budgets','Goals','Insura
 const off=await p.evaluate(()=>FIN.S().set.dash.off);ok(['safe','insights','health','upcoming'].every(k=>off.includes(k)),'home hides safe-to-spend, insights, health and upcoming by default');
 for(const s of ['retire','tax','budgets','goals','cfo','health','forecast','insurance'])await p.evaluate(s=>FIN.goTab('more',s,{}),s);
 ok(await p.evaluate(()=>![...document.querySelectorAll('.note')].some(n=>n.textContent.includes('hit an error'))),'hidden screens still load, nothing was deleted');
+await p.evaluate(()=>FIN.goTab('home','home',{}));await p.waitForTimeout(200);
+const hs=await p.evaluate(()=>({txt:document.querySelector('.phone').innerText,exp:FIN.calc.agg().by[Object.keys(FIN.calc.agg().by).pop()].exp}));
+ok(/Spent this month/.test(hs.txt)&&/Where it went/.test(hs.txt)&&/Net worth/.test(hs.txt)&&/Recent transactions/.test(hs.txt),'Home order: spent this month, net worth, where it went, recent');
+ok(hs.txt.replace(/[,₹\s]/g,'').includes(String(Math.round(hs.exp))),'the spent figure equals the month spending from the records');
+await p.click('button[data-act=hmk][data-d="-1"]');await p.waitForTimeout(200);ok(await p.evaluate(()=>/Spent in the month/.test(document.querySelector('.phone').innerText)),'the month arrows change the month');
 ok(errs.length==0,'no JS errors '+errs.join('|'));
 await b.close();console.log(bad?'SIMPLE CHECKS FAILED':'ALL SIMPLE CHECKS PASSED');process.exit(bad?1:0)})();

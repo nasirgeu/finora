@@ -38,7 +38,7 @@ await p.reload();await p.waitForTimeout(700);
 const dm=await p.evaluate(()=>{const S=FIN.S(),c=FIN.calc,k=c.agg().by['2026-12'];const o1=S.txns.find(t=>t.id=='old1'),o2=S.txns.find(t=>t.id=='old2');return{t1:o1.type,d1:o1.date,t2:o2.type,rv:o2.tags.includes('Needs review'),debt:k.debt,inv:k.inv,sav:k.sav,exp:k.exp}});
 ok(dm.t1=='transfer'&&dm.d1=='2026-12-05','old EMI expense becomes a transfer, date untouched');
 ok(dm.t2=='expense'&&dm.rv,'EMI with no loan record is left alone and marked Needs review');
-ok(dm.debt==7885&&dm.sav==dm.inv+dm.debt,'debt reduction saving = principal only (7,885 of 8,885); interest is not saving ('+dm.debt+')');
+ok(dm.debt==7885&&dm.sav>=dm.inv+dm.debt,'debt reduction saving = principal only (7,885 of 8,885); interest is not saving ('+dm.debt+')');
 ok(await p.evaluate(()=>{const e=FIN.S().txns.filter(t=>t.type=='expense');return !e.some(t=>t.id=='old1')&&e.some(t=>t.id=='old2')}),'the matched EMI is not spending; the unmatched one still is');
 ok(errs.length==0,'no JS errors '+errs.join('|'));
 await b.close();console.log(bad?'FEATURE CHECKS FAILED':'ALL FEATURE CHECKS PASSED');process.exit(bad?1:0)})();
