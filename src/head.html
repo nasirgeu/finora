@@ -26,8 +26,8 @@ body{margin:0;background:var(--page);font:15px/1.4 Inter,-apple-system,"SF Pro T
 .side{display:none}.vbtn{display:none}
 body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:var(--vvh,100dvh);border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .phone{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto}body.full.kb .phone{bottom:auto;height:var(--vvh,100dvh)}html:has(body.full),body.full{background:light-dark(#F6F7FB,#0B1220)}
 /* iOS Home Screen app whose window stops short of the bottom edge: the unpainted strip becomes part of the tab bar (same colour), the bar sits at the real window bottom */
-/* floating capsule tab bar (iOS 26 style): the unpainted strip below it reads as deliberate space for the home indicator */
-body.full.short{--tbh:84px}body.full.short .tabbar{left:12px;right:12px;bottom:10px;height:62px;padding-bottom:0;border-radius:31px;border:.5px solid var(--line);background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.14)}body.full.short .sheet .sb{padding-bottom:20px}body.full.short .toast{bottom:88px}
+/* iPhone window shorter than the screen: flat full-width tab bar; the strip iOS leaves below it is painted the same colour so bar + strip read as one bar (home indicator sits in it) */
+html:has(body.full.short),body.full.short{background:light-dark(#EFEFFD,#151E2E)}body.full.short{--tbh:64px}body.full.short .tabbar{height:64px;padding-bottom:0;background:light-dark(#EFEFFD,#151E2E)}body.full.short .sheet .sb{padding-bottom:20px}body.full.short .toast{bottom:76px}
 html:has(body.full),body.full{background:light-dark(#F6F7FB,#0B1220)}
 body.framed .vbtn{display:inline-flex;position:fixed;top:16px;right:16px;z-index:5;align-items:center;gap:6px;border:0;border-radius:12px;padding:9px 14px;background:light-dark(#fff,#151E2E);color:light-dark(#635BFF,#8178FF);font:inherit;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 body.desk{display:block}
