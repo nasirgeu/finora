@@ -218,13 +218,15 @@ Also run `node scripts/kb.js` (simulated iOS keyboard on four phone sizes: shell
 
 Also run `node scripts/empty.js` (every create form must save after "Delete all data"; prints `EMPTY-STATE FORMS OK`), and `node scripts/unit.js`: validation (negative/zero/decimal/exponent amounts, dates), formulas (EMI, FD maturity), net worth = assets − liabilities, budget/balance reaction to an expense, and a pasted-negative check on every form. It must print `ALL UNIT CHECKS PASSED`. Validators `amtErr`, `txErr`, `validDate` live in `calc.js`; the sheet-level number guard (`numKey`, `numIn`, `numCheck`) is in `ui.js` — a field may accept negatives only via `data-neg` or the `NEGOK` id list.
 
+Also run `node scripts/features.js` (custom funds, loan charges, match-to-real-balance; prints `ALL FEATURE CHECKS PASSED`).
+
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.
 
 ---
 
 ## 7. Known gaps and backlog (in priority order)
 
-1. **Custom mutual funds.** `FUNDDEF` has 3 fixed sample funds. Let the user add their own Groww funds (name, AMC, category, units, NAV entered or updated by hand), stored in `S`, with migration and SIPs pointing to them.
+1. ~~Custom mutual funds~~ — done: `S.cfunds[]` `{id,name,cat,units,inv,since,col}` plus manual NAV in `S.mf.nav[id]`; `syncFunds()` adds them to `FUNDDEF` (flag `custom`), `fundHold()` adds the opening lot. Add/edit on the Mutual funds screen.
 2. ~~Salary credit account~~ — done: salary form has an account picker.
 3. **Hard-coded `'hdfc'` defaults** in several forms (`txForm`, `recForm`, SMS fallback, PPF, card payment). After "Delete all data" these accounts don't exist. Replace them with a helper like `defAcct()` (salary account, then first bank, then cash).
 4. **Gold rate and NAV entry.** Manual NAV update per fund, and CAS PDF import in the native app.

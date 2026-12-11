@@ -56,7 +56,7 @@ async function restore(o){const st=o&&o.finora=='backup'?o.state:null;const ok=s
 function undoRestore(prev){S=keepSec(migrate(JSON.parse(prev)));CACHE=null;applyTax();buildNav();audit('Undid restore','');save();applyTheme();goTab('home');toast('Previous data brought back')}
 A.undoRestore=async()=>{const prev=await idbGetK('prev');if(!prev){toast('Nothing to undo',null,'info');localStorage.removeItem('finora.prevAt');return}if(!await ask('Undo last restore?','Finora will go back to the data you had just before the last restore. Anything added since will be lost.','Undo restore',true))return;undoRestore(prev)};
 /* Merge a backup into the current data without removing or changing anything that exists. */
-const MERGE_ARR=['accounts','cards','loans','budgets','goals','sips','fds','gold','stocks','recurring','reminders','insurance','rules','otherAssets','otherLiabs'];
+const MERGE_ARR=['cfunds','accounts','cards','loans','budgets','goals','sips','fds','gold','stocks','recurring','reminders','insurance','rules','otherAssets','otherLiabs'];
 function mergeState(cur,bk){const out=JSON.parse(JSON.stringify(cur)),B=JSON.parse(JSON.stringify(migrate(JSON.parse(JSON.stringify(bk)))));const add={txns:0,other:0},skip={txns:0,other:0};
  const keyOf=o=>o&&o.id!=null?'id:'+o.id:'j:'+JSON.stringify(o);
  MERGE_ARR.forEach(k=>{if(!Array.isArray(B[k]))return;out[k]=out[k]||[];const have=new Set(out[k].map(keyOf));const names=k=='accounts'||k=='cards'?new Set(out[k].map(x=>normMer(x.name))):null;B[k].forEach(x=>{if(have.has(keyOf(x))||(names&&names.has(normMer(x.name)))){skip.other++;return}out[k].push(x);have.add(keyOf(x));add.other++})});
