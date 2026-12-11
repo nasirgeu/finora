@@ -24,7 +24,7 @@ body{margin:0;background:var(--page);font:15px/1.4 Inter,-apple-system,"SF Pro T
 .phone[data-mode=light]{color-scheme:light}.phone[data-mode=dark]{color-scheme:dark}
 .phone-in{position:absolute;inset:0}
 .side{display:none}.vbtn{display:none}
-body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:var(--vvh,100dvh);border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .scr .nb{padding-top:max(8px,var(--sat,0px))!important;min-height:calc(var(--sat,0px) + 52px)}body.full .scr .nb.hd{min-height:0}body.desk .nb.hd{padding:16px 24px 6px}
+body.full{display:block}body.full .phone,body.desk .phone{width:100vw;height:var(--vvh,100dvh);border-radius:0;box-shadow:none}body.full .sbar,body.desk .sbar{display:none!important}body.full .phone{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto}body.full.kb .phone{bottom:auto;height:var(--vvh,100dvh)}body.full .scr .nb{padding-top:max(8px,var(--sat,0px))!important;min-height:calc(var(--sat,0px) + 52px)}body.full .scr .nb.hd{min-height:0}body.desk .nb.hd{padding:16px 24px 6px}
 html:has(body.full),body.full{background:light-dark(#F6F7FB,#0B1220)}
 body.framed .vbtn{display:inline-flex;position:fixed;top:16px;right:16px;z-index:5;align-items:center;gap:6px;border:0;border-radius:12px;padding:9px 14px;background:light-dark(#fff,#151E2E);color:light-dark(#635BFF,#8178FF);font:inherit;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 body.desk{display:block}
