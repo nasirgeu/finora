@@ -118,7 +118,7 @@ function fitInsets(){if(!document.body)return;const pr=document.createElement('d
    every scroll area end exactly above the keyboard. The tab bar and Create button are hidden meanwhile. */
 const isTyp=e=>e&&(e.tagName=='TEXTAREA'||e.tagName=='SELECT'||(e.tagName=='INPUT'&&!/^(checkbox|radio|button|submit|range|file|color)$/.test(e.type))||e.isContentEditable);
 function kbSync(){const vv=window.visualViewport,R=document.documentElement,B=document.body;if(!B)return;
- const full=B.classList.contains('full');const gap=vv?Math.round(innerHeight-vv.height):0;const open=!!(vv&&full&&gap>110&&isTyp(document.activeElement));
+ const full=B.classList.contains('full');const sa=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);if(sa&&full)R.style.setProperty('--sh',matchMedia('(orientation:portrait)').matches?screen.height+'px':'0px');B.classList.toggle('sa',sa&&full);const gap=vv?Math.round(innerHeight-vv.height):0;const open=!!(vv&&full&&gap>110&&isTyp(document.activeElement));
  if(open){if(vv.offsetTop>0||scrollY>0)scrollTo(0,0);R.style.setProperty('--vvh',Math.round(vv.height)+'px');R.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px')}
  else{R.style.removeProperty('--vvh');R.style.removeProperty('--vvt')}
  if(B.classList.contains('kb')!==open){B.classList.toggle('kb',open);if(open)setTimeout(kbReveal,60)}}
