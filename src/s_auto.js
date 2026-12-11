@@ -76,7 +76,7 @@ A.import=()=>go('import');ONGO.import=()=>{if(IMP.step==7)IMP={step:1}};
 
 /* ================= RECONCILIATION ================= */
 let RC={};
-SC.reconcile=p=>{const acct=RC.acct||p.acct||'hdfc',k=RC.k||addM(CURM,-1);RC.acct=acct;RC.k=k;const app=S.txns.filter(t=>(t.acct==acct||t.to==acct)&&mkOf(t.date)==k);const eff=t=>t.to==acct?t.amt:t.type=='income'?t.amt:-t.amt;
+SC.reconcile=p=>{const acct=RC.acct||p.acct||defAcct(),k=RC.k||addM(CURM,-1);RC.acct=acct;RC.k=k;const app=S.txns.filter(t=>(t.acct==acct||t.to==acct)&&mkOf(t.date)==k);const eff=t=>t.to==acct?t.amt:t.type=='income'?t.amt:-t.amt;
  const sorted=app.slice().sort((a,b)=>a.amt-b.amt);const drop=sorted[Math.floor(sorted.length/2)];const extra={date:dayK(k,25),mer:'SMS alert charges',amt:18,eff:-18};
  const stmt=app.filter(t=>t!=drop).map(t=>({date:t.date,mer:t.mer,amt:t.amt,eff:eff(t),ref:t.ref,fp:t.fp}));if(!S.txns.some(t=>t.acct==acct&&t.mer=='SMS alert charges'&&mkOf(t.date)==k))stmt.push(extra);
  const fpC={};app.forEach(t=>fpC[t.fp]=(fpC[t.fp]||0)+1);const dups=app.filter(t=>fpC[t.fp]>1);

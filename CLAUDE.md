@@ -220,6 +220,10 @@ Also run `node scripts/empty.js` (every create form must save after "Delete all 
 
 Also run `node scripts/features.js` (custom funds, loan charges, match-to-real-balance; prints `ALL FEATURE CHECKS PASSED`).
 
+Also run `node scripts/large.js` (2,600+ synthetic transactions shaped like a real user: bank balances, card dues, net worth, funds, FD, loan and lifetime expenses must all reconcile; prints `ALL LARGE-DATA CHECKS PASSED`).
+
+Also run `node scripts/dynamic.js` (accounts named Alpha/Beta: forms default to accounts that exist, FD links to the chosen account, no fake savings rate, net worth moves by income − expense; prints `ALL DYNAMIC CHECKS PASSED`).
+
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.
 
 ---
@@ -228,7 +232,7 @@ Also check by hand at phone width (390 px) and desktop (1280 px), in light and d
 
 1. ~~Custom mutual funds~~ — done: `S.cfunds[]` `{id,name,cat,units,inv,since,col}` plus manual NAV in `S.mf.nav[id]`; `syncFunds()` adds them to `FUNDDEF` (flag `custom`), `fundHold()` adds the opening lot. Add/edit on the Mutual funds screen.
 2. ~~Salary credit account~~ — done: salary form has an account picker.
-3. **Hard-coded `'hdfc'` defaults** in several forms (`txForm`, `recForm`, SMS fallback, PPF, card payment). After "Delete all data" these accounts don't exist. Replace them with a helper like `defAcct()` (salary account, then first bank, then cash).
+3. ~~Hard-coded `'hdfc'` defaults~~ — done for SIP, FD (now has an account picker and records the money leaving), recurring income, reconcile; remaining `'hdfc'` literals are in the demo generator and sample statements only. Original note: several forms (`txForm`, `recForm`, SMS fallback, PPF, card payment). After "Delete all data" these accounts don't exist. Replace them with a helper like `defAcct()` (salary account, then first bank, then cash).
 4. **Gold rate and NAV entry.** Manual NAV update per fund, and CAS PDF import in the native app.
 5. **Native iPhone app (SwiftUI).** Port the engine in `calc.js` and the screens. Uses SwiftData, Keychain, LocalAuthentication, UserNotifications, PDFKit, Swift Charts, and App Intents for a "Log bank SMS" Shortcuts automation. Needs a Mac or cloud build plus TestFlight with a personal Apple Developer account.
 

@@ -1,0 +1,31 @@
+// dynamic.js — nothing may depend on a particular account name or sample data. Uses accounts called Alpha/Beta (no "hdfc").
+// Prints ALL DYNAMIC CHECKS PASSED
+const {chromium}=require('playwright');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
+await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);
+for(let i=0;i<3;i++){await p.click('#obn').catch(()=>{});await p.waitForTimeout(80)}
+await p.evaluate(()=>{const S=FIN.S();Object.assign(S,{txns:[],empty:true,sal:[],sips:[],fds:[],gold:[],stocks:[],loans:[],cards:[],otherAssets:[],recurring:[],
+ accounts:[{id:'al',name:'Alpha',kind:'Bank',type:'Salary account',provider:'',sub:'',last:'',open:50000},{id:'be',name:'Beta',kind:'Bank',type:'Savings account',provider:'',sub:'',last:'',open:0}]});FIN.save()});
+// FD from the second account, money recorded as leaving it
+await p.evaluate(()=>FIN.A.addFd());await p.waitForTimeout(150);
+await p.fill('#fb','Test Bank');await p.fill('#fp','20000');await p.selectOption('#fac','be');
+await p.evaluate(()=>{});await p.click('.sheet button:has-text("Save")');await p.waitForTimeout(200);
+const r=await p.evaluate(()=>{const S=FIN.S(),f=S.fds[0];return{acct:f&&f.acct,beta:FIN.calc.acctBal('be'),tx:S.txns.filter(t=>t.to=='fd:'+(f&&f.id)).length,fd:Math.round(FIN.calc.fdAll?FIN.calc.fdAll().val:0)}});
+ok(r.acct=='be','FD is linked to the account chosen in the form, not a fixed one ('+r.acct+')');
+ok(r.tx==1&&r.beta==-20000,'the deposit shows as money leaving that account (Beta = '+r.beta+')');
+// default accounts in forms point at accounts that exist
+const d=await p.evaluate(()=>{FIN.A.addSip();const sip=document.querySelector('#sac')?.value;document.querySelector('.sheet')&&FIN.A.addFd;return{sip,ids:FIN.S().accounts.map(a=>a.id)}});
+ok(d.ids.includes(d.sip),'new SIP defaults to an account that exists ('+d.sip+')');
+// savings rate with no income shows a dash, not -100%
+await p.evaluate(()=>{document.querySelectorAll('.sheet button').forEach(x=>x.textContent=='Cancel'&&x.click());FIN.goTab('home','home',{})});await p.waitForTimeout(150);
+const txt=await p.evaluate(()=>document.body.innerText);
+ok(!/Savings rate\s*-?100%/.test(txt),'no fake −100% savings rate when there is no income');
+// everything recalculates after a change: add income and an expense through the engine
+const calc=await p.evaluate(()=>{const S=FIN.S();const before=FIN.calc.nw().net;
+ S.txns.push({id:'x1',date:FIN.S().start+'-02',time:'09:00',amt:100000,type:'income',cat:'Salary',mer:'Pay',acct:'al',to:'',method:'Bank transfer',tags:[],note:'',ref:'',src:'manual',sub:''});
+ S.txns.push({id:'x2',date:FIN.S().start+'-03',time:'09:00',amt:4000,type:'expense',cat:'Food',mer:'Dinner',acct:'al',to:'',method:'UPI',tags:[],note:'',ref:'',src:'manual',sub:''});FIN.save();
+ const n=FIN.calc.nw();return{d:Math.round(n.net-before)}});
+ok(calc.d==96000,'net worth moves by exactly income − expense ('+calc.d+')');
+ok(errs.length==0,'no JS errors '+errs.join('|'));
+await b.close();console.log(bad?'DYNAMIC CHECKS FAILED':'ALL DYNAMIC CHECKS PASSED');process.exit(bad?1:0)})();
