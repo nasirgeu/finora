@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 let fail=0;
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(80)}await p.waitForTimeout(1000);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(80)}await p.waitForTimeout(1000);
 const clear=()=>p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.parentNode.removeChild(e)));
 await clear();
 await p.evaluate(()=>{FIN.A.delAll()});await p.waitForTimeout(300);

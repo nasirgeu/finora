@@ -19,7 +19,7 @@ const DOCS={
 (async()=>{const b=await chromium.launch();const dir=fs.mkdtempSync(path.join(os.tmpdir(),'finpdf-'));
 const gen=await b.newPage();const F={};for(const k in DOCS){await gen.setContent(DOCS[k]);F[k]=path.join(dir,k+'.pdf');await gen.pdf({path:F[k],format:'A4'})}await gen.close();
 const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1200);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1200);
 const clear=()=>p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.parentNode.removeChild(e)));
 const ev=(f,a)=>p.evaluate(f,a);const cnt=()=>ev(()=>FIN.S().txns.length);
 const imp=async(k)=>{await clear();await ev(()=>FIN.goTab('more','import',{}));await p.waitForTimeout(300);await p.setInputFiles('input[data-ch=impFile]',F[k]);await p.waitForTimeout(2500);

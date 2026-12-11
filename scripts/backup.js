@@ -1,7 +1,7 @@
 // backup.js — merge restore (duplicate-safe, idempotent), replace restore with undo, and corrupt-file rejection
 const {chromium}=require('playwright');let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',m)};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1000);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1000);
 await p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.parentNode.removeChild(e)));
 // build a backup, then diverge the live data
 const N0=await p.evaluate(()=>{const S=FIN.S();window.__bk={finora:'backup',v:1,at:'2026-12-01',state:JSON.parse(JSON.stringify(S))};

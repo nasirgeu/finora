@@ -1,7 +1,7 @@
 // review.js — imported rows can be edited or deleted in the preview before anything is saved
 const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),path=require('path');let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',m)};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1200);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1200);
 const clr=()=>p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.parentNode.removeChild(e)));const ev=(f,a)=>p.evaluate(f,a);const cnt=()=>ev(()=>FIN.S().txns.length);
 const csv='Date,Description,Debit,Credit,Balance,Ref\n2026-12-01,REVIEW ONE,100,,0,RVW000000001\n2026-12-02,REVIEW TWO,200,,0,RVW000000002\n2026-12-03,REVIEW THREE,300,,0,RVW000000003\n';
 const f=path.join(os.tmpdir(),'rvw.csv');fs.writeFileSync(f,csv);const n0=await cnt();

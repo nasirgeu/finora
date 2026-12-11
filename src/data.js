@@ -91,7 +91,7 @@ function gen(){
  S.loans.forEach(l=>l.emi=emiOf(l.P,l.rate,l.n));
  S.fds=[{id:'f1',bank:'SBI',P:150000,rate:7.1,start:'2024-03-15',months:36,comp:4,type:'Cumulative',acct:'sbi'},{id:'f2',bank:'HDFC Bank',P:100000,rate:7.25,start:'2025-01-10',months:30,comp:4,type:'Cumulative',acct:'hdfc'}];
  S.gold=[{id:'g1',type:'Jewellery',karat:22,g:20,price:96000,date:'2022-10-24',note:'Dhanteras necklace'},{id:'g2',type:'24K gold',karat:24,g:10,price:59500,date:'2023-11-10',note:'Coin, bank-sealed'},{id:'g3',type:'Digital gold',karat:24,g:5.5,price:47600,date:'2025-01-15',note:'Bought on Paytm Gold'}];
- S.goldRate={k24:12850,at:TD,src:'Demo rate (not live)'};
+ S.goldRate={k24:12850,at:TD,src:'Sample rate (not live)'};
  S.ppf={bal0:120000,asOf:START+'-01',rate:7.1,opened:'2019-04-01',maturity:'2034-04-01',acct:'sbi',manual:null};
  S.epf={bal0:180000,asOf:START+'-01',rate:8.25,uan:'1009 •••• 4471',employer:'Northwind Technologies',manual:null};
  S.mf={nav:{},navAt:TD+' 09:02',lastCas:addM(CURM,-3)+'-12'};

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',m)};
 const MAINS=['Food & Dining','Shopping','Transport','Bills','Housing','Family & Personal','Health','Financial','Entertainment','Other','Income','Transfers'];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1000);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1000);
 await p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.parentNode.removeChild(e)));
 const cs=[['Purchased blue denim jeans from Myntra','expense','Shopping'],['Bought groceries from Vishal Mart','expense','Food & Dining'],['Ordered dinner from Swiggy','expense','Food & Dining'],['Paid electricity bill for December','expense','Bills'],['Sent ₹5,000 to brother for rent','expense','Family & Personal'],['Paid ₹1,200 for petrol','expense','Transport'],['Received monthly salary from Tally Solutions','income','Income'],['Invested ₹5,000 in SBI Mutual Fund SIP','expense','Financial'],['Paid monthly home rent','expense','Housing'],['Uber ride to airport','expense','Transport'],['Apollo pharmacy medicines','expense','Health'],['Netflix subscription','expense','Bills'],['Some random shop','expense','Other']];
 for(const [m,t,e] of cs){const r=await p.evaluate(([m,t])=>t=='income'?'Income':FIN.mainOf(FIN.suggestCat(m,t).cat),[m,t]);ok(r==e,'"'+m+'" → '+r)}

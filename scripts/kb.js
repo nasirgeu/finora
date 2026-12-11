@@ -5,7 +5,7 @@ for(const [W,H,KB,name] of [[393,852,336,'iPhone 15'],[375,667,260,'iPhone SE'],
  const ctx=await b.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:W<500});
  await ctx.addInitScript(()=>{const vv=new EventTarget();vv.height=innerHeight;vv.width=innerWidth;vv.offsetTop=0;vv.scale=1;Object.defineProperty(window,'visualViewport',{value:vv});window.__vv=(h,t=0)=>{vv.height=h;vv.offsetTop=t;vv.dispatchEvent(new Event('resize'))}});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1000);
+ await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1000);
  await p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.parentNode.removeChild(e)));
  const full=await p.evaluate(()=>document.body.classList.contains('full'));if(!full){console.log('skip',name,'(not phone layout)');await ctx.close();continue}
  const K=async(open)=>{await p.evaluate(([h,o])=>window.__vv(o?h:innerHeight),[H-KB,open]);await p.waitForTimeout(450)};

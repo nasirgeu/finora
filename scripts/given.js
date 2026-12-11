@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);
 for(let i=0;i<3;i++){await p.click('#obn').catch(()=>{});await p.waitForTimeout(80)}
 await p.evaluate(()=>{const S=FIN.S();S.ppf.bal0=0;S.ppf.manual=null;S.epf.bal0=0;S.epf.manual=null;Object.assign(S,{txns:[],empty:true,given:[],sal:[],sips:[],fds:[],gold:[],stocks:[],loans:[],cards:[],otherAssets:[],recurring:[],start:'2026-01',accounts:[{id:'bk',name:'Bank',kind:'Bank',type:'Savings account',provider:'',sub:'',last:'',open:100000}]});FIN.save();FIN.goTab('more','given',{})});
 await p.waitForTimeout(150);

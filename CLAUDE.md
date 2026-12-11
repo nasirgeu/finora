@@ -232,6 +232,10 @@ Also run `node scripts/simple.js` (the simplified Profile menu and Home defaults
 
 Also run `node scripts/savings.js` (Actual savings, Overall progress and Net worth stay separate; loan-funded FD nets to 0; principal repayment counted once; prints `ALL SAVINGS-VIEW CHECKS PASSED`).
 
+Demo data exists only for tests: open `index.html#demo` to get the generated sample data. A normal first launch starts EMPTY with the welcome pages (no demo data, no names). All scripts load `index.html#demo`, except `fresh.js`.
+
+Also run `node scripts/fresh.js` (first launch is empty and clean; prints `ALL FRESH-START CHECKS PASSED`).
+
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.
 
 ---

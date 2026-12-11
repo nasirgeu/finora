@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);
 for(let i=0;i<3;i++){await p.click('#obn').catch(()=>{});await p.waitForTimeout(80)}
 await p.evaluate(()=>{FIN.goTab('inv','mf',{})});await p.waitForTimeout(100);
 const n0=await p.evaluate(()=>FIN.calc.mfAll().fs.length);

@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}else console.log('ok  ',m)};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
 p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);
 for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(80)}
 await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.remove()));
 const C=await p.evaluate(()=>{const c=FIN.calc,S=FIN.S();return{

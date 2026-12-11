@@ -1,7 +1,7 @@
 // update.js — Update finances hub + duplicate detection across manual entries and statement imports
 const {chromium}=require('playwright');const fs=require('fs'),os=require('os'),path=require('path');let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',m)};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1200);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(60)}await p.waitForTimeout(1200);
 const clear=()=>p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.parentNode.removeChild(e)));await clear();
 const ev=(f,a)=>p.evaluate(f,a);const n=()=>ev(()=>FIN.S().txns.length);
 // ---- hub

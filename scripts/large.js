@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
-await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);
+await p.goto('file://'+process.cwd()+'/index.html#demo');await p.waitForTimeout(500);
 for(let i=0;i<3;i++){await p.click('#obn').catch(()=>{});await p.waitForTimeout(80)}
 const info=await p.evaluate(()=>{
  let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;const S=FIN.S();

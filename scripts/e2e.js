@@ -5,7 +5,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const near=(a,b)=>Math.abs(a-b)<1;
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const p=await ctx.newPage();p.setDefaultTimeout(5000);
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
-const url='file://'+process.cwd()+'/index.html';
+const url='file://'+process.cwd()+'/index.html#demo';
 const clear=()=>p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>e.remove()));
 const boot=async()=>{await p.goto(url);await p.waitForTimeout(1700);await clear()};
 const ev=(f,a)=>p.evaluate(f,a);
