@@ -1,14 +1,15 @@
 /* ================= INVESTMENTS ================= */
+const invFilter=a=>a.filter(x=>!(x.k=='ppf'||x.k=='epf')||x.val>0||x.inv>0);
 function invClasses(){const m=mfAll(),g=goldAll(),f=fdAll(),pb=ppfBal(),eb=epfBal(),pc=ppfCalc(),ec=epfCalc();
  const ppfInv=S.ppf.bal0+sum(S.txns.filter(t=>t.to=='ppf'),t=>t.amt),epfInv=S.epf.bal0+sum(ec.hist,h=>h.emp+h.er);
  const st=S.stocks.map(s=>({inv:s.qty*s.avg,val:s.qty*s.price}));
- return[{k:'mf',name:'Mutual funds',sub:m.fs.length+' funds · Groww',ic:'chart-line',col:'#635BFF',inv:m.inv,val:m.val,kind:'Market value (simulated NAV)',go:'mf'},
+ return invFilter([{k:'mf',name:'Mutual funds',sub:m.fs.length+' funds · Groww',ic:'chart-line',col:'#635BFF',inv:m.inv,val:m.val,kind:'Market value (simulated NAV)',go:'mf'},
   {k:'gold',name:'Gold',sub:g.g.toFixed(1)+' g',ic:'gem',col:'#C2872B',inv:g.inv,val:g.val,kind:'Estimated value',go:'gold'},
   {k:'fd',name:'Fixed deposits',sub:S.fds.length+' deposits',ic:'piggy-bank',col:'#3E9B5B',inv:f.inv,val:f.val,kind:'Calculated value',go:'fd'},
   {k:'ppf',name:'PPF',sub:'Matures '+mlab(mkOf(S.ppf.maturity)),ic:'shield-check',col:'#5F6BD8',inv:ppfInv,val:pb,kind:S.ppf.manual?'Manually entered':'Calculated value',go:'ppf'},
   {k:'epf',name:'EPF',sub:'From payslips',ic:'building-2',col:'#D14D86',inv:epfInv,val:eb,kind:S.epf.manual?'Manually entered':'Calculated value',go:'epf'},
   {k:'stocks',name:'Stocks and ETFs',sub:S.stocks.length?S.stocks.length+' holdings':'None yet',ic:'trending-up',col:'#3A7BD5',inv:sum(st,x=>x.inv),val:sum(st,x=>x.val),kind:'Simulated prices',go:'stocks'},
-  ...S.otherAssets.filter(o=>o.inv).map(o=>({k:'oa'+o.id,name:o.name,sub:(o.type||'Other')+(o.cost&&o.date?' · CAGR '+P(cagr(o.cost,o.val,o.date)):''),ic:o.type=='NPS'?'landmark':'box',col:o.type=='NPS'?'#8C6A3B':'#8E8E93',inv:o.cost||o.val,val:o.val,kind:'Manually entered',act:'editOA',ds:`data-id="${o.id}"`}))]}
+  ...S.otherAssets.filter(o=>o.inv).map(o=>({k:'oa'+o.id,name:o.name,sub:(o.type||'Other')+(o.cost&&o.date?' · CAGR '+P(cagr(o.cost,o.val,o.date)):''),ic:o.type=='NPS'?'landmark':'box',col:o.type=='NPS'?'#8C6A3B':'#8E8E93',inv:o.cost||o.val,val:o.val,kind:'Manually entered',act:'editOA',ds:`data-id="${o.id}"`}))])}
 const cagr=(cost,val,date)=>{const y=ddiff(date,TD)/365;return y>0.2&&cost>0?((val/cost)**(1/y)-1)*100:(val-cost)/cost*100};
 SC.inv=()=>{const cl=invClasses().filter(c=>c.val>0||c.k=='stocks');const inv=sum(cl,c=>c.inv),val=sum(cl,c=>c.val),g=val-inv;const m=mfAll();
  const sel=INVSEL;const items=cl.filter(c=>c.val>0).map(c=>({label:c.name,val:c.val,col:c.col}));

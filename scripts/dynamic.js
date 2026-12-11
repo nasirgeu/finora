@@ -27,5 +27,9 @@ const calc=await p.evaluate(()=>{const S=FIN.S();const before=FIN.calc.nw().net;
  S.txns.push({id:'x2',date:FIN.S().start+'-03',time:'09:00',amt:4000,type:'expense',cat:'Food',mer:'Dinner',acct:'al',to:'',method:'UPI',tags:[],note:'',ref:'',src:'manual',sub:''});FIN.save();
  const n=FIN.calc.nw();return{d:Math.round(n.net-before)}});
 ok(calc.d==96000,'net worth moves by exactly income − expense ('+calc.d+')');
+// money lent or given is an asset, not an investment
+const lend=await p.evaluate(()=>{const S=FIN.S();S.ppf.bal0=0;S.ppf.manual=null;S.epf.bal0=0;S.epf.manual=null;S.fds=[];S.otherAssets=[{id:'o1',type:'Other',name:'Lent',val:50000,cost:50000,inv:false,date:'2020-01-01'},{id:'o2',type:'Other',name:'NPS',val:30000,cost:30000,inv:true,date:'2020-01-01'}];FIN.save();const h=FIN.calc.nw?null:null;return document.body?1:0});
+const invv=await p.evaluate(()=>{FIN.goTab('home','home',{});const t=[...document.querySelectorAll('.stat')].find(x=>x.offsetParent&&x.querySelector('.l')?.textContent.trim()=='Investments');return t?t.querySelector('.v').textContent:''});
+ok(/30,000|30K|0\.30 L|₹30/.test(invv),'home Investments counts only investments, not money lent ('+invv+')');
 ok(errs.length==0,'no JS errors '+errs.join('|'));
 await b.close();console.log(bad?'DYNAMIC CHECKS FAILED':'ALL DYNAMIC CHECKS PASSED');process.exit(bad?1:0)})();

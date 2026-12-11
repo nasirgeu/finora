@@ -1,6 +1,6 @@
 // test.js — opens every screen with demo data and after "Delete all data"; fails on any error
 const {chromium}=require('playwright');
-const screens=['home','txns','inv','an','more'].map(t=>[t,t]).concat(['networth','accounts','cards','salary','loans','budgets','goals','calendar','reminders','recurring','insurance','cfo','health','forecast','retire','tax','taxrules','inbox','update','import','reconcile','rules','detect','reports','backup','audit','settings','privacy','search'].map(s=>['more',s]),['mf','gold','fd','ppf','epf','stocks','capgains','allocation'].map(s=>['inv',s]));
+const screens=['home','txns','inv','an','more'].map(t=>[t,t]).concat(['networth','given','accounts','cards','salary','loans','budgets','goals','calendar','reminders','recurring','insurance','cfo','health','forecast','retire','tax','taxrules','inbox','update','import','reconcile','rules','detect','reports','backup','audit','settings','privacy','search'].map(s=>['more',s]),['mf','gold','fd','ppf','epf','stocks','capgains','allocation'].map(s=>['inv',s]));
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
 await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);

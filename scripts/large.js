@@ -49,5 +49,9 @@ ok(Math.abs(info.life-info.exp)<1,'lifetime expense total equals the sum of ever
 for(const s of ['home','networth','accounts','cards','loans','mf','fd','gold','budgets','forecast','health','cfo'])await p.evaluate(s=>FIN.goTab(['mf','fd','gold'].includes(s)?'inv':'more',s,{}),s);
 await p.waitForTimeout(100);
 ok(await p.evaluate(()=>![...document.querySelectorAll('.note')].some(n=>n.textContent.includes('hit an error'))),'screens render with the large dataset');
+// recent transactions must be the newest ones even when records arrive in any order (e.g. imports, restores)
+await p.evaluate(()=>{const S=FIN.S();S.txns.sort(()=>Math.random()-.5);FIN.save()});await p.reload();await p.waitForTimeout(700);
+const top=await p.evaluate(()=>{const t=FIN.S().txns;return{first:t[0].date,max:t.reduce((m,x)=>x.date>m?x.date:m,'')}});
+ok(top.first==top.max,'after a reload the newest transaction is first, so Recent shows the latest ('+top.first+')');
 ok(errs.length==0,'no JS errors '+errs.join('|'));
 await b.close();console.log(bad?'LARGE-DATA CHECKS FAILED':'ALL LARGE-DATA CHECKS PASSED');process.exit(bad?1:0)})();

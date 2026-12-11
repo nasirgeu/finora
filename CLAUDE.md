@@ -224,6 +224,14 @@ Also run `node scripts/large.js` (2,600+ synthetic transactions shaped like a re
 
 Also run `node scripts/dynamic.js` (accounts named Alpha/Beta: forms default to accounts that exist, FD links to the chosen account, no fake savings rate, net worth moves by income − expense; prints `ALL DYNAMIC CHECKS PASSED`).
 
+Also run `node scripts/analytics.js` (every Analytics number equals an independent calculation: income, spending, savings, rate, daily average, count, add/edit/delete, month change, category filter, zero income, no data; prints `ALL ANALYTICS CHECKS PASSED`).
+
+Also run `node scripts/given.js` (Money given: out of spending, counted in net worth, lowers the chosen bank balance, persists; prints `ALL MONEY-GIVEN CHECKS PASSED`).
+
+Also run `node scripts/simple.js` (the simplified Profile menu and Home defaults; hidden screens still load; prints `ALL SIMPLE CHECKS PASSED`).
+
+Also run `node scripts/savings.js` (Actual savings, Overall progress and Net worth stay separate; loan-funded FD nets to 0; principal repayment counted once; prints `ALL SAVINGS-VIEW CHECKS PASSED`).
+
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.
 
 ---

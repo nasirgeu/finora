@@ -146,6 +146,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .hero::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%)}
 .hero .l,.hero .small,.hero .sub,.hero .t2{color:#E0E7FF;opacity:1}.hero .l{font-size:13px}.hero .big{color:#fff}.hero .eye{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
 .hero .row{border-color:rgba(255,255,255,.15)}
+.svt{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:rgba(255,255,255,.16);margin:10px 0 12px}
+.svt .th{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:rgba(255,255,255,.95);box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.svt.p .th{transform:translateX(100%)}
+.svt button{position:relative;z-index:1;min-height:36px;border:0;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:600;border-radius:9px;cursor:pointer;transition:color .2s}
+.svt button[aria-selected=true]{color:#4338CA}
+.svt button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.svp .amt{font-size:22px;font-weight:700;letter-spacing:-.3px}.svp .cap{font-size:12px;color:#E0E7FF;margin-top:1px}
+.svp .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;font-size:13px}.svp .cols .k{font-size:11px;color:#E0E7FF;display:flex;align-items:center;gap:5px}.svp .cols .k i{width:7px;height:7px;border-radius:50%;display:inline-block}.svp .cols b{font-weight:600}
+.svp .sbar{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;margin-top:10px;background:rgba(255,255,255,.12)}.svp .sbar span{display:block;transition:flex-grow .3s}
+.svf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:13px}.svf .k{font-size:11px;color:#E0E7FF}
 .ring{display:block}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
 .cal .dh{font-size:11px;color:var(--sub);padding:4px 0}
