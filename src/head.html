@@ -184,8 +184,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numer
 .chat{display:flex;flex-direction:column;gap:10px}.bub{max-width:88%;padding:10px 13px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap}.bub.me{align-self:flex-end;background:var(--acc);color:var(--on);border-bottom-right-radius:6px}.bub.ai{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px;box-shadow:var(--shadow)}
 .empty{text-align:center;color:var(--sub);padding:28px 16px}.empty .ic{width:40px;height:40px;opacity:.5;margin-bottom:8px}
 .drop{border:1.5px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--sub);cursor:pointer;background:var(--card)}
-.ob{position:absolute;inset:0;z-index:95;background:var(--bg);display:flex;flex-direction:column;padding:70px 24px 40px}
-.ob .art{flex:1;display:grid;place-items:center}
+.ob{position:absolute;inset:0;z-index:95;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;padding:calc(var(--sat,0px) + 24px) 24px calc(20px + max(env(safe-area-inset-bottom),12px));-webkit-overflow-scrolling:touch}
+.ob .art{flex:1 1 auto;min-height:150px;display:grid;place-items:center}
+.ob h1{margin:0 0 10px}.ob .btn{flex:none}
 @media(prefers-reduced-motion:reduce){.scr.in,.scr.back,.sheet,.toast,.dlg>div{animation:none}}
 /* motion + accessibility */
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
