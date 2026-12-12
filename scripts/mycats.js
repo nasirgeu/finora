@@ -10,7 +10,7 @@ ok(await p.evaluate(()=>[...document.querySelectorAll('#fc option')].some(o=>o.v
 await p.selectOption('#fc','__new');await p.waitForTimeout(500);
 ok(await p.evaluate(()=>!!document.querySelector('#cn')),'new-category sheet opens on top');
 await p.fill('#cn','Food');await p.evaluate(()=>[...document.querySelectorAll('.sheet button')].find(b=>/Add category/.test(b.textContent)).click());await p.waitForTimeout(300);
-ok(await p.evaluate(()=>/already used/.test(document.body.innerText)),'a name that already exists is refused');
+ok(await p.evaluate(()=>/already a category|used by Finora/.test(document.body.innerText)),'a name that already exists is refused');
 await p.fill('#cn','Pets');await p.click('#cic [data-i="heart"]');await p.click('#cco [data-c="#D9443B"]');
 await p.evaluate(()=>[...document.querySelectorAll('.sheet button')].find(b=>/Add category/.test(b.textContent)).click());await p.waitForTimeout(500);
 ok(await p.evaluate(()=>document.querySelector('#fc').value=='Pets'),'the new category is selected in the form');
@@ -41,4 +41,20 @@ await p.evaluate(()=>document.querySelector('[data-act=catEdit]').click());await
 await p.evaluate(()=>document.querySelector('[data-x=del]').click());await p.waitForTimeout(400);
 await p.evaluate(()=>{const r=document.querySelector('.dlg [data-r="1"]');r&&r.click()});await p.waitForTimeout(500);
 ok(await p.evaluate(()=>FIN.S().catsX.length==0&&FIN.mainOfTx(FIN.S().txns.find(t=>t.mer=='Dog food'))=='Other'),'delete moves its transactions to Other');
+
+// "Groceries" is a hidden detail tag (Food & Dining) — it can become your own category and goes back when deleted
+await p.evaluate(()=>{const S=FIN.S();S.txns.push({id:'g1',date:'2026-12-01',time:'10:00',amt:700,type:'expense',cat:'Groceries',sub:'',mer:'Big Basket',method:'UPI',acct:'hdfc',to:'',tags:[],note:'',src:'manual'});FIN.save()});
+ok(await p.evaluate(()=>FIN.mainOfTx(FIN.S().txns.find(t=>t.id=='g1'))=='Food & Dining'),'a groceries spend starts under Food & Dining');
+await p.evaluate(()=>FIN.A.add());await p.waitForTimeout(400);await p.selectOption('#fc','__new');await p.waitForTimeout(400);
+await p.fill('#cn','Groceries');await p.click('#cic [data-i="shopping-bag"]');await p.evaluate(()=>[...document.querySelectorAll('.sheet button')].find(b=>/Add category/.test(b.textContent)).click());await p.waitForTimeout(500);
+ok(await p.evaluate(()=>document.querySelector('#fc').value=='Groceries'),'“Groceries” is accepted and selected');
+ok(await p.evaluate(()=>FIN.mainOfTx(FIN.S().txns.find(t=>t.id=='g1'))=='Groceries'),'earlier groceries spends move to it');
+await p.evaluate(()=>FIN.A.goTab({t:'more',s:'cats',p:'{}'}));await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelector('[data-act=catEdit]').click());await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('[data-x=del]').click());await p.waitForTimeout(400);
+await p.evaluate(()=>{const r=document.querySelector('.dlg [data-r="1"]');r&&r.click()});await p.waitForTimeout(500);
+ok(await p.evaluate(()=>FIN.mainOfTx(FIN.S().txns.find(t=>t.id=='g1'))=='Food & Dining'),'deleting it puts those spends back under Food & Dining');
+ok(await p.evaluate(()=>{const S=FIN.S();return S.catsX.length==0}),'no categories left');
+await p.evaluate(()=>FIN.A.add());await p.waitForTimeout(400);await p.selectOption('#fc','__new');await p.waitForTimeout(400);
+await p.fill('#cn','EMI');await p.evaluate(()=>[...document.querySelectorAll('.sheet button')].find(b=>/Add category/.test(b.textContent)).click());await p.waitForTimeout(300);
+ok(await p.evaluate(()=>/used by Finora itself/.test(document.body.innerText)),'names Finora relies on (EMI) are refused with a clear reason');
 ok(!errs.length,'no JS errors '+errs.join('|'));await b.close();console.log(bad?'CATEGORY-CREATE CHECKS FAILED':'ALL CATEGORY-CREATE CHECKS PASSED');process.exit(bad?1:0)})();

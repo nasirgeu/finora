@@ -2,6 +2,22 @@
 <html lang="en-IN">
 <head>
 <meta charset="utf-8">
+<style>
+/* launch screen: painted before anything else loads, so there is never a blank or black screen */
+html{background:#0B1220}
+#boot{position:fixed;inset:0;z-index:999;background:#0B1220;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease,transform .45s cubic-bezier(.4,0,.2,1)}#boot.out{opacity:0;transform:scale(1.08);pointer-events:none}
+#boot .lg{position:relative;width:112px;height:112px;border-radius:32px;background:linear-gradient(135deg,#5145CD,#6D63E8);display:grid;place-items:center;box-shadow:0 18px 50px rgba(81,69,205,.35);overflow:visible;animation:bpop .9s cubic-bezier(.2,.9,.3,1.2) both}
+#boot .lg::before,#boot .lg::after{content:"";position:absolute;inset:-2px;border-radius:34px;border:2px solid rgba(143,134,255,.55);opacity:0;animation:bring 2s ease-out .5s infinite}#boot .lg::after{animation-delay:1.2s}
+#boot .lg i.sh{position:absolute;inset:0;border-radius:32px;overflow:hidden}#boot .lg i.sh::after{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:bshine 1.1s ease-in-out .7s 1 both}
+#boot svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;position:relative}
+#boot b{color:#fff;font:700 34px/1 -apple-system,"SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-.5px;margin-top:22px;animation:bup .7s ease .25s both}
+#boot em{color:#8b95a7;font:400 15px/1 -apple-system,Inter,Arial,sans-serif;font-style:normal;margin-top:10px;animation:bup .7s ease .45s both}
+@keyframes bpop{from{transform:scale(.84)}55%{transform:scale(1.06)}to{transform:none}}
+@keyframes bup{from{opacity:.0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes bshine{from{left:-60%}to{left:130%}}
+@media(prefers-reduced-motion:reduce){#boot *,#boot *::before,#boot *::after{animation:none!important}#boot,#boot.out{transition:opacity .2s}}
+</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finora</title>
 <link rel="apple-touch-startup-image" href="splash/s1320x2868.png" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
@@ -17,7 +33,7 @@
 <link rel="apple-touch-startup-image" href="splash/s750x1334.png" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
 <meta name="claude:search" content="Finora is an interactive iPhone-style personal finance app for India that tracks salary, expenses, bank accounts, credit cards, mutual fund SIPs, gold, fixed deposits, PPF, EPF, loans, budgets and goals in rupees. You add and import transactions, review bank SMS, see net worth, analytics by month, year or lifetime, forecasts, tax estimates and a financial health score. It looks like a native iOS app with a bottom tab bar, cards and charts, similar to Apple Wallet, Copilot Money or Monarch Money, with sample demo data.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: calm, precise, private — a personal ledger you trust
    IDEA: an iPhone wallet that holds a whole financial life
@@ -231,10 +247,6 @@ body.kb .body{padding-bottom:4px}
 .cfoc .snd{width:36px;height:36px;border-radius:18px;border:0;background:var(--acc);color:var(--on);display:grid;place-items:center;flex:none;margin:2px 0;padding:0;cursor:pointer;transition:opacity .15s}.cfoc .snd:disabled{opacity:.35}.cfoc .snd .ic{width:18px;height:18px;stroke-width:2.6}
 body.kb .cfoc{bottom:0;padding-bottom:8px}body.kb .cfoc .chips{display:none}
 
-/* launch screen shown until the app has drawn (matches the iOS launch image) */
-#boot{position:fixed;inset:0;z-index:999;background:#0B1220;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .28s ease}#boot.out{opacity:0;pointer-events:none}
-#boot .lg{width:112px;height:112px;border-radius:32px;background:linear-gradient(135deg,#5145CD,#6D63E8);display:grid;place-items:center;box-shadow:0 18px 50px rgba(81,69,205,.35)}#boot svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#boot b{color:#fff;font:700 34px/1 -apple-system,"SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-.5px;margin-top:22px}#boot i{color:#8b95a7;font:400 15px/1 -apple-system,Inter,Arial,sans-serif;font-style:normal;margin-top:10px}
 /* native feel: press feedback, pull to refresh, edge swipe */
 .card.tap:active,.li:active,.tab:active,.chip:active,.pill:active{transform:scale(.975);opacity:.82}.btn:active{transform:scale(.97)}.card.tap,.li,.tab,.btn,.chip{transition:transform .12s ease,opacity .12s ease,background-color .15s ease}
 .fab:active{transform:scale(.92)}
@@ -243,4 +255,4 @@ body.kb .cfoc{bottom:0;padding-bottom:8px}body.kb .cfoc .chips{display:none}
 </style>
 </head>
 <body>
-<div id="boot"><div class="lg"><svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div><b>Finora</b><i>Your money, private</i></div><script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},6000)</script>
+<div id="boot"><div class="lg"><i class="sh"></i><svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div><b>Finora</b><em>Your money, private</em></div><script>window.__t0=Date.now();setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},9000)</script>

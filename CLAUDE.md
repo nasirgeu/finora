@@ -240,6 +240,8 @@ Also run `node scripts/native.js` (native feel: launch images `splash/*.png` (re
 
 Also run `node scripts/mycats.js` (user-made categories: created from the Add transaction form, listed in every category list, rename, delete, duplicate names refused; prints `ALL CATEGORY-CREATE CHECKS PASSED`). They live in `S.catsX` and are merged into `MAINCATS` by `syncCats()` (data.js).
 
+Also run `node scripts/splash.js` (launch screen: in the page at once, ~2.2 s with animation, then fades out; the 2.2 s minimum is skipped when `navigator.webdriver` is true so other tests stay fast; prints `ALL SPLASH CHECKS PASSED`).
+
 Also run `node scripts/fresh.js` (first launch is empty and clean; prints `ALL FRESH-START CHECKS PASSED`).
 
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.

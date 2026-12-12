@@ -12,7 +12,7 @@ ok(D.kinds.every(k=>MAINS.includes(k)),'every transaction falls in one of the 12
 // form: pickers + caption preserved + engine tag
 await p.evaluate(()=>FIN.A.add());await p.waitForTimeout(400);
 const pick=await p.evaluate(()=>({exp:[...document.querySelectorAll('#fc option')].map(o=>o.value).filter(v=>v!='__new'),sub:!!document.querySelector('#fsc')}));
-ok(pick.exp.join()=='Food & Dining,Shopping,Transport,Bills,Housing,Family & Personal,Health,Financial,Entertainment,Other','expense picker shows only the 10 main categories');ok(!pick.sub,'no subcategory field');
+ok(pick.exp.join()=='Food & Dining,Shopping,Transport,Bills,Housing,Family & Personal,Health,Gym,Financial,Entertainment,Other','expense picker shows only the 11 main categories');ok(!pick.sub,'no subcategory field');
 const cap='Ordered dinner from Swiggy, order #4471 for team lunch';await p.fill('#fa','850');await p.fill('#fm',cap);await p.waitForTimeout(200);
 const sug=await p.evaluate(()=>document.querySelector('#fc').value);ok(sug=='Food & Dining','typing the caption auto-selects '+sug);
 await p.selectOption('#fc','Bills');await p.click('.sheet [data-x=ok]');await p.waitForTimeout(500);
