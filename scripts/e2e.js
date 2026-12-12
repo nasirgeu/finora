@@ -10,7 +10,7 @@ const clear=()=>p.evaluate(()=>document.querySelectorAll('.ov,.dlg').forEach(e=>
 const boot=async()=>{await p.goto(url);await p.waitForTimeout(1700);await clear()};
 const ev=(f,a)=>p.evaluate(f,a);
 const snap=()=>ev(()=>{const c=FIN.calc,S=FIN.S();const f=S.budgets.find(x=>x.cat=='Food & Dining');return{n:S.txns.length,hdfc:c.acctBal('hdfc'),food:c.budInfo(f).spent,nw:c.nw().net,out:c.loanInfo(S.loans[0]).out}});
-await p.goto(url);await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(80)}
+await p.goto(url);await p.waitForTimeout(500);for(let i=0;i<3;i++){await p.click('#obn');await p.waitForTimeout(80)}await p.evaluate(()=>{FIN.S().set.defAcct='hdfc'});
 await p.waitForTimeout(1500);await clear();
 const s0=await snap();
 // ---- 1. add expense through the real form
