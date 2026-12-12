@@ -12348,53 +12348,131 @@ SC.cards = () => ({
   title: 'Credit cards',
   sub: 'No credit score or bureau data is accessed.',
   right: `<button class="nbtn" data-act="addCard" aria-label="Add card">${ic('plus')}</button>`,
-  body:
-    (S.cards.length
-      ? ''
-      : empty('credit-card', 'No cards yet', 'Add a credit card to track dues and rewards.')) +
-    S.cards
-      .map(c => {
-        const pays = S.txns.filter(t => t.to == c.id).slice(0, 6);
-        const ci = cardInfo(c);
-        const byc = {};
-        S.txns
-          .filter(t => t.acct == c.id && t.type == 'expense' && mkOf(t.date) == CURM)
-          .forEach(t => (byc[t.cat] = (byc[t.cat] || 0) + t.amt));
-        return `<div style="border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,${c.color},#0a0f1a);margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between"><div class="flex" style="justify-content:space-between"><b>${esc(c.bank)}</b>${ic('nfc')}</div><div><div style="font-size:12px;opacity:.7">Outstanding</div><div class="big num" style="color:#fff">${M(ci.out)}</div></div><div class="flex" style="justify-content:space-between;font-size:13px"><span>${esc(c.name)}</span><span>•••• ${c.last}</span></div></div>
- <div class="card"><div class="flex small" style="justify-content:space-between;margin-bottom:5px"><span>Credit used ${P(ci.util, 0)}</span><span class="sub">Limit ${MS(c.limit)}</span></div>${bar(ci.util, ci.util > 30 ? 'var(--warn)' : 'var(--acc)')}<div class="tiny sub" style="margin-top:4px">Keeping use under 30% of the limit is generally considered healthy.</div>
- <div class="row" style="margin-top:6px"><span>Available limit</span><b class="num pos">${M(ci.avail)}</b></div><div class="row"><span>Billing date</span><b>${c.bill == 1 ? '1st (statement closes month-end)' : c.bill + th(c.bill) + ' of each month'}</b></div><div class="row"><span>Statement balance</span><b class="num">${M(ci.stm)}</b></div><div class="row"><span>Minimum due (estimate: 5%, min ₹200)</span><b class="num">${M(ci.min)}</b></div><div class="row"><span>Due date</span><b>${ci.stm ? dlab(ci.due) + ' · ' + ddiff(TD, ci.due) + ' days' : 'Paid'}</b></div><div class="row"><span>Unbilled (next statement)</span><b class="num">${M(ci.unb)}</b></div><div class="row"><span>Rewards earned, last 12 months</span><b class="num pos">${M(ci.rewards)}</b></div><div class="row"><span>Annual fee</span><b>${c.fee ? M(c.fee) + (c.waive ? ` · waived at ${MS(c.waive)} spend (${Math.round((ci.yr / c.waive) * 100)}% there)` : '') : 'Free'}</b></div>
- <div class="tiny sub" style="margin-top:6px">${esc(c.benefits)}</div>
- ${
-   Object.keys(byc).length
-     ? `<div class="sh" style="margin-left:0">Spent this month</div>${hbars(
-         Object.entries(byc)
-           .sort((a, b) => b[1] - a[1])
-           .map(([k, v]) => ({ label: k, val: v, col: catIc(k)[1], dot: 1 }))
-       )}`
-     : ''
- }
- <div class="sh" style="margin-left:0">Payment history</div>${pays.length ? pays.map(t => `<div class="row small"><span>${dlab(t.date)} · from ${esc(acctName(t.acct))}</span><b class="num">${M(t.amt)}</b></div>`).join('') : '<div class="small sub">No payments yet</div>'}
- <div class="g2" style="margin-top:10px">${ci.stm > 0 ? `<button class="btn" data-act="payCard" data-id="${c.id}">Pay ${MS(ci.stm, { show: true })}</button>` : '<span></span>'}<button class="btn sec" data-act="editCard" data-id="${c.id}">Edit card</button></div></div>`;
-      })
-      .join('') +
-    `<div class="sh">Spending by card · last 6 months</div><div class="card">${(() => {
-      const ks = agg().keys.slice(-6);
-      return cBars({
-        labels: ks.map(k => MN[+k.slice(5) - 1]),
-        series: S.cards.map((c, i) => ({
-          name: c.name,
-          col: i ? '#E0673A' : '#1b3a6b',
-          vals: ks.map(k =>
-            sum(
-              S.txns.filter(t => t.acct == c.id && t.type == 'expense' && mkOf(t.date) == k),
-              t => t.amt
-            )
-          ),
-        })),
-        h: 130,
-      });
-    })()}</div>`,
+  body: cardsEmptyState() + S.cards.map(cardPanel).join('') + cardsSpendingChart(),
 });
+
+function cardsEmptyState() {
+  if (S.cards.length) return '';
+  return empty('credit-card', 'No cards yet', 'Add a credit card to track dues and rewards.');
+}
+
+/** One card: the coloured card face, then a panel with limit use, statement details and payments. */
+function cardPanel(c) {
+  const ci = cardInfo(c);
+  const pays = S.txns.filter(t => t.to == c.id).slice(0, 6);
+  // The parts are joined with a newline and a space, exactly as the old single template did.
+  return (
+    [
+      cardFace(c, ci),
+      cardUsageHead(c, ci),
+      cardStatementRows(c, ci),
+      `<div class="tiny sub" style="margin-top:6px">${esc(c.benefits)}</div>`,
+      cardSpentThisMonth(c),
+      cardPaymentHistory(pays),
+      cardButtons(c, ci),
+    ].join('\n ') + '</div>'
+  );
+}
+
+/** The coloured card graphic with the bank, outstanding amount, name and last four digits. */
+function cardFace(c, ci) {
+  return [
+    `<div style="border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,${c.color},#0a0f1a);margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between">`,
+    `<div class="flex" style="justify-content:space-between"><b>${esc(c.bank)}</b>${ic('nfc')}</div>`,
+    `<div><div style="font-size:12px;opacity:.7">Outstanding</div><div class="big num" style="color:#fff">${M(ci.out)}</div></div>`,
+    `<div class="flex" style="justify-content:space-between;font-size:13px"><span>${esc(c.name)}</span><span>•••• ${c.last}</span></div></div>`,
+  ].join('');
+}
+
+/** Opens the card's panel: how much of the limit is used, with a bar and a healthy-use hint. */
+function cardUsageHead(c, ci) {
+  return [
+    `<div class="card"><div class="flex small" style="justify-content:space-between;margin-bottom:5px"><span>Credit used ${P(ci.util, 0)}</span><span class="sub">Limit ${MS(c.limit)}</span></div>`,
+    `${bar(ci.util, ci.util > 30 ? 'var(--warn)' : 'var(--acc)')}`,
+    `<div class="tiny sub" style="margin-top:4px">Keeping use under 30% of the limit is generally considered healthy.</div>`,
+  ].join('');
+}
+
+/** Label/value rows: available limit, billing and due dates, statement, unbilled, rewards and fee. */
+function cardStatementRows(c, ci) {
+  const billing =
+    c.bill == 1 ? '1st (statement closes month-end)' : c.bill + th(c.bill) + ' of each month';
+  const due = ci.stm ? dlab(ci.due) + ' · ' + ddiff(TD, ci.due) + ' days' : 'Paid';
+  return [
+    `<div class="row" style="margin-top:6px"><span>Available limit</span><b class="num pos">${M(ci.avail)}</b></div>`,
+    `<div class="row"><span>Billing date</span><b>${billing}</b></div>`,
+    `<div class="row"><span>Statement balance</span><b class="num">${M(ci.stm)}</b></div>`,
+    `<div class="row"><span>Minimum due (estimate: 5%, min ₹200)</span><b class="num">${M(ci.min)}</b></div>`,
+    `<div class="row"><span>Due date</span><b>${due}</b></div>`,
+    `<div class="row"><span>Unbilled (next statement)</span><b class="num">${M(ci.unb)}</b></div>`,
+    `<div class="row"><span>Rewards earned, last 12 months</span><b class="num pos">${M(ci.rewards)}</b></div>`,
+    `<div class="row"><span>Annual fee</span><b>${cardAnnualFee(c, ci)}</b></div>`,
+  ].join('');
+}
+
+function cardAnnualFee(c, ci) {
+  if (!c.fee) return 'Free';
+  const waiver = c.waive
+    ? ` · waived at ${MS(c.waive)} spend (${Math.round((ci.yr / c.waive) * 100)}% there)`
+    : '';
+  return M(c.fee) + waiver;
+}
+
+/** Bars of this month's spending on the card by category, or nothing when there is none. */
+function cardSpentThisMonth(c) {
+  const byc = {};
+  S.txns
+    .filter(t => t.acct == c.id && t.type == 'expense' && mkOf(t.date) == CURM)
+    .forEach(t => (byc[t.cat] = (byc[t.cat] || 0) + t.amt));
+  if (!Object.keys(byc).length) return '';
+  const bars = hbars(
+    Object.entries(byc)
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => ({ label: k, val: v, col: catIc(k)[1], dot: 1 }))
+  );
+  return `<div class="sh" style="margin-left:0">Spent this month</div>${bars}`;
+}
+
+function cardPaymentHistory(pays) {
+  const rows = pays.length
+    ? pays
+        .map(
+          t =>
+            `<div class="row small"><span>${dlab(t.date)} · from ${esc(acctName(t.acct))}</span><b class="num">${M(t.amt)}</b></div>`
+        )
+        .join('')
+    : '<div class="small sub">No payments yet</div>';
+  return `<div class="sh" style="margin-left:0">Payment history</div>${rows}`;
+}
+
+/** Pay (only when a statement is due) and Edit buttons; the trailing div closes the panel's own card. */
+function cardButtons(c, ci) {
+  const pay =
+    ci.stm > 0
+      ? `<button class="btn" data-act="payCard" data-id="${c.id}">Pay ${MS(ci.stm, { show: true })}</button>`
+      : '<span></span>';
+  return `<div class="g2" style="margin-top:10px">${pay}<button class="btn sec" data-act="editCard" data-id="${c.id}">Edit card</button></div>`;
+}
+
+/** Bar chart of each card's spending over the last six months. */
+function cardsSpendingChart() {
+  const ks = agg().keys.slice(-6);
+  const chart = cBars({
+    labels: ks.map(k => MN[+k.slice(5) - 1]),
+    series: S.cards.map((c, i) => ({
+      name: c.name,
+      col: i ? '#E0673A' : '#1b3a6b',
+      vals: ks.map(k =>
+        sum(
+          S.txns.filter(t => t.acct == c.id && t.type == 'expense' && mkOf(t.date) == k),
+          t => t.amt
+        )
+      ),
+    })),
+    h: 130,
+  });
+  return `<div class="sh">Spending by card · last 6 months</div><div class="card">${chart}</div>`;
+}
 
 A.payCard = async d => {
   const c = byId(S.cards, d.id);
@@ -12443,6 +12521,44 @@ A.payCard = async d => {
  */
 
 // CREDIT CARD FORM
+/** Options for the day-of-month pickers (1st to 28th) with one selected. */
+function dayOptions(selected) {
+  return Array.from(
+    { length: 28 },
+    (_, i) =>
+      `<option value="${i + 1}" ${i + 1 == selected ? 'selected' : ''}>${i + 1}${th(i + 1)}</option>`
+  ).join('');
+}
+
+/** Sheet body for adding or editing a card: details, billing and due dates, fee, rewards, benefits. */
+function cardFormBody(c, isNew) {
+  const footer = isNew
+    ? ''
+    : S.txns.some(t => t.acct == c.id || t.to == c.id)
+      ? '<p class="hint">This card has transactions, so it can’t be deleted.</p>'
+      : `<button class="btn danger" data-act="delCard" data-id="${c.id}">Delete card</button>`;
+  // The three field groups are joined with a newline and a space, exactly as the old single template did.
+  return [
+    [
+      `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
+      `<label><span>Card name</span><input id="cn" value="${esc(c.name)}" placeholder="SBI SimplyCLICK"></label>`,
+      `<label><span>Bank</span><input id="cb" value="${esc(c.bank)}"></label>`,
+      `<label><span>Last 4 digits</span><input id="cl" maxlength="4" inputmode="numeric" value="${esc(c.last)}"></label>`,
+      `<label><span>Credit limit ₹</span><input id="clim" type="number" value="${c.limit}"></label></div>`,
+    ].join(''),
+    [
+      `<div class="fl"><label><span>Billing date</span><select id="cbd">${dayOptions(c.bill)}</select></label>`,
+      `<label><span>Due date</span><select id="cdd">${dayOptions(c.due)}</select></label></div>`,
+    ].join(''),
+    [
+      `<div class="fl"><label><span>Annual fee ₹</span><input id="cf" type="number" value="${c.fee}"></label>`,
+      `<label><span>Fee waived at spend ₹</span><input id="cw" type="number" value="${c.waive || ''}" placeholder="Optional"></label>`,
+      `<label><span>Reward / cashback %</span><input id="cr2" type="number" step="0.1" value="${(c.rate * 100).toFixed(1)}"></label>`,
+      `<label style="align-items:flex-start"><span style="padding-top:13px">Benefits</span><textarea id="cbn">${esc(c.benefits)}</textarea></label></div></div>${footer}`,
+    ].join(''),
+  ].join('\n ');
+}
+
 function cardForm(c) {
   const isNew = !c;
   c = c || {
@@ -12461,9 +12577,7 @@ function cardForm(c) {
   sheet({
     title: isNew ? 'Add credit card' : 'Edit card',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Card name</span><input id="cn" value="${esc(c.name)}" placeholder="SBI SimplyCLICK"></label><label><span>Bank</span><input id="cb" value="${esc(c.bank)}"></label><label><span>Last 4 digits</span><input id="cl" maxlength="4" inputmode="numeric" value="${esc(c.last)}"></label><label><span>Credit limit ₹</span><input id="clim" type="number" value="${c.limit}"></label></div>
- <div class="fl"><label><span>Billing date</span><select id="cbd">${Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}" ${i + 1 == c.bill ? 'selected' : ''}>${i + 1}${th(i + 1)}</option>`).join('')}</select></label><label><span>Due date</span><select id="cdd">${Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}" ${i + 1 == c.due ? 'selected' : ''}>${i + 1}${th(i + 1)}</option>`).join('')}</select></label></div>
- <div class="fl"><label><span>Annual fee ₹</span><input id="cf" type="number" value="${c.fee}"></label><label><span>Fee waived at spend ₹</span><input id="cw" type="number" value="${c.waive || ''}" placeholder="Optional"></label><label><span>Reward / cashback %</span><input id="cr2" type="number" step="0.1" value="${(c.rate * 100).toFixed(1)}"></label><label style="align-items:flex-start"><span style="padding-top:13px">Benefits</span><textarea id="cbn">${esc(c.benefits)}</textarea></label></div></div>${isNew ? '' : S.txns.some(t => t.acct == c.id || t.to == c.id) ? '<p class="hint">This card has transactions, so it can’t be deleted.</p>' : `<button class="btn danger" data-act="delCard" data-id="${c.id}">Delete card</button>`}`,
+    body: cardFormBody(c, isNew),
     onOk(sb) {
       const o = {
         name: fv(sb, '#cn'),
@@ -12906,21 +13020,171 @@ SC.loans = () => {
   return {
     title: 'Loans',
     right: `<button class="nbtn" data-act="addLoan" aria-label="Add loan">${ic('plus')}</button>`,
-    body: `<div class="g2"><div class="stat"><div class="l">Total outstanding</div><div class="v ${sum(L, l => l.out) > 0 ? 'neg' : ''}">${M(sum(L, l => l.out))}</div></div><div class="stat"><div class="l">Monthly EMIs</div><div class="v">${M(
-      sum(
-        L.filter(l => l.out > 0),
-        l => l.emi
-      )
-    )}</div></div></div><div style="height:12px"></div>
- ${L.length ? '' : empty('landmark', 'No loans', 'Add a loan to track EMIs and interest.')}${L.map(l => `<div class="card tap" ${gp('loan', { id: l.id })}><div class="flex"><span class="ib" style="--c:var(--acc)">${ic(l.type.startsWith('Car') ? 'car' : l.type.startsWith('Home') ? 'house' : l.type.startsWith('Bike') ? 'bike' : 'landmark')}</span><div class="grow"><b>${esc(l.name)}</b><div class="small sub">${esc(l.lender)} · ${l.rate}% · EMI ${M(l.emi)}</div></div>${ic('chevron-right', 'chev')}</div><div class="flex small" style="justify-content:space-between;margin:12px 0 5px"><span>${MS(l.out)} left</span><span class="sub">${l.paid}/${l.sc.length} EMIs paid</span></div>${bar(l.pct, '#8C6A3B')}<div class="tiny sub" style="margin-top:5px">${l.next ? (l.overdue ? '<span class="neg">EMI overdue since ' + dlab(l.next.date) + '</span>' : 'Next EMI ' + dlab(l.next.date)) : 'Closed'} · ${l.left} months to go · ends ${mlab(mkOf(l.end))}</div></div>`).join('')}`,
+    // The sections are joined with a newline and a space, exactly as the old single template did.
+    body: [loanTotals(L), loanListRows(L)].join('\n '),
   };
 };
+
+/** Total outstanding and monthly EMIs across all loans, followed by a spacer. */
+function loanTotals(L) {
+  const monthly = sum(
+    L.filter(l => l.out > 0),
+    l => l.emi
+  );
+  return [
+    `<div class="g2"><div class="stat"><div class="l">Total outstanding</div><div class="v ${sum(L, l => l.out) > 0 ? 'neg' : ''}">${M(sum(L, l => l.out))}</div></div>`,
+    `<div class="stat"><div class="l">Monthly EMIs</div><div class="v">${M(monthly)}</div></div></div><div style="height:12px"></div>`,
+  ].join('');
+}
+
+function loanListRows(L) {
+  const emptyState = L.length
+    ? ''
+    : empty('landmark', 'No loans', 'Add a loan to track EMIs and interest.');
+  return emptyState + L.map(loanCard).join('');
+}
+
+function loanIcon(l) {
+  if (l.type.startsWith('Car')) return 'car';
+  if (l.type.startsWith('Home')) return 'house';
+  if (l.type.startsWith('Bike')) return 'bike';
+  return 'landmark';
+}
+
+/** One loan in the list: name, lender and rate, balance left, EMIs paid and the next EMI date. */
+function loanCard(l) {
+  const nextEmi = l.next
+    ? l.overdue
+      ? '<span class="neg">EMI overdue since ' + dlab(l.next.date) + '</span>'
+      : 'Next EMI ' + dlab(l.next.date)
+    : 'Closed';
+  return [
+    `<div class="card tap" ${gp('loan', { id: l.id })}><div class="flex"><span class="ib" style="--c:var(--acc)">${ic(loanIcon(l))}</span>`,
+    `<div class="grow"><b>${esc(l.name)}</b><div class="small sub">${esc(l.lender)} · ${l.rate}% · EMI ${M(l.emi)}</div></div>${ic('chevron-right', 'chev')}</div>`,
+    `<div class="flex small" style="justify-content:space-between;margin:12px 0 5px"><span>${MS(l.out)} left</span><span class="sub">${l.paid}/${l.sc.length} EMIs paid</span></div>${bar(l.pct, '#8C6A3B')}`,
+    `<div class="tiny sub" style="margin-top:5px">${nextEmi} · ${l.left} months to go · ends ${mlab(mkOf(l.end))}</div></div>`,
+  ].join('');
+}
 
 SC.loan = p => {
   if (!byId(S.loans, p.id))
     return { title: 'Loan', body: empty('landmark', 'This loan no longer exists') };
   const l = byId(S.loans, p.id);
   const li2 = loanInfo(l);
+  return {
+    title: l.name,
+    right: `<button class="lnk" style="font-size:17px;padding:8px" data-act="editLoan" data-id="${l.id}">Edit</button>`,
+    sub: esc(l.lender) + ' · ' + l.type,
+    // The sections are joined with a newline and a space, exactly as the old single template did.
+    body: [
+      loanSummaryCard(l, li2),
+      loanOverdueNote(l, li2),
+      loanStats(l, li2),
+      loanActionButtons(l, li2),
+      `<button class="btn sec" style="margin-top:8px" data-act="loanCharge" data-id="${l.id}">${ic('receipt')}Fees, stamp duty or GST</button>`,
+      '<p class="hint" style="margin-top:8px">The outstanding balance comes from the EMIs and prepayments you record — each one reduces it, splitting interest and principal.</p>',
+      loanInterestSplit(li2),
+      loanBalanceChart(li2),
+      loanPrepayCalculator(),
+      loanYearlySchedule(li2),
+      `<button class="btn plain" data-act="loanMonths" data-id="${l.id}">Show every EMI</button>`,
+    ].join('\n '),
+    mount() {
+      I.prepay();
+    },
+  };
+};
+
+/** Progress ring with the outstanding principal and EMIs left. */
+function loanSummaryCard(l, li2) {
+  return [
+    `<div class="card flex" style="gap:14px">${ring(li2.pct, 84, '#8C6A3B', 9)}<div class="grow"><div class="tiny sub">Outstanding principal</div>`,
+    `<div class="mid2 num neg">${M(li2.out)}</div><div class="small sub">of ${M(l.P)} · ${li2.left} EMIs left</div></div></div>`,
+  ].join('');
+}
+
+function loanOverdueNote(l, li2) {
+  if (!li2.overdue) return '';
+  return note(
+    'EMI of ' +
+      M(l.emi, { show: true }) +
+      ' due on ' +
+      dlab(li2.next.date) +
+      ' isn’t recorded yet. Record it once it’s paid so the balance stays right.',
+    'triangle-alert'
+  );
+}
+
+/** Six small stat tiles: EMI, rate, next EMI, tenure, start and end. */
+function loanStats(l, li2) {
+  const day = +l.first.slice(8);
+  return [
+    `<div class="g2"><div class="stat"><div class="l">EMI · on the ${day}${th(day)}</div><div class="v">${M(l.emi)}</div></div>`,
+    `<div class="stat"><div class="l">Interest rate</div><div class="v">${l.rate}%</div></div>`,
+    `<div class="stat"><div class="l">Next EMI</div><div class="v">${li2.next ? dshort(li2.next.date) : '—'}</div></div>`,
+    `<div class="stat"><div class="l">Tenure</div><div class="v">${l.n} months · ${li2.left} left</div></div>`,
+    `<div class="stat"><div class="l">Started</div><div class="v">${dlab(l.disb || l.first)}</div></div>`,
+    `<div class="stat"><div class="l">Ends</div><div class="v">${mlab(mkOf(li2.end))}</div></div></div>`,
+  ].join('');
+}
+
+/** Record EMI and Prepayment buttons, disabled once the loan is closed. */
+function loanActionButtons(l, li2) {
+  const off = li2.out <= 0 ? 'disabled style="opacity:.4"' : '';
+  return [
+    `<div class="g2" style="margin-top:12px"><button class="btn" data-act="payEmi" data-id="${l.id}" ${off}>${ic('check')}Record EMI</button>`,
+    `<button class="btn sec" data-act="prepayRec" data-id="${l.id}" ${off}>${ic('hand-coins')}Prepayment</button></div>`,
+  ].join('');
+}
+
+/** Stacked bar of principal paid, interest paid and principal left, with the interest totals. */
+function loanInterestSplit(li2) {
+  const bars = stackBar([
+    { label: 'Principal paid', val: li2.prinPaid, col: '#635BFF' },
+    { label: 'Interest paid', val: li2.intPaid, col: '#E0673A' },
+    { label: 'Principal left', val: li2.out, col: 'var(--fill)' },
+  ]);
+  return [
+    `<div class="sh">Principal vs interest paid</div><div class="card">${bars}`,
+    `<div class="row small" style="margin-top:8px"><span>Total interest over the loan</span><b class="num">${M(li2.totInt)}</b></div>`,
+    `<div class="row small"><span>Interest paid so far</span><b class="num">${M(li2.intPaid)}</b></div></div>`,
+  ].join('');
+}
+
+function loanBalanceChart(li2) {
+  const chart = cLine({
+    labels: li2.sc.map(s => mlab(mkOf(s.date))),
+    series: [{ name: 'Balance', col: '#8C6A3B', vals: li2.sc.map(s => s.bal), area: true }],
+    h: 120,
+  });
+  return `<div class="sh">Outstanding balance</div><div class="card">${chart}</div>`;
+}
+
+/** Amount box and mode picker; the result is filled in by I.prepay. */
+function loanPrepayCalculator() {
+  return [
+    `<div class="sh">Early repayment calculator</div><div class="card"><div class="flex"><input class="inp box grow" id="pre" type="number" inputmode="numeric" value="50000" data-in="prepay" aria-label="Prepayment amount">`,
+    `<select class="inp box" id="prm" data-ch="prepay" style="width:140px;text-align:left"><option value="t">Reduce tenure</option><option value="e">Reduce EMI</option></select></div>`,
+    `<div id="preo" style="margin-top:10px"></div></div>`,
+  ].join('');
+}
+
+/** Principal, interest and balance for each year of the loan; future years are greyed. */
+function loanYearlySchedule(li2) {
+  const rows = Object.values(loanYearTotals(li2))
+    .map(
+      y =>
+        `<tr style="${y.past ? '' : 'color:var(--sub)'}"><td>${y.y}</td><td>${y.n}</td><td>${MS(y.prin)}</td><td>${MS(y.int)}</td><td>${MS(y.bal)}</td></tr>`
+    )
+    .join('');
+  return [
+    `<div class="sh">Amortization schedule · paid and projected</div><div class="card" style="padding:8px 12px"><table class="tb">`,
+    `<thead><tr><th>Year</th><th>EMIs</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+  ].join('');
+}
+
+/** Groups the EMI schedule by calendar year. */
+function loanYearTotals(li2) {
   const yrs = {};
   li2.sc.forEach(s => {
     const y = s.date.slice(0, 4);
@@ -12930,37 +13194,25 @@ SC.loan = p => {
     yrs[y].bal = s.bal;
     yrs[y].n++;
   });
-  return {
-    title: l.name,
-    right: `<button class="lnk" style="font-size:17px;padding:8px" data-act="editLoan" data-id="${l.id}">Edit</button>`,
-    sub: esc(l.lender) + ' · ' + l.type,
-    body: `<div class="card flex" style="gap:14px">${ring(li2.pct, 84, '#8C6A3B', 9)}<div class="grow"><div class="tiny sub">Outstanding principal</div><div class="mid2 num neg">${M(li2.out)}</div><div class="small sub">of ${M(l.P)} · ${li2.left} EMIs left</div></div></div>
- ${li2.overdue ? note('EMI of ' + M(l.emi, { show: true }) + ' due on ' + dlab(li2.next.date) + ' isn’t recorded yet. Record it once it’s paid so the balance stays right.', 'triangle-alert') : ''}
- <div class="g2"><div class="stat"><div class="l">EMI · on the ${+l.first.slice(8)}${th(+l.first.slice(8))}</div><div class="v">${M(l.emi)}</div></div><div class="stat"><div class="l">Interest rate</div><div class="v">${l.rate}%</div></div><div class="stat"><div class="l">Next EMI</div><div class="v">${li2.next ? dshort(li2.next.date) : '—'}</div></div><div class="stat"><div class="l">Tenure</div><div class="v">${l.n} months · ${li2.left} left</div></div><div class="stat"><div class="l">Started</div><div class="v">${dlab(l.disb || l.first)}</div></div><div class="stat"><div class="l">Ends</div><div class="v">${mlab(mkOf(li2.end))}</div></div></div>
- <div class="g2" style="margin-top:12px"><button class="btn" data-act="payEmi" data-id="${l.id}" ${li2.out <= 0 ? 'disabled style="opacity:.4"' : ''}>${ic('check')}Record EMI</button><button class="btn sec" data-act="prepayRec" data-id="${l.id}" ${li2.out <= 0 ? 'disabled style="opacity:.4"' : ''}>${ic('hand-coins')}Prepayment</button></div>
- <button class="btn sec" style="margin-top:8px" data-act="loanCharge" data-id="${l.id}">${ic('receipt')}Fees, stamp duty or GST</button>
- <p class="hint" style="margin-top:8px">The outstanding balance comes from the EMIs and prepayments you record — each one reduces it, splitting interest and principal.</p>
- <div class="sh">Principal vs interest paid</div><div class="card">${stackBar([
-   { label: 'Principal paid', val: li2.prinPaid, col: '#635BFF' },
-   { label: 'Interest paid', val: li2.intPaid, col: '#E0673A' },
-   { label: 'Principal left', val: li2.out, col: 'var(--fill)' },
- ])}<div class="row small" style="margin-top:8px"><span>Total interest over the loan</span><b class="num">${M(li2.totInt)}</b></div><div class="row small"><span>Interest paid so far</span><b class="num">${M(li2.intPaid)}</b></div></div>
- <div class="sh">Outstanding balance</div><div class="card">${cLine({ labels: li2.sc.map(s => mlab(mkOf(s.date))), series: [{ name: 'Balance', col: '#8C6A3B', vals: li2.sc.map(s => s.bal), area: true }], h: 120 })}</div>
- <div class="sh">Early repayment calculator</div><div class="card"><div class="flex"><input class="inp box grow" id="pre" type="number" inputmode="numeric" value="50000" data-in="prepay" aria-label="Prepayment amount"><select class="inp box" id="prm" data-ch="prepay" style="width:140px;text-align:left"><option value="t">Reduce tenure</option><option value="e">Reduce EMI</option></select></div><div id="preo" style="margin-top:10px"></div></div>
- <div class="sh">Amortization schedule · paid and projected</div><div class="card" style="padding:8px 12px"><table class="tb"><thead><tr><th>Year</th><th>EMIs</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>${Object.values(
-   yrs
- )
-   .map(
-     y =>
-       `<tr style="${y.past ? '' : 'color:var(--sub)'}"><td>${y.y}</td><td>${y.n}</td><td>${MS(y.prin)}</td><td>${MS(y.int)}</td><td>${MS(y.bal)}</td></tr>`
-   )
-   .join('')}</tbody></table></div>
- <button class="btn plain" data-act="loanMonths" data-id="${l.id}">Show every EMI</button>`,
-    mount() {
-      I.prepay();
-    },
-  };
-};
+  return yrs;
+}
+
+/** Result rows when a prepayment shortens the tenure: months left, interest saved, closing month. */
+function prepayTenureResult(months, monthsLeft, interestSaved) {
+  return [
+    `<div class="row"><span>New tenure</span><b>${months} months (${monthsLeft - months} fewer)</b></div>`,
+    `<div class="row"><span>Interest saved</span><b class="pos num">${M(interestSaved, { show: true })}</b></div>`,
+    `<div class="row"><span>Loan closes</span><b>${mlong(addM(CURM, months))}</b></div>`,
+  ].join('');
+}
+
+/** Result rows when a prepayment lowers the EMI: new EMI and interest saved. */
+function prepayEmiResult(newEmi, oldEmi, interestSaved) {
+  return [
+    `<div class="row"><span>New EMI</span><b class="num">${M(newEmi, { show: true })} (−${M(oldEmi - newEmi, { show: true })})</b></div>`,
+    `<div class="row"><span>Interest saved</span><b class="pos num">${M(interestSaved, { show: true })}</b></div>`,
+  ].join('');
+}
 
 I.prepay = () => {
   const p = topOf().p;
@@ -12986,23 +13238,109 @@ I.prepay = () => {
       b -= Math.min(b, l.emi - i);
       n++;
     }
-    o.innerHTML = `<div class="row"><span>New tenure</span><b>${n} months (${li2.left - n} fewer)</b></div><div class="row"><span>Interest saved</span><b class="pos num">${M(remInt - it, { show: true })}</b></div><div class="row"><span>Loan closes</span><b>${mlong(addM(CURM, n))}</b></div>`;
+    o.innerHTML = prepayTenureResult(n, li2.left, remInt - it);
   } else {
     const e = (B * r * (1 + r) ** li2.left) / ((1 + r) ** li2.left - 1);
     const it = e * li2.left - B;
-    o.innerHTML = `<div class="row"><span>New EMI</span><b class="num">${M(e, { show: true })} (−${M(l.emi - e, { show: true })})</b></div><div class="row"><span>Interest saved</span><b class="pos num">${M(remInt - it, { show: true })}</b></div>`;
+    o.innerHTML = prepayEmiResult(e, l.emi, remInt - it);
   }
   o.innerHTML += `<p class="tiny sub" style="margin:6px 0 0">Check your lender’s prepayment charges. Floating-rate loans to individuals usually have none.</p>`;
 };
+
+/** Table of every EMI: number, date, principal, interest and balance; future EMIs are greyed. */
+function loanMonthsBody(sc) {
+  const rows = sc
+    .map(
+      s =>
+        `<tr style="${s.date <= TD ? '' : 'color:var(--sub)'}"><td>${s.i}</td><td>${dshort(s.date)} ${s.date.slice(2, 4)}</td><td>${fmtN(s.prin)}</td><td>${fmtN(s.int)}</td><td>${fmtN(s.bal)}</td></tr>`
+    )
+    .join('');
+  return `<table class="tb"><thead><tr><th>#</th><th>Date</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
 
 A.loanMonths = d => {
   const l = byId(S.loans, d.id);
   const sc = loanInfo(l).sc;
   sheet({
     title: 'EMI schedule',
-    body: `<table class="tb"><thead><tr><th>#</th><th>Date</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>${sc.map(s => `<tr style="${s.date <= TD ? '' : 'color:var(--sub)'}"><td>${s.i}</td><td>${dshort(s.date)} ${s.date.slice(2, 4)}</td><td>${fmtN(s.prin)}</td><td>${fmtN(s.int)}</td><td>${fmtN(s.bal)}</td></tr>`).join('')}</tbody></table>`,
+    body: loanMonthsBody(sc),
   });
 };
+
+const LOAN_TYPES = ['Personal loan', 'Car loan', 'Bike loan', 'Home loan', 'Credit card EMI'];
+
+/** Sheet body for adding or editing a loan: the fields, the live EMI card and a note or delete button. */
+function loanFormBody(x, isNew) {
+  const types = LOAN_TYPES.map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`).join(
+    ''
+  );
+  const backfill = isNew
+    ? '<label><span>Record past EMIs</span><span class="grow"></span><span class="tg"><input type="checkbox" id="lbk" checked><i></i></span></label>'
+    : '';
+  const footer = isNew
+    ? note(
+        'If the first EMI is in the past, “Record past EMIs” adds them as paid expenses from your main bank account so the outstanding balance is right. Turn it off if you’ll import them from statements.',
+        'info'
+      )
+    : `<button class="btn danger" data-act="delLoan" data-id="${x.id}">Delete loan</button>`;
+  return [
+    `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
+    `<label><span>Type</span><select id="lt">${types}</select></label>`,
+    `<label><span>Name</span><input id="ln" value="${esc(x.name)}" placeholder="Bike loan"></label>`,
+    `<label><span>Lender</span><input id="ll" value="${esc(x.lender)}"></label>`,
+    `<label><span>Loan amount ₹</span><input id="lp" type="number" value="${x.P}"></label>`,
+    `<label><span>Rate % p.a.</span><input id="lr" type="number" step="0.05" value="${x.rate}"></label>`,
+    `<label><span>Tenure (months)</span><input id="lnn" type="number" value="${x.n}"></label>`,
+    `<label><span>Loan start</span><input id="ld" type="date" value="${x.disb || addM(mkOf(x.first), -1) + x.first.slice(7)}"></label>`,
+    `<label><span>First EMI</span><input id="lf" type="date" value="${x.first}"></label>${backfill}</div></div>`,
+    `<div class="card" id="lemi"></div>${footer}`,
+  ].join('');
+}
+
+/** Keeps the EMI and total-interest card in step with the amount, rate and tenure fields. */
+function loanFormMount(sb) {
+  const u = () => {
+    const P = +fv(sb, '#lp');
+    const r = +fv(sb, '#lr');
+    const n = +fv(sb, '#lnn');
+    sb.querySelector('#lemi').innerHTML =
+      P > 0 && n > 0
+        ? `<div class="row"><span>EMI</span><b class="num">${M(emiOf(P, r, n), { show: true })}</b></div><div class="row"><span>Total interest</span><b class="num">${M(emiOf(P, r, n) * n - P, { show: true })}</b></div>`
+        : '<span class="sub small">Enter amount and tenure to see the EMI.</span>';
+  };
+  sb.addEventListener('input', u);
+  u();
+}
+
+/** Records every EMI already due for a new loan as a paid expense, so the balance starts right. */
+function backfillPastEmis(nl) {
+  let k = 0;
+  sched(nl)
+    .filter(x => x.date <= TD)
+    .forEach(x => {
+      const t = {
+        id: uid('t'),
+        type: 'expense',
+        amt: x.emi,
+        mer: nl.name + ' EMI · ' + nl.lender,
+        cat: 'EMI',
+        sub: '',
+        acct: nl.acct,
+        to: '',
+        method: 'Bank transfer',
+        date: x.date,
+        time: '07:30',
+        tags: [],
+        note: 'Backfilled when the loan was added',
+        ref: '',
+        src: 'manual',
+        loan: nl.id,
+      };
+      t.fp = fpOf(t) + '#' + nl.id + k++;
+      S.txns.push(t);
+    });
+  S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+}
 
 function loanForm(x) {
   const isNew = !x;
@@ -13018,20 +13356,8 @@ function loanForm(x) {
   sheet({
     title: isNew ? 'Add loan' : 'Edit loan',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Type</span><select id="lt">${['Personal loan', 'Car loan', 'Bike loan', 'Home loan', 'Credit card EMI'].map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label><span>Name</span><input id="ln" value="${esc(x.name)}" placeholder="Bike loan"></label><label><span>Lender</span><input id="ll" value="${esc(x.lender)}"></label><label><span>Loan amount ₹</span><input id="lp" type="number" value="${x.P}"></label><label><span>Rate % p.a.</span><input id="lr" type="number" step="0.05" value="${x.rate}"></label><label><span>Tenure (months)</span><input id="lnn" type="number" value="${x.n}"></label><label><span>Loan start</span><input id="ld" type="date" value="${x.disb || addM(mkOf(x.first), -1) + x.first.slice(7)}"></label><label><span>First EMI</span><input id="lf" type="date" value="${x.first}"></label>${isNew ? '<label><span>Record past EMIs</span><span class="grow"></span><span class="tg"><input type="checkbox" id="lbk" checked><i></i></span></label>' : ''}</div></div><div class="card" id="lemi"></div>${isNew ? note('If the first EMI is in the past, “Record past EMIs” adds them as paid expenses from your main bank account so the outstanding balance is right. Turn it off if you’ll import them from statements.', 'info') : `<button class="btn danger" data-act="delLoan" data-id="${x.id}">Delete loan</button>`}`,
-    mount(sb) {
-      const u = () => {
-        const P = +fv(sb, '#lp');
-        const r = +fv(sb, '#lr');
-        const n = +fv(sb, '#lnn');
-        sb.querySelector('#lemi').innerHTML =
-          P > 0 && n > 0
-            ? `<div class="row"><span>EMI</span><b class="num">${M(emiOf(P, r, n), { show: true })}</b></div><div class="row"><span>Total interest</span><b class="num">${M(emiOf(P, r, n) * n - P, { show: true })}</b></div>`
-            : '<span class="sub small">Enter amount and tenure to see the EMI.</span>';
-      };
-      sb.addEventListener('input', u);
-      u();
-    },
+    body: loanFormBody(x, isNew),
+    mount: loanFormMount,
     onOk(sb) {
       const o = {
         type: fv(sb, '#lt'),
@@ -13052,34 +13378,7 @@ function loanForm(x) {
       if (isNew) {
         const nl = { id: uid('l'), ...o };
         S.loans.push(nl);
-        if (sb.querySelector('#lbk') && sb.querySelector('#lbk').checked) {
-          let k = 0;
-          sched(nl)
-            .filter(x => x.date <= TD)
-            .forEach(x => {
-              const t = {
-                id: uid('t'),
-                type: 'expense',
-                amt: x.emi,
-                mer: nl.name + ' EMI · ' + nl.lender,
-                cat: 'EMI',
-                sub: '',
-                acct: nl.acct,
-                to: '',
-                method: 'Bank transfer',
-                date: x.date,
-                time: '07:30',
-                tags: [],
-                note: 'Backfilled when the loan was added',
-                ref: '',
-                src: 'manual',
-                loan: nl.id,
-              };
-              t.fp = fpOf(t) + '#' + nl.id + k++;
-              S.txns.push(t);
-            });
-          S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-        }
+        if (sb.querySelector('#lbk') && sb.querySelector('#lbk').checked) backfillPastEmis(nl);
       }
       if (!isNew) Object.assign(byId(S.loans, x.id), o);
       audit(isNew ? 'Added loan' : 'Edited loan', o.name);
@@ -13510,33 +13809,101 @@ A.delBud = async d => {
 SC.goals = () => ({
   title: 'Goals',
   right: `<button class="nbtn" data-act="addGoal" aria-label="Add goal">${ic('plus')}</button>`,
-  body:
-    (S.goals.length
-      ? ''
-      : empty(
-          'target',
-          'No goals yet',
-          'Save for a trip, an emergency fund, a car, a home. Finora shows how close you are.'
-        ) + `<button class="btn" data-act="addGoal">${ic('plus')} Add a goal</button>`) +
-    S.goals
-      .map(g => {
-        const x = goalInfo(g);
-        const st =
-          x.onTrack >= 1
-            ? ['On track', 'g']
-            : x.onTrack >= 0.8
-              ? ['Slightly behind', 'y']
-              : ['Behind', 'r'];
-        return `<div class="card"><div class="flex" style="gap:14px">${ring(x.pct, 78, x.pct >= 100 ? 'var(--pos)' : 'var(--acc)', 8)}<div class="grow"><div class="flex" style="gap:6px">${ic(g.ic, 'acc')}<b>${esc(g.name)}</b></div><div class="mid2 num" style="margin-top:2px">${M(x.cur)}</div><div class="small sub">of ${M(g.target)} by ${mlab(mkOf(g.date))}</div><span class="pill ${st[1]}" style="margin-top:4px">${st[0]}</span></div></div>
- <div class="row small" style="margin-top:8px"><span class="sub">Remaining</span><b class="num">${M(x.left)}</b></div><div class="row small"><span class="sub">Needed per month</span><b class="num">${M(x.need)} for ${x.mo} months</b></div><div class="row small"><span class="sub">Your monthly contribution</span><b class="num">${x.rate ? M(x.rate) : 'Not set'}</b></div><div class="row small"><span class="sub">Estimated completion</span><b class="${x.est && x.est > mkOf(g.date) ? 'warn' : 'pos'}">${x.left <= 0 ? 'Reached' : x.est ? mlong(x.est) : 'Set a monthly contribution'}</b></div>
- ${x.left > 0 && x.rate && x.rate < x.need ? `<div class="tiny warn" style="margin-top:4px">Add ${M(x.need - x.rate)} a month to finish by ${mlab(mkOf(g.date))}.</div>` : x.left > 0 && x.rate >= x.need ? `<div class="tiny pos" style="margin-top:4px">At this rate you’ll finish about ${Math.max(0, mdiff(x.est, mkOf(g.date)))} months early.</div>` : ''}<div class="row small"><span class="sub">Tracks</span><span>${g.link == 'mf' ? 'Mutual fund value' : g.link.startsWith('acct:') ? acctName(g.link.slice(5)) + ' balance' : 'Contributions you add'}${g.contribs.length && g.link ? ' + contributions' : ''}</span></div>
- <div class="g2" style="margin-top:10px"><button class="btn sm sec" style="width:100%" data-act="contrib" data-id="${g.id}">${ic('plus')}Add money</button><button class="btn sm plain" style="width:100%" data-act="editGoal" data-id="${g.id}">Edit</button></div></div>`;
-      })
-      .join('') +
-    (S.goals.length
-      ? `<p class="hint">Goal amounts are not adjusted for inflation unless you set the target that way.</p>`
-      : ''),
+  body: goalsEmptyState() + S.goals.map(goalCard).join('') + goalsHint(),
 });
+
+function goalsEmptyState() {
+  if (S.goals.length) return '';
+  return (
+    empty(
+      'target',
+      'No goals yet',
+      'Save for a trip, an emergency fund, a car, a home. Finora shows how close you are.'
+    ) + `<button class="btn" data-act="addGoal">${ic('plus')} Add a goal</button>`
+  );
+}
+
+function goalsHint() {
+  if (!S.goals.length) return '';
+  return `<p class="hint">Goal amounts are not adjusted for inflation unless you set the target that way.</p>`;
+}
+
+/** Label and pill colour for how a goal is pacing against its target date. */
+function goalStatus(x) {
+  if (x.onTrack >= 1) return ['On track', 'g'];
+  if (x.onTrack >= 0.8) return ['Slightly behind', 'y'];
+  return ['Behind', 'r'];
+}
+
+/** One goal card: progress ring, the numbers, a pace note and the Add money / Edit buttons. */
+function goalCard(g) {
+  const x = goalInfo(g);
+  // The parts are joined with a newline and a space, exactly as the old single template did.
+  return (
+    [
+      goalCardHead(g, x),
+      goalCardRows(g, x),
+      goalPaceNote(g, x) + goalTracksRow(g),
+      goalCardButtons(g),
+    ].join('\n ') + '</div>'
+  );
+}
+
+/** Opens the card: ring, icon and name, current amount, target and the status pill. */
+function goalCardHead(g, x) {
+  const st = goalStatus(x);
+  const ringColor = x.pct >= 100 ? 'var(--pos)' : 'var(--acc)';
+  return [
+    `<div class="card"><div class="flex" style="gap:14px">${ring(x.pct, 78, ringColor, 8)}`,
+    `<div class="grow"><div class="flex" style="gap:6px">${ic(g.ic, 'acc')}<b>${esc(g.name)}</b></div>`,
+    `<div class="mid2 num" style="margin-top:2px">${M(x.cur)}</div>`,
+    `<div class="small sub">of ${M(g.target)} by ${mlab(mkOf(g.date))}</div>`,
+    `<span class="pill ${st[1]}" style="margin-top:4px">${st[0]}</span></div></div>`,
+  ].join('');
+}
+
+/** The four label/value rows: remaining, needed per month, your contribution, estimated completion. */
+function goalCardRows(g, x) {
+  const late = x.est && x.est > mkOf(g.date);
+  const completion = x.left <= 0 ? 'Reached' : x.est ? mlong(x.est) : 'Set a monthly contribution';
+  return [
+    `<div class="row small" style="margin-top:8px"><span class="sub">Remaining</span><b class="num">${M(x.left)}</b></div>`,
+    `<div class="row small"><span class="sub">Needed per month</span><b class="num">${M(x.need)} for ${x.mo} months</b></div>`,
+    `<div class="row small"><span class="sub">Your monthly contribution</span><b class="num">${x.rate ? M(x.rate) : 'Not set'}</b></div>`,
+    `<div class="row small"><span class="sub">Estimated completion</span><b class="${late ? 'warn' : 'pos'}">${completion}</b></div>`,
+  ].join('');
+}
+
+/** A hint about how much more to add (when behind) or how early the goal will finish (when ahead). */
+function goalPaceNote(g, x) {
+  if (x.left > 0 && x.rate && x.rate < x.need) {
+    return `<div class="tiny warn" style="margin-top:4px">Add ${M(x.need - x.rate)} a month to finish by ${mlab(mkOf(g.date))}.</div>`;
+  }
+  if (x.left > 0 && x.rate >= x.need) {
+    const monthsEarly = Math.max(0, mdiff(x.est, mkOf(g.date)));
+    return `<div class="tiny pos" style="margin-top:4px">At this rate you’ll finish about ${monthsEarly} months early.</div>`;
+  }
+  return '';
+}
+
+/** What the goal's progress is measured against: a fund, an account balance or typed-in contributions. */
+function goalTracksRow(g) {
+  const source =
+    g.link == 'mf'
+      ? 'Mutual fund value'
+      : g.link.startsWith('acct:')
+        ? acctName(g.link.slice(5)) + ' balance'
+        : 'Contributions you add';
+  const extra = g.contribs.length && g.link ? ' + contributions' : '';
+  return `<div class="row small"><span class="sub">Tracks</span><span>${source}${extra}</span></div>`;
+}
+
+function goalCardButtons(g) {
+  return [
+    `<div class="g2" style="margin-top:10px"><button class="btn sm sec" style="width:100%" data-act="contrib" data-id="${g.id}">${ic('plus')}Add money</button>`,
+    `<button class="btn sm plain" style="width:100%" data-act="editGoal" data-id="${g.id}">Edit</button></div>`,
+  ].join('');
+}
 
 A.contrib = d => {
   const g = byId(S.goals, d.id);
@@ -13556,6 +13923,44 @@ A.contrib = d => {
   });
 };
 
+const GOAL_ICONS = [
+  ['target', 'Target'],
+  ['car', 'Car'],
+  ['house', 'House'],
+  ['plane', 'Vacation'],
+  ['graduation-cap', 'Education'],
+  ['umbrella', 'Emergency'],
+  ['tree-palm', 'Retirement'],
+  ['gem', 'Wealth creation'],
+  ['heart', 'Wedding'],
+];
+
+/** Sheet body for adding or editing a goal: name, target, date, contribution, icon and what it tracks. */
+function goalFormBody(g, isNew) {
+  const icons = GOAL_ICONS.map(
+    ([v, l]) => `<option value="${v}" ${v == g.ic ? 'selected' : ''}>${l}</option>`
+  ).join('');
+  const accounts = S.accounts
+    .map(
+      a =>
+        `<option value="acct:${a.id}" ${g.link == 'acct:' + a.id ? 'selected' : ''}>${esc(a.name)} balance</option>`
+    )
+    .join('');
+  const remove = isNew
+    ? ''
+    : `<button class="btn danger" data-act="delGoal" data-id="${g.id}">Delete goal</button>`;
+  return [
+    `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
+    `<label><span>Name</span><input id="gn2" value="${esc(g.name)}" placeholder="New car"></label>`,
+    `<label><span>Target ₹</span><input id="gt2" type="number" value="${g.target}"></label>`,
+    `<label><span>Target date</span><input id="gd2" type="date" value="${g.date}" min="${TD}"></label>`,
+    `<label><span>Monthly contribution ₹</span><input id="gm2" type="number" value="${g.monthly || ''}" placeholder="Optional"></label>`,
+    `<label><span>Icon</span><select id="gi2">${icons}</select></label>`,
+    `<label><span>Track</span><select id="gl2"><option value="">Contributions only</option><option value="mf" ${g.link == 'mf' ? 'selected' : ''}>Mutual fund value</option>${accounts}</select></label>`,
+    `</div></div>${remove}`,
+  ].join('');
+}
+
 function goalForm(g) {
   const isNew = !g;
   g = g || {
@@ -13569,21 +13974,7 @@ function goalForm(g) {
   sheet({
     title: isNew ? 'New goal' : 'Edit goal',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="gn2" value="${esc(g.name)}" placeholder="New car"></label><label><span>Target ₹</span><input id="gt2" type="number" value="${g.target}"></label><label><span>Target date</span><input id="gd2" type="date" value="${g.date}" min="${TD}"></label><label><span>Monthly contribution ₹</span><input id="gm2" type="number" value="${g.monthly || ''}" placeholder="Optional"></label><label><span>Icon</span><select id="gi2">${[
-      ['target', 'Target'],
-      ['car', 'Car'],
-      ['house', 'House'],
-      ['plane', 'Vacation'],
-      ['graduation-cap', 'Education'],
-      ['umbrella', 'Emergency'],
-      ['tree-palm', 'Retirement'],
-      ['gem', 'Wealth creation'],
-      ['heart', 'Wedding'],
-    ]
-      .map(([v, l]) => `<option value="${v}" ${v == g.ic ? 'selected' : ''}>${l}</option>`)
-      .join(
-        ''
-      )}</select></label><label><span>Track</span><select id="gl2"><option value="">Contributions only</option><option value="mf" ${g.link == 'mf' ? 'selected' : ''}>Mutual fund value</option>${S.accounts.map(a => `<option value="acct:${a.id}" ${g.link == 'acct:' + a.id ? 'selected' : ''}>${esc(a.name)} balance</option>`).join('')}</select></label></div></div>${isNew ? '' : `<button class="btn danger" data-act="delGoal" data-id="${g.id}">Delete goal</button>`}`,
+    body: goalFormBody(g, isNew),
     onOk(sb) {
       const o = {
         name: fv(sb, '#gn2'),

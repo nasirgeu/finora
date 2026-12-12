@@ -5,6 +5,44 @@
  */
 
 // CREDIT CARD FORM
+/** Options for the day-of-month pickers (1st to 28th) with one selected. */
+function dayOptions(selected) {
+  return Array.from(
+    { length: 28 },
+    (_, i) =>
+      `<option value="${i + 1}" ${i + 1 == selected ? 'selected' : ''}>${i + 1}${th(i + 1)}</option>`
+  ).join('');
+}
+
+/** Sheet body for adding or editing a card: details, billing and due dates, fee, rewards, benefits. */
+function cardFormBody(c, isNew) {
+  const footer = isNew
+    ? ''
+    : S.txns.some(t => t.acct == c.id || t.to == c.id)
+      ? '<p class="hint">This card has transactions, so it can’t be deleted.</p>'
+      : `<button class="btn danger" data-act="delCard" data-id="${c.id}">Delete card</button>`;
+  // The three field groups are joined with a newline and a space, exactly as the old single template did.
+  return [
+    [
+      `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
+      `<label><span>Card name</span><input id="cn" value="${esc(c.name)}" placeholder="SBI SimplyCLICK"></label>`,
+      `<label><span>Bank</span><input id="cb" value="${esc(c.bank)}"></label>`,
+      `<label><span>Last 4 digits</span><input id="cl" maxlength="4" inputmode="numeric" value="${esc(c.last)}"></label>`,
+      `<label><span>Credit limit ₹</span><input id="clim" type="number" value="${c.limit}"></label></div>`,
+    ].join(''),
+    [
+      `<div class="fl"><label><span>Billing date</span><select id="cbd">${dayOptions(c.bill)}</select></label>`,
+      `<label><span>Due date</span><select id="cdd">${dayOptions(c.due)}</select></label></div>`,
+    ].join(''),
+    [
+      `<div class="fl"><label><span>Annual fee ₹</span><input id="cf" type="number" value="${c.fee}"></label>`,
+      `<label><span>Fee waived at spend ₹</span><input id="cw" type="number" value="${c.waive || ''}" placeholder="Optional"></label>`,
+      `<label><span>Reward / cashback %</span><input id="cr2" type="number" step="0.1" value="${(c.rate * 100).toFixed(1)}"></label>`,
+      `<label style="align-items:flex-start"><span style="padding-top:13px">Benefits</span><textarea id="cbn">${esc(c.benefits)}</textarea></label></div></div>${footer}`,
+    ].join(''),
+  ].join('\n ');
+}
+
 function cardForm(c) {
   const isNew = !c;
   c = c || {
@@ -23,9 +61,7 @@ function cardForm(c) {
   sheet({
     title: isNew ? 'Add credit card' : 'Edit card',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Card name</span><input id="cn" value="${esc(c.name)}" placeholder="SBI SimplyCLICK"></label><label><span>Bank</span><input id="cb" value="${esc(c.bank)}"></label><label><span>Last 4 digits</span><input id="cl" maxlength="4" inputmode="numeric" value="${esc(c.last)}"></label><label><span>Credit limit ₹</span><input id="clim" type="number" value="${c.limit}"></label></div>
- <div class="fl"><label><span>Billing date</span><select id="cbd">${Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}" ${i + 1 == c.bill ? 'selected' : ''}>${i + 1}${th(i + 1)}</option>`).join('')}</select></label><label><span>Due date</span><select id="cdd">${Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}" ${i + 1 == c.due ? 'selected' : ''}>${i + 1}${th(i + 1)}</option>`).join('')}</select></label></div>
- <div class="fl"><label><span>Annual fee ₹</span><input id="cf" type="number" value="${c.fee}"></label><label><span>Fee waived at spend ₹</span><input id="cw" type="number" value="${c.waive || ''}" placeholder="Optional"></label><label><span>Reward / cashback %</span><input id="cr2" type="number" step="0.1" value="${(c.rate * 100).toFixed(1)}"></label><label style="align-items:flex-start"><span style="padding-top:13px">Benefits</span><textarea id="cbn">${esc(c.benefits)}</textarea></label></div></div>${isNew ? '' : S.txns.some(t => t.acct == c.id || t.to == c.id) ? '<p class="hint">This card has transactions, so it can’t be deleted.</p>' : `<button class="btn danger" data-act="delCard" data-id="${c.id}">Delete card</button>`}`,
+    body: cardFormBody(c, isNew),
     onOk(sb) {
       const o = {
         name: fv(sb, '#cn'),
