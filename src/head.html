@@ -256,6 +256,10 @@ body.kb .body{padding-bottom:4px}
 body.kb .cfoc{bottom:0;padding-bottom:8px}body.kb .cfoc .chips{display:none}
 
 
+/* breathing room: a note, card or button that follows a button row, grid or drop zone never touches it */
+.g2+.note,.g3+.note,.drop+.note,.btn+.note,.seg+.note,.form+.note,.list+.note{margin-top:12px}
+.g2+.btn,.g3+.btn,.list+.btn,.card+.btn,.note+.btn,.drop+.btn{margin-top:12px}
+.g2>.btn{padding:0 10px;font-size:15px;white-space:nowrap}
 /* tap-to-expand cards */
 .nwchg{display:inline-flex;align-items:center;gap:6px;margin:6px 0 14px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12.5px}.nwchg span:first-child{font-size:9px}
 .exp{position:absolute;right:10px;top:12px;opacity:.32;pointer-events:none}.exp .ic{width:16px;height:16px}

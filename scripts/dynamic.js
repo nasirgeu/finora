@@ -15,7 +15,7 @@ const r=await p.evaluate(()=>{const S=FIN.S(),f=S.fds[0];return{acct:f&&f.acct,b
 ok(r.acct=='be','FD is linked to the account chosen in the form, not a fixed one ('+r.acct+')');
 ok(r.tx==1&&r.beta==-20000,'the deposit shows as money leaving that account (Beta = '+r.beta+')');
 // default accounts in forms point at accounts that exist
-const d=await p.evaluate(()=>{FIN.A.addSip();const sip=document.querySelector('#sac')?.value;document.querySelector('.sheet')&&FIN.A.addFd;return{sip,ids:FIN.S().accounts.map(a=>a.id)}});
+const d=await p.evaluate(()=>{FIN.S().cfunds=[{id:'cfx',name:'Test Fund',cat:'Other',units:5,inv:500,since:'2025-01-01',col:'#635BFF'}];FIN.S().mf.nav.cfx=100;FIN.buildNav();FIN.A.addSip();const sip=document.querySelector('#sac')?.value;document.querySelector('.sheet')&&FIN.A.addFd;return{sip,ids:FIN.S().accounts.map(a=>a.id)}});
 ok(d.ids.includes(d.sip),'new SIP defaults to an account that exists ('+d.sip+')');
 // savings rate with no income shows a dash, not -100%
 await p.evaluate(()=>{document.querySelectorAll('.sheet button').forEach(x=>x.textContent=='Cancel'&&x.click());FIN.goTab('home','home',{})});await p.waitForTimeout(150);

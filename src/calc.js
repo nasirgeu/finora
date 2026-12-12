@@ -16,6 +16,9 @@ function flush(){clearTimeout(saveT);saveT=0;if(!S)return;let j;try{j=JSON.strin
  idbPut(j)}
 function save(){CACHE=null;syncCats();if(S)S.changedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,250)}
 addEventListener('pagehide',()=>{if(saveT)flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)flush()});
+function isDemo(){return !!S&&!S.empty}
+function fundUsed(id){return(S.sips||[]).some(s=>s.fund==id)||S.txns.some(t=>t.to=='mf:'+id)}
+function fundsVis(sel){return FUNDDEF.filter(f=>f.custom||isDemo()||fundUsed(f.id)||f.id==sel)}
 function audit(a,d){S.audit.unshift({at:TD+' '+new Date().toTimeString().slice(0,5),a,d:d||''});if(S.audit.length>300)S.audit.length=300}
 
 /* ---------- formatting ---------- */
@@ -123,13 +126,14 @@ function upcoming(from,to){const ev=[];const within=d=>d>=from&&d<=to;
   S.cards.forEach(c=>{const d=dayK(k,c.due);if(within(d)){const ci=cardInfo(c);const amt=d==ci.due?ci.stm:0;if(d>=TD&&amt>0)ev.push({d,kind:'Card bill',name:c.name+' bill',amt,ic:'credit-card',paid:false,ref:c.id})}});
   S.insurance.forEach(p=>{if(+k.slice(5)==p.month){const d=dayK(k,p.day);if(within(d))ev.push({d,kind:'Insurance',name:p.provider+' renewal',amt:p.premium,ic:'shield',paid:d<=TD,ref:p.id})}});
   S.fds.forEach(f=>{const d=fdMat(f);if(mkOf(d)==k&&within(d))ev.push({d,kind:'FD maturity',name:f.bank+' FD matures',amt:Math.round(fdVal(f,d)),ic:'piggy-bank',inflow:true,ref:f.id});const rd=addD(d,-7);if(f.remind&&mkOf(rd)==k&&within(rd))ev.push({d:rd,kind:'Reminder',name:f.bank+' FD matures in 7 days — renew or withdraw?',amt:0,ic:'piggy-bank',ref:f.id})});
-  {const d=dayK(k,1);if(within(d))ev.push({d,kind:'Salary',name:'Salary credit',amt:lastSal(),ic:'briefcase',inflow:true,paid:S.sal.some(s=>s.m==k)})}
+  {const d=dayK(k,1);if(within(d))ev.push({d,kind:'Salary',name:'Salary credit',amt:lastSal(),ic:'briefcase',inflow:true,paid:S.sal.some(s=>s.m==k)||S.txns.some(t=>isSalTx(t)&&mkOf(t.date)==k)})}
   if(+k.slice(5)==3){const d=dayK(k,31);if(within(d))ev.push({d,kind:'PPF',name:'PPF deposit deadline for the year',amt:0,ic:'shield-check'})}
  }
   S.loans.forEach(l=>{const li=loanInfo(l);li.hist.filter(x=>within(x.date)&&!x.pre).forEach(x=>ev.push({d:x.date,kind:'EMI',name:l.name+' EMI',amt:x.emi,ic:'landmark',paid:true,ref:l.id}));li.proj.filter(x=>within(x.date)||(x==li.proj[0]&&x.date<from&&x.date<TD&&within(TD))).forEach(x=>ev.push({d:x.date<TD?TD:x.date,kind:'EMI',name:l.name+' EMI'+(x.date<TD?' (overdue)':''),amt:x.emi,ic:'landmark',paid:false,ref:l.id}))});
  return ev.sort((a,b)=>a.d.localeCompare(b.d))}
 function isRecPaid(r,k){const k2=r.freq=='Quarterly'||r.freq=='Yearly'?k:k;return S.txns.some(t=>mkOf(t.date)==k2&&(r.key&&t.rec==r.key||t.recId==r.id||normMer(t.mer).startsWith(normMer(r.name).slice(0,6))))}
-function lastSal(){const s=S.sal[S.sal.length-1];return s?salNet(s):0}
+function isSalTx(t){return t.type=='income'&&(t.cat=='Salary'||!!t.sal||/\bsalary\b/i.test(t.mer||''))}
+function lastSal(){const s=S.sal[S.sal.length-1];if(s)return salNet(s);const t=S.txns.find(isSalTx);return t?t.amt:0}
 function safe(){const p=period();const tx=periodTx(p.s,p.e);const inc=sum(tx.filter(t=>t.type=='income'&&t.cat=='Salary'),t=>t.amt)||lastSal();
  const spent=sum(tx.filter(t=>t.type=='expense'),t=>t.amt);const today=sum(tx.filter(t=>t.type=='expense'&&t.date==TD),t=>t.amt);
  const up=upcoming(TD,p.e).filter(e=>!e.paid&&!e.inflow&&e.d>=TD&&['Bill','EMI','Insurance'].includes(e.kind));const sip=upcoming(TD,p.e).filter(e=>e.kind=='SIP'&&!e.paid);

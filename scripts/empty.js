@@ -22,6 +22,8 @@ await T('goal',()=>FIN.A.addGoal(),`()=>{${set('gn2','Trip')}${set('gt2','50000'
 await T('loan',()=>FIN.A.addLoan(),`()=>{${set('ll','SBI')}${set('lp','500000')}${set('lr','9')}${set('lnn','60')}${set('lf','2027-01-05')}}`);
 await T('fd',()=>FIN.A.addFd(),`()=>{${set('fb','SBI')}${set('fp','100000')}${set('fr','7')}${set('fmo','12')}${set('fs','2026-12-01')}}`);
 await T('gold',()=>FIN.A.addGold(),`()=>{${set('gg','10')}${set('gp','6000')}}`);
+await clear();await p.evaluate(()=>FIN.A.addSip());await p.waitForTimeout(350);{const askFund=await p.evaluate(()=>/Add your fund/.test((document.querySelector('.sheet')||{}).innerText||''));if(!askFund)fail++;console.log(askFund?'ok   ':'FAIL ','a SIP with no funds asks you to add your fund first (no sample funds offered)')}
+await T('fund',()=>FIN.A.addFund(),`()=>{${set('cfn','Test Fund')}${set('cfu','10')}${set('cfi','1000')}${set('cfv','120.5')}}`);
 await T('sip',()=>FIN.A.addSip(),`()=>{${set('sa','1000')}}`);
 await T('recurring',()=>FIN.A.addRec(),`()=>{${set('rn','Netflix')}${set('ra','199')}${set('rd','5')}}`);
 await T('card',()=>FIN.A.addCard(),`()=>{${set('cn','Test card')}${set('cb','HDFC')}${set('clim','100000')}${set('cbd','5')}${set('cdd','25')}}`);

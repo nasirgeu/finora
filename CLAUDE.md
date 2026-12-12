@@ -162,7 +162,7 @@ Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`
 2. **One source of truth.** New features read and write `S` and use the engine. Don't duplicate data or calculations in screens.
 3. **Money as integer rupees.** Round when storing. Use `M()` and `MS()` for display.
 4. **Every button does something.** Validate forms with inline errors, confirm destructive actions with `ask()`, offer undo where practical, and call `audit()` for changes to records.
-5. **Be honest about simulations.** Live NAVs, stock and gold prices, SMS reading and notifications are simulated, and the UI labels them (`.demo` pill or note). Never claim a bank, Groww, Paytm or EPFO connection.
+5. **Never invent numbers.** Finora has no price feed: NAVs, stock prices and the gold rate are whatever the owner types (Update NAVs / Update prices / Gold rate), shown "as of" a date. Anything random or sample-based (refresh buttons, sample funds, sample SMS, sample statements, sample receipt, Reconcile) exists **only in demo mode** (`isDemo()` = `!S.empty`, i.e. `#demo` and the tests) and must never be visible to the owner. Reminders are in-app only (a web app can't alert while closed), so there are no notification switches except Budget alerts. Never claim a bank, Groww, Paytm or EPFO connection. Fund pickers use `fundsVis()`: the owner's own funds (plus sample funds only in demo mode or if already used).
 6. **Indian context.** Use ₹ with lakh/crore. Tax is FY April–March, using `TAXRULES`, which the user can edit; never hard-code slabs elsewhere.
 7. **Handle empty data.** The app must work after "Delete all data" (`S.empty`, no accounts except cash, no funds or loans). Guard against empty arrays and divide-by-zero.
 8. **Escape user text** with `esc()`.
@@ -245,6 +245,8 @@ Also run `node scripts/splash.js` (launch screen: in the page at once, ~2.2 s wi
 Also run `node scripts/details.js` (Home cards expand into Spending / Income / Saved sheets that reconcile with `agg()`; swipe a transaction row left to delete with undo; drag a sheet down to dismiss; prints `ALL DETAIL CHECKS PASSED`). Info sheets pass `nocancel:true` to `sheet()`.
 
 Also run `node scripts/lock.js` (the "Midnight" passcode screen: Welcome back title, six dots, keys with ABC letters, wrong code = red dots + message under them, right code fades out, the strip iOS leaves under the app is painted the same navy while locked, fits 393×852 and 375×667, create-passcode flow; prints `ALL LOCK CHECKS PASSED`). Passcode screens all come from `passPad()` in `ui.js`; errors go to `api.err()`, never into the subtitle.
+
+Also run `node scripts/real.js` (real-data mode: no "simulated/sample/demo" wording on any screen, no sample funds in the SIP form, manual NAV/price update is exact and repeatable, no random refresh/sample SMS/sample statement/sample receipt/Reconcile, no fake notification switches, overspending shown honestly, Overall Progress start month setting, service worker revalidates, passcode lockout survives closing the app; prints `ALL REAL-DATA CHECKS PASSED`).
 
 Also run `node scripts/fresh.js` (first launch is empty and clean; prints `ALL FRESH-START CHECKS PASSED`).
 

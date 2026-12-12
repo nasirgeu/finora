@@ -92,8 +92,8 @@ function sheet(o){const ov=document.createElement('div');ov.className='ov';ov.in
 function closeSheet(ov){ov=ov||SHEETS[SHEETS.length-1];if(!ov)return;SHEETS=SHEETS.filter(x=>x!=ov);const sh=ov.querySelector('.sheet');ov.style.transition='opacity .24s ease';ov.style.opacity='0';if(sh){sh.style.transition='transform .24s cubic-bezier(.4,0,1,1)';sh.style.transform='translateY(100%)'}setTimeout(()=>ov.remove(),240)}
 function ask(title,msg,ok='OK',danger,cancel='Cancel'){return new Promise(res=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="alertdialog"><h3>${esc(title)}</h3><p>${msg}</p><div class="bt">${cancel?`<button data-r="0">${esc(cancel)}</button>`:''}<button data-r="1" class="${danger?'d':''}">${esc(ok)}</button></div></div>`;PH.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){d.remove();res(b.dataset.r=='1')}})})}
 let TT=0;
-function toast(msg,undo,icn='circle-check'){PH.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`${ic(icn)}<span>${esc(msg)}</span>${undo?'<button>Undo</button>':''}`;PH.appendChild(t);icons();
- if(undo)t.querySelector('button').onclick=()=>{undo();t.remove()};clearTimeout(TT);TT=setTimeout(()=>t.remove(),undo?5000:2600)}
+function toast(msg,undo,icn='circle-check',label='Undo'){PH.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`${ic(icn)}<span>${esc(msg)}</span>${undo?'<button>'+esc(label)+'</button>':''}`;PH.appendChild(t);icons();
+ if(undo)t.querySelector('button').onclick=()=>{undo();t.remove()};clearTimeout(TT);TT=setTimeout(()=>t.remove(),undo?(label=='Undo'?5000:12000):2600)}
 function fv(root,sel){const e=root.querySelector(sel);return e?e.value.trim():''}
 function ferr(root,msg){const e=root.querySelector('.err');if(e){e.textContent=msg;e.style.display=msg?'block':'none'}return false}
 
@@ -157,7 +157,7 @@ function nativeInit(){
   if(sw&&sw.on){const w=ph().getBoundingClientRect().width,el=sw.el,go=sw.dx>w*.33||(sw.dx>40&&Date.now()-sw.t<260);el.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';
    if(go){el.style.transform='translateX(100%)';haptic();setTimeout(()=>{const st=STK[CUR];if(st.length>1){st.pop();render('')}},190)}else{el.style.transform='translateX(0)';setTimeout(()=>{el.style.transition='';el.style.boxShadow='';el.style.transform=''},210)}}
   sw=null;
-  if(pt){const el=document.getElementById('ptr');if(pt.on&&el){if(pt.dy>=70){el.className='on spin';el.style.height='46px';haptic();setTimeout(()=>{rr();const x=document.getElementById('ptr');x&&x.remove()},520)}else{el.remove()}}pt=null}};
+  if(pt){const el=document.getElementById('ptr');if(pt.on&&el){if(pt.dy>=70){el.className='on spin';el.style.height='46px';haptic();try{navigator.serviceWorker&&location.protocol.startsWith('http')&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}setTimeout(()=>{rr();const x=document.getElementById('ptr');x&&x.remove()},520)}else{el.remove()}}pt=null}};
  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
 }
 function kbInit(){const vv=window.visualViewport;if(vv){vv.addEventListener('resize',kbSync);vv.addEventListener('scroll',kbSync)}
@@ -193,8 +193,10 @@ async function bioSetup(){const cred=await navigator.credentials.create({publicK
 async function bioVerify(){const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64u(S.set.bio),transports:['internal']}],userVerification:'required',timeout:60000}});return !!r}
 // ---------- Passcode + lock screen (iOS-app style keypad) ----------
 let LOCK_UNTIL=0,FAILS=0,BIOBUSY=false;
+try{const lk=JSON.parse(localStorage.getItem('finora.lk')||'{}');FAILS=+lk.f||0;LOCK_UNTIL=+lk.u||0}catch(e){}
+const lkSave=()=>{try{if(FAILS||LOCK_UNTIL>Date.now())localStorage.setItem('finora.lk',JSON.stringify({f:FAILS,u:LOCK_UNTIL}));else localStorage.removeItem('finora.lk')}catch(e){}};
 async function pinHash(p,salt){try{return b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p)))}catch(e){return 'p:'+p}}
-async function pinCheck(p){const s=S.set;if(s.pinH)return (await pinHash(p,s.pinS))===s.pinH;return p==(s.pin||'1234')}
+async function pinCheck(p){const s=S.set;if(s.pinH)return (await pinHash(p,s.pinS))===s.pinH;return !!s.pin&&p==s.pin}
 async function pinSave(p){const salt=b64u(crypto.getRandomValues(new Uint8Array(12)));S.set.pinS=salt;S.set.pinH=await pinHash(p,salt);S.set.pinLen=p.length;S.set.pin='';S.set.pinSet=true;save()}
 // Generic keypad screen. onDone(code,api) returns true (done), {next:true} (clear silently), or a string (error: shake + message)
 function passPad(o){const d=document.createElement('div');d.className='lock pk';d.id=o.id||'lock';let code='',busy=false;const len=o.len||6;
@@ -218,12 +220,12 @@ function passSetup(o={}){return new Promise(res=>{let first=null;const T=o.title
 function setPinFlow(offerFace=true){return passSetup({title:'Create a Passcode',sub:'Choose a 6-digit passcode to keep Finora private',cancel:true}).then(ok=>{if(ok){S.set.lock=true;save();rr();toast('App lock is on');if(offerFace)setTimeout(bioAsk,900)}return ok})}
 function changePin(){if(!S.set.pinSet){setPinFlow();return}verifyPad({title:'Enter Current Passcode'}).then(ok=>ok&&passSetup({title:'New Passcode',sub:'Choose a new 6-digit passcode',cancel:true})).then(r=>r&&toast('Passcode changed'))}
 function forgotPin(){ask('Forgot your passcode?','Finora can’t recover it, because everything stays on this iPhone. You can erase Finora and start again, then restore from a backup file if you made one.','Erase Finora',true).then(ok=>{if(ok)ask('Erase everything?','All Finora data on this iPhone will be deleted. This can’t be undone.','Erase everything',true).then(y=>{if(y){try{localStorage.removeItem(LSKEY)}catch(e){}idbDel().then(()=>location.reload())}})})}
-function tryBio(api){if(BIOBUSY||!document.getElementById('lock'))return;BIOBUSY=true;api.msg('');bioVerify().then(ok=>{BIOBUSY=false;if(ok){FAILS=0;unlocked()}}).catch(e=>{BIOBUSY=false;api.msg(e&&e.name=='NotAllowedError'?'Tap the Face ID button to try again, or enter your passcode.':'Face ID isn’t available right now. Enter your passcode.')})}
+function tryBio(api){if(BIOBUSY||!document.getElementById('lock'))return;BIOBUSY=true;api.msg('');bioVerify().then(ok=>{BIOBUSY=false;if(ok){FAILS=0;lkSave();unlocked()}}).catch(e=>{BIOBUSY=false;api.msg(e&&e.name=='NotAllowedError'?'Tap the Face ID button to try again, or enter your passcode.':'Face ID isn’t available right now. Enter your passcode.')})}
 function lockNow(){if(LOCKED||!S.set.pinSet)return;LOCKED=true;const bio=bioOn();
  const api=passPad({title:'Welcome back',sub:bio?'Tap Face ID or enter your passcode':'Enter your passcode',len:S.set.pinLen||4,bio,forgot:true,onBio:tryBio,onForgot:forgotPin,async onDone(c){
   const wait=Math.ceil((LOCK_UNTIL-Date.now())/1000);if(wait>0)return 'Too many attempts. Try again in '+wait+'s';
-  if(await pinCheck(c)){FAILS=0;unlocked();return true}
-  FAILS++;if(FAILS>=5){LOCK_UNTIL=Date.now()+30000*Math.pow(2,Math.min(FAILS-5,4));return 'Too many attempts. Try again in '+Math.ceil((LOCK_UNTIL-Date.now())/1000)+'s'}return 'Wrong passcode. '+(5-FAILS)+(5-FAILS==1?' try':' tries')+' left.'}});
+  if(await pinCheck(c)){FAILS=0;lkSave();unlocked();return true}
+  FAILS++;lkSave();if(FAILS>=5){LOCK_UNTIL=Date.now()+30000*Math.pow(2,Math.min(FAILS-5,4));lkSave();return 'Too many attempts. Try again in '+Math.ceil((LOCK_UNTIL-Date.now())/1000)+'s'}return 'Wrong passcode. '+(5-FAILS)+(5-FAILS==1?' try':' tries')+' left.'}});
 }
 function unlocked(){const l=document.getElementById('lock');if(l){l.id='lock-out';l.classList.add('out');setTimeout(()=>l.remove(),240)}LOCKED=false;setTimeout(()=>{bioAsk()||backupNudge()},800)}
 // hide the app contents in the iPhone app switcher
