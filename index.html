@@ -214,16 +214,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}.kv dt{color:var(--sub)}.kv dd{margin:0;text-align:right;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .steps{display:flex;gap:4px;margin-bottom:14px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--fill)}.steps i.on{background:var(--acc)}
 table.tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}.tb th{color:var(--sub);font-weight:500;text-align:right;padding:6px 4px;border-bottom:.5px solid var(--line)}.tb td{text-align:right;padding:7px 4px;border-bottom:.5px solid var(--line);white-space:nowrap}.tb th:first-child,.tb td:first-child{text-align:left}
-.lock{position:absolute;inset:0;z-index:100;background:linear-gradient(170deg,#4C44E8,#161247);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px}
-.lock.pk{justify-content:flex-start;gap:0;padding:56px 24px 26px}
-.pkh{align-self:stretch;height:32px;display:flex;justify-content:flex-start}.pkh .lnk{color:#fff;background:none;border:0;font:inherit;font-size:16px;cursor:pointer}
-.pkl{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center;margin:10px 0 14px}.pkl svg{width:28px;height:28px;stroke-width:1.6}
-.pkt{font-size:21px;font-weight:600}.pks{min-height:38px;font-size:14px;opacity:.85;margin:6px 0 12px;max-width:290px;line-height:1.35}
-.dots{display:flex;gap:16px;height:16px;margin-bottom:26px}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;display:block}.dots i.on{background:#fff}
-.dots.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.keys{display:grid;grid-template-columns:repeat(3,74px);gap:12px 22px;justify-content:center}
-.keys button{width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:28px;cursor:pointer;display:grid;place-items:center;padding:0}.keys button b{font-weight:400}.keys button:active{background:rgba(255,255,255,.34)}.keys button.ghost{background:none}.keys button svg{width:30px;height:30px;stroke-width:1.5}
-.lock.pk .fg{margin-top:auto;color:#fff;background:none;border:0;opacity:.85;font:inherit;font-size:15px;cursor:pointer;padding:10px}
+/* passcode screen — "Midnight": deep navy, soft indigo glow, glass keys. The strip iOS leaves under the app window is painted the same navy while locked. */
+.lock{position:absolute;inset:0;z-index:100;background:radial-gradient(120% 52% at 50% 0%,rgba(99,91,255,.40),transparent 72%),#0A0F1F;color:#F5F6FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;transition:opacity .22s}
+.lock.out{opacity:0;pointer-events:none}
+html:has(#ph>.lock){background:#0A0F1F!important}
+.lock.pk{justify-content:flex-start;gap:0;padding:54px 24px 22px}
+.pkh{align-self:stretch;height:32px;display:flex;justify-content:flex-start}.pkh .lnk{color:#A5A0FF;background:none;border:0;font:inherit;font-size:16px;cursor:pointer}
+.pkl{width:64px;height:64px;border-radius:20px;background:rgba(165,160,255,.14);border:1px solid rgba(255,255,255,.09);color:#A5A0FF;display:grid;place-items:center;margin:14px 0 18px}.pkl svg{width:29px;height:29px;stroke-width:1.6}
+.pkt{font-size:27px;font-weight:600;letter-spacing:-.3px}.pks{min-height:40px;font-size:15px;color:#98A2C8;margin:6px 0 4px;max-width:290px;line-height:1.35}
+.lock .dots{display:flex;gap:18px;height:16px;margin-bottom:0}.lock .dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(245,246,255,.45);display:block;transition:background .12s,border-color .12s}.lock .dots i.on{background:#F5F6FF;border-color:#F5F6FF}
+.lock .dots.bad i{background:#FF8A80;border-color:#FF8A80}
+.lock .dots.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pke{min-height:20px;font-size:13px;color:#FF8A80;margin:12px 0 8px}
+.keys{display:grid;grid-template-columns:repeat(3,78px);gap:14px 22px;justify-content:center}
+.keys button{width:78px;height:78px;border-radius:50%;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.06);color:#F5F6FF;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;transition:background .08s}.keys button b{font-weight:400;font-size:32px;line-height:1}.keys button small{font-size:11px;letter-spacing:2px;color:#98A2C8;height:11px;margin-top:2px}.keys button:active{background:rgba(255,255,255,.2)}.keys button.ghost{background:none;border-color:transparent}.keys button.ghost:active{background:rgba(255,255,255,.12)}.keys button svg{width:30px;height:30px;stroke-width:1.5}
+.lock.pk .fg{margin-top:auto;color:#A5A0FF;background:none;border:0;font:inherit;font-size:15px;font-weight:500;cursor:pointer;padding:10px}
+body.full .lock.pk{padding-top:calc(var(--sat,0px) + 24px)}
+@media(min-height:831px){.lock.pk{padding-top:68px}body.full .lock.pk{padding-top:calc(var(--sat,0px) + 40px)}}
+@media(max-height:830px){.keys{grid-template-columns:repeat(3,72px);gap:12px 22px}.keys button{width:72px;height:72px}.keys button b{font-size:30px}}
+@media(max-height:760px){.lock.pk,body.full .lock.pk{padding-top:calc(var(--sat,0px) + 6px)}.pkl{margin:6px 0 12px}.pks{min-height:34px}.keys{grid-template-columns:repeat(3,66px);gap:10px 20px}.keys button{width:66px;height:66px}.keys button b{font-size:28px}.pke{margin:8px 0 6px}}
 .lock .fid{width:96px;height:96px;border-radius:26px;border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.06)}
 .lock .fid .ic{width:54px;height:54px;stroke-width:1.4}.lock.scan .fid{animation:scan 1s ease-in-out}
 @keyframes scan{50%{border-color:#7fe0d3;box-shadow:0 0 0 8px rgba(127,224,211,.2)}}
@@ -889,7 +898,7 @@ const ub64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
 function bioAvail(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext&&window.top===window&&(location.protocol=='https:'||location.hostname=='localhost'))}
 function bioOn(){return !!(S&&S.set.bio&&bioAvail())}
 async function bioSetup(){const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Finora'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Finora app lock',displayName:'Finora app lock'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});if(!cred)throw new Error('cancelled');S.set.bio=b64u(cred.rawId);S.set.lock=true;save();return true}
-async function bioVerify(){const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64u(S.set.bio)}],userVerification:'required',timeout:60000}});return !!r}
+async function bioVerify(){const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64u(S.set.bio),transports:['internal']}],userVerification:'required',timeout:60000}});return !!r}
 // ---------- Passcode + lock screen (iOS-app style keypad) ----------
 let LOCK_UNTIL=0,FAILS=0,BIOBUSY=false;
 async function pinHash(p,salt){try{return b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p)))}catch(e){return 'p:'+p}}
@@ -897,11 +906,11 @@ async function pinCheck(p){const s=S.set;if(s.pinH)return (await pinHash(p,s.pin
 async function pinSave(p){const salt=b64u(crypto.getRandomValues(new Uint8Array(12)));S.set.pinS=salt;S.set.pinH=await pinHash(p,salt);S.set.pinLen=p.length;S.set.pin='';S.set.pinSet=true;save()}
 // Generic keypad screen. onDone(code,api) returns true (done), {next:true} (clear silently), or a string (error: shake + message)
 function passPad(o){const d=document.createElement('div');d.className='lock pk';d.id=o.id||'lock';let code='',busy=false;const len=o.len||6;
- d.innerHTML=`<div class="pkh">${o.cancel?'<button class="lnk" data-k="cancel">Cancel</button>':''}</div><div class="pkl">${ic('lock')}</div><div class="pkt" id="pkt">${esc(o.title)}</div><div class="pks" id="pks">${esc(o.sub||'')}</div><div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}"><b>${n}</b></button>`).join('')}<button data-k="${o.bio?'bio':'x'}" class="${o.bio?'':'ghost'}" ${o.bio?'aria-label="Use Face ID"':'tabindex="-1" aria-hidden="true"'}>${o.bio?ic('scan-face'):''}</button><button data-k="0"><b>0</b></button><button data-k="del" class="ghost" aria-label="Delete">⌫</button></div>${o.forgot?'<button class="fg" data-k="forgot">Forgot passcode?</button>':''}`;
+ d.innerHTML=`<div class="pkh">${o.cancel?'<button class="lnk" data-k="cancel">Cancel</button>':''}</div><div class="pkl">${ic('lock')}</div><div class="pkt" id="pkt">${esc(o.title)}</div><div class="pks" id="pks">${esc(o.sub||'')}</div><div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div><div class="pke" id="pke" role="alert"></div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}"><b>${n}</b><small>${['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ'][n-1]}</small></button>`).join('')}<button data-k="${o.bio?'bio':'x'}" class="${o.bio?'':'ghost'}" ${o.bio?'aria-label="Use Face ID"':'tabindex="-1" aria-hidden="true"'}>${o.bio?ic('scan-face'):''}</button><button data-k="0"><b>0</b><small></small></button><button data-k="del" class="ghost" aria-label="Delete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg></button></div>${o.forgot?'<button class="fg" data-k="forgot">Forgot passcode?</button>':''}`;
  const dots=()=>d.querySelectorAll('#pkd i').forEach((e,i)=>e.classList.toggle('on',i<code.length));
- const api={el:d,msg:t=>{const e=d.querySelector('#pks');if(e)e.textContent=t||''},set(t,s){d.querySelector('#pkt').textContent=t;api.msg(s)},close:()=>{document.removeEventListener('keydown',kd);d.remove()}};
+ const api={el:d,err:t=>{const e=d.querySelector('#pke');if(e)e.textContent=t||''},msg:t=>{const e=d.querySelector('#pks');if(e)e.textContent=t||''},set(t,s){d.querySelector('#pkt').textContent=t;api.msg(s)},close:()=>{document.removeEventListener('keydown',kd);d.remove()}};
  const shake=()=>{const k=d.querySelector('#pkd');k.classList.remove('shake');void k.offsetWidth;k.classList.add('shake')};
- const push=async n=>{if(busy||code.length>=len)return;code+=n;dots();if(code.length<len)return;busy=true;const r=await o.onDone(code,api);if(r===true)return;code='';dots();if(typeof r=='string'){shake();api.msg(r)}busy=false};
+ const push=async n=>{if(busy||code.length>=len)return;if(!code.length){api.err('');d.querySelector('#pkd').classList.remove('bad')}code+=n;dots();if(code.length<len)return;busy=true;const r=await o.onDone(code,api);if(r===true)return;code='';dots();if(typeof r=='string'){const k=d.querySelector('#pkd');k.classList.add('bad');shake();api.err(r);setTimeout(()=>k.classList.remove('bad'),700)}busy=false};
  const key=k=>{if(/^\d$/.test(k))push(k);else if(k=='del'&&!busy){code=code.slice(0,-1);dots()}else if(k=='bio'&&o.onBio)o.onBio(api);else if(k=='cancel'&&o.onCancel)o.onCancel(api);else if(k=='forgot'&&o.onForgot)o.onForgot(api)};
  const kd=e=>{if(!d.isConnected){document.removeEventListener('keydown',kd);return}if(/^\d$/.test(e.key))key(e.key);else if(e.key=='Backspace')key('del')};
  d.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});document.addEventListener('keydown',kd);PH.appendChild(d);icons();return api}
@@ -911,7 +920,7 @@ function verifyPad(o={}){return new Promise(res=>{let fails=0;passPad({id:'lockv
 function passSetup(o={}){return new Promise(res=>{let first=null;const T=o.title||'Create a Passcode',S1=o.sub||'Choose a 6-digit passcode to protect your finances';const was=LOCKED;LOCKED=true;
  passPad({id:'lockv',title:T,sub:S1,len:6,cancel:o.cancel,onCancel:a=>{a.close();LOCKED=was;res(false)},async onDone(c,a){
   if(!first){if(/^(\d)\1+$/.test(c)||'0123456789'.includes(c)||'9876543210'.includes(c))return 'That’s too easy to guess. Choose another one.';first=c;a.set('Confirm Passcode','Enter the same passcode again');return{next:true}}
-  if(c!==first){first=null;a.set(T,'Passcodes didn’t match. Start again.');return 'Passcodes didn’t match.'}
+  if(c!==first){first=null;a.set(T,S1);return 'Passcodes didn’t match. Start again.'}
   await pinSave(c);a.close();LOCKED=was;res(true);return true}})})}
 // Settings → Set/Change passcode. First time: create one, turn App lock on, then offer Face ID.
 function setPinFlow(offerFace=true){return passSetup({title:'Create a Passcode',sub:'Choose a 6-digit passcode to keep Finora private',cancel:true}).then(ok=>{if(ok){S.set.lock=true;save();rr();toast('App lock is on');if(offerFace)setTimeout(bioAsk,900)}return ok})}
@@ -919,12 +928,12 @@ function changePin(){if(!S.set.pinSet){setPinFlow();return}verifyPad({title:'Ent
 function forgotPin(){ask('Forgot your passcode?','Finora can’t recover it, because everything stays on this iPhone. You can erase Finora and start again, then restore from a backup file if you made one.','Erase Finora',true).then(ok=>{if(ok)ask('Erase everything?','All Finora data on this iPhone will be deleted. This can’t be undone.','Erase everything',true).then(y=>{if(y){try{localStorage.removeItem(LSKEY)}catch(e){}idbDel().then(()=>location.reload())}})})}
 function tryBio(api){if(BIOBUSY||!document.getElementById('lock'))return;BIOBUSY=true;api.msg('');bioVerify().then(ok=>{BIOBUSY=false;if(ok){FAILS=0;unlocked()}}).catch(e=>{BIOBUSY=false;api.msg(e&&e.name=='NotAllowedError'?'Tap the Face ID button to try again, or enter your passcode.':'Face ID isn’t available right now. Enter your passcode.')})}
 function lockNow(){if(LOCKED||!S.set.pinSet)return;LOCKED=true;const bio=bioOn();
- const api=passPad({title:'Enter Passcode',sub:'',len:S.set.pinLen||4,bio,forgot:true,onBio:tryBio,onForgot:forgotPin,async onDone(c){
+ const api=passPad({title:'Welcome back',sub:bio?'Tap Face ID or enter your passcode':'Enter your passcode',len:S.set.pinLen||4,bio,forgot:true,onBio:tryBio,onForgot:forgotPin,async onDone(c){
   const wait=Math.ceil((LOCK_UNTIL-Date.now())/1000);if(wait>0)return 'Too many attempts. Try again in '+wait+'s';
   if(await pinCheck(c)){FAILS=0;unlocked();return true}
   FAILS++;if(FAILS>=5){LOCK_UNTIL=Date.now()+30000*Math.pow(2,Math.min(FAILS-5,4));return 'Too many attempts. Try again in '+Math.ceil((LOCK_UNTIL-Date.now())/1000)+'s'}return 'Wrong passcode. '+(5-FAILS)+(5-FAILS==1?' try':' tries')+' left.'}});
- if(bio)setTimeout(()=>tryBio(api),400)}
-function unlocked(){const l=document.getElementById('lock');if(l)l.remove();LOCKED=false;setTimeout(()=>{bioAsk()||backupNudge()},800)}
+}
+function unlocked(){const l=document.getElementById('lock');if(l){l.id='lock-out';l.classList.add('out');setTimeout(()=>l.remove(),240)}LOCKED=false;setTimeout(()=>{bioAsk()||backupNudge()},800)}
 // hide the app contents in the iPhone app switcher
 function cover(on){let c=document.getElementById('cover');if(on){if(c||!S||!S.set.lock||!S.set.pinSet)return;c=document.createElement('div');c.id='cover';c.className='lock';c.innerHTML=`<div class="pkl" style="width:84px;height:84px;border-radius:24px">${ic('wallet')}</div><div class="pkt">Finora</div>`;PH.appendChild(c);icons()}else if(c)c.remove()}
 // First-run offer: on a real iPhone (Home Screen app) ask once whether to switch on Face ID

@@ -244,6 +244,8 @@ Also run `node scripts/splash.js` (launch screen: in the page at once, ~2.2 s wi
 
 Also run `node scripts/details.js` (Home cards expand into Spending / Income / Saved sheets that reconcile with `agg()`; swipe a transaction row left to delete with undo; drag a sheet down to dismiss; prints `ALL DETAIL CHECKS PASSED`). Info sheets pass `nocancel:true` to `sheet()`.
 
+Also run `node scripts/lock.js` (the "Midnight" passcode screen: Welcome back title, six dots, keys with ABC letters, wrong code = red dots + message under them, right code fades out, the strip iOS leaves under the app is painted the same navy while locked, fits 393×852 and 375×667, create-passcode flow; prints `ALL LOCK CHECKS PASSED`). Passcode screens all come from `passPad()` in `ui.js`; errors go to `api.err()`, never into the subtitle.
+
 Also run `node scripts/fresh.js` (first launch is empty and clean; prints `ALL FRESH-START CHECKS PASSED`).
 
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.
