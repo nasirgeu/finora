@@ -14,7 +14,7 @@ function idbDel(){return idb().then(d=>new Promise(res=>{const tx=d.transaction(
 function flush(){clearTimeout(saveT);saveT=0;if(!S)return;let j;try{j=JSON.stringify(S)}catch(e){return}
  try{localStorage.setItem(LSKEY,j);STORE_ERR=false}catch(e){if(!STORE_ERR){STORE_ERR=true;setTimeout(()=>{try{toast('Couldn’t save to this phone’s storage. Export a backup now.',null,'triangle-alert')}catch(x){}},0)}}
  idbPut(j)}
-function save(){CACHE=null;if(S)S.changedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,250)}
+function save(){CACHE=null;syncCats();if(S)S.changedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,250)}
 addEventListener('pagehide',()=>{if(saveT)flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)flush()});
 function audit(a,d){S.audit.unshift({at:TD+' '+new Date().toTimeString().slice(0,5),a,d:d||''});if(S.audit.length>300)S.audit.length=300}
 

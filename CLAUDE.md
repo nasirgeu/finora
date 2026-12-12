@@ -238,6 +238,8 @@ Also run `node scripts/iphone.js` (iPhone 15 Home Screen layout: shell fills the
 
 Also run `node scripts/native.js` (native feel: launch images `splash/*.png` (regenerate with `node scripts/make_splash.js`), boot screen, edge-swipe back, pull to refresh, `#add` quick entry; prints `ALL NATIVE CHECKS PASSED`). Gestures live in `nativeInit()` in `ui.js`.
 
+Also run `node scripts/mycats.js` (user-made categories: created from the Add transaction form, listed in every category list, rename, delete, duplicate names refused; prints `ALL CATEGORY-CREATE CHECKS PASSED`). They live in `S.catsX` and are merged into `MAINCATS` by `syncCats()` (data.js).
+
 Also run `node scripts/fresh.js` (first launch is empty and clean; prints `ALL FRESH-START CHECKS PASSED`).
 
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.

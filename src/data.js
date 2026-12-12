@@ -43,10 +43,13 @@ const MAINCATS=['Food & Dining','Shopping','Transport','Bills','Housing','Family
 const MAINMAP={Food:'Food & Dining',Groceries:'Food & Dining',Shopping:'Shopping',Transportation:'Transport',Travel:'Transport',Fuel:'Transport',Utilities:'Bills',Electricity:'Bills',Internet:'Bills','Mobile recharge':'Bills',Subscriptions:'Bills',Insurance:'Bills',Rent:'Housing',Household:'Housing',Family:'Family & Personal','Personal care':'Family & Personal',Education:'Family & Personal',Healthcare:'Health',Gym:'Health',Entertainment:'Entertainment',EMI:'Financial',Investment:'Financial',Miscellaneous:'Other',
  Salary:'Income',Bonus:'Income','Variable pay':'Income',Freelance:'Income',Interest:'Income',Dividends:'Income','Rental income':'Income',Cashback:'Income',Refunds:'Income','Other income':'Income',Transfer:'Transfers','Card payment':'Transfers','Loan prepayment':'Transfers'};
 const CANON={'Food & Dining':'Food',Shopping:'Shopping',Transport:'Transportation',Bills:'Utilities',Housing:'Household','Family & Personal':'Family',Health:'Healthcare',Financial:'Financial',Entertainment:'Entertainment',Other:'Miscellaneous'};
+const BUILTIN_MAIN=MAINCATS.slice();
+/* user-made categories (S.catsX) are extra expense mains, kept before 'Other' */
+function syncCats(){for(let i=MAINCATS.length-1;i>=0;i--)if(!BUILTIN_MAIN.includes(MAINCATS[i]))MAINCATS.splice(i,1);const l=(typeof S!=='undefined'&&S&&S.catsX)||[];l.forEach(c=>{if(!MAINCATS.includes(c.name))MAINCATS.splice(Math.max(0,MAINCATS.indexOf('Other')),0,c.name);CATS[c.name]=[c.icon||'tag',c.color||'#6E5BD6']})}
 function mainOf(c){return MAINMAP[c]||(MAINCATS.includes(c)||c=='Income'||c=='Transfers'?c:'Other')}
 function mainOfTx(t){return t.type=='transfer'?'Transfers':t.type=='income'?'Income':mainOf(t.cat)}
 /* user picked main category m for transaction-type ty; keep the engine tag when it already belongs to m */
-function catFromPick(ty,m,cur){if(ty=='transfer')return m;if(ty=='income')return cur&&mainOf(cur)=='Income'?cur:'Other income';return cur&&mainOf(cur)==m?cur:(CANON[m]||'Miscellaneous')}
+function catFromPick(ty,m,cur){if(ty=='transfer')return m;if(ty=='income')return cur&&mainOf(cur)=='Income'?cur:'Other income';return cur&&mainOf(cur)==m?cur:(CANON[m]||(MAINCATS.includes(m)&&!BUILTIN_MAIN.includes(m)?m:'Miscellaneous'))}
 const EXPCATS_FINE=['Rent','Food','Groceries','Transportation','Fuel','Shopping','Utilities','Internet','Healthcare','Entertainment','Travel','Insurance','EMI','Investment','Education','Family','Household','Personal care','Subscriptions','Miscellaneous'];
 const INCCATS_FINE=['Salary','Bonus','Variable pay','Freelance','Interest','Dividends','Rental income','Cashback','Refunds','Other income'];
 const EXPCATS=MAINCATS,INCCATS=['Income'];

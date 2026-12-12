@@ -11,7 +11,7 @@ const D=await p.evaluate(()=>{const S=FIN.S(),c=FIN.calc;const o={};S.txns.forEa
 ok(D.kinds.every(k=>MAINS.includes(k)),'every transaction falls in one of the 12 main categories ('+D.kinds.length+' used)');ok(D.catSum===D.exp,'category totals add up exactly to total expenses (₹'+D.exp+')');ok(D.tr,'all transfers are under Transfers (never expense)');ok(D.bud.every(c=>MAINS.includes(c))&&new Set(D.bud).size==D.bud.length,'budgets are per main category, no duplicates ('+D.bud.join(', ')+')');ok(Number.isFinite(D.nw)&&D.nw>0,'net worth still computes (₹'+D.nw+'; moves with the date because FDs and valuations accrue)');
 // form: pickers + caption preserved + engine tag
 await p.evaluate(()=>FIN.A.add());await p.waitForTimeout(400);
-const pick=await p.evaluate(()=>({exp:[...document.querySelectorAll('#fc option')].map(o=>o.value),sub:!!document.querySelector('#fsc')}));
+const pick=await p.evaluate(()=>({exp:[...document.querySelectorAll('#fc option')].map(o=>o.value).filter(v=>v!='__new'),sub:!!document.querySelector('#fsc')}));
 ok(pick.exp.join()=='Food & Dining,Shopping,Transport,Bills,Housing,Family & Personal,Health,Financial,Entertainment,Other','expense picker shows only the 10 main categories');ok(!pick.sub,'no subcategory field');
 const cap='Ordered dinner from Swiggy, order #4471 for team lunch';await p.fill('#fa','850');await p.fill('#fm',cap);await p.waitForTimeout(200);
 const sug=await p.evaluate(()=>document.querySelector('#fc').value);ok(sug=='Food & Dining','typing the caption auto-selects '+sug);
