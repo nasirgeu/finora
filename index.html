@@ -3812,42 +3812,6 @@ function catFromPick(ty, m, cur) {
  * and gold types.
  */
 
-const EXPCATS_FINE = [
-  'Rent',
-  'Food',
-  'Groceries',
-  'Transportation',
-  'Fuel',
-  'Shopping',
-  'Utilities',
-  'Internet',
-  'Healthcare',
-  'Entertainment',
-  'Travel',
-  'Insurance',
-  'EMI',
-  'Investment',
-  'Education',
-  'Family',
-  'Household',
-  'Personal care',
-  'Subscriptions',
-  'Miscellaneous',
-];
-
-const INCCATS_FINE = [
-  'Salary',
-  'Bonus',
-  'Variable pay',
-  'Freelance',
-  'Interest',
-  'Dividends',
-  'Rental income',
-  'Cashback',
-  'Refunds',
-  'Other income',
-];
-
 const EXPCATS = MAINCATS;
 const INCCATS = ['Income'];
 
@@ -3980,12 +3944,6 @@ function taxNew(gross) {
   const ti = Math.max(0, gross - TAXRULES.newStd);
   if (ti <= TAXRULES.newRebate) return 0;
   return Math.round(slabTax(ti, TAXRULES.newSlabs) * (1 + TAXRULES.cess));
-}
-
-function taxOld(gross, ded) {
-  const ti = Math.max(0, gross - TAXRULES.oldStd - ded);
-  if (ti <= TAXRULES.oldRebate) return 0;
-  return Math.round(slabTax(ti, TAXRULES.oldSlabs) * (1 + TAXRULES.cess));
 }
 
 /**
@@ -6028,10 +5986,6 @@ function capSave(inv, debt, inc, exp) {
   return { inv: i, debt: d, sav: cap, kept: cap - i - d };
 }
 
-function savedIn(from, to) {
-  return invSavedIn(from, to) + debtSavedIn(from, to);
-}
-
 /**
  * Budget period and safe to spend
  *
@@ -6324,7 +6278,6 @@ function isRecPaid(r, k) {
 function health(atK) {
   const c = agg();
   const k = atK || CURM;
-  const ks = c.keys.filter(x => (x <= k && x < CURM) || (x == k && atK)).slice(-12);
   const last12 = c.keys.filter(x => x < k).slice(-12);
   const L = last12.map(x => c.by[x]);
   const inc = sum(L, b => b.inc);
@@ -6340,7 +6293,6 @@ function health(atK) {
   });
   const netInc = inc / (L.length || 1);
   const dti = netInc ? (emi / netInc) * 100 : 0;
-  const pp = period();
   const bi = S.budgets.map(b => budInfo(b));
   const within = bi.filter(b => b.pct <= 100).length;
   const savs = L.map(b => b.sav).sort((a, b) => a - b);
@@ -6786,10 +6738,6 @@ function findDup(c, ignoreId) {
     if (lvl && (!best || rk[lvl] > rk[best.lvl])) best = { lvl, tx: t };
   }
   return best;
-}
-
-function existsFp(fp) {
-  return S.txns.some(t => t.fp == fp);
 }
 
 /**
@@ -8526,7 +8474,7 @@ function lockNow() {
   if (LOCKED || !S.set.pinSet) return;
   LOCKED = true;
   const bio = bioOn();
-  const api = passPad({
+  passPad({
     title: 'Welcome back',
     sub: bio ? 'Tap Face ID or enter your passcode' : 'Enter your passcode',
     len: S.set.pinLen || 4,
@@ -9104,8 +9052,6 @@ function onboard() {
  * Dashboard: net worth card, safe to spend, savings, sections ordered by S.set.dash.
  */
 
-// HOME
-let HM = CURM;
 let IVE = '12';
 let HP = 'cur';
 let HMK = null;
@@ -9135,7 +9081,6 @@ SC.home = () => {
   const h = nwHist();
   const prev = h.length > 1 ? h[h.length - 2].v : N.net;
   const chg = N.net - prev;
-  const newMsgs = S.inbox.filter(m => m.st == 'new').length;
   const [hs, he, hl, hn] = hpRange(HP);
   const ptx = periodTx(hs, he);
   const ps = sumUp(ptx);
@@ -9592,7 +9537,6 @@ A.spDet = () => {
   const b = c.by[k];
   const cur = k == CURM;
   const nd = cur ? TODAY.getDate() : dimk(k);
-  const dm = dimk(k);
   const usual = usualOf(c);
   const diff = usual ? b.exp - usual : 0;
   const cats = Object.entries(b.cats).sort((a, b) => b[1] - a[1]);
@@ -9601,7 +9545,6 @@ A.spDet = () => {
     .filter(t => t.type == 'expense' && mkOf(t.date) == k)
     .sort((a, b) => b.amt - a.amt)
     .slice(0, 5);
-  const proj = cur && nd > 2 && b.exp > 0 ? Math.round((b.exp / nd) * dm) : 0;
   sheet({
     title: 'Spending · ' + mlong(k),
     ok: 'Done',
@@ -10441,15 +10384,6 @@ function acctOpts(sel, inclInv) {
     .join('');
 }
 
-function subOpts(cat, sel) {
-  const L = SUBS[cat] || [];
-  return (
-    `<option value="">${L.length ? 'None' : '—'}</option>` +
-    L.map(x => `<option ${x == sel ? 'selected' : ''}>${x}</option>`).join('') +
-    (sel && !L.includes(sel) ? `<option selected>${esc(sel)}</option>` : '')
-  );
-}
-
 function catOpts(type, sel) {
   const l = type == 'income' ? INCCATS : type == 'transfer' ? TRCATS : EXPCATS;
   const cur = type == 'expense' ? mainOf(sel) : sel;
@@ -10962,7 +10896,6 @@ function invClasses() {
   const f = fdAll();
   const pb = ppfBal();
   const eb = epfBal();
-  const pc = ppfCalc();
   const ec = epfCalc();
   const ppfInv =
     S.ppf.bal0 +
@@ -11080,7 +11013,6 @@ SC.inv = () => {
   const val = sum(cl, c => c.val);
   const g = val - inv;
   const m = mfAll();
-  const sel = INVSEL;
   const items = cl.filter(c => c.val > 0).map(c => ({ label: c.name, val: c.val, col: c.col }));
   return {
     title: 'Investments',
@@ -11114,8 +11046,6 @@ SC.inv = () => {
  <div class="g2"><button class="btn sec" ${gp('capgains')}>${ic('receipt-indian-rupee')}Capital gains</button><button class="btn sec" ${gp('allocation')}>${ic('chart-pie')}Diversification</button></div>`,
   };
 };
-
-let INVSEL = null;
 
 A.invSel = d => {
   const c = invClasses().find(x => x.name == d.v);
@@ -12131,7 +12061,6 @@ SC.networth = () => {
   const N = nw();
   const h = nwHist();
   const grp = g => N.parts.filter(p => p.grp == g);
-  const lg = g => N.lp.filter(p => p.grp == g);
   let range = NWR;
   const hs = range == 'all' ? h : h.slice(-+range);
   const gsum = {};
@@ -14174,15 +14103,6 @@ A.delGiven = async d => {
 // REMINDERS
 SC.reminders = () => {
   const ev = upcoming(TD, addD(TD, 45)).filter(e => !e.paid && e.kind != 'Salary');
-  const types = [
-    ['sip', 'SIP reminders', 'chart-line', 'SIP'],
-    ['emi', 'EMI reminders', 'landmark', 'EMI'],
-    ['bills', 'Bills and subscriptions', 'receipt', 'Bill'],
-    ['card', 'Credit card due dates', 'credit-card', 'Card bill'],
-    ['fd', 'FD maturity and renewal', 'piggy-bank', 'FD maturity'],
-    ['budget', 'Budget alerts (75/90/100%)', 'gauge', ''],
-    ['cash', 'Log cash expenses · 9 PM daily', 'wallet', ''],
-  ];
   return {
     title: 'Reminders',
     sub: 'Shown here, on Home and in the Calendar. A web app on iPhone can’t alert you while Finora is closed.',
@@ -15449,7 +15369,6 @@ function pAmt(s) {
 }
 
 function impParse() {
-  const h = IMP.rows[0];
   const mp = IMP.map;
   const acct = IMP.acct;
   const seen = {};
@@ -16805,7 +16724,6 @@ SC.detect = () => {
 SC.more = () => {
   const grp = (t, items) =>
     `<div class="sh">${t}</div><div class="list">${items.map(([n, i, c, go, sub]) => li({ icon: ibx(i, c), t1: n, t2: sub || '', go })).join('')}</div>`;
-  const nm = S.inbox.filter(m => m.st == 'new').length;
   return {
     title: 'Profile',
     right: `<button class="nbtn" data-act="lockNow" aria-label="Lock app">${ic('lock')}</button>`,

@@ -39,7 +39,6 @@ scripts/run-all-tests.js  Runs every test suite and prints a summary.
 scripts/*.js            Test suites (see §6) and make_splash.js.
 .prettierrc.json, .editorconfig   Formatting rules (`npm run format`).
 README.md               Product overview.
-HANDOFF.md              First-publish instructions.
 CLAUDE.md               This file.
 ```
 

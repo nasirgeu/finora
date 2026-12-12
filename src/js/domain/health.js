@@ -8,7 +8,6 @@
 function health(atK) {
   const c = agg();
   const k = atK || CURM;
-  const ks = c.keys.filter(x => (x <= k && x < CURM) || (x == k && atK)).slice(-12);
   const last12 = c.keys.filter(x => x < k).slice(-12);
   const L = last12.map(x => c.by[x]);
   const inc = sum(L, b => b.inc);
@@ -24,7 +23,6 @@ function health(atK) {
   });
   const netInc = inc / (L.length || 1);
   const dti = netInc ? (emi / netInc) * 100 : 0;
-  const pp = period();
   const bi = S.budgets.map(b => budInfo(b));
   const within = bi.filter(b => b.pct <= 100).length;
   const savs = L.map(b => b.sav).sort((a, b) => a - b);

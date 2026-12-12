@@ -50,6 +50,3 @@ function findDup(c, ignoreId) {
   return best;
 }
 
-function existsFp(fp) {
-  return S.txns.some(t => t.fp == fp);
-}

@@ -37,7 +37,7 @@ function lockNow() {
   if (LOCKED || !S.set.pinSet) return;
   LOCKED = true;
   const bio = bioOn();
-  const api = passPad({
+  passPad({
     title: 'Welcome back',
     sub: bio ? 'Tap Face ID or enter your passcode' : 'Enter your passcode',
     len: S.set.pinLen || 4,

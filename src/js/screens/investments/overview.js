@@ -13,7 +13,6 @@ function invClasses() {
   const f = fdAll();
   const pb = ppfBal();
   const eb = epfBal();
-  const pc = ppfCalc();
   const ec = epfCalc();
   const ppfInv =
     S.ppf.bal0 +
@@ -131,7 +130,6 @@ SC.inv = () => {
   const val = sum(cl, c => c.val);
   const g = val - inv;
   const m = mfAll();
-  const sel = INVSEL;
   const items = cl.filter(c => c.val > 0).map(c => ({ label: c.name, val: c.val, col: c.col }));
   return {
     title: 'Investments',
@@ -165,8 +163,6 @@ SC.inv = () => {
  <div class="g2"><button class="btn sec" ${gp('capgains')}>${ic('receipt-indian-rupee')}Capital gains</button><button class="btn sec" ${gp('allocation')}>${ic('chart-pie')}Diversification</button></div>`,
   };
 };
-
-let INVSEL = null;
 
 A.invSel = d => {
   const c = invClasses().find(x => x.name == d.v);

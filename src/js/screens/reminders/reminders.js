@@ -7,15 +7,6 @@
 // REMINDERS
 SC.reminders = () => {
   const ev = upcoming(TD, addD(TD, 45)).filter(e => !e.paid && e.kind != 'Salary');
-  const types = [
-    ['sip', 'SIP reminders', 'chart-line', 'SIP'],
-    ['emi', 'EMI reminders', 'landmark', 'EMI'],
-    ['bills', 'Bills and subscriptions', 'receipt', 'Bill'],
-    ['card', 'Credit card due dates', 'credit-card', 'Card bill'],
-    ['fd', 'FD maturity and renewal', 'piggy-bank', 'FD maturity'],
-    ['budget', 'Budget alerts (75/90/100%)', 'gauge', ''],
-    ['cash', 'Log cash expenses · 9 PM daily', 'wallet', ''],
-  ];
   return {
     title: 'Reminders',
     sub: 'Shown here, on Home and in the Calendar. A web app on iPhone can’t alert you while Finora is closed.',

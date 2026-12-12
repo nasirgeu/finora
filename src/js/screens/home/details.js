@@ -31,7 +31,6 @@ A.spDet = () => {
   const b = c.by[k];
   const cur = k == CURM;
   const nd = cur ? TODAY.getDate() : dimk(k);
-  const dm = dimk(k);
   const usual = usualOf(c);
   const diff = usual ? b.exp - usual : 0;
   const cats = Object.entries(b.cats).sort((a, b) => b[1] - a[1]);
@@ -40,7 +39,6 @@ A.spDet = () => {
     .filter(t => t.type == 'expense' && mkOf(t.date) == k)
     .sort((a, b) => b.amt - a.amt)
     .slice(0, 5);
-  const proj = cur && nd > 2 && b.exp > 0 ? Math.round((b.exp / nd) * dm) : 0;
   sheet({
     title: 'Spending · ' + mlong(k),
     ok: 'Done',

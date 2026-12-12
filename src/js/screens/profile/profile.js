@@ -8,7 +8,6 @@
 SC.more = () => {
   const grp = (t, items) =>
     `<div class="sh">${t}</div><div class="list">${items.map(([n, i, c, go, sub]) => li({ icon: ibx(i, c), t1: n, t2: sub || '', go })).join('')}</div>`;
-  const nm = S.inbox.filter(m => m.st == 'new').length;
   return {
     title: 'Profile',
     right: `<button class="nbtn" data-act="lockNow" aria-label="Lock app">${ic('lock')}</button>`,

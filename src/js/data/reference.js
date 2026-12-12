@@ -5,42 +5,6 @@
  * and gold types.
  */
 
-const EXPCATS_FINE = [
-  'Rent',
-  'Food',
-  'Groceries',
-  'Transportation',
-  'Fuel',
-  'Shopping',
-  'Utilities',
-  'Internet',
-  'Healthcare',
-  'Entertainment',
-  'Travel',
-  'Insurance',
-  'EMI',
-  'Investment',
-  'Education',
-  'Family',
-  'Household',
-  'Personal care',
-  'Subscriptions',
-  'Miscellaneous',
-];
-
-const INCCATS_FINE = [
-  'Salary',
-  'Bonus',
-  'Variable pay',
-  'Freelance',
-  'Interest',
-  'Dividends',
-  'Rental income',
-  'Cashback',
-  'Refunds',
-  'Other income',
-];
-
 const EXPCATS = MAINCATS;
 const INCCATS = ['Income'];
 

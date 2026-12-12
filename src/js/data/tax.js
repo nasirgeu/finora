@@ -52,8 +52,3 @@ function taxNew(gross) {
   return Math.round(slabTax(ti, TAXRULES.newSlabs) * (1 + TAXRULES.cess));
 }
 
-function taxOld(gross, ded) {
-  const ti = Math.max(0, gross - TAXRULES.oldStd - ded);
-  if (ti <= TAXRULES.oldRebate) return 0;
-  return Math.round(slabTax(ti, TAXRULES.oldSlabs) * (1 + TAXRULES.cess));
-}

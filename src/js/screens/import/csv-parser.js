@@ -71,7 +71,6 @@ function pAmt(s) {
 }
 
 function impParse() {
-  const h = IMP.rows[0];
   const mp = IMP.map;
   const acct = IMP.acct;
   const seen = {};

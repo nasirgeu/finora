@@ -87,6 +87,3 @@ function capSave(inv, debt, inc, exp) {
   return { inv: i, debt: d, sav: cap, kept: cap - i - d };
 }
 
-function savedIn(from, to) {
-  return invSavedIn(from, to) + debtSavedIn(from, to);
-}

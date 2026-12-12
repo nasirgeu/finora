@@ -4,8 +4,6 @@
  * Dashboard: net worth card, safe to spend, savings, sections ordered by S.set.dash.
  */
 
-// HOME
-let HM = CURM;
 let IVE = '12';
 let HP = 'cur';
 let HMK = null;
@@ -35,7 +33,6 @@ SC.home = () => {
   const h = nwHist();
   const prev = h.length > 1 ? h[h.length - 2].v : N.net;
   const chg = N.net - prev;
-  const newMsgs = S.inbox.filter(m => m.st == 'new').length;
   const [hs, he, hl, hn] = hpRange(HP);
   const ptx = periodTx(hs, he);
   const ps = sumUp(ptx);

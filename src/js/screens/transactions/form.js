@@ -25,15 +25,6 @@ function acctOpts(sel, inclInv) {
     .join('');
 }
 
-function subOpts(cat, sel) {
-  const L = SUBS[cat] || [];
-  return (
-    `<option value="">${L.length ? 'None' : '—'}</option>` +
-    L.map(x => `<option ${x == sel ? 'selected' : ''}>${x}</option>`).join('') +
-    (sel && !L.includes(sel) ? `<option selected>${esc(sel)}</option>` : '')
-  );
-}
-
 function catOpts(type, sel) {
   const l = type == 'income' ? INCCATS : type == 'transfer' ? TRCATS : EXPCATS;
   const cur = type == 'expense' ? mainOf(sel) : sel;

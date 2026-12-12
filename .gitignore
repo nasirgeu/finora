@@ -1,1 +1,4 @@
 build/
+node_modules/
+# written by tests/splash.js
+splash_test.png

@@ -9,7 +9,6 @@ SC.networth = () => {
   const N = nw();
   const h = nwHist();
   const grp = g => N.parts.filter(p => p.grp == g);
-  const lg = g => N.lp.filter(p => p.grp == g);
   let range = NWR;
   const hs = range == 'all' ? h : h.slice(-+range);
   const gsum = {};
