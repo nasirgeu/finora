@@ -133,10 +133,10 @@ Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`
 - `s_inv.js`: investments overview, mutual funds and fund detail, SIP form, gold, FD (with calculator), PPF, EPF, stocks, other assets, capital gains, diversification.
 - `s_money.js`: net worth, account detail, cards, income/salary (`salForm`), loans (`payEmi`, `prepayRec`, `loanForm`), budgets, goals, calendar, recurring, insurance.
 - `s_an.js`: analytics (month, year, lifetime, custom range; category filters).
-- `s_plan.js`: Finora AI (`cfoLocal`, answers worked out on the phone; there is no external AI call), health, forecast, retirement/FIRE, tax planner (always April–March).
+- `s_plan.js`: Finora AI (`cfoLocal`, answers worked out on the phone; there is no external AI call), health score. (The cash-flow forecast, retirement/FIRE and tax planner screens and the tax-rules editor were removed; `TAXRULES` stays only for the capital-gains page.)
 - `s_auto.js`: SMS inbox, import wizard (`impParse`, fingerprints, idempotent re-import), reconciliation, rules, detections. (Receipt scanning and voice entry were removed: a web app has no OCR or dictation. A receipt photo can still be attached to a transaction.)
 - `s_more.js`: Profile menu, reports (CSV, Excel, JSON), backup and restore (AES-256-GCM, PBKDF2), audit, settings, privacy.
-- `s_v2.js`: accounts list, card form, reminders, tax-rules editor, PIN change, `emptyState()`, delete all data, load demo.
+- `s_v2.js`: accounts list, card form, reminders, PIN change, `emptyState()`, delete all data, load demo.
 
 ---
 
@@ -189,7 +189,7 @@ Run before every push: `node scripts/test.js` from the repo root. Install `playw
 ```js
 // test.js — opens every screen with demo data and after "Delete all data"; fails on any error
 const {chromium}=require('playwright');
-const screens=['home','txns','inv','an','more'].map(t=>[t,t]).concat(['networth','accounts','cards','salary','loans','budgets','goals','calendar','reminders','recurring','insurance','cfo','health','forecast','retire','tax','taxrules','inbox','import','reconcile','rules','detect','reports','backup','audit','settings','privacy','search'].map(s=>['more',s]),['mf','gold','fd','ppf','epf','stocks','capgains','allocation'].map(s=>['inv',s]));
+const screens=['home','txns','inv','an','more'].map(t=>[t,t]).concat(['networth','accounts','cards','salary','loans','budgets','goals','calendar','reminders','recurring','insurance','cfo','health','inbox','import','reconcile','rules','detect','reports','backup','audit','settings','privacy','search'].map(s=>['more',s]),['mf','gold','fd','ppf','epf','stocks','capgains','allocation'].map(s=>['inv',s]));
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
 await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);
@@ -240,7 +240,7 @@ Also run `node scripts/native.js` (native feel: launch images `splash/*.png` (re
 
 Also run `node scripts/mycats.js` (user-made categories: created from the Add transaction form, listed in every category list, rename, delete, duplicate names refused; prints `ALL CATEGORY-CREATE CHECKS PASSED`). They live in `S.catsX` and are merged into `MAINCATS` by `syncCats()` (data.js).
 
-Also run `node scripts/splash.js` (launch screen: in the page at once, ~2.2 s with animation, then fades out; the 2.2 s minimum is skipped when `navigator.webdriver` is true so other tests stay fast; prints `ALL SPLASH CHECKS PASSED`).
+Also run `node scripts/splash.js` (launch screen: in the page at once, ~1.5 s with animation, then fades out; the 1.5 s minimum is skipped when `navigator.webdriver` is true so other tests stay fast; prints `ALL SPLASH CHECKS PASSED`).
 
 Also run `node scripts/details.js` (Home cards expand into Spending / Income / Saved sheets that reconcile with `agg()`; swipe a transaction row left to delete with undo; drag a sheet down to dismiss; prints `ALL DETAIL CHECKS PASSED`). Info sheets pass `nocancel:true` to `sheet()`.
 

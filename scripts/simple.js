@@ -9,7 +9,7 @@ const t=await p.evaluate(()=>document.querySelector('.phone').innerText);
 for(const w of ['Family','Salary and income','Net worth','Accounts','Credit cards','Loans','Import center','Backup and restore'])ok(t.includes(w),'menu keeps '+w);
 for(const w of ['Retirement','Tax planner','Finora AI','Budgets','Goals','Insurance','Reminders','Calendar','Voice entry','Scan receipt'])ok(!t.includes(w),'menu no longer shows '+w);
 const off=await p.evaluate(()=>FIN.S().set.dash.off);ok(['safe','insights','health','upcoming'].every(k=>off.includes(k)),'home hides safe-to-spend, insights, health and upcoming by default');
-for(const s of ['retire','tax','budgets','goals','cfo','health','forecast','insurance'])await p.evaluate(s=>FIN.goTab('more',s,{}),s);
+for(const s of ['budgets','goals','cfo','health','insurance'])await p.evaluate(s=>FIN.goTab('more',s,{}),s);
 ok(await p.evaluate(()=>![...document.querySelectorAll('.note')].some(n=>n.textContent.includes('hit an error'))),'hidden screens still load, nothing was deleted');
 await p.evaluate(()=>FIN.goTab('home','home',{}));await p.waitForTimeout(200);
 const hs=await p.evaluate(()=>({txt:document.querySelector('.phone').innerText,exp:FIN.calc.agg().by[Object.keys(FIN.calc.agg().by).pop()].exp}));

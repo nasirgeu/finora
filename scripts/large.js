@@ -46,7 +46,7 @@ ok(Math.abs(info.mfVal-info.mfPart)<1,'mutual fund value in net worth equals the
 ok(Math.abs(info.loanOut+info.loanPrin-info.P)<1,'loan outstanding + principal repaid = loan amount');
 ok(info.fd>600000&&info.fd<610000,'FD value is principal plus a little accrued interest ('+Math.round(info.fd)+')');
 ok(Math.abs(info.life-info.exp)<1,'lifetime expense total equals the sum of every expense ('+Math.round(info.life)+')');
-for(const s of ['home','networth','accounts','cards','loans','mf','fd','gold','budgets','forecast','health','cfo'])await p.evaluate(s=>FIN.goTab(['mf','fd','gold'].includes(s)?'inv':'more',s,{}),s);
+for(const s of ['home','networth','accounts','cards','loans','mf','fd','gold','budgets','health','cfo'])await p.evaluate(s=>FIN.goTab(['mf','fd','gold'].includes(s)?'inv':'more',s,{}),s);
 await p.waitForTimeout(100);
 ok(await p.evaluate(()=>![...document.querySelectorAll('.note')].some(n=>n.textContent.includes('hit an error'))),'screens render with the large dataset');
 // recent transactions must be the newest ones even when records arrive in any order (e.g. imports, restores)
