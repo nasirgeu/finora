@@ -236,6 +236,8 @@ Demo data exists only for tests: open `index.html#demo` to get the generated sam
 
 Also run `node scripts/iphone.js` (iPhone 15 Home Screen layout: shell fills the real screen even if iOS reports a short window; onboarding fits on 375, 393 and 430 pt screens; prints `ALL IPHONE CHECKS PASSED`).
 
+Also run `node scripts/native.js` (native feel: launch images `splash/*.png` (regenerate with `node scripts/make_splash.js`), boot screen, edge-swipe back, pull to refresh, `#add` quick entry; prints `ALL NATIVE CHECKS PASSED`). Gestures live in `nativeInit()` in `ui.js`.
+
 Also run `node scripts/fresh.js` (first launch is empty and clean; prints `ALL FRESH-START CHECKS PASSED`).
 
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.

@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Finora</title>
+<link rel="apple-touch-startup-image" href="splash/s1320x2868.png" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s1206x2622.png" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s1284x2778.png" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s1125x2436.png" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s1242x2688.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s828x1792.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s1242x2208.png" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/s750x1334.png" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
 <meta name="claude:search" content="Finora is an interactive iPhone-style personal finance app for India that tracks salary, expenses, bank accounts, credit cards, mutual fund SIPs, gold, fixed deposits, PPF, EPF, loans, budgets and goals in rupees. You add and import transactions, review bank SMS, see net worth, analytics by month, year or lifetime, forecasts, tax estimates and a financial health score. It looks like a native iOS app with a bottom tab bar, cards and charts, similar to Apple Wallet, Copilot Money or Monarch Money, with sample demo data.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -219,6 +230,17 @@ body.kb .body{padding-bottom:4px}
 .cfoc textarea{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;line-height:22px;color:var(--ink);resize:none;outline:0;padding:9px 0;min-height:40px;max-height:112px;overflow-y:auto}
 .cfoc .snd{width:36px;height:36px;border-radius:18px;border:0;background:var(--acc);color:var(--on);display:grid;place-items:center;flex:none;margin:2px 0;padding:0;cursor:pointer;transition:opacity .15s}.cfoc .snd:disabled{opacity:.35}.cfoc .snd .ic{width:18px;height:18px;stroke-width:2.6}
 body.kb .cfoc{bottom:0;padding-bottom:8px}body.kb .cfoc .chips{display:none}
+
+/* launch screen shown until the app has drawn (matches the iOS launch image) */
+#boot{position:fixed;inset:0;z-index:999;background:#0B1220;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .28s ease}#boot.out{opacity:0;pointer-events:none}
+#boot .lg{width:112px;height:112px;border-radius:32px;background:linear-gradient(135deg,#5145CD,#6D63E8);display:grid;place-items:center;box-shadow:0 18px 50px rgba(81,69,205,.35)}#boot svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#boot b{color:#fff;font:700 34px/1 -apple-system,"SF Pro Display",Inter,Arial,sans-serif;letter-spacing:-.5px;margin-top:22px}#boot i{color:#8b95a7;font:400 15px/1 -apple-system,Inter,Arial,sans-serif;font-style:normal;margin-top:10px}
+/* native feel: press feedback, pull to refresh, edge swipe */
+.card.tap:active,.li:active,.tab:active,.chip:active,.pill:active{transform:scale(.975);opacity:.82}.btn:active{transform:scale(.97)}.card.tap,.li,.tab,.btn,.chip{transition:transform .12s ease,opacity .12s ease,background-color .15s ease}
+.fab:active{transform:scale(.92)}
+#ptr{position:absolute;left:0;right:0;top:calc(var(--sat,0px) + 44px);height:0;z-index:20;display:flex;justify-content:center;pointer-events:none;overflow:visible}#ptr span{width:30px;height:30px;margin-top:-34px;border-radius:15px;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.18);display:grid;place-items:center;color:var(--acc);opacity:0;transition:opacity .15s}#ptr span .ic{width:16px;height:16px}#ptr.on span{opacity:1}#ptr.spin span .ic{animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.hap{position:fixed;left:-60px;top:-60px;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="boot"><div class="lg"><svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div><b>Finora</b><i>Your money, private</i></div><script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.remove()},6000)</script>
