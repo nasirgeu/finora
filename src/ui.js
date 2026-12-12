@@ -29,14 +29,14 @@ const PAL=['#635BFF','#E0673A','#3A7BD5','#D9A100','#A25BD0','#3E9B5B','#D14D86'
 function niceMax(v){if(v<=0)return 1;const p=10**Math.floor(Math.log10(v));const n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
 function axisFmt(v){const a=Math.abs(v),g=v<0?'−':'';return a>=1e7?g+(a/1e7).toFixed(1)+'Cr':a>=1e5?g+(a/1e5).toFixed(a>=1e6?0:1)+'L':a>=1e3?g+Math.round(a/1e3)+'K':g+Math.round(a)}
 const CW=()=>document.body.classList.contains('desk')?560:340;
-function cBars(o){const W=CW(),H=o.h||160,L=34,B=18,T=8;const ser=o.series;const n=o.labels.length;const all=ser.flatMap(s=>s.vals);const mx=niceMax(Math.max(...all,0)),mn=Math.min(0,...all)<0?-niceMax(-Math.min(...all)):0;
+function cBars(o){const W=CW(),H=o.h||160,L=34,B=18,T=8;const ser=o.series;const n=o.labels.length;const all=ser.flatMap(s=>s.vals);if(!all.some(v=>v))return'<div class="chartnone">Nothing to chart yet</div>';const mx=niceMax(Math.max(...all,0)),mn=Math.min(0,...all)<0?-niceMax(-Math.min(...all)):0;
  const y=v=>T+(mx-v)/(mx-mn)*(H-T-B);const bw=(W-L)/n;const gw=bw*.7,sw=gw/ser.length;let g='';
  for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3;g+=`<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-4}" y="${y(v)+3}" text-anchor="end">${S.set.hide?'':axisFmt(v)}</text>`}
  const step=Math.ceil(n/(o.maxLabels||8));
  o.labels.forEach((lb,i)=>{const x0=L+i*bw+(bw-gw)/2;ser.forEach((s,j)=>{const v=s.vals[i]||0;const y0=y(Math.max(0,v)),h=Math.abs(y(v)-y(0));const sel=o.sel==i;g+=`<rect x="${x0+j*sw+.5}" y="${y0}" width="${Math.max(1,sw-1)}" height="${Math.max(v?1:0,h)}" rx="${Math.min(3,sw/3)}" fill="${s.cols?s.cols[i]:s.col}" opacity="${o.sel!=null&&!sel?.45:1}" data-tip="${esc(lb)} · ${esc(s.name||'')} ${esc(M(v))}" ${o.act?`data-act="${o.act}" data-i="${i}"`:''}/>`});
   if(i%step==0||i==n-1&&n<=14)g+=`<text x="${L+i*bw+bw/2}" y="${H-4}" text-anchor="middle">${esc(lb)}</text>`});
  return`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'Bar chart')}">${g}</svg>${ser.length>1||o.legend?`<div class="legend">${ser.map(s=>`<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join('')}</div>`:''}`}
-function cLine(o){const W=CW(),H=o.h||150,L=o.noAxis?4:34,B=18,T=10;const ser=o.series;const n=o.labels.length;const all=ser.flatMap(s=>s.vals.filter(v=>v!=null&&isFinite(v)));if(!all.length||n<1)return'<div class="sub small" style="padding:16px 0;text-align:center">Not enough data yet</div>';let mx=Math.max(...all),mn=Math.min(...all);if(o.zero)mn=Math.min(0,mn);const pd0=(mx-mn)*.08||1;mx+=pd0;if(!o.zero)mn-=pd0;
+function cLine(o){const W=CW(),H=o.h||150,L=o.noAxis?4:34,B=18,T=10;const ser=o.series;const n=o.labels.length;const all=ser.flatMap(s=>s.vals.filter(v=>v!=null&&isFinite(v)));if(!all.length||n<2)return'<div class="chartnone">'+(n<2&&all.length?'History builds up as you keep using Finora':'Not enough data yet')+'</div>';let mx=Math.max(...all),mn=Math.min(...all);if(o.zero)mn=Math.min(0,mn);const pd0=(mx-mn)*.08||1;mx+=pd0;if(!o.zero)mn-=pd0;
  const x=i=>L+(n<=1?0:i/(n-1))*(W-L-6),y=v=>T+(mx-v)/(mx-mn)*(H-T-B);let g='';
  if(!o.noAxis)for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3;g+=`<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-4}" y="${y(v)+3}" text-anchor="end">${S.set.hide?'':axisFmt(v)}</text>`}
  if(o.zero&&mn<0)g+=`<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--sub)" stroke-width=".8" stroke-dasharray="3 3"/>`;
@@ -69,7 +69,7 @@ function render(dir){const st=STK[CUR],top=st[st.length-1];let r;
  if(hd){const f=()=>nb.classList.toggle('sc',body.scrollTop>2);body.addEventListener('scroll',f,{passive:true});f()}else if(r.large!==false){const f=()=>nb.classList.toggle('small',body.scrollTop>38);body.addEventListener('scroll',f,{passive:true});f()}
  body.addEventListener('scroll',()=>{top.scroll=body.scrollTop},{passive:true});
  r.mount&&r.mount(el);icons();
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==CUR));const sd=document.querySelector('.side .demo');if(sd)sd.style.display=S.empty?'none':'';const ts=top.s;document.querySelectorAll('.side [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.t==CUR&&(b.dataset.s==ts||(st.length>1&&b.dataset.s==st[1].s))))}
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==CUR));const sd=document.querySelector('.side .demo');if(sd)sd.style.display=isDemo()?'':'none';const ts=top.s;document.querySelectorAll('.side [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.t==CUR&&(b.dataset.s==ts||(st.length>1&&b.dataset.s==st[1].s))))}
 const ONGO={};function go(s,p){ONGO[s]&&ONGO[s]();const st=STK[CUR];st.push({s,p});render('in')}
 function back(){const st=STK[CUR];if(st.length>1){st.pop();render('back')}}
 function tab(t){if(t==CUR){if(STK[t].length>1){STK[t].length=1;render('back')}else{const b=STAGE.querySelector('.body');b&&b.scrollTo({top:0,behavior:'smooth'})}return}CUR=t;render('fade')}
@@ -98,10 +98,7 @@ function fv(root,sel){const e=root.querySelector(sel);return e?e.value.trim():''
 function ferr(root,msg){const e=root.querySelector('.err');if(e){e.textContent=msg;e.style.display=msg?'block':'none'}return false}
 
 /* ---------- download / copy helpers ---------- */
-let CAP={};
-async function capUse(n){if(CAP[n]!==undefined)return CAP[n];try{CAP[n]=window.claude&&claude.use?await claude.use(n):null}catch(e){CAP[n]=null}return CAP[n]}
-async function saveFile(filename,data,mime){const d=CAP.downloads||await capUse('downloads');if(d){try{await d.save({filename,data:data instanceof Blob?data:new Blob([data],{type:mime||'text/plain'})});toast('Saved '+filename);return true}catch(e){if(e&&e.code=='declined'){toast('Download cancelled',null,'x');return false}}}
- if(typeof data!='string'){ask('Download not available here','Excel files can only be downloaded where this page has download permission. Use CSV export instead — it opens in Excel too.','OK',false,'');return false}showText(filename,data);return true}
+async function saveFile(filename,data,mime){ if(typeof data!='string'){ask('Download not available here','Excel files can only be downloaded where this page has download permission. Use CSV export instead — it opens in Excel too.','OK',false,'');return false}showText(filename,data);return true}
 let XL=null;function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;XL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='xlsx.mini.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{XL=null;rej(new Error('load'))};document.head.appendChild(s)});return XL}
 function showText(title,data){sheet({title,body:`${note('Downloads aren’t available in this view, so the file is shown here. Copy it and save it as '+esc(title)+'.','file-text')}<button class="btn sec" data-x="copy" style="margin-bottom:10px">${ic('copy')} Copy to clipboard</button><textarea class="inp box" style="height:340px;font:12px/1.4 ui-monospace,monospace;text-align:left;padding:10px" readonly>${esc(data)}</textarea>`,mount(sb){sb.querySelector('[data-x=copy]').onclick=async()=>{try{await navigator.clipboard.writeText(data);toast('Copied')}catch(e){sb.querySelector('textarea').select();toast('Select all and copy',null,'info')}}}})}
 const csvCell=v=>{const s=String(v??'');return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};

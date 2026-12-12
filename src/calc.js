@@ -16,7 +16,15 @@ function flush(){clearTimeout(saveT);saveT=0;if(!S)return;let j;try{j=JSON.strin
  idbPut(j)}
 function save(){CACHE=null;syncCats();if(S)S.changedAt=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,250)}
 addEventListener('pagehide',()=>{if(saveT)flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)flush()});
-function isDemo(){return !!S&&!S.empty}
+const DEMO_URL=location.hash=='#demo'; /* sample data and sample tools exist only when the page is opened as #demo (tests); never in the installed app */
+function isDemo(){return DEMO_URL&&!!S&&!S.empty}
+/* Earlier versions seeded sample holdings into any non-empty saved state (including restored backups). Remove only the untouched sample records. */
+function cleanSeed(S){const gone=[];
+ const SK={k1:['HDFC Bank Ltd',20,1510,'2022-11-02'],k2:['Infosys',15,1420,'2023-03-10'],k3:['Tata Motors',25,610,'2024-01-15'],k4:['Nippon India Nifty BeES',120,212,'2023-08-01']};
+ S.stocks=(S.stocks||[]).filter(x=>{const q=SK[x.id];if(q&&x.name==q[0]&&x.qty==q[1]&&x.avg==q[2]&&x.date==q[3]){gone.push(x.name);return false}return true});
+ S.otherAssets=(S.otherAssets||[]).filter(o=>{if(o.id=='nps'&&o.name=='NPS Tier I'&&o.val==186400&&o.cost==150000&&o.date=='2023-04-01'){gone.push('NPS Tier I');return false}return true});
+ S.reminders=(S.reminders||[]).filter(r=>{if((r.id=='x1'&&r.name=='Car PUC renewal'&&r.amt==150)||(r.id=='x2'&&r.name=='Review monthly budget'&&r.amt==0)){gone.push(r.name);return false}return true});
+ if(gone.length){S.seedGone=gone;S.audit=S.audit||[];S.audit.unshift({at:TD+' '+new Date().toTimeString().slice(0,5),a:'Removed sample items',d:gone.join(', ')})}}
 function fundUsed(id){return(S.sips||[]).some(s=>s.fund==id)||S.txns.some(t=>t.to=='mf:'+id)}
 function fundsVis(sel){return FUNDDEF.filter(f=>f.custom||isDemo()||fundUsed(f.id)||f.id==sel)}
 function audit(a,d){S.audit.unshift({at:TD+' '+new Date().toTimeString().slice(0,5),a,d:d||''});if(S.audit.length>300)S.audit.length=300}
@@ -195,7 +203,7 @@ function findDup(c,ignoreId){let best=null;const rk={exact:3,likely:2,possible:1
   if(lvl&&(!best||rk[lvl]>rk[best.lvl]))best={lvl,tx:t}}
  return best}
 function sortTx(S){if(Array.isArray(S.txns))S.txns.sort((a,b)=>(b.date+(b.time||'00:00')).localeCompare(a.date+(a.time||'00:00')));return S}
-function migrate(S){sortTx(S);if(!S.mig10&&S.set&&S.set.dash){S.mig10=1;const keep=['spent','nw','top','recent'],all=[...new Set([...keep,...S.set.dash.order.filter(k=>k!='sv')])];S.set.dash.order=all;S.set.dash.off=all.filter(k=>!keep.includes(k))}if(!S.mig9&&S.set&&S.set.dash){S.mig9=1;S.set.dash.order=S.set.dash.order.filter(k=>k!='sv')}if(!S.mig8){S.mig8=1;(S.txns||[]).forEach(t=>{if(t.cat=='EMI'&&t.type=='expense'){const l=(S.loans||[]).find(x=>x.id==t.loan);if(l){t.type='transfer';t.to='loan:'+l.id}else{t.tags=t.tags||[];if(!t.tags.includes('Needs review'))t.tags.push('Needs review')}}})}if(S.set&&S.set.dash&&!S.mig7){S.mig7=1;S.set.dash.off=S.set.dash.off||[];['safe','insights','health','upcoming'].forEach(k=>{if(!S.set.dash.off.includes(k))S.set.dash.off.push(k)})}if(S.mig>=2){if(!S.mig6){S.mig6=1;mergeBudgets(S)}if(!S.mig3){S.set.view='phone';S.mig3=1}if(!S.mig5){S.mig5=1;if(!S.set.pinSet)S.set.lock=false}if(!S.mig4){S.mig4=1;if(S.set.pin&&S.set.pin!='1234'&&!S.set.pinH){S.set.pinSet=true;S.set.pinLen=String(S.set.pin).length}}return S}S.mig3=1;S.set.view='phone';
+function migrate(S){sortTx(S);if(!S.migSeed&&!DEMO_URL){S.migSeed=1;cleanSeed(S)}if(!S.mig10&&S.set&&S.set.dash){S.mig10=1;const keep=['spent','nw','top','recent'],all=[...new Set([...keep,...S.set.dash.order.filter(k=>k!='sv')])];S.set.dash.order=all;S.set.dash.off=all.filter(k=>!keep.includes(k))}if(!S.mig9&&S.set&&S.set.dash){S.mig9=1;S.set.dash.order=S.set.dash.order.filter(k=>k!='sv')}if(!S.mig8){S.mig8=1;(S.txns||[]).forEach(t=>{if(t.cat=='EMI'&&t.type=='expense'){const l=(S.loans||[]).find(x=>x.id==t.loan);if(l){t.type='transfer';t.to='loan:'+l.id}else{t.tags=t.tags||[];if(!t.tags.includes('Needs review'))t.tags.push('Needs review')}}})}if(S.set&&S.set.dash&&!S.mig7){S.mig7=1;S.set.dash.off=S.set.dash.off||[];['safe','insights','health','upcoming'].forEach(k=>{if(!S.set.dash.off.includes(k))S.set.dash.off.push(k)})}if(S.mig>=2){if(!S.mig6){S.mig6=1;mergeBudgets(S)}if(!S.mig3){S.set.view='phone';S.mig3=1}if(!S.mig5){S.mig5=1;if(!S.set.pinSet)S.set.lock=false}if(!S.mig4){S.mig4=1;if(S.set.pin&&S.set.pin!='1234'&&!S.set.pinH){S.set.pinSet=true;S.set.pinLen=String(S.set.pin).length}}return S}S.mig3=1;S.set.view='phone';
  const TRN=/uber|\bola\b|rapido|namma metro|auto rickshaw|parking/i;
  const mc=(c,m)=>c=='Electricity'?['Utilities','Electricity']:c=='Mobile recharge'?['Utilities','Mobile recharge']:c=='Gym'?['Personal care','Gym']:(c=='Travel'||c=='Miscellaneous')&&TRN.test(m||'')?['Transportation','']:/sent to ammi|family support/i.test(m||'')?['Family','Parents']:[c,''];
  S.txns.forEach(t=>{const[c,sb]=mc(t.cat,t.mer);t.cat=c;t.sub=t.sub||sb||autoSub(t.mer,c)});
@@ -205,7 +213,7 @@ function migrate(S){sortTx(S);if(!S.mig10&&S.set&&S.set.dash){S.mig10=1;const ke
  (S.budgets||[]).forEach(b=>{b.cat=mc(b.cat,'')[0]});
  S.accounts.forEach(a=>{a.type=a.type||(a.id=='hdfc'?'Salary account':a.kind=='Cash'?'Cash wallet':'Savings account');a.provider=a.provider||(a.kind=='Cash'?'':a.name)});
  S.cards.forEach(c=>{c.bill=c.bill||1});S.loans.forEach(l=>{if(!l.disb)l.disb=l.id=='car'?'2024-06-20':l.id=='pl'?'2026-01-07':addM(mkOf(l.first),-1)+l.first.slice(7)});
- if(!S.empty){if(!S.stocks||!S.stocks.length)S.stocks=[{id:'k1',type:'Stock',name:'HDFC Bank Ltd',qty:20,avg:1510,price:1795,date:'2022-11-02'},{id:'k2',type:'Stock',name:'Infosys',qty:15,avg:1420,price:1580,date:'2023-03-10'},{id:'k3',type:'Stock',name:'Tata Motors',qty:25,avg:610,price:702,date:'2024-01-15'},{id:'k4',type:'ETF',name:'Nippon India Nifty BeES',qty:120,avg:212,price:279,date:'2023-08-01'}];S.stockAt=S.stockAt||TD+' 09:15';
+ if(DEMO_URL&&!S.empty){if(!S.stocks||!S.stocks.length)S.stocks=[{id:'k1',type:'Stock',name:'HDFC Bank Ltd',qty:20,avg:1510,price:1795,date:'2022-11-02'},{id:'k2',type:'Stock',name:'Infosys',qty:15,avg:1420,price:1580,date:'2023-03-10'},{id:'k3',type:'Stock',name:'Tata Motors',qty:25,avg:610,price:702,date:'2024-01-15'},{id:'k4',type:'ETF',name:'Nippon India Nifty BeES',qty:120,avg:212,price:279,date:'2023-08-01'}];S.stockAt=S.stockAt||TD+' 09:15';
   if(!S.otherAssets.some(o=>o.type=='NPS'))S.otherAssets.push({id:'nps',type:'NPS',name:'NPS Tier I',val:186400,cost:150000,inv:true,date:'2023-04-01'});
   const gm={o1:10000,o2:15000,o3:20000};S.goals.forEach(g=>{if(g.monthly==null)g.monthly=gm[g.id]||0});
   S.reminders=S.reminders||[{id:'x1',name:'Car PUC renewal',amt:150,date:addD(TD,18),repeat:'Yearly',on:true},{id:'x2',name:'Review monthly budget',amt:0,date:dayK(addM(CURM,1),1),repeat:'Monthly',on:true}]}

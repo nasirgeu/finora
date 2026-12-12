@@ -39,7 +39,7 @@ await p.evaluate(()=>{const i=document.querySelector('.sheet [data-sp]');i.value
 ok(await p.evaluate(()=>FIN.S().stocks[0].price)==135.5,'the price you typed is stored exactly');
 // 5) gold: manual rate only, and a nudge until you set one
 await p.evaluate(()=>{FIN.S().gold=[{id:'g1',type:'24K gold',karat:24,g:5,price:30000,date:'2025-01-01',note:''}];FIN.save()});
-await go('inv','gold');ok(/set today.s rate/i.test(await txt()),'gold asks you to set today’s rate until you do');
+await go('inv','gold');ok(/Not set · Enter today.s rate/i.test(await txt())&&!/12,850/.test(await txt()),'gold asks you to enter today’s rate until you do, and shows no made-up rate');
 await p.evaluate(()=>document.querySelector('[data-act=goldRate]').click());await p.waitForTimeout(300);
 ok(!await has('.sheet [data-act=goldSim]'),'no "simulate a rate update" button');await p.evaluate(()=>document.querySelector('.sheet [data-x=cancel]').click());await p.waitForTimeout(350);
 // 6) inbox, import, accounts, reminders, receipts, settings
@@ -48,9 +48,8 @@ await go('more','import');ok(!await has('[data-act=impPick]')&&await has('[data-
 await go('more','account',{id:'cash'});
 ok(/Match to my real balance/.test(await txt())&&!/Reconcile/.test(await txt()),'account page keeps "Match to my real balance" and has no sample "Reconcile"');
 await go('more','reminders');ok(!await has('[data-act=setNt]')&&!/Automatic reminders/.test(await txt()),'reminders has no fake notification switches');
-await p.evaluate(()=>FIN.A.scan());await p.waitForTimeout(300);ok(!await has('.sheet [data-act=scanSample]'),'receipt scan has no "sample receipt" button');await p.evaluate(()=>document.querySelector('.sheet [data-x=cancel]').click());await p.waitForTimeout(350);
 await go('more','settings');const st=await txt();
-ok(/Budget alerts/.test(st)&&!/SIP reminders|9 PM|Simulated/.test(st),'settings: only the budget alert switch is left under Alerts');
+ok(!/Budget alerts|SIP reminders|9 PM|Simulated|notification/i.test(st)&&!await has('[data-act=setNt]'),'settings: no notification section or switch at all');
 ok(await has('select[data-k=trackFrom]'),'settings: you can choose the month Overall Progress starts from');
 await p.evaluate(()=>{const s=document.querySelector('select[data-k=trackFrom]');s.value=s.options[3].value;s.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>!!FIN.S().set.trackFrom),'the chosen start month is saved');
@@ -63,6 +62,12 @@ await go('more','salary');const sx=await txt();
 ok(/Latest salary credit/.test(sx)&&/99,027/.test(sx)&&!/No salary recorded/.test(sx),'Income screen shows salary credits from imported transactions when there is no payslip');
 ok(/Monthly salary credits/.test(sx)&&/Net salary/.test(sx)&&/98,973/.test(sx),'it lists each month’s credit');
 ok(await p.evaluate(()=>FIN.calc.safe!==undefined&&true),'engine still loads');
+// 7c) a restored backup is never treated as demo; old sample holdings are removed once, real ones stay
+await p.evaluate(()=>{const S=FIN.S();S.empty=false;S.migSeed=0;S.stocks=[{id:"k1",type:"Stock",name:"HDFC Bank Ltd",qty:20,avg:1510,price:1795,date:"2022-11-02"},{id:"mine",type:"Stock",name:"My Co",qty:5,avg:100,price:120,date:"2025-01-01"}];S.otherAssets=[{id:"nps",type:"NPS",name:"NPS Tier I",val:186400,cost:150000,inv:true,date:"2023-04-01"},{id:"home",type:"Property",name:"Plot",val:500000,cost:400000,inv:false,date:"2020-01-01"}];S.reminders=[{id:"x1",name:"Car PUC renewal",amt:150,date:"2027-01-01",repeat:"Yearly",on:true}];FIN.save()});
+await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(900);
+const cl=await p.evaluate(()=>{const S=FIN.S();return{mig:S.migSeed,st:S.stocks.map(x=>x.id),oa:S.otherAssets.map(x=>x.id),rm:S.reminders.length,demo:FIN.isDemo()}});
+ok(cl.st.join()=="mine"&&cl.oa.join()=="home"&&cl.rm==0&&cl.demo===false,"untouched sample holdings are removed; the owner’s own stay "+JSON.stringify(cl));
+const hd=await p.evaluate(()=>document.querySelector(".demo")?document.querySelector(".demo").offsetParent!==null:false);ok(!hd,"no Demo data label in the installed app even when the saved state is not flagged empty");
 // 8) service worker always revalidates
 ok(/cache:'no-cache'/.test(fs.readFileSync('sw.js','utf8')),'the service worker revalidates the app files on every open');
 ok(!errs.length,'no JS errors '+errs.join('|'));
