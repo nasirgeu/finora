@@ -242,6 +242,8 @@ Also run `node scripts/mycats.js` (user-made categories: created from the Add tr
 
 Also run `node scripts/splash.js` (launch screen: in the page at once, ~2.2 s with animation, then fades out; the 2.2 s minimum is skipped when `navigator.webdriver` is true so other tests stay fast; prints `ALL SPLASH CHECKS PASSED`).
 
+Also run `node scripts/details.js` (Home cards expand into Spending / Income / Saved sheets that reconcile with `agg()`; swipe a transaction row left to delete with undo; drag a sheet down to dismiss; prints `ALL DETAIL CHECKS PASSED`). Info sheets pass `nocancel:true` to `sheet()`.
+
 Also run `node scripts/fresh.js` (first launch is empty and clean; prints `ALL FRESH-START CHECKS PASSED`).
 
 Also check by hand at phone width (390 px) and desktop (1280 px), in light and dark mode.
