@@ -265,6 +265,7 @@ body.kb .cfoc{bottom:0;padding-bottom:8px}body.kb .cfoc .chips{display:none}
 
 
 /* tap-to-expand cards */
+.nwchg{display:inline-flex;align-items:center;gap:6px;margin:6px 0 14px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12.5px}.nwchg span:first-child{font-size:9px}
 .exp{position:absolute;right:10px;top:12px;opacity:.32;pointer-events:none}.exp .ic{width:16px;height:16px}
 .swd{position:absolute;left:100%;top:0;bottom:0;width:160px;background:var(--neg);color:#fff;display:flex;align-items:center;padding-left:18px;gap:8px;font-weight:600;font-size:15px}.swd .ic{width:18px;height:18px}
 /* native feel: press feedback, pull to refresh, edge swipe */
@@ -987,8 +988,7 @@ SC.home=()=>{const order=S.set.dash.order.filter(x=>!S.set.dash.off.includes(x))
  top:()=>{const c=agg(),k=HMK&&c.by[HMK]?HMK:CURM,it=Object.entries(c.by[k].cats).sort((a,b)=>b[1]-a[1]).slice(0,3),mx=it.length?it[0][1]:1;
   return`<div><div class="sh"><span>Where it went</span><a data-act="spDet">All categories</a></div><div class="card">${it.length?it.map(([n,v])=>`<div style="padding:5px 0;cursor:pointer" data-act="catGo" data-c="${esc(n)}"><div class="flex" style="justify-content:space-between;font-size:14px"><span>${esc(n)}</span><b class="num">${M(v)}</b></div><div style="height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(v/mx*100)}%;background:var(--acc)"></i></div></div>`).join(''):'<div class="tiny sub">No spending recorded yet.</div>'}</div></div>`},
  nw:()=>`<div class="hero tap span" ${gp('networth')}><button class="eye" data-act="hide" aria-label="${S.set.hide?'Show':'Hide'} amounts">${ic(S.set.hide?'eye-off':'eye')}</button><div class="l">Net worth</div><div class="big" style="margin:4px 0 2px">${M(N.net)}</div>
-  <div class="small" style="opacity:.9">${S.set.hide?'':`<b>${MS(chg,{plus:true})}</b> (${PS(prev?chg/Math.abs(prev)*100:0)}) this month`}</div>
-  <div style="margin:10px -4px 4px;opacity:.95">${cLine({labels:h.slice(-12).map(x=>mlab(x.k)),series:[{vals:h.slice(-12).map(x=>x.v),col:'#A5F3FC',area:true,name:'Net worth'}],h:60,noAxis:true})}</div>
+  ${S.set.hide?'':`<div class="nwchg" style="color:${chg>=0?'#8CF2B4':'#FFB4AE'}"><span>${chg>=0?'▲':'▼'}</span><b>${MS(Math.abs(chg))}</b><span style="color:#E0E7FF">${prev?'('+PS(Math.abs(chg/Math.abs(prev)*100))+') ':''}this month</span></div>`}
   ${svBlock()}<div class="svf"><div><div class="k">Assets</div><div class="num" style="font-weight:600">${MS(N.A)}</div></div><div><div class="k">Liabilities</div><div class="num" style="font-weight:600">${MS(N.L)}</div></div></div></div>`,
  month:()=>{const bud=HP=='cur'?sum(S.budgets,x=>Math.max(0,budInfo(x).left)):null;return`<div class="span"><div class="sh"><span>Overview · ${esc(hl)}</span><a ${gp('an')}>Analytics</a></div>${seg('hp',[['cur','Month'],['prev','Last'],['q','Quarter'],['y','Year'],['life','Lifetime']],HP)}<div class="card">
   <div class="g3"><div><div class="tiny sub">Income</div><div class="num pos" style="font-weight:600">${MS(ps.inc)}</div></div><div><div class="tiny sub">Expenses</div><div class="num" style="font-weight:600">${MS(ps.exp)}</div></div><div><div class="tiny sub">Savings</div><div class="num" style="font-weight:600">${MS(ps.sav)}</div><div class="tiny sub">Put aside ${MS(ps.inv||0)} · Debt ${MS(ps.debt||0)} · In bank ${MS(ps.kept||0)}</div></div></div>
