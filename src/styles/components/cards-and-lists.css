@@ -1,0 +1,141 @@
+/* Cards and lists
+   Card, section heading, link, list rows and icon chips. */
+
+.card {
+  background: var(--card);
+  border-radius: var(--r-card);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.card.tap {
+  cursor: pointer;
+}
+
+.card.tap:active,
+.li.tap:active {
+  background: var(--card2);
+}
+
+.sh {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 20px 4px 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 500;
+}
+
+.sh:first-child {
+  margin-top: 4px;
+}
+
+.sh a,
+.lnk {
+  color: var(--acc);
+  cursor: pointer;
+  font-weight: 500;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  padding: 0;
+}
+
+.list {
+  background: var(--card);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 52px;
+  position: relative;
+}
+
+.li + .li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 60px;
+  right: 0;
+  border-top: 0.5px solid var(--line);
+}
+
+.li.noic + .li::before,
+.list.plain .li + .li::before {
+  left: 14px;
+}
+
+.li.tap {
+  cursor: pointer;
+}
+
+.li .mid {
+  flex: 1;
+  overflow: hidden;
+}
+
+.li .t1 {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.li .t2 {
+  font-size: 12.5px;
+  color: var(--sub);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin-top: 1px;
+  line-height: 1.35;
+}
+
+.li .rt {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.li .chev {
+  color: var(--sub);
+  opacity: 0.6;
+  width: 16px;
+  height: 16px;
+}
+
+.ib {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
+}
+
+.ib .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.ib[style*='--c:'] {
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: light-dark(var(--c), color-mix(in srgb, var(--c) 60%, #fff));
+}
+
+.ib.soft {
+  background: var(--acc2);
+  color: var(--acc);
+}

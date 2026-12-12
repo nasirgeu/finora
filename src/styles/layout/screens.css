@@ -1,0 +1,61 @@
+/* Screen stack
+   Stage, screen transitions and shared keyframes. */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scr {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.scr.in {
+  animation: sin 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.scr.back {
+  animation: sback 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.scr.fade {
+  animation: fade 0.2s;
+}
+
+@keyframes sin {
+  from {
+    transform: translateX(100%);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.12);
+  }
+}
+
+@keyframes sback {
+  from {
+    transform: translateX(-25%);
+    opacity: 0.6;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}

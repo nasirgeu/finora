@@ -23,7 +23,7 @@ Steps:
 Notes:
 - The repository must be public for free GitHub Pages. It only contains app code; my financial data is stored on my phone and is never in the repo.
 - Don't add any analytics, tracking or third-party services.
-- To rebuild after editing src/, run: bash scripts/build.sh  (then commit index.html and sw.js).
+- To rebuild after editing src/, run: node scripts/build.js  (then commit index.html and sw.js).
 ```
 
 ---

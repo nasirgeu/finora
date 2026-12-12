@@ -19,14 +19,25 @@ Read this before changing anything. It explains what Finora is, how the code is 
 
 ```
 index.html              BUILT app (single file, everything inlined). GitHub Pages serves this. Do not hand-edit.
-sw.js                   Service worker: offline cache. build.sh bumps its cache name.
+sw.js                   Service worker: offline cache. The build bumps its cache name.
 manifest.webmanifest    PWA name, icons, standalone display.
 icon-192.png, icon-512.png, apple-touch-icon.png
 xlsx.mini.min.js        SheetJS (Apache-2.0), lazy-loaded only for Excel import/export.
 .nojekyll               Serve files as they are on GitHub Pages.
-src/                    SOURCE. Edit here.
-scripts/build.sh        Concatenates src/ → build/app.html → index.html (via make_pwa.py), bumps sw cache.
-scripts/make_pwa.py     Adds manifest/meta, iOS safe-area CSS, a download fallback (share sheet) and service-worker registration.
+src/                    SOURCE. Edit here. See src/README.md for the full module map.
+  index.html              Page shell with {{placeholders}} for the generated style/script blocks.
+  manifest.json           Ordered lists of stylesheets and scripts for the build.
+  styles/                 CSS split by component / screen (base, layout, components, screens, platform).
+  js/core, data, domain   State and persistence, reference data, the calculation engine.
+  js/ui                   UI toolkit: components, charts, router, sheets, keyboard, lock screen, shell.
+  js/screens/<feature>    One folder per feature (home, transactions, investments, loans, backup ...).
+  js/inline               Launch-screen timer and PWA registration (separate <script> tags).
+  js/test-hooks.js        window.FIN for the tests.   js/main.js   init().
+scripts/build.js        Node build: src/ → index.html (inlines styles and scripts in manifest order), bumps the sw cache.
+scripts/build.sh        Thin wrapper around build.js.
+scripts/run-all-tests.js  Runs every test suite and prints a summary.
+scripts/*.js            Test suites (see §6) and make_splash.js.
+.prettierrc.json, .editorconfig   Formatting rules (`npm run format`).
 README.md               Product overview.
 HANDOFF.md              First-publish instructions.
 CLAUDE.md               This file.
@@ -35,19 +46,20 @@ CLAUDE.md               This file.
 ### Build
 
 ```bash
-bash scripts/build.sh        # then commit index.html, sw.js and src/
+node scripts/build.js        # or: npm run build   (then commit index.html, sw.js and src/)
+node scripts/build.js --check   # exit 1 if index.html is out of date
 ```
 
-`build.sh` wraps all of `src/*.js` in one `(()=>{ ... })()` inside a single `<script>`, in this exact order:
+The build needs only Node (no Python). `src/manifest.json` lists every stylesheet and script in load order. `build.js` fills the placeholders in `src/index.html`: the app scripts are wrapped in one `(() => { ... })();` inside a single `<script>`, so modules share top-level names but nothing leaks onto `window`. Nothing is minified.
 
-`icons.js data.js calc.js ui.js s_home.js s_inv.js s_money.js s_an.js s_plan.js s_auto.js s_more.js s_v2.js main.js`
+To add a file: create it under `src/js/...` (or `src/styles/...`), add its path to `src/manifest.json`, then build. A module may use a *value* from another module at load time only if that module is listed above it; calling functions at run time works in any order.
 
-If you add a new source file, add it to `build.sh` before `main.js`.
+Formatting: `npm run format` (Prettier, config in `.prettierrc.json`). One statement per line; keep functions small and named for what they do.
 
 ### Publish
 
 ```bash
-bash scripts/build.sh
+node scripts/build.js
 git add -A && git commit -m "<what changed>" && git push origin main
 gh api repos/nasirgeu/finora/pages/builds/latest --jq .status   # wait for "built"
 ```
@@ -100,17 +112,17 @@ One global object, saved with `save()` (debounced 250 ms, flushed on `pagehide` 
 - **Spending** = `type:'expense'` only. Transfers, card payments, investments and prepayments are **not** spending.
 - **Never double count.** Don't add an asset that's already derived from transactions.
 
-### Calculation engine (`src/calc.js`)
+### Calculation engine (`src/js/domain/`, plus `src/js/core/storage.js`, `format.js`, `migrations.js`)
 
 `acctBal`, `cardOut`, `cardInfo`, `buildNav`/`navAt`/`fundHold`/`mfAll`/`xirr`, `goldAll`, `fdVal`/`fdAll`/`fdMat`, `ppfCalc`/`ppfBal`, `epfCalc`/`epfBal`, `loanPays`/`loanInfo`, `nw(at)` (net worth now or at a past date), `agg()` (cached monthly aggregates; cache cleared by `save()`), `nwHist()`, `periodTx`, `sumUp`, `period()` (budget period), `upcoming(from,to)` (bills, SIPs, EMIs, card dues, insurance, FD maturity and reminders, salary, PPF deadline, custom reminders), `safe()` (safe to spend), `budInfo` (thresholds 75/90/100), `health()` (7 weighted, explained components), `goalInfo`, `suggestCat`/`autoSub`/`KW` (categorisation), `parseSMS`, `migrate`, `fpOf` (fingerprint).
 
 Keep calculations here, separate from the UI.
 
-### Reference data (`src/data.js`)
+### Reference data (`src/js/core/dates.js`, `src/js/data/`)
 
 Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`, `mdiff`, `ddiff`, `fyOf`), `CATS` (icon and colour), `EXPCATS`, `INCCATS`, `TRCATS`, `SUBS` (subcategories), `METHODS`, `ACCTYPES`, `FUNDDEF` (**currently 3 fixed sample funds**), `GOLDTYPES`, `TAXRULES` (+ `taxNew`/`taxOld`), `emiOf`, `sched`, and `gen()` (deterministic demo data generator, seeded RNG).
 
-### UI framework (`src/ui.js`)
+### UI framework (`src/js/ui/`)
 
 - **Screens:** `SC.<name> = (params) => ({title, sub?, right?, body, large?, wide?, mount?(el)})`, where `body` is an HTML string.
 - **Navigation:** five tab stacks (`home`, `txns`, `inv`, `an`, `more`). `go(screen,params)`, `back()`, `goTab(tab,screen,params)`, `rr()` (re-render the current screen, keeping scroll).
@@ -118,7 +130,7 @@ Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`
   - `data-act="name"` calls `A.name(dataset, el, event)`.
   - `gp(screen, params)` returns attributes for navigation links.
   - `data-in="name"` calls `I.name(el)` on input; `data-ch="name"` calls `I.name(el)` on change.
-- **Components:** `li({icon,t1,t2,rt,rt2,go,p,act,ds,chev})`, `txRow(t)`, `ib(cat)`, `ibx(icon,color)`, `ic(name)` (inline Lucide icons from `icons.js`; regenerate `icons.js` if you need a new icon), `seg(act,opts,cur)`, `toggle(act,on,ds)`, `bar(pct)`, `stackBar(items)`, `note(html,icon)`, `empty(icon,title,sub)`.
+- **Components:** `li({icon,t1,t2,rt,rt2,go,p,act,ds,chev})`, `txRow(t)`, `ib(cat)`, `ibx(icon,color)`, `ic(name)` (inline Lucide icons from `src/js/core/icons.js`; regenerate `icons.js` if you need a new icon), `seg(act,opts,cur)`, `toggle(act,on,ds)`, `bar(pct)`, `stackBar(items)`, `note(html,icon)`, `empty(icon,title,sub)`.
 - **Charts** (SVG, with tooltips through `data-tip`): `cBars`, `cLine`, `cDonut`, `ring`, `hbars`.
 - **Overlays:** `sheet({title,body,ok,onOk(sb),mount,full})` (return `false` from `onOk` to keep it open), `closeSheet()`, `await ask(title,msg,ok,danger)` (confirm dialog), `toast(msg, undoFn?)`, `ferr(sb,msg)` (inline form error), `fv(sb,'#id')` (field value).
 - **Formatting:** always use `M(n)` (₹ full) or `MS(n)` (₹ L/Cr short). They respect "hide balances". Use `P(n)` and `PS(n)` for percentages, and `esc()` for every user string placed into HTML.
@@ -127,28 +139,28 @@ Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`
 - **Lock:** `lockNow()`, Face ID through WebAuthn passkeys (`bioAvail`/`bioSetup`/`bioVerify`) in the Home Screen app, PIN fallback (`S.set.pin`, default 1234), auto-lock.
 - **Backups:** `backupNudge()` and `bkNeeded()`. iOS gives no uninstall hook, so Finora reminds the user to back up instead.
 
-### Screens by file
+### Screens by folder (`src/js/screens/`)
 
-- `s_home.js`: dashboard (`SC.home`, sections are keys in `S.set.dash.order`), `insights()`, transactions (list, timeline, filters, bulk edit), `SC.txn` detail, `txForm()` add/edit, search.
-- `s_inv.js`: investments overview, mutual funds and fund detail, SIP form, gold, FD (with calculator), PPF, EPF, stocks, other assets, capital gains, diversification.
-- `s_money.js`: net worth, account detail, cards, income/salary (`salForm`), loans (`payEmi`, `prepayRec`, `loanForm`), budgets, goals, calendar, recurring, insurance.
-- `s_an.js`: analytics (month, year, lifetime, custom range; category filters).
-- `s_plan.js`: Finora AI (`cfoLocal`, answers worked out on the phone; there is no external AI call), health score. (The cash-flow forecast, retirement/FIRE and tax planner screens and the tax-rules editor were removed; `TAXRULES` stays only for the capital-gains page.)
-- `s_auto.js`: SMS inbox, import wizard (`impParse`, fingerprints, idempotent re-import), reconciliation, rules, detections. (Receipt scanning and voice entry were removed: a web app has no OCR or dictation. A receipt photo can still be attached to a transaction.)
-- `s_more.js`: Profile menu, reports (CSV, Excel, JSON), backup and restore (AES-256-GCM, PBKDF2), audit, settings, privacy.
-- `s_v2.js`: accounts list, card form, reminders, PIN change, `emptyState()`, delete all data, load demo.
+- `home/`: dashboard (`SC.home`, sections are keys in `S.set.dash.order`), `insights()`, Home detail sheets, saved panel, customize Home.
+- `transactions/`: list and timeline, filters, bulk edit, `SC.txn` detail, `txForm()` add/edit, receipt photo. `search.js`: global search.
+- `investments/`: overview, mutual funds and fund detail, custom funds, SIPs, gold, FD (with calculator), PPF/EPF, stocks, other assets, capital gains, diversification.
+- `net-worth/`, `accounts/`, `cards/`, `income/` (salary, `salForm`), `loans/` (`loanForm`; `payments.js`: `payEmi`, `prepayRec`), `budgets/`, `goals/`, `calendar/`, `recurring/`, `insurance/`, `reminders/`, `family/` (money given).
+- `analytics/`: month, year, lifetime, custom range; category filters.
+- `ai/`: Finora AI (`cfoLocal`, answers worked out on the phone; there is no external AI call). `health/`: health score. (The cash-flow forecast, retirement/FIRE and tax planner screens and the tax-rules editor were removed; `TAXRULES` stays only for the capital-gains page.)
+- `sms/`, `import/` (CSV wizard with `impParse`, fingerprints and idempotent re-import; PDF statements), `reconcile/`, `rules/` (rules, detections). (Receipt scanning and voice entry were removed: a web app has no OCR or dictation. A receipt photo can still be attached to a transaction.)
+- `profile/`, `reports/` (CSV, Excel, JSON), `backup/` (AES-256-GCM, PBKDF2; `restore.js`), `audit/`, `settings/` (settings, categories, privacy, delete all data), `update/` (Update finances hub).
 
 ---
 
 ### Categories (simple on the surface, exact underneath)
 
-- Users see only **12 main categories**: Food & Dining, Shopping, Transport, Bills, Housing, Family & Personal, Health, Financial, Entertainment, Other (expense) plus **Income** and **Transfers** (`MAINCATS`, `mainOf()`, `mainOfTx(t)` in `data.js`). No subcategory UI; the detail lives in the caption (`t.mer`, plus `t.cap` = original statement text on imports).
+- Users see only **12 main categories**: Food & Dining, Shopping, Transport, Bills, Housing, Family & Personal, Health, Financial, Entertainment, Other (expense) plus **Income** and **Transfers** (`MAINCATS`, `mainOf()`, `mainOfTx(t)` in `src/js/data/categories.js`). No subcategory UI; the detail lives in the caption (`t.mer`, plus `t.cap` = original statement text on imports).
 - `t.cat` stays an internal **engine tag** (Salary, EMI, Investment, Loan prepayment, Card payment, Refunds, Rent…) that calculations rely on. Never show it; always display `mainOfTx(t)`. New picks go through `catFromPick()`, which keeps the existing tag if it already belongs to the chosen main. Group, filter, budget and chart by `mainOf`/`mainOfTx`, never by `t.cat`.
 - Budgets are per main category (`mergeBudgets` in migration mig6). Manual corrections are remembered in `S.learn` and used first by `suggestCat`. Run `node scripts/cat.js` after touching categories.
 
 ### Design system (one look everywhere)
 
-- **Tokens** live once on `.phone` in `src/head.html`: colours (`--bg --card --ink --sub --line --acc --accp --acc2 --pos --neg --warn --info`), radii (`--r-card 16px`, `--r-ctl 12px`, `--r-hero 20px`, `--r-sheet 24px`) and the brand gradient `--grad` (#5145CD → #6D63E8). Don't hard-code colours or radii in screens.
+- **Tokens** live once on `.phone` in `src/styles/base/tokens.css`: colours (`--bg --card --ink --sub --line --acc --accp --acc2 --pos --neg --warn --info`), radii (`--r-card 16px`, `--r-ctl 12px`, `--r-hero 20px`, `--r-sheet 24px`) and the brand gradient `--grad` (#5145CD → #6D63E8). Don't hard-code colours or radii in screens.
 - **Icon chips:** soft tint + coloured glyph. `ibx(icon,colour)` = navigation/action chip (always brand indigo; only `var(--pos|neg|warn|info)` or red keep their meaning). `ibd(icon,colour)` = data identity colour (asset class, fund, event kind). `ib(cat)` = category colour. Large status badges stay solid.
 - **Headers:** top-level screens use one row (title left, actions right); pushed screens use back button + large title.
 - **Sheets:** `sheet()` is the only modal: 24px top corners, grab handle, centred title, fixed header, slide-down close. Switches (`toggle()`) are indigo.
@@ -162,7 +174,7 @@ Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`
 2. **One source of truth.** New features read and write `S` and use the engine. Don't duplicate data or calculations in screens.
 3. **Money as integer rupees.** Round when storing. Use `M()` and `MS()` for display.
 4. **Every button does something.** Validate forms with inline errors, confirm destructive actions with `ask()`, offer undo where practical, and call `audit()` for changes to records.
-5. **Never invent numbers.** Finora has no price feed: NAVs, stock prices and the gold rate are whatever the owner types (Update NAVs / Update prices / Gold rate), shown "as of" a date. Anything random or sample-based (refresh buttons, sample funds, sample SMS, sample statements, sample receipt, Reconcile) exists **only in demo mode** (`isDemo()` = `!S.empty`, i.e. `#demo` and the tests) and must never be visible to the owner. Reminders are in-app only (a web app can't alert while closed), so there are no notification switches except Budget alerts. Never claim a bank, Groww, Paytm or EPFO connection. Fund pickers use `fundsVis()`: the owner's own funds (plus sample funds only in demo mode or if already used). **Demo mode exists only when the page URL is `#demo`** (`DEMO_URL` in `calc.js`; `isDemo()` is `DEMO_URL` and not `S.empty`). The installed app is never in demo mode, even for a restored backup, so sample tools, sample holdings and the "Demo data" label never appear for the owner. `cleanSeed()` (run once via `S.migSeed`) removes untouched sample holdings that older versions seeded into restored backups. Do not add notification switches, auto-refresh buttons, or calls to external AI services.
+5. **Never invent numbers.** Finora has no price feed: NAVs, stock prices and the gold rate are whatever the owner types (Update NAVs / Update prices / Gold rate), shown "as of" a date. Anything random or sample-based (refresh buttons, sample funds, sample SMS, sample statements, sample receipt, Reconcile) exists **only in demo mode** (`isDemo()` = `!S.empty`, i.e. `#demo` and the tests) and must never be visible to the owner. Reminders are in-app only (a web app can't alert while closed), so there are no notification switches except Budget alerts. Never claim a bank, Groww, Paytm or EPFO connection. Fund pickers use `fundsVis()`: the owner's own funds (plus sample funds only in demo mode or if already used). **Demo mode exists only when the page URL is `#demo`** (`DEMO_URL` in `src/js/core/demo-mode.js`; `isDemo()` is `DEMO_URL` and not `S.empty`). The installed app is never in demo mode, even for a restored backup, so sample tools, sample holdings and the "Demo data" label never appear for the owner. `cleanSeed()` (run once via `S.migSeed`) removes untouched sample holdings that older versions seeded into restored backups. Do not add notification switches, auto-refresh buttons, or calls to external AI services.
 6. **Indian context.** Use ₹ with lakh/crore. Tax is FY April–March, using `TAXRULES`, which the user can edit; never hard-code slabs elsewhere.
 7. **Handle empty data.** The app must work after "Delete all data" (`S.empty`, no accounts except cash, no funds or loans). Guard against empty arrays and divide-by-zero.
 8. **Escape user text** with `esc()`.
@@ -175,7 +187,7 @@ Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`
 
 The owner's real data is in their phone's `localStorage`. **Never break existing saved data.**
 
-- When you add a field, default it where it's read (`x.field ?? default`) or add a step in `migrate(S)` in `calc.js`.
+- When you add a field, default it where it's read (`x.field ?? default`) or add a step in `migrate(S)` in `src/js/core/migrations.js`.
 - `migrate()` runs on every load. Guard new steps with a marker, for example `if(!S.mig4){ ...; S.mig4=1 }`, so each runs once and is idempotent.
 - Don't rename or remove keys without migrating them. Keep `LSKEY='finora.v1'`.
 - `restore()` (backup import) also calls `migrate()`, so old backups keep working.
@@ -184,7 +196,7 @@ The owner's real data is in their phone's `localStorage`. **Never break existing
 
 ## 6. Testing
 
-Run before every push: `node scripts/test.js` from the repo root. Install `playwright` first if needed (`npm i playwright && npx playwright install chromium`). The script is:
+Run before every push: `node scripts/run-all-tests.js` from the repo root. It runs every suite below and prints one line each (or run a single suite, for example `node scripts/run-all-tests.js lock ai`). The individual suites are described below; `node scripts/test.js` is the first one. Install `playwright` first if needed (`npm i playwright && npx playwright install chromium`). The script is:
 
 ```js
 // test.js — opens every screen with demo data and after "Delete all data"; fails on any error
@@ -202,11 +214,11 @@ console.log(errs.length?errs.join('\n'):'ALL SCREENS OK');await b.close();proces
 
 Also run `node scripts/e2e.js`: it drives the real UI (add/edit/delete/undo a transaction, duplicate guard, reload persistence, budget/net-worth/loan recalculation, CSV import and idempotent re-import, search, backup restore, IndexedDB recovery) and must print `ALL E2E CHECKS PASSED`.
 
-`window.FIN` exposes `{S(), go, goTab, SC, A, rr, tab, MISS}` for tests. `MISS` lists icon names missing from `icons.js`.
+`window.FIN` exposes `{S(), go, goTab, SC, A, rr, tab, MISS}` for tests. `MISS` lists icon names missing from `src/js/core/icons.js`.
 
-Also run `node scripts/backup.js` (merge restore adds only what is missing and is idempotent; replace keeps a safety copy in IndexedDB with undo; corrupt files are rejected untouched; prints `ALL BACKUP CHECKS PASSED`). Restore logic: `restore()`, `mergeState()`, `undoRestore()` in `s_more.js`.
+Also run `node scripts/backup.js` (merge restore adds only what is missing and is idempotent; replace keeps a safety copy in IndexedDB with undo; corrupt files are rejected untouched; prints `ALL BACKUP CHECKS PASSED`). Restore logic: `restore()`, `mergeState()`, `undoRestore()` in `src/js/screens/backup/restore.js`.
 
-Also run `node scripts/update.js` (Update finances hub; duplicate detection across manual entries and imports via the single `findDup()` in `calc.js`: exact = same reference, likely = same account/date/amount/caption, possible = same amount within 2 days; never auto-deletes; prints `ALL UPDATE CHECKS PASSED`). Manual entry and import both write to `S.txns` — never create a second store.
+Also run `node scripts/update.js` (Update finances hub; duplicate detection across manual entries and imports via the single `findDup()` in `src/js/domain/duplicates.js`: exact = same reference, likely = same account/date/amount/caption, possible = same amount within 2 days; never auto-deletes; prints `ALL UPDATE CHECKS PASSED`). Manual entry and import both write to `S.txns` — never create a second store.
 
 Also run `node scripts/pdf.js` (PDF statements: bundled pdf.js lazy-loaded; bank, Paytm and credit-card PDFs imported through the real UI with opening/closing balance check, password-protected, scanned, fund and broker PDFs refused honestly; prints `ALL PDF CHECKS PASSED`). Files `pdf.min.js`, `pdf.worker.min.js` (pdf.js 3.11.174, Apache-2.0, see `pdfjs-LICENSE.txt`) are served locally and cached by `sw.js`.
 
@@ -214,9 +226,9 @@ Also run `node scripts/review.js` (import preview: every row can be edited or de
 
 Also run `node scripts/ai.js` (Finora AI answers 13 core questions from app data, on demo and empty data, with no NaN/undefined or generic fallback; prints `ALL AI CHECKS PASSED`). New AI intents go at the top of `cfoLocal()` and must read from the engine, label projections, and handle empty data.
 
-Also run `node scripts/kb.js` (simulated iOS keyboard on four phone sizes: shell shrinks to `visualViewport`, composer/sheets/fields stay above it, tab bar and Create button hide, everything restores; prints `ALL KEYBOARD CHECKS PASSED`). The keyboard is handled in ONE place, `kbSync()` in `ui.js`: it sets `body.kb`, `--vvh`, `--vvt`; never add other keyboard listeners or fixed offsets. New screens with a bottom composer use the sticky `.cfoc` pattern.
+Also run `node scripts/kb.js` (simulated iOS keyboard on four phone sizes: shell shrinks to `visualViewport`, composer/sheets/fields stay above it, tab bar and Create button hide, everything restores; prints `ALL KEYBOARD CHECKS PASSED`). The keyboard is handled in ONE place, `kbSync()` in `src/js/ui/keyboard.js`: it sets `body.kb`, `--vvh`, `--vvt`; never add other keyboard listeners or fixed offsets. New screens with a bottom composer use the sticky `.cfoc` pattern.
 
-Also run `node scripts/empty.js` (every create form must save after "Delete all data"; prints `EMPTY-STATE FORMS OK`), and `node scripts/unit.js`: validation (negative/zero/decimal/exponent amounts, dates), formulas (EMI, FD maturity), net worth = assets − liabilities, budget/balance reaction to an expense, and a pasted-negative check on every form. It must print `ALL UNIT CHECKS PASSED`. Validators `amtErr`, `txErr`, `validDate` live in `calc.js`; the sheet-level number guard (`numKey`, `numIn`, `numCheck`) is in `ui.js` — a field may accept negatives only via `data-neg` or the `NEGOK` id list.
+Also run `node scripts/empty.js` (every create form must save after "Delete all data"; prints `EMPTY-STATE FORMS OK`), and `node scripts/unit.js`: validation (negative/zero/decimal/exponent amounts, dates), formulas (EMI, FD maturity), net worth = assets − liabilities, budget/balance reaction to an expense, and a pasted-negative check on every form. It must print `ALL UNIT CHECKS PASSED`. Validators `amtErr`, `txErr`, `validDate` live in `src/js/domain/validation.js`; the sheet-level number guard (`numKey`, `numIn`, `numCheck`) is in `src/js/ui/number-fields.js` — a field may accept negatives only via `data-neg` or the `NEGOK` id list.
 
 Also run `node scripts/features.js` (custom funds, loan charges, match-to-real-balance; prints `ALL FEATURE CHECKS PASSED`).
 
@@ -236,7 +248,7 @@ Demo data exists only for tests: open `index.html#demo` to get the generated sam
 
 Also run `node scripts/iphone.js` (iPhone 15 Home Screen layout: shell fills the real screen even if iOS reports a short window; onboarding fits on 375, 393 and 430 pt screens; prints `ALL IPHONE CHECKS PASSED`).
 
-Also run `node scripts/native.js` (native feel: launch images `splash/*.png` (regenerate with `node scripts/make_splash.js`), boot screen, edge-swipe back, pull to refresh, `#add` quick entry; prints `ALL NATIVE CHECKS PASSED`). Gestures live in `nativeInit()` in `ui.js`.
+Also run `node scripts/native.js` (native feel: launch images `splash/*.png` (regenerate with `node scripts/make_splash.js`), boot screen, edge-swipe back, pull to refresh, `#add` quick entry; prints `ALL NATIVE CHECKS PASSED`). Gestures live in `nativeInit()` in `src/js/ui/native-feel.js`.
 
 Also run `node scripts/mycats.js` (user-made categories: created from the Add transaction form, listed in every category list, rename, delete, duplicate names refused; prints `ALL CATEGORY-CREATE CHECKS PASSED`). They live in `S.catsX` and are merged into `MAINCATS` by `syncCats()` (data.js).
 
@@ -244,7 +256,7 @@ Also run `node scripts/splash.js` (launch screen: in the page at once, ~1.5 s wi
 
 Also run `node scripts/details.js` (Home cards expand into Spending / Income / Saved sheets that reconcile with `agg()`; swipe a transaction row left to delete with undo; drag a sheet down to dismiss; prints `ALL DETAIL CHECKS PASSED`). Info sheets pass `nocancel:true` to `sheet()`.
 
-Also run `node scripts/lock.js` (the "Midnight" passcode screen: Welcome back title, six dots, keys with ABC letters, wrong code = red dots + message under them, right code fades out, the strip iOS leaves under the app is painted the same navy while locked, fits 393×852 and 375×667, create-passcode flow; prints `ALL LOCK CHECKS PASSED`). Passcode screens all come from `passPad()` in `ui.js`; errors go to `api.err()`, never into the subtitle.
+Also run `node scripts/lock.js` (the "Midnight" passcode screen: Welcome back title, six dots, keys with ABC letters, wrong code = red dots + message under them, right code fades out, the strip iOS leaves under the app is painted the same navy while locked, fits 393×852 and 375×667, create-passcode flow; prints `ALL LOCK CHECKS PASSED`). Passcode screens all come from `passPad()` in `src/js/ui/passcode-screens.js`; errors go to `api.err()`, never into the subtitle.
 
 Also run `node scripts/audit.js` (tester sweep: every screen on empty, demo and light-data states at 320 and 393 px; no NaN/undefined text, no sideways scroll, every icon button named, no JS errors; prints `ALL AUDIT CHECKS PASSED`).
 
@@ -262,7 +274,7 @@ Also check by hand at phone width (390 px) and desktop (1280 px), in light and d
 2. ~~Salary credit account~~ — done: salary form has an account picker.
 3. ~~Hard-coded `'hdfc'` defaults~~ — done for SIP, FD (now has an account picker and records the money leaving), recurring income, reconcile; remaining `'hdfc'` literals are in the demo generator and sample statements only. Original note: several forms (`txForm`, `recForm`, SMS fallback, PPF, card payment). After "Delete all data" these accounts don't exist. Replace them with a helper like `defAcct()` (salary account, then first bank, then cash).
 4. **Gold rate and NAV entry.** Manual NAV update per fund, and CAS PDF import in the native app.
-5. **Native iPhone app (SwiftUI).** Port the engine in `calc.js` and the screens. Uses SwiftData, Keychain, LocalAuthentication, UserNotifications, PDFKit, Swift Charts, and App Intents for a "Log bank SMS" Shortcuts automation. Needs a Mac or cloud build plus TestFlight with a personal Apple Developer account.
+5. **Native iPhone app (SwiftUI).** Port the engine in `src/js/domain/` and the screens. Uses SwiftData, Keychain, LocalAuthentication, UserNotifications, PDFKit, Swift Charts, and App Intents for a "Log bank SMS" Shortcuts automation. Needs a Mac or cloud build plus TestFlight with a personal Apple Developer account.
 
 ---
 
@@ -270,7 +282,7 @@ Also check by hand at phone width (390 px) and desktop (1280 px), in light and d
 
 1. Read the relevant `src/` file(s) and this guide.
 2. Make the change in `src/` (plus a `migrate` step if the data shape changes).
-3. `bash scripts/build.sh`
-4. Run `node scripts/test.js` and fix any errors.
+3. `node scripts/build.js`
+4. Run `node scripts/run-all-tests.js` (or just the suites you touched) and fix any failures.
 5. Commit `src/`, `index.html` and `sw.js` with a clear message, and push to `main`.
 6. Wait for GitHub Pages to build, check that https://nasirgeu.github.io/finora/ loads, then tell the owner to reopen Finora on the iPhone while online.

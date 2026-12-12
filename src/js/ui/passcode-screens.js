@@ -1,0 +1,224 @@
+/**
+ * Passcode screens
+ *
+ * Keypad screen plus create, verify, change and forgot-passcode flows.
+ */
+
+// Generic keypad screen. onDone(code,api) returns true (done), {next:true} (clear silently), or a string (error: shake + message)
+function passPad(o) {
+  const d = document.createElement('div');
+  d.className = 'lock pk';
+  d.id = o.id || 'lock';
+  let code = '';
+  let busy = false;
+  const len = o.len || 6;
+  d.innerHTML = `<div class="pkh">${o.cancel ? '<button class="lnk" data-k="cancel">Cancel</button>' : ''}</div><div class="pkl">${ic('lock')}</div><div class="pkt" id="pkt">${esc(o.title)}</div><div class="pks" id="pks">${esc(o.sub || '')}</div><div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div><div class="pke" id="pke" role="alert"></div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}"><b>${n}</b><small>${['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'][n - 1]}</small></button>`).join('')}<button data-k="${o.bio ? 'bio' : 'x'}" class="${o.bio ? '' : 'ghost'}" ${o.bio ? 'aria-label="Use Face ID"' : 'tabindex="-1" aria-hidden="true"'}>${o.bio ? ic('scan-face') : ''}</button><button data-k="0"><b>0</b><small></small></button><button data-k="del" class="ghost" aria-label="Delete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg></button></div>${o.forgot ? '<button class="fg" data-k="forgot">Forgot passcode?</button>' : ''}`;
+  const dots = () =>
+    d.querySelectorAll('#pkd i').forEach((e, i) => e.classList.toggle('on', i < code.length));
+  const api = {
+    el: d,
+    err: t => {
+      const e = d.querySelector('#pke');
+      if (e) e.textContent = t || '';
+    },
+    msg: t => {
+      const e = d.querySelector('#pks');
+      if (e) e.textContent = t || '';
+    },
+    set(t, s) {
+      d.querySelector('#pkt').textContent = t;
+      api.msg(s);
+    },
+    close: () => {
+      document.removeEventListener('keydown', kd);
+      d.remove();
+    },
+  };
+  const shake = () => {
+    const k = d.querySelector('#pkd');
+    k.classList.remove('shake');
+    void k.offsetWidth;
+    k.classList.add('shake');
+  };
+  const push = async n => {
+    if (busy || code.length >= len) return;
+    if (!code.length) {
+      api.err('');
+      d.querySelector('#pkd').classList.remove('bad');
+    }
+    code += n;
+    dots();
+    if (code.length < len) return;
+    busy = true;
+    const r = await o.onDone(code, api);
+    if (r === true) return;
+    code = '';
+    dots();
+    if (typeof r == 'string') {
+      const k = d.querySelector('#pkd');
+      k.classList.add('bad');
+      shake();
+      api.err(r);
+      setTimeout(() => k.classList.remove('bad'), 700);
+    }
+    busy = false;
+  };
+  const key = k => {
+    if (/^\d$/.test(k)) push(k);
+    else if (k == 'del' && !busy) {
+      code = code.slice(0, -1);
+      dots();
+    } else if (k == 'bio' && o.onBio) o.onBio(api);
+    else if (k == 'cancel' && o.onCancel) o.onCancel(api);
+    else if (k == 'forgot' && o.onForgot) o.onForgot(api);
+  };
+  const kd = e => {
+    if (!d.isConnected) {
+      document.removeEventListener('keydown', kd);
+      return;
+    }
+    if (/^\d$/.test(e.key)) key(e.key);
+    else if (e.key == 'Backspace') key('del');
+  };
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]');
+    if (b) key(b.dataset.k);
+  });
+  document.addEventListener('keydown', kd);
+  PH.appendChild(d);
+  icons();
+  return api;
+}
+
+// Ask for the current passcode (to change it, or to turn App lock off). Resolves true/false.
+function verifyPad(o = {}) {
+  return new Promise(res => {
+    let fails = 0;
+    passPad({
+      id: 'lockv',
+      title: o.title || 'Enter Passcode',
+      sub: o.sub || '',
+      len: S.set.pinLen || 4,
+      cancel: true,
+      onCancel: a => {
+        a.close();
+        res(false);
+      },
+      async onDone(c, a) {
+        if (Date.now() < LOCK_UNTIL)
+          return (
+            'Too many attempts. Try again in ' + Math.ceil((LOCK_UNTIL - Date.now()) / 1000) + 's'
+          );
+        if (await pinCheck(c)) {
+          a.close();
+          res(true);
+          return true;
+        }
+        fails++;
+        if (fails >= 5) {
+          LOCK_UNTIL = Date.now() + 30000;
+          return 'Too many attempts. Try again in 30s';
+        }
+        return 'Wrong passcode. Try again.';
+      },
+    });
+  });
+}
+
+// Create a new 6-digit passcode (enter twice). Resolves true when saved, false if cancelled.
+function passSetup(o = {}) {
+  return new Promise(res => {
+    let first = null;
+    const T = o.title || 'Create a Passcode';
+    const S1 = o.sub || 'Choose a 6-digit passcode to protect your finances';
+    const was = LOCKED;
+    LOCKED = true;
+    passPad({
+      id: 'lockv',
+      title: T,
+      sub: S1,
+      len: 6,
+      cancel: o.cancel,
+      onCancel: a => {
+        a.close();
+        LOCKED = was;
+        res(false);
+      },
+      async onDone(c, a) {
+        if (!first) {
+          if (/^(\d)\1+$/.test(c) || '0123456789'.includes(c) || '9876543210'.includes(c))
+            return 'That’s too easy to guess. Choose another one.';
+          first = c;
+          a.set('Confirm Passcode', 'Enter the same passcode again');
+          return { next: true };
+        }
+        if (c !== first) {
+          first = null;
+          a.set(T, S1);
+          return 'Passcodes didn’t match. Start again.';
+        }
+        await pinSave(c);
+        a.close();
+        LOCKED = was;
+        res(true);
+        return true;
+      },
+    });
+  });
+}
+
+// Settings → Set/Change passcode. First time: create one, turn App lock on, then offer Face ID.
+function setPinFlow(offerFace = true) {
+  return passSetup({
+    title: 'Create a Passcode',
+    sub: 'Choose a 6-digit passcode to keep Finora private',
+    cancel: true,
+  }).then(ok => {
+    if (ok) {
+      S.set.lock = true;
+      save();
+      rr();
+      toast('App lock is on');
+      if (offerFace) setTimeout(bioAsk, 900);
+    }
+    return ok;
+  });
+}
+
+function changePin() {
+  if (!S.set.pinSet) {
+    setPinFlow();
+    return;
+  }
+  verifyPad({ title: 'Enter Current Passcode' })
+    .then(
+      ok =>
+        ok &&
+        passSetup({ title: 'New Passcode', sub: 'Choose a new 6-digit passcode', cancel: true })
+    )
+    .then(r => r && toast('Passcode changed'));
+}
+
+function forgotPin() {
+  ask(
+    'Forgot your passcode?',
+    'Finora can’t recover it, because everything stays on this iPhone. You can erase Finora and start again, then restore from a backup file if you made one.',
+    'Erase Finora',
+    true
+  ).then(ok => {
+    if (ok)
+      ask(
+        'Erase everything?',
+        'All Finora data on this iPhone will be deleted. This can’t be undone.',
+        'Erase everything',
+        true
+      ).then(y => {
+        if (y) {
+          try {
+            localStorage.removeItem(LSKEY);
+          } catch (e) {}
+          idbDel().then(() => location.reload());
+        }
+      });
+  });
+}

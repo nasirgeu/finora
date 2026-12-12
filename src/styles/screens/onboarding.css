@@ -1,0 +1,39 @@
+/* Onboarding
+   Welcome pages shown on first launch. */
+
+.ob {
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: calc(var(--sat, 0px) + 24px) 24px calc(20px + max(env(safe-area-inset-bottom), 12px));
+  -webkit-overflow-scrolling: touch;
+}
+
+.ob .art {
+  flex: 1 1 auto;
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+}
+
+.ob h1 {
+  margin: 0 0 10px;
+}
+
+.ob .btn {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scr.in,
+  .scr.back,
+  .sheet,
+  .toast,
+  .dlg > div {
+    animation: none;
+  }
+}

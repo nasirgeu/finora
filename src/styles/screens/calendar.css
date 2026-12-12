@@ -1,0 +1,64 @@
+/* Calendar
+   Month grid with event dots. */
+
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.cal .dh {
+  font-size: 11px;
+  color: var(--sub);
+  padding: 4px 0;
+}
+
+.cal button {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  height: 42px;
+  border-radius: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+
+.cal button.o {
+  color: var(--sub);
+  opacity: 0.4;
+}
+
+.cal button.td {
+  color: var(--acc);
+  font-weight: 700;
+}
+
+.cal button.sel {
+  background: var(--acc);
+  color: var(--on);
+}
+
+.cal button .dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.cal button .dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--acc);
+}
+
+.cal button.sel .dots i {
+  background: var(--on);
+}

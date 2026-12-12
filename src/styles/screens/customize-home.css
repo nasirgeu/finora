@@ -1,0 +1,55 @@
+/* Customize Home
+   Compact rows and reorder controls. */
+
+/* Customize Home: compact rows, small reorder controls */
+.cz .li {
+  min-height: 46px;
+  padding: 5px 12px 5px 16px;
+  gap: 6px;
+}
+
+.cz .li .t1 {
+  font-size: 16px;
+}
+
+.cz .li + .li::before {
+  left: 16px;
+}
+
+.cz .mv {
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  border: 0;
+  background: var(--fill);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+  margin-right: 2px;
+}
+
+.cz .mv .ic {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+
+.cz .mv:active {
+  background: var(--acc2);
+}
+
+.cz .mv:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.cz .tg {
+  margin-left: 6px;
+}
+
+.cz .li {
+  will-change: transform;
+}

@@ -1,0 +1,89 @@
+/* Tab bar and create button
+   Bottom tabs and the floating Create button. */
+
+.tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 84px;
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 68px 1fr 1fr 1fr;
+  align-items: start;
+  padding: 6px 0 0;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border-top: 0.5px solid var(--line);
+  z-index: 30;
+}
+
+.tab {
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--sub);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-top: 2px;
+  cursor: pointer;
+}
+
+.tab span {
+  font-size: 9.5px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+@media (max-width: 385px) {
+  .tab span {
+    font-size: 9px;
+  }
+}
+
+.tab .ic {
+  width: 25px;
+  height: 25px;
+  stroke-width: 1.8;
+}
+
+.tab.on {
+  color: var(--acc);
+}
+
+.fab {
+  justify-self: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  border: 0;
+  padding: 0;
+  background: var(--acc);
+  color: var(--on);
+  margin-top: -34px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 8px 20px color-mix(in srgb, var(--acc) 40%, transparent);
+  position: relative;
+  z-index: 2;
+}
+
+.fab:active {
+  background: var(--accp);
+}
+
+.fab .ic {
+  display: block;
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4;
+  margin: 0;
+}

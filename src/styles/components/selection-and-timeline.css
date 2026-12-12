@@ -1,0 +1,63 @@
+/* Selection and timeline
+   Bulk-edit bar, selection checkmarks and the timeline view. */
+
+.bulk {
+  position: sticky;
+  bottom: 96px;
+  z-index: 3;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  padding: 10px 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.sel {
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.sel.on {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--on);
+}
+
+.sel .ic {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+
+.tl {
+  position: relative;
+  padding-left: 20px;
+}
+
+.tl::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  border-left: 2px solid var(--line);
+}
+
+.tl .dot {
+  position: absolute;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--acc);
+  border: 2px solid var(--bg);
+}

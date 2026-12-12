@@ -1,0 +1,93 @@
+/**
+ * Loans
+ *
+ * Outstanding balance comes only from recorded EMI and prepayment transactions.
+ */
+
+function loanPays(l, at) {
+  return S.txns
+    .filter(t => t.loan == l.id && (!at || t.date <= at))
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+
+function loanInfo(l, at = TD) {
+  const r = l.rate / 1200;
+  const e = l.emi || emiOf(l.P, l.rate, l.n);
+  let b = l.P;
+  let intPaid = 0;
+  let prinPaid = 0;
+  let emis = 0;
+  let pre = 0;
+  const hist = [];
+  for (const t of loanPays(l, at)) {
+    if (t.cat == 'Loan principal') {
+      const p = Math.min(b, t.amt);
+      const ii = t.int || 0;
+      b -= p;
+      intPaid += ii;
+      prinPaid += p;
+      emis++;
+      hist.push({ i: emis, date: t.date, emi: p + ii, int: ii, prin: p, bal: b, past: 1 });
+      continue;
+    }
+    if (t.cat == 'Loan prepayment') {
+      const p = Math.min(b, t.amt);
+      b -= p;
+      prinPaid += p;
+      pre += p;
+      hist.push({ i: 'P', date: t.date, emi: t.amt, int: 0, prin: p, bal: b, past: 1, pre: 1 });
+      continue;
+    }
+    const it = b * r;
+    const ip = Math.min(it, t.amt);
+    const p = Math.min(b, Math.max(0, t.amt - it));
+    b -= p;
+    intPaid += ip;
+    prinPaid += p;
+    emis++;
+    hist.push({ i: emis, date: t.date, emi: t.amt, int: ip, prin: p, bal: b, past: 1 });
+  }
+  const fm = mkOf(l.first);
+  const dd = +l.first.slice(8);
+  const proj = [];
+  let bb = b;
+  let k = emis;
+  while (bb > 0.5 && proj.length < 600) {
+    const it = bb * r;
+    const p = Math.min(bb, e - it);
+    if (p <= 0) break;
+    bb -= p;
+    proj.push({
+      i: k + 1,
+      date: dayK(addM(fm, k), dd),
+      emi: Math.round(p + it),
+      int: it,
+      prin: p,
+      bal: Math.max(0, bb),
+    });
+    k++;
+  }
+  const out = Math.max(0, b);
+  const sc = [...hist, ...proj];
+  const nxt = proj[0];
+  return {
+    sc,
+    hist,
+    proj,
+    paid: emis,
+    pre,
+    out,
+    next: nxt,
+    overdue: !!(nxt && nxt.date < TD && !at),
+    intPaid,
+    prinPaid,
+    totInt: intPaid + sum(proj, x => x.int),
+    left: proj.length,
+    pct: l.P ? (prinPaid / l.P) * 100 : 0,
+    end: proj.length
+      ? proj[proj.length - 1].date
+      : hist.length
+        ? hist[hist.length - 1].date
+        : l.first,
+  };
+}

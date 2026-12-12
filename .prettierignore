@@ -1,0 +1,10 @@
+# Generated or vendored: never reformat
+index.html
+xlsx.mini.min.js
+pdf.min.js
+pdf.worker.min.js
+splash/
+node_modules/
+build/
+# Page shell: contains {{placeholders}} that Prettier would merge onto one line
+src/index.html

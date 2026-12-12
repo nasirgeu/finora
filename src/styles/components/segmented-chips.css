@@ -1,0 +1,70 @@
+/* Segmented controls and chips
+   Segmented control, scrolling chip row and chips. */
+
+.seg {
+  display: flex;
+  background: var(--fill);
+  border-radius: 10px;
+  padding: 2px;
+  margin-bottom: 12px;
+}
+
+.seg button {
+  flex: 1;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 2px;
+  border-radius: 8px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.seg button.on {
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0 10px;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  box-shadow: var(--shadow);
+}
+
+.chip.on {
+  background: var(--acc);
+  color: var(--on);
+}
+
+.chip .ic {
+  width: 15px;
+  height: 15px;
+}

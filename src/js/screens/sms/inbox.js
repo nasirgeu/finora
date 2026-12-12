@@ -1,0 +1,201 @@
+/**
+ * SMS inbox
+ *
+ * Review and approve bank SMS pasted by the owner.
+ */
+
+// SMS INBOX
+function inboxParsed(m) {
+  const p = parseSMS(m.text);
+  const fp = p.ref ? 'ref:' + p.ref : fpOf({ ...p, mer: p.mer });
+  const dup =
+    S.txns.find(t => t.fp == fp) ||
+    S.txns.find(
+      t =>
+        t.amt == p.amt &&
+        t.date == p.date &&
+        normMer(t.mer).slice(0, 5) == normMer(p.mer).slice(0, 5)
+    );
+  return { ...p, fp, dup };
+}
+
+SC.inbox = () => {
+  const L = S.inbox
+    .slice()
+    .sort((a, b) => (a.st == 'new' ? 0 : 1) - (b.st == 'new' ? 0 : 1) || b.at.localeCompare(a.at));
+  const newOk = L.filter(m => m.st == 'new' && !inboxParsed(m).dup && inboxParsed(m).ok);
+  return {
+    title: 'SMS inbox',
+    sub:
+      (isDemo() ? '<span class="demo">Simulated messages</span> ' : '') +
+      'Nothing is saved until you approve it.',
+    right: `<button class="nbtn" data-act="smsPaste" aria-label="Paste an SMS">${ic('clipboard-paste')}</button>`,
+    body: `${newOk.length ? `<button class="btn" data-act="smsAll" style="margin-bottom:12px">${ic('check-check')} Approve all ${newOk.length} new</button>` : ''}
+ ${
+   L.map(m => {
+     const p = inboxParsed(m);
+     const st = m.st != 'new' ? m.st : p.dup ? 'dup' : !p.ok ? 'bad' : 'new';
+     return `<div class="msg" style="${m.st != 'new' ? 'opacity:.6' : ''}"><div class="flex small"><b>${esc(m.from)}</b><span class="sub grow">${relDay(m.at.slice(0, 10))} ${m.at.slice(11)}</span>${st == 'approved' ? '<span class="pill g">Added</span>' : st == 'ignored' ? '<span class="pill">Ignored</span>' : st == 'dup' ? '<span class="pill y">Already recorded</span>' : st == 'bad' ? '<span class="pill r">Couldn’t read</span>' : '<span class="pill a">New</span>'}</div><div class="sms">${esc(m.text)}</div>
+  ${p.ok ? `<dl class="kv"><dt>Amount</dt><dd class="${p.type == 'income' ? 'pos' : ''}">${p.type == 'income' ? '+' : '−'}${M(p.amt, { show: true })}</dd><dt>Merchant</dt><dd>${esc(p.mer)}</dd><dt>Date</dt><dd>${dlab(p.date)}</dd><dt>Account</dt><dd>${esc(acctName(p.acct))} · ${p.method}</dd><dt>Category</dt><dd>${esc(p.cat)} <span class="sub">(${esc(p.by)})</span></dd>${p.ref ? `<dt>Reference</dt><dd>${p.ref}</dd>` : ''}</dl>` : ''}
+  ${st == 'new' ? `<div class="g3" style="margin-top:10px"><button class="btn sm" style="width:100%" data-act="smsOk" data-id="${m.id}">Approve</button><button class="btn sm sec" style="width:100%" data-act="smsEdit" data-id="${m.id}">Edit</button><button class="btn sm plain" style="width:100%" data-act="smsNo" data-id="${m.id}">Ignore</button></div>` : st == 'dup' ? `<div class="flex" style="margin-top:8px"><span class="tiny sub grow">Matches ${esc(p.dup.mer)} on ${dshort(p.dup.date)}${p.ref ? ' (same reference)' : ''}</span><button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button></div>` : st == 'bad' ? `<div class="flex" style="margin-top:8px"><button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button></div>` : ''}</div>`;
+   }).join('') ||
+   empty(
+     'inbox',
+     'No messages',
+     'Copy a bank SMS, then tap the clipboard button above to paste it here.'
+   )
+ }
+ ${isDemo() ? '<button class="btn plain" data-act="smsSim">' + ic('message-square-plus') + ' Simulate a new bank SMS</button>' : ''}
+ <div class="sh">How this works</div><div class="card small" style="line-height:1.55">iOS does not let apps read your messages. Copy a bank SMS, tap the clipboard button above and paste it here. Finora reads the amount, debit or credit, merchant, date and reference, checks for duplicates, and saves nothing until you approve it.</div>`,
+  };
+};
+
+function smsTx(m, p) {
+  return {
+    id: uid('t'),
+    type: p.type,
+    amt: p.amt,
+    mer: p.mer,
+    cat: p.cat,
+    acct: p.acct,
+    to: '',
+    method: p.method,
+    date: p.date,
+    time: m.at.slice(11) || '12:00',
+    tags: [],
+    note: '',
+    ref: p.ref,
+    src: 'sms',
+  };
+}
+
+A.smsOk = d => {
+  const m = byId(S.inbox, d.id);
+  const p = inboxParsed(m);
+  if (p.dup) {
+    toast('Already recorded');
+    return;
+  }
+  const t = smsTx(m, p);
+  t.fp = p.fp;
+  S.txns.unshift(t);
+  S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  m.st = 'approved';
+  m.tx = t.id;
+  audit('Approved SMS', p.mer + ' ' + p.amt);
+  save();
+  rr();
+  toast('Added ' + p.mer + ' · ' + M(p.amt, { show: true }), () => {
+    S.txns = S.txns.filter(x => x != t);
+    m.st = 'new';
+    save();
+    rr();
+  });
+};
+
+A.smsEdit = d => {
+  const m = byId(S.inbox, d.id);
+  const p = inboxParsed(m);
+  txForm(
+    {
+      ...smsTx(m, p),
+      id: null,
+      onSaved: n => {
+        m.st = 'approved';
+        m.tx = n.id;
+        save();
+        rr();
+      },
+    },
+    'Review SMS'
+  );
+};
+
+A.smsNo = d => {
+  const m = byId(S.inbox, d.id);
+  m.st = 'ignored';
+  save();
+  rr();
+  toast('Ignored', () => {
+    m.st = 'new';
+    save();
+    rr();
+  });
+};
+
+A.smsAll = async () => {
+  const L = S.inbox
+    .filter(m => m.st == 'new')
+    .map(m => [m, inboxParsed(m)])
+    .filter(([m, p]) => !p.dup && p.ok);
+  if (
+    !(await ask(
+      'Approve all?',
+      `${L.length} transactions will be added. You can edit them later.`,
+      'Approve all'
+    ))
+  )
+    return;
+  L.forEach(([m, p]) => {
+    const t = smsTx(m, p);
+    t.fp = p.fp;
+    S.txns.unshift(t);
+    m.st = 'approved';
+  });
+  S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  audit('Approved SMS batch', L.length + ' messages');
+  save();
+  rr();
+  toast(L.length + ' transactions added');
+};
+
+A.smsSim = () => {
+  const R = Math.random;
+  const pick = a => a[Math.floor(R() * a.length)];
+  const amt = Math.round(100 + R() * 1900);
+  const ref = String(Math.floor(6e11 + R() * 3e11));
+  const d = pd(TD);
+  const ds =
+    pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2);
+  const mer = pick([
+    'ZOMATO',
+    'UBER INDIA',
+    'BLINKIT',
+    'HP PETROL PUMP',
+    'DECATHLON',
+    'APOLLO PHARMACY',
+    'CHAAYOS',
+  ]);
+  S.inbox.unshift({
+    id: uid('m'),
+    from: 'HDFCBK',
+    at: TD + ' ' + new Date().toTimeString().slice(0, 5),
+    text: `Sent Rs.${amt}.00 From HDFC Bank A/C *4821 To ${mer} On ${ds} Ref ${ref} Not You? Call 18002586161`,
+    st: 'new',
+  });
+  save();
+  rr();
+  toast('New bank SMS received (simulated)', null, 'message-square');
+};
+
+A.smsPaste = () =>
+  sheet({
+    title: 'Paste an SMS',
+    ok: 'Parse',
+    body: `<div class="err" style="display:none"></div><textarea class="inp box" id="smst" style="height:140px;text-align:left;padding:10px" placeholder="Paste a bank or UPI message"></textarea><p class="hint" style="margin-top:8px">Supports HDFC, SBI, ICICI and Paytm formats. It goes to the inbox for review.</p>`,
+    onOk(sb) {
+      const t = fv(sb, '#smst');
+      if (!t) return ferr(sb, 'Paste a message first.');
+      if (!parseSMS(t).ok) return ferr(sb, 'Couldn’t find an amount in that message.');
+      S.inbox.unshift({
+        id: uid('m'),
+        from: 'Pasted',
+        at: TD + ' ' + new Date().toTimeString().slice(0, 5),
+        text: t,
+        st: 'new',
+      });
+      save();
+      rr();
+      toast('Added to inbox for review');
+    },
+  });

@@ -1,0 +1,122 @@
+/* Navigation bar
+   Pushed-screen bar with back button, large title and the scrolling body. */
+
+.nb {
+  padding: 52px 8px 6px;
+  display: flex;
+  align-items: center;
+  min-height: 96px;
+  gap: 4px;
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+}
+
+.nb .t {
+  position: absolute;
+  left: 70px;
+  right: 70px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.nb.small .t {
+  opacity: 1;
+}
+
+.nb.small {
+  border-bottom: 0.5px solid var(--line);
+}
+
+.nb .sp {
+  flex: 1;
+}
+
+.bk {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  color: var(--acc);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 17px;
+  padding: 8px 6px;
+  cursor: pointer;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bk .ic {
+  width: 26px;
+  height: 26px;
+}
+
+.nbtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  border: 0;
+  background: var(--fill);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.nbtn .ic {
+  width: 19px;
+  height: 19px;
+}
+
+.nbtn .dot {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--neg);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  padding: 0 3px;
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 16px 120px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.lt {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin: 0 0 12px;
+  line-height: 1.1;
+}
+
+.lt:has(+ .ltsub) {
+  margin-bottom: 4px;
+}
+
+.ltsub {
+  color: var(--sub);
+  font-size: 14px;
+  margin: 0 0 14px;
+}

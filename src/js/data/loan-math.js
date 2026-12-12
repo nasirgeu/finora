@@ -1,0 +1,34 @@
+/**
+ * Loan maths
+ *
+ * EMI formula and amortisation schedule.
+ */
+
+// Loan maths
+const emiOf = (P, rate, n) => {
+  const r = rate / 1200;
+  return r ? Math.round((P * r * (1 + r) ** n) / ((1 + r) ** n - 1)) : Math.round(P / n);
+};
+
+function sched(l) {
+  const r = l.rate / 1200;
+  const e = l.emi || emiOf(l.P, l.rate, l.n);
+  let b = l.P;
+  const out = [];
+  const fm = mkOf(l.first);
+  const dd = +l.first.slice(8);
+  for (let i = 0; i < l.n && b > 0.5; i++) {
+    const it = b * r;
+    let pr = Math.min(b, e - it);
+    b -= pr;
+    out.push({
+      i: i + 1,
+      date: dayK(addM(fm, i), dd),
+      emi: Math.round(pr + it),
+      int: it,
+      prin: pr,
+      bal: Math.max(0, b),
+    });
+  }
+  return out;
+}

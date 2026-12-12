@@ -1,0 +1,47 @@
+/* Reset and page
+   Colour scheme, page background, box sizing and body defaults. */
+
+/* VOICE: calm, precise, private — a personal ledger you trust
+   IDEA: an iPhone wallet that holds a whole financial life
+   PICTURE: the phone itself, net worth card glowing at the top
+   COLOUR and TYPE: iOS greys, one deep teal accent, Inter tuned like SF Pro
+   LAYOUT: device frame centred; full-bleed app on phones */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#dfe3e3, #060707);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  font:
+    15px/1.4 Inter,
+    -apple-system,
+    'SF Pro Text',
+    system-ui,
+    sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,85 @@
+/* Native feel
+   Press feedback, pull to refresh and edge swipe. */
+
+/* native feel: press feedback, pull to refresh, edge swipe */
+.card.tap:active,
+.li:active,
+.tab:active,
+.chip:active,
+.pill:active {
+  transform: scale(0.975);
+  opacity: 0.82;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.card.tap,
+.li,
+.tab,
+.btn,
+.chip {
+  transition:
+    transform 0.12s ease,
+    opacity 0.12s ease,
+    background-color 0.15s ease;
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+#ptr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--sat, 0px) + 44px);
+  height: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  overflow: visible;
+}
+
+#ptr span {
+  width: 30px;
+  height: 30px;
+  margin-top: -34px;
+  border-radius: 15px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  display: grid;
+  place-items: center;
+  color: var(--acc);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#ptr span .ic {
+  width: 16px;
+  height: 16px;
+}
+
+#ptr.on span {
+  opacity: 1;
+}
+
+#ptr.spin span .ic {
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hap {
+  position: fixed;
+  left: -60px;
+  top: -60px;
+  opacity: 0;
+  pointer-events: none;
+}

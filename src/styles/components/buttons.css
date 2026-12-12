@@ -1,0 +1,60 @@
+/* Buttons
+   Primary, secondary, plain, danger and small buttons; focus ring. */
+
+.btn {
+  height: 46px;
+  border-radius: var(--r-ctl);
+  border: 0;
+  background: var(--acc);
+  color: var(--on);
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 0 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.btn.sec {
+  background: var(--acc2);
+  color: var(--acc);
+}
+
+.btn.plain {
+  background: var(--card);
+  color: var(--acc);
+}
+
+.btn.danger {
+  background: color-mix(in srgb, var(--neg) 13%, transparent);
+  color: var(--neg);
+}
+
+.btn.sm {
+  height: 34px;
+  font-size: 14px;
+  border-radius: 10px;
+  width: auto;
+  padding: 0 12px;
+}
+
+.btn .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.btn:active {
+  opacity: 0.75;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}

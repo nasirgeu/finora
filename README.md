@@ -20,29 +20,26 @@ This repository holds the **installable web app (PWA)** version. It runs full-sc
 | `xlsx.mini.min.js` | SheetJS (Apache-2.0), loaded only when importing or exporting Excel files. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 | `src/` | Source code, split by area (see below). |
-| `scripts/build.sh` | Rebuilds `index.html` from `src/`. |
-| `scripts/make_pwa.py` | Adds the manifest, icons, safe-area padding and service worker to the build. |
+| `scripts/build.js` | Rebuilds `index.html` from `src/` (Node only, no Python). `scripts/build.sh` is a thin wrapper. |
+| `scripts/run-all-tests.js` | Runs every test suite and prints a one-line summary each. |
 
 ### Source files (`src/`)
 
-| File | Contents |
+| Path | Contents |
 |---|---|
-| `head.html` | HTML head and all CSS: iPhone frame, sidebar layout, dark mode, components. |
-| `icons.js` | Inline Lucide icons (ISC licence) used by the app. No icon CDN is needed. |
-| `data.js` | Dates, categories and subcategories, tax rules table, loan maths, and the demo-data generator (about 5½ years of realistic data). |
-| `calc.js` | The single calculation engine: balances, card cycles, mutual fund NAV/XIRR, gold, FD, PPF, EPF, loans (EMI-driven), net worth, aggregates, budgets, safe-to-spend, health score, goals, categorisation rules, SMS parser, data migration, local storage. |
-| `ui.js` | Shell, router, tab bar, desktop sidebar, sheets, dialogs, toasts, SVG charts, lock screen, onboarding, download/Excel helpers. |
-| `s_home.js` | Dashboard, insights, transactions list, timeline, bulk edit, transaction detail and form, global search. |
-| `s_inv.js` | Investments, mutual funds, funds, gold, FDs, PPF, EPF, stocks/ETFs, other assets, capital gains, diversification. |
-| `s_money.js` | Net worth, accounts detail, credit cards, income and salary, loans, budgets, goals, calendar, recurring payments, insurance. |
-| `s_an.js` | Analytics: month, year, lifetime and custom range. |
-| `s_plan.js` | Finora AI (personal CFO), health score, cash-flow forecast, retirement/FIRE planner, tax planner. |
-| `s_auto.js` | SMS inbox, statement import wizard and de-duplication, reconciliation, rules, smart detections, receipt scan, voice entry. |
-| `s_more.js` | Profile menu, reports and export, backup and restore (AES-256-GCM), audit history, settings, privacy. |
-| `s_v2.js` | Accounts list, credit card form, reminders, editable tax rules, PIN change, empty state, delete all data. |
-| `main.js` | Starts the app. |
+| `index.html` | Page shell: head, launch screen and placeholders for the generated blocks. |
+| `manifest.json` | Ordered list of every stylesheet and script that goes into the build. |
+| `styles/` | CSS, one file per component or screen: iPhone frame, sidebar layout, dark mode, components. |
+| `js/core/` | State and persistence, dates, number formatting, data migrations, demo mode, inline icons (Lucide, ISC licence; no icon CDN is needed). |
+| `js/data/` | Categories, reference lists, tax rules table, loan maths, and the demo-data generator (used only at `#demo`). |
+| `js/domain/` | The calculation engine: balances, card cycles, mutual fund NAV/XIRR, gold, FD, PPF, EPF, loans (EMI-driven), net worth, aggregates, budgets, safe-to-spend, health score, goals, categorisation, SMS parser, validation, duplicate detection. |
+| `js/ui/` | Shell, router, tab bar, sheets, dialogs, toasts, SVG charts, keyboard handling, native feel, lock screen and passcode, onboarding, file download helpers. |
+| `js/screens/` | One folder per feature: home, transactions, investments, net worth, accounts, cards, income, loans, budgets, goals, calendar, recurring, insurance, analytics, Finora AI, import, rules, reports, backup, settings. |
+| `js/main.js` | Starts the app. |
 
-To change the app, edit files in `src/`, then run `bash scripts/build.sh` and commit the new `index.html` and `sw.js`.
+`src/README.md` has the full module-by-module map and the conventions for new code.
+
+To change the app, edit files in `src/`, then run `node scripts/build.js` and commit the new `index.html` and `sw.js`.
 
 ---
 

@@ -1,0 +1,52 @@
+/* Expandable cards
+   Tap-to-expand cards and swipe-to-delete rows. */
+
+/* tap-to-expand cards */
+.nwchg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 14px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 12.5px;
+}
+
+.nwchg span:first-child {
+  font-size: 9px;
+}
+
+.exp {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.exp .ic {
+  width: 16px;
+  height: 16px;
+}
+
+.swd {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  width: 160px;
+  background: var(--neg);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.swd .ic {
+  width: 18px;
+  height: 18px;
+}

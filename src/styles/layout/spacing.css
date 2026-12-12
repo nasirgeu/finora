@@ -1,0 +1,53 @@
+/* Spacing rules
+   A note, card or button that follows a button row, grid or drop zone never touches it. */
+
+/* breathing room: a note, card or button that follows a button row, grid or drop zone never touches it */
+.g2 + .note,
+.g3 + .note,
+.drop + .note,
+.btn + .note,
+.seg + .note,
+.form + .note,
+.list + .note {
+  margin-top: 12px;
+}
+
+.g2 + .btn,
+.g3 + .btn,
+.list + .btn,
+.card + .btn,
+.note + .btn,
+.drop + .btn {
+  margin-top: 12px;
+}
+
+.g2 > .btn {
+  padding: 0 10px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.chip {
+  min-height: 36px;
+  border-radius: 18px;
+}
+
+.seg button {
+  min-height: 34px;
+}
+
+.chartnone {
+  padding: 22px 8px;
+  text-align: center;
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.empty + .btn,
+.btn + .hint,
+.list + .hint,
+.card + .hint,
+.g2 + .hint,
+.empty + .list {
+  margin-top: 14px;
+}

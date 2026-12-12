@@ -1,0 +1,25 @@
+/* Empty states and drop zone
+   Placeholder blocks and the file drop zone. */
+
+.empty {
+  text-align: center;
+  color: var(--sub);
+  padding: 28px 16px;
+}
+
+.empty .ic {
+  width: 40px;
+  height: 40px;
+  opacity: 0.5;
+  margin-bottom: 8px;
+}
+
+.drop {
+  border: 1.5px dashed var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  text-align: center;
+  color: var(--sub);
+  cursor: pointer;
+  background: var(--card);
+}
