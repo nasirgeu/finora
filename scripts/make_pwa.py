@@ -24,7 +24,7 @@ img,svg,button,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 </style>''',1)
 a=" if(typeof data!='string'){ask("
 assert a in s, 'download hook not found'
-s=s.replace(a,"""if(window.top===window){try{const bl=data instanceof Blob?data:new Blob([data],{type:mime||'text/plain'});const fl=new File([bl],filename,{type:bl.type});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:filename});return true}const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+filename);return true}catch(e){if(e&&e.name=='AbortError')return false}}
+s=s.replace(a,"""if(window.top===window){try{const bl=data instanceof Blob?data:new Blob([data],{type:mime||'text/plain'});const fl=new File([bl],filename,{type:bl.type});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl]});return true}const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+filename);return true}catch(e){if(e&&e.name=='AbortError')return false}}
 """+a,1)
 s=s.replace('</body></html>','''<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,x=>x.preventDefault()));document.addEventListener('contextmenu',x=>{if(!/^(INPUT|TEXTAREA)$/.test((x.target||{}).tagName))x.preventDefault()});</script>
 </body></html>''')
