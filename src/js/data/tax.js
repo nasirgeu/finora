@@ -51,4 +51,3 @@ function taxNew(gross) {
   if (ti <= TAXRULES.newRebate) return 0;
   return Math.round(slabTax(ti, TAXRULES.newSlabs) * (1 + TAXRULES.cess));
 }
-

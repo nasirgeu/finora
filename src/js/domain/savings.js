@@ -86,4 +86,3 @@ function capSave(inv, debt, inc, exp) {
   const d = Math.min(debt, cap - i);
   return { inv: i, debt: d, sav: cap, kept: cap - i - d };
 }
-
