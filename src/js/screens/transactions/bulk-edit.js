@@ -27,11 +27,15 @@ A.selNone = () => {
   rr();
 };
 
+/** True when something is selected; otherwise shows a hint and returns false. */
+function hasSelection() {
+  if (SEL.size) return true;
+  toast('Select some transactions first', null, 'info');
+  return false;
+}
+
 function bulkApply(label, fn) {
-  if (!SEL.size) {
-    toast('Select some transactions first', null, 'info');
-    return false;
-  }
+  if (!hasSelection()) return false;
   const ids = [...SEL];
   const snap = ids
     .map(id => {
@@ -57,15 +61,21 @@ function bulkApply(label, fn) {
   });
 }
 
+/** Sheet body for "Change category": a category picker and how many transactions it applies to. */
+function bulkCatBody() {
+  const options = [...EXPCATS, 'Income'].map(c => `<option>${c}</option>`).join('');
+  return [
+    `<div class="form"><div class="fl"><label><span>Category</span><select id="bkc">${options}</select></label></div></div>`,
+    `<p class="hint">Applies to ${SEL.size} selected transactions. You can undo.</p>`,
+  ].join('');
+}
+
 A.bulkCat = () => {
-  if (!SEL.size) {
-    toast('Select some transactions first', null, 'info');
-    return;
-  }
+  if (!hasSelection()) return;
   sheet({
     title: 'Change category',
     ok: 'Apply',
-    body: `<div class="form"><div class="fl"><label><span>Category</span><select id="bkc">${[...EXPCATS, 'Income'].map(c => `<option>${c}</option>`).join('')}</select></label></div></div><p class="hint">Applies to ${SEL.size} selected transactions. You can undo.</p>`,
+    body: bulkCatBody(),
     onOk(sb) {
       const c = fv(sb, '#bkc');
       bulkApply('Category → ' + c, t => {
@@ -77,10 +87,7 @@ A.bulkCat = () => {
 };
 
 A.bulkTag = () => {
-  if (!SEL.size) {
-    toast('Select some transactions first', null, 'info');
-    return;
-  }
+  if (!hasSelection()) return;
   sheet({
     title: 'Add tag',
     ok: 'Apply',
@@ -95,15 +102,18 @@ A.bulkTag = () => {
   });
 };
 
+/** Sheet body for "Change payment method": a picker of the payment methods. */
+function bulkMethodBody() {
+  const options = METHODS.map(m => `<option>${m}</option>`).join('');
+  return `<div class="form"><div class="fl"><label><span>Paid with</span><select id="bkm">${options}</select></label></div></div>`;
+}
+
 A.bulkMeth = () => {
-  if (!SEL.size) {
-    toast('Select some transactions first', null, 'info');
-    return;
-  }
+  if (!hasSelection()) return;
   sheet({
     title: 'Change payment method',
     ok: 'Apply',
-    body: `<div class="form"><div class="fl"><label><span>Paid with</span><select id="bkm">${METHODS.map(m => `<option>${m}</option>`).join('')}</select></label></div></div>`,
+    body: bulkMethodBody(),
     onOk(sb) {
       const m = fv(sb, '#bkm');
       bulkApply('Method → ' + m, t => {
@@ -114,10 +124,7 @@ A.bulkMeth = () => {
 };
 
 A.bulkDel = async () => {
-  if (!SEL.size) {
-    toast('Select some transactions first', null, 'info');
-    return;
-  }
+  if (!hasSelection()) return;
   const ids = [...SEL];
   if (
     !(await ask(
