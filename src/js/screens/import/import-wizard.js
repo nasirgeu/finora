@@ -7,94 +7,114 @@
 // STATEMENT IMPORT
 let IMP = { step: 1 };
 
-function sampleFiles() {
-  const lm = addM(CURM, -1);
-  const pt = S.txns
-    .filter(
-      t =>
-        t.src != 'import' &&
-        t.src != 'sms' &&
-        mkOf(t.date) == lm &&
-        t.acct == 'hdfc' &&
-        (t.method == 'Paytm' || t.method == 'UPI') &&
-        t.ref
-    )
-    .slice(0, 12);
-  const f = s => {
-    const d = pd(s);
-    return pad(d.getDate()) + ' ' + MN[d.getMonth()] + ' ' + d.getFullYear();
-  };
-  const extra = [
-    ['Rahul K', 650, '634700112233', 6],
-    ['Chaayos', 240, '634700112234', 9],
-    ['Blinkit', 1186, '634700112235', 14],
-    ['Apollo Pharmacy', 412, '634700112236', 21],
-  ];
-  const prow = [
+/** Date as "05 Feb 2026", the style of Paytm and card statements. */
+function sampleLongDate(s) {
+  const d = pd(s);
+  return pad(d.getDate()) + ' ' + MN[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+/** Date as "05/02/26", the style of bank statements. */
+function sampleShortDate(s) {
+  const d = pd(s);
+  return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2);
+}
+
+/** Last month's saved entries (not imports or SMS) that match `keep`, used to build sample files. */
+function sampleSourceTxns(lm, keep) {
+  return S.txns.filter(t => t.src != 'import' && t.src != 'sms' && mkOf(t.date) == lm && keep(t));
+}
+
+/** Extra Paytm sample rows: merchant, amount, reference and day of the month. */
+const SAMPLE_PAYTM_EXTRA = [
+  ['Rahul K', 650, '634700112233', 6],
+  ['Chaayos', 240, '634700112234', 9],
+  ['Blinkit', 1186, '634700112235', 14],
+  ['Apollo Pharmacy', 412, '634700112236', 21],
+];
+
+/** Rows of the sample Paytm UPI statement. */
+function samplePaytmRows(lm) {
+  const pt = sampleSourceTxns(
+    lm,
+    t => t.acct == 'hdfc' && (t.method == 'Paytm' || t.method == 'UPI') && t.ref
+  ).slice(0, 12);
+  return [
     ['Date', 'Time', 'Transaction Details', 'UPI Ref No.', 'Amount', 'Status'],
-    ...pt.map(t => [f(t.date), t.time, 'Paid to ' + t.mer, t.ref, '- Rs.' + t.amt, 'Success']),
-    ...extra.map(([m, a, r, d]) => [
-      f(dayK(lm, d)),
+    ...pt.map(t => [
+      sampleLongDate(t.date),
+      t.time,
+      'Paid to ' + t.mer,
+      t.ref,
+      '- Rs.' + t.amt,
+      'Success',
+    ]),
+    ...SAMPLE_PAYTM_EXTRA.map(([m, a, r, d]) => [
+      sampleLongDate(dayK(lm, d)),
       '19:2' + (d % 10),
       'Paid to ' + m,
       r,
       '- Rs.' + a,
       'Success',
     ]),
-    [f(dayK(lm, 17)), '11:05', 'Paid to Local Store', '634700112299', '- Rs.—', 'Failed'],
+    [
+      sampleLongDate(dayK(lm, 17)),
+      '11:05',
+      'Paid to Local Store',
+      '634700112299',
+      '- Rs.—',
+      'Failed',
+    ],
   ];
-  const ht = S.txns
-    .filter(
-      t =>
-        t.src != 'import' &&
-        t.src != 'sms' &&
-        mkOf(t.date) == lm &&
-        (t.acct == 'hdfc' || t.to == 'hdfc')
-    )
+}
+
+/** Rows of the sample HDFC bank statement. */
+function sampleBankRows(lm) {
+  const ht = sampleSourceTxns(lm, t => t.acct == 'hdfc' || t.to == 'hdfc')
     .slice()
     .reverse();
-  const hf = s => {
-    const d = pd(s);
-    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2);
-  };
-  const hrow = [
+  return [
     ['Date', 'Narration', 'Chq./Ref.No.', 'Withdrawal Amt.', 'Deposit Amt.'],
     ...ht.map(t => {
       const inc = t.type == 'income' || t.to == 'hdfc';
       return [
-        hf(t.date),
+        sampleShortDate(t.date),
         t.mer,
         t.ref || '',
         inc ? '' : t.amt.toFixed(2),
         inc ? t.amt.toFixed(2) : '',
       ];
     }),
-    [hf(dayK(lm, 25)), 'SMS alert charges', '', '17.70', ''],
-    [hf(dayK(lm, 26)), 'NEFT from Priya Sharma · rent share', '', '', '8000.00'],
-    [hf(dayK(lm, 27)), 'Swiggy Instamart', '', '538.00', ''],
+    [sampleShortDate(dayK(lm, 25)), 'SMS alert charges', '', '17.70', ''],
+    [sampleShortDate(dayK(lm, 26)), 'NEFT from Priya Sharma · rent share', '', '', '8000.00'],
+    [sampleShortDate(dayK(lm, 27)), 'Swiggy Instamart', '', '538.00', ''],
   ];
-  const ct = S.txns
-    .filter(
-      t =>
-        t.src != 'import' &&
-        t.src != 'sms' &&
-        mkOf(t.date) == lm &&
-        (t.acct == 'icicicc' || t.to == 'icicicc')
-    )
+}
+
+/** Rows of the sample credit card statement. */
+function sampleCardRows(lm) {
+  const ct = sampleSourceTxns(lm, t => t.acct == 'icicicc' || t.to == 'icicicc')
     .slice()
     .reverse();
-  const crow = [
+  return [
     ['Transaction Date', 'Details', 'Reference Number', 'Amount (INR)', 'Type'],
     ...ct.map(t => [
-      f(t.date),
+      sampleLongDate(t.date),
       t.mer,
       '',
       t.amt.toFixed(2),
       t.to == 'icicicc' || t.type == 'income' ? 'CR' : 'DR',
     ]),
-    [f(dayK(lm, 22)), 'Zomato', '', '486.00', 'DR'],
-    [f(dayK(lm, 24)), 'Uber India', '', '312.00', 'DR'],
+    [sampleLongDate(dayK(lm, 22)), 'Zomato', '', '486.00', 'DR'],
+    [sampleLongDate(dayK(lm, 24)), 'Uber India', '', '312.00', 'DR'],
   ];
+}
+
+/** The demo-mode sample statements (Paytm PDF, HDFC CSV, card CSV) built from last month's entries. */
+function sampleFiles() {
+  const lm = addM(CURM, -1);
+  const prow = samplePaytmRows(lm);
+  const hrow = sampleBankRows(lm);
+  const crow = sampleCardRows(lm);
   return [
     {
       name: 'Paytm_UPI_Statement_' + MN[+lm.slice(5) - 1] + lm.slice(0, 4) + '.pdf',
@@ -120,118 +140,291 @@ function sampleFiles() {
   ].filter(f => S.accounts.some(a => a.id == f.acct) || S.cards.some(c => c.id == f.acct));
 }
 
+const IMP_STEP_NAMES = [
+  'Select file',
+  'Preview',
+  'Map columns',
+  'Review & edit',
+  'Check duplicates',
+  'Confirm',
+  'Summary',
+];
+
+/** Progress dots, "Step N of 7" and the info note left by a PDF read (not on the last step). */
+function importProgress(s) {
+  const dots = IMP_STEP_NAMES.map((_, i) => `<i class="${i < s ? 'on' : ''}"></i>`).join('');
+  return (
+    `<div class="steps">${dots}</div><div class="small sub" style="margin:-6px 0 12px">Step ${s} of 7 · ${IMP_STEP_NAMES[s - 1]}</div>` +
+    (IMP.info && s < 7 ? note(IMP.info, 'file-text') : '')
+  );
+}
+
+/** Icon and colour of a sample file row. */
+function sampleFileIcon(kind) {
+  if (kind == 'pdf') return ['file-text', '#00b9f1'];
+  if (kind == 'card') return ['credit-card', '#232f3e'];
+  return ['file-spreadsheet', '#1b3a6b'];
+}
+
+/** One sample file row (demo mode); marked when the same rows were imported before. */
+function importSampleRow(f, i) {
+  const [icon, color] = sampleFileIcon(f.kind);
+  const before = S.files.some(x => x.hash == hash(JSON.stringify(f.rows)))
+    ? ' · imported before'
+    : '';
+  return li({
+    icon: ibx(icon, color),
+    t1: esc(f.name),
+    t2: f.desc + before,
+    act: 'impPick',
+    ds: `data-i="${i}"`,
+    chev: 1,
+  });
+}
+
+/** Drop zone for choosing the owner's own file. */
+function importUploadZone() {
+  return [
+    `<label class="drop" style="display:block">${ic('upload')}<div style="font-weight:600;color:var(--ink);margin-top:6px">Upload your own file</div>`,
+    `<div class="small">Excel (.xlsx, .xls) or CSV from your bank, card or UPI app</div>`,
+    `<input type="file" accept=".csv,text/csv,.txt,.xlsx,.xls,.pdf" data-ch="impFile" style="display:none"></label>`,
+  ].join('');
+}
+
+/** Note about how files are read (different wording in demo mode). */
+function importPrivacyNote() {
+  return note(
+    isDemo()
+      ? 'PDF statements are read with Apple’s PDFKit in the iPhone app (including password-protected ones). In this preview, use the sample PDF or upload a CSV. Files are processed only on your device.'
+      : 'Upload a CSV, Excel or PDF statement from your bank, card or UPI app. A password-protected PDF will ask for its password. Files are read only on your device.',
+    'file-lock'
+  );
+}
+
+/** Import history: the last 20 files, or an empty state. */
+function importHistory() {
+  const rows = S.files.length
+    ? S.files
+        .slice(0, 20)
+        .map(f =>
+          li({
+            icon: ibx('file-check', '#16803f'),
+            t1: esc(f.name),
+            t2: dlab(f.at) + ' · ' + f.added + ' added, ' + f.dup + ' duplicates skipped',
+            cls: '',
+          })
+        )
+        .join('')
+    : empty('file', 'No imports yet');
+  return `<div class="sh"><span>Import history</span><span>${S.files.length}</span></div><div class="list">${rows}</div>`;
+}
+
+/** Step 1: sample files (demo only), upload zone, privacy note and history. */
+function importStepSelect() {
+  const sf = isDemo() ? sampleFiles() : [];
+  // The parts are joined with a newline and two spaces, exactly as the old single template did.
+  return [
+    `<div class="list">${sf.map(importSampleRow).join('')}</div>`,
+    importUploadZone(),
+    importPrivacyNote(),
+    importHistory(),
+  ].join('\n  ');
+}
+
+/** Step 2: the file name, how many rows were found and a warning if it was imported before. */
+function importFileCard(r) {
+  const seen = IMP.seen
+    ? ` · <span class="warn">This file was imported on ${dlab(IMP.seen.at)}. Re-importing won’t add duplicates.</span>`
+    : '';
+  return `<div class="card"><b>${esc(IMP.file.name)}</b><div class="small sub">${r.length - 1} rows found${seen}</div></div>`;
+}
+
+/** Step 2: table of the header and the first 8 rows. */
+function importPreviewTable(r) {
+  const head = r[0].map(h => `<th style="text-align:left">${esc(h)}</th>`).join('');
+  const body = r
+    .slice(1, 9)
+    .map(
+      x =>
+        `<tr>${x.map(c => `<td style="text-align:left;max-width:140px;overflow:hidden;text-overflow:ellipsis">${esc(c)}</td>`).join('')}</tr>`
+    )
+    .join('');
+  const more =
+    r.length > 9
+      ? `<div class="tiny sub" style="padding:6px 0">…and ${r.length - 9} more</div>`
+      : '';
+  return `<div class="card" style="padding:6px 10px;overflow-x:auto"><table class="tb" style="font-size:11.5px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${more}</div>`;
+}
+
+/** Step 2: preview of the file. */
+function importStepPreview() {
+  const r = IMP.rows;
+  return `${importFileCard(r)}${importPreviewTable(r)}<button class="btn" data-act="impNext">Continue</button>`;
+}
+
+/** One column picker of the mapping step; `optional` adds a "Not used" choice instead of "Choose". */
+function importMapSelect(h, mp, k, l, optional) {
+  const options = h
+    .map((x, i) => `<option value="${i}" ${mp[k] == i ? 'selected' : ''}>${esc(x)}</option>`)
+    .join('');
+  return `<label><span>${l}</span><select data-ch="impMap" data-k="${k}"><option value="-1">${optional ? 'Not used' : 'Choose'}</option>${options}</select></label>`;
+}
+
+/** Step 3: choose the account and map the date, description, reference and amount columns. */
+function importStepMap() {
+  const h = IMP.rows[0];
+  const mp = IMP.map;
+  const sel = (k, l, optional) => importMapSelect(h, mp, k, l, optional);
+  return [
+    `<div class="form"><div class="fl"><label><span>Account</span><select data-ch="impAcct">${acctOpts(IMP.acct)}</select></label></div>`,
+    `<div class="fl">${sel('date', 'Date')}${sel('desc', 'Description')}${sel('ref', 'Reference', 1)}</div>`,
+    `<div class="fl">${sel('amt', 'Amount (±)', 1)}${sel('wd', 'Withdrawal', 1)}${sel('dep', 'Deposit', 1)}</div></div>`,
+    `<p class="hint">Use either one signed Amount column, or separate Withdrawal and Deposit columns. Columns were matched automatically; check them.</p>`,
+    `<div class="err" style="display:none"></div><button class="btn" data-act="impNext">Continue</button>`,
+  ].join('');
+}
+
+/** Category options for an import row (income or expense categories), with the row's category picked. */
+function impCatOptions(r) {
+  return (r.type == 'income' ? INCCATS : EXPCATS)
+    .map(c => `<option ${c == r.cat ? 'selected' : ''}>${c}</option>`)
+    .join('');
+}
+
+/** Step 4: one row to review, with Edit, Delete and a category picker. */
+function importReviewRow(r) {
+  const sign = r.type == 'income' ? '+' : '−';
+  const links = `<a data-act="impEdit" data-i="${r.i}" style="color:var(--acc);font-weight:600">Edit</a><a data-act="impDel" data-i="${r.i}" style="color:var(--neg);font-weight:600">Delete</a>`;
+  return [
+    `<div class="li"><span>${ib(r.cat)}</span><div class="mid"><div class="t1">${esc(r.mer)}</div>`,
+    `<div class="t2">${dshort(r.date)} · ${sign}${M(r.amt, { show: true })} · ${esc(r.by)}</div>`,
+    `<div class="t2" style="margin-top:4px;display:flex;gap:16px">${links}</div></div>`,
+    `<select class="inp" style="width:130px;font-size:14px;color:${r.review ? 'var(--warn)' : 'var(--acc)'};direction:rtl" data-ch="impCat" data-i="${r.i}" aria-label="Category">${impCatOptions(r)}</select></div>`,
+  ].join('');
+}
+
+/** Step 4: review and edit every readable row. */
+function importStepReview() {
+  const P = IMP.parsed.filter(r => r.ok);
+  const rv = P.filter(r => r.review).length;
+  const needCat = rv ? note(rv + ' rows need a category — they’re marked below. ', 'tag') : '';
+  const none = P.length ? '' : empty('inbox', 'Nothing left to import', 'You removed every row.');
+  return `${needCat}${none}<div class="list">${P.map(importReviewRow).join('')}</div><button class="btn" data-act="impNext">Check for duplicates</button>`;
+}
+
+const IMP_DUP_GROUP_TITLES = {
+  maybe: 'Possible duplicates — your call',
+  dup: 'Skipped: already recorded',
+  fail: 'Can’t import',
+};
+
+/** Step 5: one row of a duplicate / failed group; possible duplicates get an "Import anyway" switch. */
+function importDupRow(r, k) {
+  const amount = isFinite(r.amt) && r.amt ? M(r.amt, { show: true }) : '—';
+  const match = r.match ? ' · matches ' + esc(r.match.mer) + ' on ' + dshort(r.match.date) : '';
+  const detail = `${r.date ? dshort(r.date) : '?'}${match}${r.err ? ' · ' + r.err : ''}${r.ref ? ' · ref ' + r.ref : ''}`;
+  const anyway =
+    k == 'maybe'
+      ? `<span class="tg"><input type="checkbox" data-act="impInc" data-i="${r.i}" ${r.inc ? 'checked' : ''} aria-label="Import anyway"><i></i></span>`
+      : '';
+  return `<div class="li noic"><div class="mid"><div class="t1">${esc(r.mer || '(blank)')} · ${amount}</div><div class="t2">${detail}</div></div>${anyway}</div>`;
+}
+
+/** Step 5: a heading and list for the rows with status `k`, or nothing when there are none. */
+function importDupGroup(P, k) {
+  if (!P.filter(r => r.st == k).length) return '';
+  const rows = P.filter(r => r.st == k)
+    .map(r => importDupRow(r, k))
+    .join('');
+  return `<div class="sh">${IMP_DUP_GROUP_TITLES[k]}</div><div class="list">${rows}</div>`;
+}
+
+/** Step 5: counts of new, already saved, possible duplicate and unreadable rows. */
+function importDupStats(P) {
+  const c = { new: 0, dup: 0, maybe: 0, fail: 0 };
+  P.forEach(r => c[r.st]++);
+  return [
+    `<div class="g2"><div class="stat"><div class="l">New</div><div class="v pos">${c.new}</div></div>`,
+    `<div class="stat"><div class="l">Already in Finora</div><div class="v">${c.dup}</div></div>`,
+    `<div class="stat"><div class="l">Possible duplicates</div><div class="v warn">${c.maybe}</div></div>`,
+    `<div class="stat"><div class="l">Can’t import</div><div class="v neg">${c.fail}</div></div></div>`,
+  ].join('');
+}
+
+/** Step 5: duplicate check results. */
+function importStepDuplicates() {
+  const P = IMP.parsed;
+  const groups = ['maybe', 'dup', 'fail'].map(k => importDupGroup(P, k)).join('');
+  // The parts are joined with a newline and two spaces, exactly as the old single template did.
+  return [
+    importDupStats(P),
+    `<p class="hint" style="margin-top:10px">Matched by UPI/bank reference first, then by a fingerprint of account, date, amount, type and merchant. Exact matches are always skipped, so importing the same file twice never changes your totals.</p>`,
+    `${groups}<button class="btn" data-act="impNext">Continue</button>`,
+  ].join('\n  ');
+}
+
+/** Step 6: summary of what will be imported, and the Import button. */
+function importStepConfirm() {
+  const P = IMP.parsed;
+  const go = P.filter(r => r.inc);
+  const out = sum(
+    go.filter(r => r.type == 'expense'),
+    r => r.amt
+  );
+  const inn = sum(
+    go.filter(r => r.type == 'income'),
+    r => r.amt
+  );
+  return [
+    `<div class="card"><div class="row"><span>File</span><b style="text-align:right">${esc(IMP.file.name)}</b></div>`,
+    `<div class="row"><span>Into account</span><b>${esc(acctName(IMP.acct))}</b></div>`,
+    `<div class="row"><span>Transactions to add</span><b>${go.length}</b></div>`,
+    `<div class="row"><span>Money out</span><b class="num">${M(out, { show: true })}</b></div>`,
+    `<div class="row"><span>Money in</span><b class="num pos">${M(inn, { show: true })}</b></div>`,
+    `<div class="row"><span>Skipped</span><b>${P.length - go.length}</b></div></div>`,
+    `<button class="btn" data-act="impGo">${ic('download')} Import ${go.length} transactions</button>`,
+  ].join('');
+}
+
+/** Step 7: "Import complete" with the totals and the Review / Done buttons. */
+function importStepSummary() {
+  const r = IMP.result;
+  const rows = [
+    ['Total transactions detected', r.total],
+    ['Successfully imported', r.added],
+    ['Duplicates skipped', r.dup],
+    ['Need category review', r.review],
+    ['Failed', r.fail],
+  ]
+    .map(([a, v]) => li({ t1: a, rt: '<b>' + v + '</b>', cls: 'noic' }))
+    .join('');
+  return [
+    `<div style="text-align:center;padding:10px 0 16px"><span class="ib" style="background:var(--pos);width:64px;height:64px;border-radius:32px;margin:0 auto 10px">${ic('check')}</span><div class="mid2">Import complete</div></div>`,
+    `<div class="list plain">${rows}</div>`,
+    `<div class="g2"><button class="btn sec" data-act="impReview">Review imported</button><button class="btn" data-act="impDone">Done</button></div>`,
+  ].join('');
+}
+
+/** The body of wizard step `s` (1 to 7). */
+function importStepBody(s) {
+  if (s == 1) return importStepSelect();
+  if (s == 2) return importStepPreview();
+  if (s == 3) return importStepMap();
+  if (s == 4) return importStepReview();
+  if (s == 5) return importStepDuplicates();
+  if (s == 6) return importStepConfirm();
+  return importStepSummary();
+}
+
 SC.import = () => {
   const s = IMP.step;
-  const names = [
-    'Select file',
-    'Preview',
-    'Map columns',
-    'Review & edit',
-    'Check duplicates',
-    'Confirm',
-    'Summary',
-  ];
-  let b =
-    `<div class="steps">${names.map((_, i) => `<i class="${i < s ? 'on' : ''}"></i>`).join('')}</div><div class="small sub" style="margin:-6px 0 12px">Step ${s} of 7 · ${names[s - 1]}</div>` +
-    (IMP.info && s < 7 ? note(IMP.info, 'file-text') : '');
-  if (s == 1) {
-    const sf = isDemo() ? sampleFiles() : [];
-    b += `<div class="list">${sf.map((f, i) => li({ icon: ibx(f.kind == 'pdf' ? 'file-text' : f.kind == 'card' ? 'credit-card' : 'file-spreadsheet', f.kind == 'pdf' ? '#00b9f1' : f.kind == 'card' ? '#232f3e' : '#1b3a6b'), t1: esc(f.name), t2: f.desc + (S.files.some(x => x.hash == hash(JSON.stringify(f.rows))) ? ' · imported before' : ''), act: 'impPick', ds: `data-i="${i}"`, chev: 1 })).join('')}</div>
-  <label class="drop" style="display:block">${ic('upload')}<div style="font-weight:600;color:var(--ink);margin-top:6px">Upload your own file</div><div class="small">Excel (.xlsx, .xls) or CSV from your bank, card or UPI app</div><input type="file" accept=".csv,text/csv,.txt,.xlsx,.xls,.pdf" data-ch="impFile" style="display:none"></label>
-  ${note(isDemo() ? 'PDF statements are read with Apple’s PDFKit in the iPhone app (including password-protected ones). In this preview, use the sample PDF or upload a CSV. Files are processed only on your device.' : 'Upload a CSV, Excel or PDF statement from your bank, card or UPI app. A password-protected PDF will ask for its password. Files are read only on your device.', 'file-lock')}
-  <div class="sh"><span>Import history</span><span>${S.files.length}</span></div><div class="list">${
-    S.files.length
-      ? S.files
-          .slice(0, 20)
-          .map(f =>
-            li({
-              icon: ibx('file-check', '#16803f'),
-              t1: esc(f.name),
-              t2: dlab(f.at) + ' · ' + f.added + ' added, ' + f.dup + ' duplicates skipped',
-              cls: '',
-            })
-          )
-          .join('')
-      : empty('file', 'No imports yet')
-  }</div>`;
-  } else if (s == 2) {
-    const r = IMP.rows;
-    b += `<div class="card"><b>${esc(IMP.file.name)}</b><div class="small sub">${r.length - 1} rows found${IMP.seen ? ` · <span class="warn">This file was imported on ${dlab(IMP.seen.at)}. Re-importing won’t add duplicates.</span>` : ''}</div></div><div class="card" style="padding:6px 10px;overflow-x:auto"><table class="tb" style="font-size:11.5px"><thead><tr>${r[0].map(h => `<th style="text-align:left">${esc(h)}</th>`).join('')}</tr></thead><tbody>${r
-      .slice(1, 9)
-      .map(
-        x =>
-          `<tr>${x.map(c => `<td style="text-align:left;max-width:140px;overflow:hidden;text-overflow:ellipsis">${esc(c)}</td>`).join('')}</tr>`
-      )
-      .join(
-        ''
-      )}</tbody></table>${r.length > 9 ? `<div class="tiny sub" style="padding:6px 0">…and ${r.length - 9} more</div>` : ''}</div><button class="btn" data-act="impNext">Continue</button>`;
-  } else if (s == 3) {
-    const h = IMP.rows[0];
-    const mp = IMP.map;
-    const sel = (k, l, opt) =>
-      `<label><span>${l}</span><select data-ch="impMap" data-k="${k}"><option value="-1">${opt ? 'Not used' : 'Choose'}</option>${h.map((x, i) => `<option value="${i}" ${mp[k] == i ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
-    b += `<div class="form"><div class="fl"><label><span>Account</span><select data-ch="impAcct">${acctOpts(IMP.acct)}</select></label></div><div class="fl">${sel('date', 'Date')}${sel('desc', 'Description')}${sel('ref', 'Reference', 1)}</div><div class="fl">${sel('amt', 'Amount (±)', 1)}${sel('wd', 'Withdrawal', 1)}${sel('dep', 'Deposit', 1)}</div></div><p class="hint">Use either one signed Amount column, or separate Withdrawal and Deposit columns. Columns were matched automatically; check them.</p><div class="err" style="display:none"></div><button class="btn" data-act="impNext">Continue</button>`;
-  } else if (s == 4) {
-    const P = IMP.parsed.filter(r => r.ok);
-    const rv = P.filter(r => r.review).length;
-    b += `${rv ? note(rv + ' rows need a category — they’re marked below. ', 'tag') : ''}${P.length ? '' : empty('inbox', 'Nothing left to import', 'You removed every row.')}<div class="list">${P.map(r => `<div class="li"><span>${ib(r.cat)}</span><div class="mid"><div class="t1">${esc(r.mer)}</div><div class="t2">${dshort(r.date)} · ${r.type == 'income' ? '+' : '−'}${M(r.amt, { show: true })} · ${esc(r.by)}</div><div class="t2" style="margin-top:4px;display:flex;gap:16px"><a data-act="impEdit" data-i="${r.i}" style="color:var(--acc);font-weight:600">Edit</a><a data-act="impDel" data-i="${r.i}" style="color:var(--neg);font-weight:600">Delete</a></div></div><select class="inp" style="width:130px;font-size:14px;color:${r.review ? 'var(--warn)' : 'var(--acc)'};direction:rtl" data-ch="impCat" data-i="${r.i}" aria-label="Category">${(r.type == 'income' ? INCCATS : EXPCATS).map(c => `<option ${c == r.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`).join('')}</div><button class="btn" data-act="impNext">Check for duplicates</button>`;
-  } else if (s == 5) {
-    const P = IMP.parsed;
-    const c = { new: 0, dup: 0, maybe: 0, fail: 0 };
-    P.forEach(r => c[r.st]++);
-    b += `<div class="g2"><div class="stat"><div class="l">New</div><div class="v pos">${c.new}</div></div><div class="stat"><div class="l">Already in Finora</div><div class="v">${c.dup}</div></div><div class="stat"><div class="l">Possible duplicates</div><div class="v warn">${c.maybe}</div></div><div class="stat"><div class="l">Can’t import</div><div class="v neg">${c.fail}</div></div></div>
-  <p class="hint" style="margin-top:10px">Matched by UPI/bank reference first, then by a fingerprint of account, date, amount, type and merchant. Exact matches are always skipped, so importing the same file twice never changes your totals.</p>
-  ${['maybe', 'dup', 'fail']
-    .map(k =>
-      P.filter(r => r.st == k).length
-        ? `<div class="sh">${{ maybe: 'Possible duplicates — your call', dup: 'Skipped: already recorded', fail: 'Can’t import' }[k]}</div><div class="list">${P.filter(
-            r => r.st == k
-          )
-            .map(
-              r =>
-                `<div class="li noic"><div class="mid"><div class="t1">${esc(r.mer || '(blank)')} · ${isFinite(r.amt) && r.amt ? M(r.amt, { show: true }) : '—'}</div><div class="t2">${r.date ? dshort(r.date) : '?'}${r.match ? ' · matches ' + esc(r.match.mer) + ' on ' + dshort(r.match.date) : ''}${r.err ? ' · ' + r.err : ''}${r.ref ? ' · ref ' + r.ref : ''}</div></div>${k == 'maybe' ? `<span class="tg"><input type="checkbox" data-act="impInc" data-i="${r.i}" ${r.inc ? 'checked' : ''} aria-label="Import anyway"><i></i></span>` : ''}</div>`
-            )
-            .join('')}</div>`
-        : ''
-    )
-    .join('')}<button class="btn" data-act="impNext">Continue</button>`;
-  } else if (s == 6) {
-    const P = IMP.parsed;
-    const go = P.filter(r => r.inc);
-    b += `<div class="card"><div class="row"><span>File</span><b style="text-align:right">${esc(IMP.file.name)}</b></div><div class="row"><span>Into account</span><b>${esc(acctName(IMP.acct))}</b></div><div class="row"><span>Transactions to add</span><b>${go.length}</b></div><div class="row"><span>Money out</span><b class="num">${M(
-      sum(
-        go.filter(r => r.type == 'expense'),
-        r => r.amt
-      ),
-      { show: true }
-    )}</b></div><div class="row"><span>Money in</span><b class="num pos">${M(
-      sum(
-        go.filter(r => r.type == 'income'),
-        r => r.amt
-      ),
-      { show: true }
-    )}</b></div><div class="row"><span>Skipped</span><b>${P.length - go.length}</b></div></div><button class="btn" data-act="impGo">${ic('download')} Import ${go.length} transactions</button>`;
-  } else {
-    const r = IMP.result;
-    b += `<div style="text-align:center;padding:10px 0 16px"><span class="ib" style="background:var(--pos);width:64px;height:64px;border-radius:32px;margin:0 auto 10px">${ic('check')}</span><div class="mid2">Import complete</div></div><div class="list plain">${[
-      ['Total transactions detected', r.total],
-      ['Successfully imported', r.added],
-      ['Duplicates skipped', r.dup],
-      ['Need category review', r.review],
-      ['Failed', r.fail],
-    ]
-      .map(([a, v]) => li({ t1: a, rt: '<b>' + v + '</b>', cls: 'noic' }))
-      .join(
-        ''
-      )}</div><div class="g2"><button class="btn sec" data-act="impReview">Review imported</button><button class="btn" data-act="impDone">Done</button></div>`;
-  }
   return {
     title: 'Import statement',
     right:
       s > 1 && s < 7
         ? `<button class="lnk" style="padding:8px;font-size:16px" data-act="impBack">Back</button>`
         : '',
-    body: b,
+    body: importProgress(s) + importStepBody(s),
   };
 };
 
@@ -240,49 +433,46 @@ A.impPick = d => {
   impLoad({ name: f.name, kind: f.kind }, f.rows, f.acct);
 };
 
-I.impFile = el => {
-  const f = el.files[0];
-  if (!f) return;
-  if (f.size > 5e6) {
-    toast('File is larger than 5 MB', null, 'x');
-    return;
-  }
-  if (/\.pdf$/i.test(f.name)) {
-    impPdf(f);
-    return;
-  }
-  if (/\.xlsx?$/i.test(f.name)) {
-    const rd = new FileReader();
-    rd.onload = async () => {
-      try {
-        const X = await loadXLSX();
-        const wb = X.read(new Uint8Array(rd.result), { type: 'array', cellDates: false });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        let rows = X.utils
-          .sheet_to_json(ws, { header: 1, raw: false, defval: '' })
-          .map(r => r.map(c => String(c).trim()))
-          .filter(r => r.some(Boolean));
-        const hi = rows.findIndex(
-          r =>
-            r.some(c => /date/i.test(c)) &&
-            r.some(c => /amount|withdraw|debit|credit|deposit/i.test(c))
-        );
-        if (hi > 0) rows = rows.slice(hi);
-        if (rows.length < 2) throw 0;
-        impLoad({ name: f.name, kind: 'csv' }, rows, S.accounts[0]?.id || 'cash');
-      } catch (e) {
-        ask(
-          'Couldn’t read this Excel file',
-          'Make sure it has a header row with Date, Description and Amount columns.',
-          'OK',
-          false,
-          ''
-        );
-      }
-    };
-    rd.readAsArrayBuffer(f);
-    return;
-  }
+/** Rows of the first sheet of an Excel workbook, starting at the header row (the first row with a date and an amount column). */
+function excelStatementRows(X, buffer) {
+  const wb = X.read(new Uint8Array(buffer), { type: 'array', cellDates: false });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  let rows = X.utils
+    .sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+    .map(r => r.map(c => String(c).trim()))
+    .filter(r => r.some(Boolean));
+  const hi = rows.findIndex(
+    r =>
+      r.some(c => /date/i.test(c)) && r.some(c => /amount|withdraw|debit|credit|deposit/i.test(c))
+  );
+  if (hi > 0) rows = rows.slice(hi);
+  if (rows.length < 2) throw 0;
+  return rows;
+}
+
+/** Reads an Excel file (SheetJS is loaded on demand) and starts the wizard with its rows. */
+function impReadExcel(f) {
+  const rd = new FileReader();
+  rd.onload = async () => {
+    try {
+      const X = await loadXLSX();
+      const rows = excelStatementRows(X, rd.result);
+      impLoad({ name: f.name, kind: 'csv' }, rows, S.accounts[0]?.id || 'cash');
+    } catch (e) {
+      ask(
+        'Couldn’t read this Excel file',
+        'Make sure it has a header row with Date, Description and Amount columns.',
+        'OK',
+        false,
+        ''
+      );
+    }
+  };
+  rd.readAsArrayBuffer(f);
+}
+
+/** Reads a CSV / text file and starts the wizard with its rows. */
+function impReadCsv(f) {
   const rd = new FileReader();
   rd.onload = () => {
     const rows = parseCSV(String(rd.result));
@@ -303,8 +493,27 @@ I.impFile = el => {
     );
   };
   rd.readAsText(f);
+}
+
+I.impFile = el => {
+  const f = el.files[0];
+  if (!f) return;
+  if (f.size > 5e6) {
+    toast('File is larger than 5 MB', null, 'x');
+    return;
+  }
+  if (/\.pdf$/i.test(f.name)) {
+    impPdf(f);
+    return;
+  }
+  if (/\.xlsx?$/i.test(f.name)) {
+    impReadExcel(f);
+    return;
+  }
+  impReadCsv(f);
 };
 
+/** Starts the wizard at the preview step with the parsed rows of a chosen file. */
 function impLoad(file, rows, acct) {
   const h = hash(JSON.stringify(rows));
   IMP = {
@@ -318,25 +527,12 @@ function impLoad(file, rows, acct) {
   rr();
 }
 
+/** Recomputes a row's fingerprint and duplicate status after it was edited. */
 function impStat(row) {
   const { acct, date, type, mer, ref } = row;
   const fp = ref ? 'ref:' + ref : 'fp:' + hash([acct, date, row.amt, type, normMer(mer)].join('|'));
   row.fp = fp;
-  const exact =
-    S.txns.find(t => t.fp == fp) ||
-    (!ref &&
-      S.txns.find(
-        t =>
-          (t.acct == acct || t.to == acct) &&
-          t.amt == row.amt &&
-          t.date == date &&
-          normMer(t.mer) == normMer(mer)
-      ));
-  const fd = !exact && findDup({ type, amt: row.amt, date, acct, to: '', mer, ref });
-  const fuzzy = fd && fd.tx;
-  row.st = exact ? 'dup' : fuzzy ? 'maybe' : 'new';
-  row.match = exact || fuzzy;
-  row.inc = row.st == 'new';
+  impClassify(row, fp, type);
 }
 
 A.impDel = d => {
@@ -354,13 +550,26 @@ A.impDel = d => {
   );
 };
 
+/** Sheet body for editing one import row: caption, amount, date, type and category. */
+function impEditBody(r) {
+  const typeOptions = `<option value="expense" ${r.type == 'expense' ? 'selected' : ''}>Money out</option><option value="income" ${r.type == 'income' ? 'selected' : ''}>Money in</option>`;
+  return [
+    `<div class="err" style="display:none"></div><div class="form"><label><span>Caption</span><input class="inp" id="ie_m" value="${esc(r.mer)}" maxlength="120"></label>`,
+    `<div class="fl"><label><span>Amount (₹)</span><input class="inp" id="ie_a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amt}"></label>`,
+    `<label><span>Date</span><input class="inp" id="ie_d" type="date" value="${r.date}" max="${addD(TD, 365)}"></label></div>`,
+    `<div class="fl"><label><span>Type</span><select class="inp" id="ie_t">${typeOptions}</select></label>`,
+    `<label><span>Category</span><select class="inp" id="ie_c">${impCatOptions(r)}</select></label></div></div>`,
+    `<p class="hint">The original statement text is kept: ${esc(r.cap || '')}</p>`,
+  ].join('');
+}
+
 A.impEdit = d => {
   const r = IMP.parsed.find(x => x.i == +d.i);
   if (!r) return;
   sheet({
     title: 'Edit transaction',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><label><span>Caption</span><input class="inp" id="ie_m" value="${esc(r.mer)}" maxlength="120"></label><div class="fl"><label><span>Amount (₹)</span><input class="inp" id="ie_a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amt}"></label><label><span>Date</span><input class="inp" id="ie_d" type="date" value="${r.date}" max="${addD(TD, 365)}"></label></div><div class="fl"><label><span>Type</span><select class="inp" id="ie_t"><option value="expense" ${r.type == 'expense' ? 'selected' : ''}>Money out</option><option value="income" ${r.type == 'income' ? 'selected' : ''}>Money in</option></select></label><label><span>Category</span><select class="inp" id="ie_c">${(r.type == 'income' ? INCCATS : EXPCATS).map(c => `<option ${c == r.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div></div><p class="hint">The original statement text is kept: ${esc(r.cap || '')}</p>`,
+    body: impEditBody(r),
     mount(sb) {
       const t = sb.querySelector('#ie_t');
       const c = sb.querySelector('#ie_c');
@@ -431,41 +640,39 @@ A.impNext = () => {
     }
     IMP.parsed = impParse();
   }
-  if (
-    IMP.step == 2 &&
-    IMP.map.date >= 0 &&
-    IMP.map.desc >= 0 &&
-    (IMP.map.amt >= 0 || IMP.map.wd >= 0)
-  ) {
-  }
   IMP.step++;
   rr();
 };
+
+/** The ledger entry saved for one import row. */
+function importedTxn(r) {
+  return {
+    id: uid('t'),
+    type: r.type,
+    amt: r.amt,
+    mer: r.mer,
+    cat: r.cat,
+    sub: r.sub || autoSub(r.mer, r.cat),
+    acct: IMP.acct,
+    to: '',
+    method: r.method,
+    date: r.date,
+    time: '12:00',
+    tags: r.review ? ['review'] : [],
+    note: 'Imported from ' + IMP.file.name,
+    ref: r.ref,
+    src: 'import',
+    fp: r.fp,
+    cap: r.cap || '',
+  };
+}
 
 A.impGo = () => {
   const P = IMP.parsed;
   const go = P.filter(r => r.inc && !txErr({ type: r.type, amt: r.amt, date: r.date, mer: r.mer }));
   const ids = [];
   go.forEach(r => {
-    const t = {
-      id: uid('t'),
-      type: r.type,
-      amt: r.amt,
-      mer: r.mer,
-      cat: r.cat,
-      sub: r.sub || autoSub(r.mer, r.cat),
-      acct: IMP.acct,
-      to: '',
-      method: r.method,
-      date: r.date,
-      time: '12:00',
-      tags: r.review ? ['review'] : [],
-      note: 'Imported from ' + IMP.file.name,
-      ref: r.ref,
-      src: 'import',
-      fp: r.fp,
-      cap: r.cap || '',
-    };
+    const t = importedTxn(r);
     S.txns.push(t);
     ids.push(t.id);
   });
