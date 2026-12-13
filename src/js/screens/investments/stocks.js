@@ -6,22 +6,23 @@
 
 /** Says when the prices were last updated, or that they have not been entered yet. */
 function stocksPriceStatus() {
-  if (isDemo()) return 'Prices updated ' + esc(S.stockAt || '—') + ' · simulated, not live';
-  if (S.stockAt) return 'Prices as of ' + esc(S.stockAt) + ' · entered by you';
+  if (isDemo())
+    return 'Prices updated ' + escapeHtml(appState.stockAt || '—') + ' · simulated, not live';
+  if (appState.stockAt) return 'Prices as of ' + escapeHtml(appState.stockAt) + ' · entered by you';
   return 'Prices not updated yet · tap ↻ to enter them';
 }
 
 /** Card with the portfolio's market value, gain and the price status line. */
 function stocksSummaryCard(val, inv) {
   return [
-    `<div class="card"><div class="tiny sub">Market value</div><div class="big num">${M(val)}</div>`,
+    `<div class="card"><div class="tiny sub">Market value</div><div class="big num">${formatMoney(val)}</div>`,
     [
       `<div class="small ${val >= inv ? 'pos' : 'neg'}">`,
-      `${MS(val - inv, { plus: true })} (${PS(((val - inv) / inv) * 100)}) on ${MS(inv)} invested</div>`,
+      `${formatMoneyShort(val - inv, { plus: true })} (${formatPercentSigned(((val - inv) / inv) * 100)}) on ${formatMoneyShort(inv)} invested</div>`,
     ].join(''),
     [
       `<div class="tiny sub" style="margin-top:6px">`,
-      `${ic('clock', '')} ${stocksPriceStatus()}`,
+      `${iconSvg('clock', '')} ${stocksPriceStatus()}`,
       `</div>`,
       `</div>`,
     ].join(''),
@@ -29,16 +30,24 @@ function stocksSummaryCard(val, inv) {
 }
 
 /** One holding row: name and type, quantity and prices, value and gain. */
-function stockRow(s) {
-  const growth = s.date ? ' · CAGR ' + P(cagr(s.inv, s.val, s.date)) : '';
-  return li({
-    icon: ibx('trending-up', s.type == 'ETF' ? '#0FA3B1' : '#3A7BD5'),
-    t1: esc(s.name) + ' <span class="pill">' + s.type + '</span>',
-    t2: s.qty + ' × avg ₹' + fmtN(s.avg) + ' · now ₹' + fmtN(s.price) + growth,
-    rt: M(s.val),
-    rt2: `<span class="${s.val >= s.inv ? 'pos' : 'neg'}">${MS(s.val - s.inv, { plus: true })}</span>`,
+function stockRow(holding) {
+  const growth = holding.date
+    ? ' · CAGR ' + formatPercent(cagr(holding.inv, holding.val, holding.date))
+    : '';
+  return listItem({
+    icon: actionChip('trending-up', holding.type == 'ETF' ? '#0FA3B1' : '#3A7BD5'),
+    t1: escapeHtml(holding.name) + ' <span class="pill">' + holding.type + '</span>',
+    t2:
+      holding.qty +
+      ' × avg ₹' +
+      formatNumber(holding.avg) +
+      ' · now ₹' +
+      formatNumber(holding.price) +
+      growth,
+    rt: formatMoney(holding.val),
+    rt2: `<span class="${holding.val >= holding.inv ? 'pos' : 'neg'}">${formatMoneyShort(holding.val - holding.inv, { plus: true })}</span>`,
     act: 'editStock',
-    ds: `data-id="${s.id}"`,
+    ds: `data-id="${holding.id}"`,
   });
 }
 
@@ -51,7 +60,7 @@ function stocksHoldings(H, val, inv) {
 
 /** Note that prices are typed in by the owner. */
 function stocksNote() {
-  return note(
+  return noteBox(
     'Brokers don’t offer a free personal API, so Finora never fetches prices. Tap the pencil to enter today’s prices.',
     'info'
   );
@@ -60,8 +69,8 @@ function stocksNote() {
 /** What the screen shows when there are no holdings. */
 function stocksEmptyState() {
   return (
-    empty('trending-up', 'No stocks or ETFs yet', 'Add shares or ETFs you hold.') +
-    `<button class="btn" data-act="addStock">${ic('plus')} Add a holding</button>`
+    emptyView('trending-up', 'No stocks or ETFs yet', 'Add shares or ETFs you hold.') +
+    `<button class="btn" data-act="addStock">${iconSvg('plus')} Add a holding</button>`
   );
 }
 
@@ -70,19 +79,23 @@ function stocksHeaderButtons() {
   return [
     [
       `<button class="nbtn" data-act="${isDemo() ? 'stkRefresh' : 'stkUpdate'}" aria-label="Update prices">`,
-      ic(isDemo() ? 'refresh-cw' : 'pencil'),
+      iconSvg(isDemo() ? 'refresh-cw' : 'pencil'),
       `</button>`,
     ].join(''),
     [
-      `<button class="nbtn" data-act="addStock" aria-label="Add" style="margin-left:6px">${ic('plus')}</button>`,
+      `<button class="nbtn" data-act="addStock" aria-label="Add" style="margin-left:6px">${iconSvg('plus')}</button>`,
     ].join(''),
   ].join('');
 }
 
-SC.stocks = () => {
-  const H = S.stocks.map(s => ({ ...s, inv: s.qty * s.avg, val: s.qty * s.price }));
-  const inv = sum(H, x => x.inv);
-  const val = sum(H, x => x.val);
+screens.stocks = () => {
+  const H = appState.stocks.map(holding => ({
+    ...holding,
+    inv: holding.qty * holding.avg,
+    val: holding.qty * holding.price,
+  }));
+  const inv = sumBy(H, x => x.inv);
+  const val = sumBy(H, x => x.val);
   return {
     title: 'Stocks and ETFs',
     sub: 'Prices entered by you',
@@ -93,12 +106,12 @@ SC.stocks = () => {
 
 /** Sheet body for entering prices: one number field per holding. */
 function stockPricesBody() {
-  const fields = S.stocks
-    .map(s =>
+  const fields = appState.stocks
+    .map(holding =>
       [
         `<label>`,
-        `<span>${esc(s.name)}</span>`,
-        `<input data-sp="${s.id}" type="number" step="0.01" inputmode="decimal" value="${s.price}">`,
+        `<span>${escapeHtml(holding.name)}</span>`,
+        `<input data-sp="${holding.id}" type="number" step="0.01" inputmode="decimal" value="${holding.price}">`,
         `</label>`,
       ].join('')
     )
@@ -118,8 +131,8 @@ function stockPricesBody() {
   ].join('');
 }
 
-A.stkUpdate = () => {
-  if (!S.stocks.length) {
+actions.stkUpdate = () => {
+  if (!appState.stocks.length) {
     toast('Add a holding first');
     return;
   }
@@ -129,50 +142,53 @@ A.stkUpdate = () => {
     body: stockPricesBody(),
     onOk(sb) {
       const ins = [...sb.querySelectorAll('[data-sp]')];
-      if (ins.some(i => !(+i.value > 0))) return ferr(sb, 'A price must be a number above 0.');
+      if (ins.some(i => !(+i.value > 0)))
+        return showFormError(sb, 'A price must be a number above 0.');
       ins.forEach(i => {
-        byId(S.stocks, i.dataset.sp).price = +i.value;
+        findById(appState.stocks, i.dataset.sp).price = +i.value;
       });
-      S.stockAt = dlab(TD);
-      audit('Updated stock prices', ins.length + ' holdings');
-      save();
-      rr();
+      appState.stockAt = dateLabel(TODAY_KEY);
+      logAudit('Updated stock prices', ins.length + ' holdings');
+      saveState();
+      rerender();
       toast('Prices saved');
     },
   });
 };
 
-A.stkRefresh = () => {
+actions.stkRefresh = () => {
   const R = Math.random;
-  S.stocks.forEach(
-    s => (s.price = Math.round(s.price * (1 + (R() + R() + R() - 1.5) * 0.02) * 10) / 10)
+  appState.stocks.forEach(
+    holding =>
+      (holding.price = Math.round(holding.price * (1 + (R() + R() + R() - 1.5) * 0.02) * 10) / 10)
   );
   const d = new Date();
-  S.stockAt = relDay(TD) + ', ' + d.getHours() + ':' + pad(d.getMinutes());
-  save();
-  rr();
+  appState.stockAt =
+    relativeDayLabel(TODAY_KEY) + ', ' + d.getHours() + ':' + padTwoDigits(d.getMinutes());
+  saveState();
+  rerender();
   toast('Prices refreshed (simulated)', null, 'refresh-cw');
 };
 
 /** Sheet body for adding or editing a stock or ETF holding. */
-function stockFormBody(x, isNew) {
+function stockFormBody(holding, isNew) {
   const types = ['Stock', 'ETF']
-    .map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`)
+    .map(t => `<option ${t == holding.type ? 'selected' : ''}>${t}</option>`)
     .join('');
   const remove = isNew
     ? ''
-    : `<button class="btn danger" data-act="delStock" data-id="${x.id}">Delete</button>`;
+    : `<button class="btn danger" data-act="delStock" data-id="${holding.id}">Delete</button>`;
   return [
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
     `<label><span>Type</span><select id="st">${types}</select></label>`,
-    `<label><span>Name</span><input id="sn" value="${esc(x.name)}" placeholder="Nifty BeES"></label>`,
-    `<label><span>Quantity</span><input id="sq2" type="number" value="${x.qty}"></label>`,
-    `<label><span>Avg price ₹</span><input id="sav" type="number" value="${x.avg}"></label>`,
-    `<label><span>Current price ₹</span><input id="spr" type="number" value="${x.price}"></label>`,
+    `<label><span>Name</span><input id="sn" value="${escapeHtml(holding.name)}" placeholder="Nifty BeES"></label>`,
+    `<label><span>Quantity</span><input id="sq2" type="number" value="${holding.qty}"></label>`,
+    `<label><span>Avg price ₹</span><input id="sav" type="number" value="${holding.avg}"></label>`,
+    `<label><span>Current price ₹</span><input id="spr" type="number" value="${holding.price}"></label>`,
     [
       `<label>`,
       `<span>Bought on</span>`,
-      `<input id="sdt" type="date" value="${x.date || TD}" max="${TD}">`,
+      `<input id="sdt" type="date" value="${holding.date || TODAY_KEY}" max="${TODAY_KEY}">`,
       `</label>`,
     ].join(''),
     `</div></div>${remove}`,
@@ -187,36 +203,36 @@ function stockForm(x) {
     ok: 'Save',
     body: stockFormBody(x, isNew),
     onOk(sb) {
-      const o = {
-        type: fv(sb, '#st'),
-        name: fv(sb, '#sn'),
-        qty: +fv(sb, '#sq2'),
-        avg: +fv(sb, '#sav'),
-        price: +fv(sb, '#spr'),
-        date: fv(sb, '#sdt') || TD,
+      const holding = {
+        type: fieldValue(sb, '#st'),
+        name: fieldValue(sb, '#sn'),
+        qty: +fieldValue(sb, '#sq2'),
+        avg: +fieldValue(sb, '#sav'),
+        price: +fieldValue(sb, '#spr'),
+        date: fieldValue(sb, '#sdt') || TODAY_KEY,
       };
-      if (!o.name || !(o.qty > 0) || !(o.avg > 0) || !(o.price > 0))
-        return ferr(sb, 'Fill in name, quantity and both prices.');
-      if (isNew) S.stocks.push({ id: uid('k'), ...o });
-      else Object.assign(byId(S.stocks, x.id), o);
-      save();
-      rr();
+      if (!holding.name || !(holding.qty > 0) || !(holding.avg > 0) || !(holding.price > 0))
+        return showFormError(sb, 'Fill in name, quantity and both prices.');
+      if (isNew) appState.stocks.push({ id: generateId('k'), ...holding });
+      else Object.assign(findById(appState.stocks, x.id), holding);
+      saveState();
+      rerender();
       toast('Holding saved');
     },
   });
 }
 
-A.addStock = () => {
-  if (SHEETS.length) closeSheet();
+actions.addStock = () => {
+  if (openSheets.length) closeSheet();
   stockForm();
 };
 
-A.editStock = d => stockForm(byId(S.stocks, d.id));
+actions.editStock = d => stockForm(findById(appState.stocks, d.id));
 
-A.delStock = d => {
-  S.stocks = S.stocks.filter(s => s.id != d.id);
-  save();
+actions.delStock = d => {
+  appState.stocks = appState.stocks.filter(holding => holding.id != d.id);
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('Deleted');
 };

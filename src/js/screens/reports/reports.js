@@ -6,19 +6,19 @@
 
 /** Monthly expense report: every transaction of last month. */
 function reportMonthly() {
-  const k = addM(CURM, -1);
+  const k = addMonths(CURRENT_MONTH_KEY, -1);
   return [
     ['Date', 'Merchant', 'Category', 'Type', 'Method', 'Account', 'Amount'],
-    ...S.txns
-      .filter(t => mkOf(t.date) == k)
-      .map(t => [t.date, t.mer, mainOfTx(t), t.type, t.method, acctName(t.acct), t.amt]),
+    ...appState.txns
+      .filter(transaction => monthKeyOf(transaction.date) == k)
+      .map(t => [t.date, t.mer, mainCategoryOfTx(t), t.type, t.method, accountName(t.acct), t.amt]),
   ];
 }
 
 /** Annual report: income, expenses, savings and savings rate for each month of this year. */
 function reportAnnual() {
-  const c = agg();
-  const y = +CURM.slice(0, 4);
+  const c = monthlyAggregates();
+  const y = +CURRENT_MONTH_KEY.slice(0, 4);
   return [
     ['Month', 'Income', 'Expenses', 'Savings', 'Savings rate %'],
     ...c.keys
@@ -29,20 +29,20 @@ function reportAnnual() {
 
 /** Lifetime report: income, expenses and savings for each calendar year. */
 function reportLifetime() {
-  const c = agg();
+  const c = monthlyAggregates();
   return [
     ['Year', 'Income', 'Expenses', 'Savings'],
     ...[...new Set(c.keys.map(x => x.slice(0, 4)))].map(yy => {
       const b = c.keys.filter(x => x.startsWith(yy)).map(x => c.by[x]);
-      return [yy, sum(b, z => z.inc), sum(b, z => z.exp), sum(b, z => z.sav)];
+      return [yy, sumBy(b, z => z.inc), sumBy(b, z => z.exp), sumBy(b, z => z.sav)];
     }),
   ];
 }
 
 /** Salary credited and number of credits per month, used when there are no payslips. */
 function reportSalaryCredits() {
-  const byMonth = S.txns.filter(isSalTx).reduce((o, t) => {
-    const k = mkOf(t.date);
+  const byMonth = appState.txns.filter(isSalaryTransaction).reduce((o, t) => {
+    const k = monthKeyOf(t.date);
     o[k] = o[k] || [0, 0];
     o[k][0] += t.amt;
     o[k][1]++;
@@ -60,30 +60,30 @@ function reportSalaryCredits() {
 function reportPayslips() {
   return [
     ['Month', 'Basic', 'HRA', 'Special', 'Other', 'Gross', 'PF', 'TDS', 'PT', 'Net', 'CTC'],
-    ...S.sal.map(s => [
-      s.m,
-      s.basic,
-      s.hra,
-      s.special,
-      s.other,
-      salGross(s),
-      s.pf,
-      s.tds,
-      s.pt,
-      salNet(s),
-      s.ctc,
+    ...appState.sal.map(payslip => [
+      payslip.m,
+      payslip.basic,
+      payslip.hra,
+      payslip.special,
+      payslip.other,
+      salaryGross(payslip),
+      payslip.pf,
+      payslip.tds,
+      payslip.pt,
+      salaryNet(payslip),
+      payslip.ctc,
     ]),
   ];
 }
 
 /** Salary report: payslips when there are any, otherwise the salary credits found in transactions. */
 function reportSalary() {
-  return !S.sal.length ? reportSalaryCredits() : reportPayslips();
+  return !appState.sal.length ? reportSalaryCredits() : reportPayslips();
 }
 
 /** Cash flow report: money in, money out and net for the last 12 months. */
 function reportCashflow() {
-  const c = agg();
+  const c = monthlyAggregates();
   return [
     ['Month', 'Money in', 'Money out', 'Net'],
     ...c.keys.slice(-12).map(x => [x, c.by[x].inc, c.by[x].exp, c.by[x].sav]),
@@ -92,7 +92,7 @@ function reportCashflow() {
 
 /** Net worth report: net worth at the end of each month. */
 function reportNetworth() {
-  return [['Month end', 'Net worth'], ...nwHist().map(h => [h.k, Math.round(h.v)])];
+  return [['Month end', 'Net worth'], ...netWorthHistory().map(h => [h.k, Math.round(h.v)])];
 }
 
 /** Investment report row for a mutual fund. */
@@ -135,11 +135,11 @@ function reportFdRow(f) {
 function reportInvestment() {
   return [
     ['Holding', 'Type', 'Invested', 'Current value', 'Return %', 'Value basis'],
-    ...mfAll().fs.map(reportFundRow),
-    ...goldAll().h.map(reportGoldRow),
-    ...fdAll().h.map(reportFdRow),
-    ['PPF', 'PPF', '', Math.round(ppfBal()), '', 'Calculated'],
-    ['EPF', 'EPF', '', Math.round(epfBal()), '', 'Calculated'],
+    ...mutualFundSummary().fs.map(reportFundRow),
+    ...goldSummary().h.map(reportGoldRow),
+    ...fdSummary().h.map(reportFdRow),
+    ['PPF', 'PPF', '', Math.round(ppfBalance()), '', 'Calculated'],
+    ['EPF', 'EPF', '', Math.round(epfBalance()), '', 'Calculated'],
   ];
 }
 
@@ -147,9 +147,9 @@ function reportInvestment() {
 function reportBudget() {
   return [
     ['Category', 'Limit', 'Carried over', 'Spent', 'Left', '% used'],
-    ...S.budgets.map(b => {
-      const i = budInfo(b);
-      return [b.cat, b.limit, i.carry, i.spent, i.left, Math.round(i.pct)];
+    ...appState.budgets.map(budget => {
+      const i = budgetInfo(budget);
+      return [budget.cat, budget.limit, i.carry, i.spent, i.left, Math.round(i.pct)];
     }),
   ];
 }
@@ -158,14 +158,14 @@ function reportBudget() {
 function reportLoan() {
   return [
     ['Loan', 'Lender', 'Principal', 'Rate', 'EMI', 'Outstanding', 'EMIs paid', 'Interest paid'],
-    ...S.loans.map(l => {
-      const i = loanInfo(l);
+    ...appState.loans.map(loan => {
+      const i = loanInfo(loan);
       return [
-        l.name,
-        l.lender,
-        l.P,
-        l.rate,
-        l.emi,
+        loan.name,
+        loan.lender,
+        loan.P,
+        loan.rate,
+        loan.emi,
         Math.round(i.out),
         i.paid,
         Math.round(i.intPaid),
@@ -192,20 +192,20 @@ function reportAll() {
       'Note',
       'Source',
     ],
-    ...S.txns.map(t => [
-      t.date,
-      t.time,
-      t.mer,
-      mainOfTx(t),
-      t.type,
-      t.method,
-      acctName(t.acct),
-      t.to ? acctName(t.to) : '',
-      t.amt,
-      t.ref,
-      (t.tags || []).join(' '),
-      t.note,
-      t.src,
+    ...appState.txns.map(transaction => [
+      transaction.date,
+      transaction.time,
+      transaction.mer,
+      mainCategoryOfTx(transaction),
+      transaction.type,
+      transaction.method,
+      accountName(transaction.acct),
+      transaction.to ? accountName(transaction.to) : '',
+      transaction.amt,
+      transaction.ref,
+      (transaction.tags || []).join(' '),
+      transaction.note,
+      transaction.src,
     ]),
   ];
 }
@@ -230,28 +230,38 @@ function reportRows(kind) {
 }
 
 const REPORTS = [
-  ['monthly', 'Monthly expense report', 'calendar-days', () => mlong(addM(CURM, -1))],
-  ['annual', 'Annual financial report', 'calendar-range', () => CURM.slice(0, 4)],
-  ['lifetime', 'Lifetime financial report', 'infinity', () => 'Since ' + mlab(S.start)],
-  ['salary', 'Salary report', 'briefcase', () => S.sal.length + ' months'],
+  [
+    'monthly',
+    'Monthly expense report',
+    'calendar-days',
+    () => monthLabelLong(addMonths(CURRENT_MONTH_KEY, -1)),
+  ],
+  ['annual', 'Annual financial report', 'calendar-range', () => CURRENT_MONTH_KEY.slice(0, 4)],
+  [
+    'lifetime',
+    'Lifetime financial report',
+    'infinity',
+    () => 'Since ' + monthLabel(appState.start),
+  ],
+  ['salary', 'Salary report', 'briefcase', () => appState.sal.length + ' months'],
   ['cashflow', 'Cash flow report', 'arrow-left-right', () => 'Last 12 months'],
   ['networth', 'Net worth report', 'scale', () => 'Month by month'],
   ['investment', 'Investment report', 'chart-line', () => 'All holdings'],
   ['budget', 'Budget report', 'gauge', () => 'This period'],
-  ['loan', 'Loan report', 'landmark', () => S.loans.length + ' loans'],
-  ['all', 'All transactions', 'list', () => S.txns.length.toLocaleString('en-IN') + ' rows'],
+  ['loan', 'Loan report', 'landmark', () => appState.loans.length + ' loans'],
+  ['all', 'All transactions', 'list', () => appState.txns.length.toLocaleString('en-IN') + ' rows'],
 ];
 
 /** One row of the reports list: icon, name, what it covers, and a link to the report. */
 function reportListRow([k, n, i, s]) {
-  return li({ icon: ibx(i, '#635BFF'), t1: n, t2: s(), go: 'report', p: { k } });
+  return listItem({ icon: actionChip(i, '#635BFF'), t1: n, t2: s(), go: 'report', p: { k } });
 }
 
-SC.reports = () => ({
+screens.reports = () => ({
   title: 'Reports',
   body: [
     `<div class="list">${REPORTS.map(reportListRow).join('')}</div>`,
-    note('Open a report to view it, then export CSV or JSON.', 'info'),
+    noteBox('Open a report to view it, then export CSV or JSON.', 'info'),
   ].join(''),
 });
 
@@ -261,17 +271,17 @@ function reportHeader(r, rows, k) {
     `<div style="padding:6px 2px 10px"><div style="font-weight:700;font-size:20px">${r[1]}</div>`,
     [
       `<div class="small sub">`,
-      `${esc(r[3]())} · ${rows.length - 1} rows · generated ${dlab(TD)}`,
+      `${escapeHtml(r[3]())} · ${rows.length - 1} rows · generated ${dateLabel(TODAY_KEY)}`,
       `</div>`,
       `</div>`,
     ].join(''),
     [
       `<div class="g3" style="margin-bottom:12px">`,
       `<button class="btn sec" data-act="expCSV" data-k="${k}">`,
-      `${ic('file-text')}CSV</button>`,
+      `${iconSvg('file-text')}CSV</button>`,
     ].join(''),
-    `<button class="btn sec" data-act="expXLS" data-k="${k}">${ic('file-spreadsheet')}Excel</button>`,
-    `<button class="btn sec" data-act="expJSON" data-k="${k}">${ic('file-json')}JSON</button></div>`,
+    `<button class="btn sec" data-act="expXLS" data-k="${k}">${iconSvg('file-spreadsheet')}Excel</button>`,
+    `<button class="btn sec" data-act="expJSON" data-k="${k}">${iconSvg('file-json')}JSON</button></div>`,
   ].join('');
 }
 
@@ -282,7 +292,12 @@ function reportNumericColumns(rows) {
 
 /** One table cell: numbers use Indian grouping (or dots when balances are hidden), text is escaped. */
 function reportCell(c, j, numCols) {
-  const text = typeof c == 'number' && numCols[j] ? (S.set.hide ? '••••' : fmtN(c)) : esc(c);
+  const text =
+    typeof c == 'number' && numCols[j]
+      ? appState.set.hide
+        ? '••••'
+        : formatNumber(c)
+      : escapeHtml(c);
   return `<td style="text-align:${numCols[j] ? 'right' : 'left'}">${text}</td>`;
 }
 
@@ -293,7 +308,7 @@ function reportTableRow(x, numCols) {
 
 /** The report table: header and at most 60 data rows, with a note when the rest is cut off. */
 function reportTable(rows, numCols) {
-  const head = rows[0].map(h => `<th style="text-align:left">${esc(h)}</th>`).join('');
+  const head = rows[0].map(h => `<th style="text-align:left">${escapeHtml(h)}</th>`).join('');
   const body = rows
     .slice(0, 61)
     .slice(1)
@@ -317,7 +332,7 @@ function reportTable(rows, numCols) {
   ].join('');
 }
 
-SC.report = p => {
+screens.report = p => {
   const r = REPORTS.find(x => x[0] == p.k);
   const rows = reportRows(p.k);
   const numCols = reportNumericColumns(rows);
@@ -329,11 +344,12 @@ SC.report = p => {
   };
 };
 
-A.expCSV = d => saveFile('finora-' + d.k + '-' + TD + '.csv', toCSV(reportRows(d.k)), 'text/csv');
+actions.expCSV = d =>
+  saveFile('finora-' + d.k + '-' + TODAY_KEY + '.csv', toCsv(reportRows(d.k)), 'text/csv');
 
-A.expXLS = async d => {
+actions.expXLS = async d => {
   try {
-    const X = await loadXLSX();
+    const X = await loadXlsx();
     const wb = X.utils.book_new();
     const ks = d.k == 'everything' ? REPORTS.map(r => r[0]) : [d.k];
     ks.forEach(k =>
@@ -345,11 +361,11 @@ A.expXLS = async d => {
     );
     const out = X.write(wb, { type: 'array', bookType: 'xlsx' });
     await saveFile(
-      'finora-' + d.k + '-' + TD + '.xlsx',
+      'finora-' + d.k + '-' + TODAY_KEY + '.xlsx',
       new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
     );
   } catch (e) {
-    ask(
+    confirmDialog(
       'Excel export unavailable',
       'The Excel library couldn’t load here. Use CSV instead — it opens in Excel.',
       'OK',
@@ -359,8 +375,12 @@ A.expXLS = async d => {
   }
 };
 
-A.expJSON = d => {
+actions.expJSON = d => {
   const r = reportRows(d.k);
   const o = r.slice(1).map(x => Object.fromEntries(r[0].map((h, i) => [h, x[i]])));
-  saveFile('finora-' + d.k + '-' + TD + '.json', JSON.stringify(o, null, 1), 'application/json');
+  saveFile(
+    'finora-' + d.k + '-' + TODAY_KEY + '.json',
+    JSON.stringify(o, null, 1),
+    'application/json'
+  );
 };

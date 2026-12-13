@@ -4,7 +4,7 @@
  * Create, rename and delete user-made categories.
  */
 
-// My categories: user-made expense categories (S.catsX) shown in every category list
+// My categories: user-made expense categories (appState.catsX) shown in every category list
 const CATICONS = [
   'tag',
   'gift',
@@ -73,7 +73,9 @@ function catNameErr(n, except) {
   const low = n.toLowerCase();
   const vis = [...MAINCATS].find(x => x.toLowerCase() == low && x != except);
   if (vis) return '“' + vis + '” is already a category.';
-  const pr = [...CAT_PROTECTED, ...Object.values(CANON)].find(x => x.toLowerCase() == low);
+  const pr = [...CAT_PROTECTED, ...Object.values(CANONICAL_MAIN_CATEGORY)].find(
+    x => x.toLowerCase() == low
+  );
   return pr ? '“' + pr + '” is used by Finora itself. Try a different name.' : '';
 }
 
@@ -81,7 +83,7 @@ function catNameErr(n, except) {
 function catIconChip(n, c) {
   return [
     `<button type="button" class="chip ${n == c.icon ? 'on' : ''}" data-i="${n}" aria-label="${n}" style="padding:9px 11px">`,
-    ic(n),
+    iconSvg(n),
     `</button>`,
   ].join('');
 }
@@ -111,7 +113,7 @@ function catFormBody(c, isNew) {
       `<div class="fl">`,
       `<label>`,
       `<span>Name</span>`,
-      `<input id="cn" maxlength="20" placeholder="Pets, Gifts, Trips" value="${esc(c.name)}">`,
+      `<input id="cn" maxlength="20" placeholder="Pets, Gifts, Trips" value="${escapeHtml(c.name)}">`,
       `</label>`,
       `</div>`,
       `</div>`,
@@ -145,9 +147,9 @@ function catWireDelete(sb, c, done) {
   const d = sb.querySelector('[data-x=del]');
   if (d)
     d.onclick = async () => {
-      const n = S.txns.filter(t => t.cat == c.name).length;
+      const n = appState.txns.filter(transaction => transaction.cat == c.name).length;
       if (
-        await ask(
+        await confirmDialog(
           'Delete “' + c.name + '”?',
           (n ? n + ' transaction' + (n > 1 ? 's' : '') + ' will move to Other. ' : '') +
             'Budgets for it are removed. This can’t be undone.',
@@ -155,7 +157,7 @@ function catWireDelete(sb, c, done) {
           true
         )
       ) {
-        delCat(c.name);
+        deleteCategory(c.name);
         closeSheet();
         done && done();
       }
@@ -164,33 +166,33 @@ function catWireDelete(sb, c, done) {
 
 /** Moves everything that uses the category `from` (transactions, budgets, rules, recurring items, learned picks) to `to`. */
 function catRenameEverywhere(from, to) {
-  S.txns.forEach(t => {
-    if (t.cat == from) t.cat = to;
+  appState.txns.forEach(transaction => {
+    if (transaction.cat == from) transaction.cat = to;
   });
-  (S.budgets || []).forEach(b => {
-    if (b.cat == from) b.cat = to;
+  (appState.budgets || []).forEach(budget => {
+    if (budget.cat == from) budget.cat = to;
   });
-  (S.rules || []).forEach(r => {
-    if (r.cat == from) r.cat = to;
+  (appState.rules || []).forEach(rule => {
+    if (rule.cat == from) rule.cat = to;
   });
-  (S.recurring || []).forEach(r => {
-    if (r.cat == from) r.cat = to;
+  (appState.recurring || []).forEach(recurringItem => {
+    if (recurringItem.cat == from) recurringItem.cat = to;
   });
-  Object.keys(S.learn || {}).forEach(k => {
-    if (S.learn[k] == from) S.learn[k] = to;
+  Object.keys(appState.learn || {}).forEach(k => {
+    if (appState.learn[k] == from) appState.learn[k] = to;
   });
   delete CATS[from];
 }
 
 /** Saves the edits to an existing category (renaming it everywhere if the name changed). */
 function catSaveEdit(c, name, icn, col) {
-  const o = S.catsX.find(x => x.name == c.name);
+  const o = appState.catsX.find(x => x.name == c.name);
   if (!o) return;
   if (name != c.name) catRenameEverywhere(c.name, name);
   o.name = name;
   o.icon = icn;
   o.color = col;
-  audit('Edited category', name);
+  logAudit('Edited category', name);
 }
 
 /** The chosen icon / colour in the form, or the category's current one if none is marked. */
@@ -211,43 +213,43 @@ function catForm(c, done) {
       catWireDelete(sb, c, done);
     },
     onOk(sb) {
-      const name = fv(sb, '#cn').trim();
+      const name = fieldValue(sb, '#cn').trim();
       const er = catNameErr(name, isNew ? '' : c.name);
-      if (er) return ferr(sb, er);
+      if (er) return showFormError(sb, er);
       const icn = catPicked(sb, '#cic .on', 'i', c.icon);
       const col = catPicked(sb, '#cco .on', 'c', c.color);
-      S.catsX = S.catsX || [];
+      appState.catsX = appState.catsX || [];
       if (isNew) {
-        S.catsX.push({ name, icon: icn, color: col });
-        audit('Added category', name);
+        appState.catsX.push({ name, icon: icn, color: col });
+        logAudit('Added category', name);
       } else catSaveEdit(c, name, icn, col);
       syncCats();
-      save();
+      saveState();
       done && done(name);
     },
   });
 }
 
-function delCat(name) {
+function deleteCategory(name) {
   if (!MAINMAP[name])
-    S.txns.forEach(t => {
-      if (t.cat == name) t.cat = 'Miscellaneous';
+    appState.txns.forEach(transaction => {
+      if (transaction.cat == name) transaction.cat = 'Miscellaneous';
     });
-  S.budgets = (S.budgets || []).filter(b => b.cat != name);
-  (S.rules || []).forEach(r => {
-    if (r.cat == name) r.cat = 'Miscellaneous';
+  appState.budgets = (appState.budgets || []).filter(budget => budget.cat != name);
+  (appState.rules || []).forEach(rule => {
+    if (rule.cat == name) rule.cat = 'Miscellaneous';
   });
-  (S.recurring || []).forEach(r => {
-    if (r.cat == name) r.cat = 'Miscellaneous';
+  (appState.recurring || []).forEach(recurringItem => {
+    if (recurringItem.cat == name) recurringItem.cat = 'Miscellaneous';
   });
-  Object.keys(S.learn || {}).forEach(k => {
-    if (S.learn[k] == name) delete S.learn[k];
+  Object.keys(appState.learn || {}).forEach(k => {
+    if (appState.learn[k] == name) delete appState.learn[k];
   });
-  S.catsX = (S.catsX || []).filter(c => c.name != name);
+  appState.catsX = (appState.catsX || []).filter(c => c.name != name);
   delete CATS[name];
-  audit('Deleted category', name);
+  logAudit('Deleted category', name);
   syncCats();
-  save();
+  saveState();
 }
 
 const newCatSheet = cb => catForm(null, cb);
@@ -256,18 +258,18 @@ const newCatSheet = cb => catForm(null, cb);
 function catRow(c) {
   return [
     [
-      `<div class="li tap" data-act="catEdit" data-n="${esc(c.name)}">`,
+      `<div class="li tap" data-act="catEdit" data-n="${escapeHtml(c.name)}">`,
       `<span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">`,
-      ic(c.icon),
+      iconSvg(c.icon),
       `</span>`,
     ].join(''),
     [
       `<div class="mid">`,
-      `<div class="t1">${esc(c.name)}</div>`,
+      `<div class="t1">${escapeHtml(c.name)}</div>`,
       `<div class="t2">`,
-      `${S.txns.filter(t => t.cat == c.name).length} transactions</div>`,
+      `${appState.txns.filter(transaction => transaction.cat == c.name).length} transactions</div>`,
       `</div>`,
-      ic('chevron-right', 'chev'),
+      iconSvg('chevron-right', 'chev'),
       `</div>`,
     ].join(''),
   ].join('');
@@ -275,8 +277,8 @@ function catRow(c) {
 
 /** The list of the owner's categories (or an empty state) and the "New category" button. */
 function catsBody() {
-  const rows = (S.catsX || []).map(catRow).join('');
-  const none = empty(
+  const rows = (appState.catsX || []).map(catRow).join('');
+  const none = emptyView(
     'tag',
     'No categories of your own yet',
     'Add one here, or choose “New category” when you add a transaction.'
@@ -284,19 +286,19 @@ function catsBody() {
   return [
     `<div class="list">${rows || none}</div>`,
     `<button class="btn" data-act="catAdd" style="margin-top:14px">`,
-    `${ic('plus')} New category</button>`,
+    `${iconSvg('plus')} New category</button>`,
   ].join('');
 }
 
-SC.cats = () => ({
+screens.cats = () => ({
   title: 'My categories',
   sub: 'Your own spending categories. They appear everywhere: add transaction, filters, budgets and analytics.',
   body: catsBody(),
 });
 
-A.catAdd = () => catForm(null, () => rr());
+actions.catAdd = () => catForm(null, () => rerender());
 
-A.catEdit = d => {
-  const c = (S.catsX || []).find(x => x.name == d.n);
-  if (c) catForm(c, () => rr());
+actions.catEdit = d => {
+  const c = (appState.catsX || []).find(x => x.name == d.n);
+  if (c) catForm(c, () => rerender());
 };

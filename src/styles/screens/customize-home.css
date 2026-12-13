@@ -3,9 +3,12 @@
 
 /* Customize Home: compact rows, small reorder controls */
 .cz .li {
-  min-height: 46px;
+  min-height: 52px;
   padding: 5px 12px 5px 16px;
   gap: 6px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .cz .li .t1 {
@@ -17,9 +20,9 @@
 }
 
 .cz .mv {
-  width: 30px;
-  height: 30px;
-  border-radius: 15px;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
   border: 0;
   background: var(--fill);
   color: var(--acc);

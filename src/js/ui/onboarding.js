@@ -13,7 +13,7 @@ function onboardingPage(p, i, count) {
   return [
     [
       `<div class="art">`,
-      `<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:#fff">${ic(p[0], '')}</div>`,
+      `<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:#fff">${iconSvg(p[0], '')}</div>`,
       `</div>`,
     ].join(''),
     `<h1 class="lt" style="text-align:center">${p[1]}</h1>`,
@@ -49,11 +49,10 @@ function onboard() {
   let i = 0;
   const d = document.createElement('div');
   d.className = 'ob';
-  PH.appendChild(d);
+  phoneElement.appendChild(d);
   const draw = () => {
     const p = pages[i];
     d.innerHTML = onboardingPage(p, i, pages.length);
-    icons();
     d.querySelector('.art svg') &&
       (d.querySelector('.art svg').style.cssText = 'width:56px;height:56px;stroke-width:1.6');
     d.querySelector('#obn').onclick = () => {
@@ -65,8 +64,8 @@ function onboard() {
     d.querySelector('#obs').onclick = fin;
   };
   const fin = () => {
-    S.set.onboarded = true;
-    save();
+    appState.set.onboarded = true;
+    saveState();
     d.remove();
     setTimeout(backupNudge, 700);
   };

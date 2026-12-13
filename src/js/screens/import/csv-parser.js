@@ -53,15 +53,24 @@ function guessMap(h) {
 }
 
 /** Reads a statement date (dd/mm/yy, dd-Mon-yyyy or yyyy-mm-dd) as yyyy-mm-dd, or '' when unreadable. */
-function pDate(s) {
+function parseCsvDate(s) {
   s = String(s).trim();
   let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-  if (m) return (m[3].length == 2 ? '20' + m[3] : m[3]) + '-' + pad(m[2]) + '-' + pad(m[1]);
+  if (m)
+    return (
+      (m[3].length == 2 ? '20' + m[3] : m[3]) + '-' + padTwoDigits(m[2]) + '-' + padTwoDigits(m[1])
+    );
   m = s.match(/^(\d{1,2})[ \-]([A-Za-z]{3})[a-z]*[ \-,]*(\d{2,4})$/);
   if (m) {
-    const mi = MN.findIndex(x => x.toLowerCase() == m[2].toLowerCase());
+    const mi = MONTH_SHORT_NAMES.findIndex(x => x.toLowerCase() == m[2].toLowerCase());
     if (mi >= 0)
-      return (m[3].length == 2 ? '20' + m[3] : m[3]) + '-' + pad(mi + 1) + '-' + pad(m[1]);
+      return (
+        (m[3].length == 2 ? '20' + m[3] : m[3]) +
+        '-' +
+        padTwoDigits(mi + 1) +
+        '-' +
+        padTwoDigits(m[1])
+      );
   }
   m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (m) return m[1] + '-' + m[2] + '-' + m[3];
@@ -69,23 +78,23 @@ function pDate(s) {
 }
 
 /** Reads an amount like "1,234.50" or "-5" as a number (NaN when there is none). */
-function pAmt(s) {
+function parseCsvAmount(s) {
   const n = parseFloat(String(s).replace(/[^0-9.\-]/g, ''));
   return isFinite(n) ? n : NaN;
 }
 
 /** Reads the amount and its direction from one CSV row, using either one signed column or two. */
-function impReadAmount(r, mp) {
+function importReadAmount(r, mp) {
   let type = 'expense';
   let amt = NaN;
   if (mp.amt >= 0) {
     const raw = r[mp.amt] || '';
-    amt = pAmt(raw);
+    amt = parseCsvAmount(raw);
     if (/^\s*\+|cr\b/i.test(raw) || (mp.dc >= 0 && /^cr/i.test(r[mp.dc] || ''))) type = 'income';
     amt = Math.abs(amt);
   } else {
-    const w = pAmt(r[mp.wd]);
-    const dp = pAmt(r[mp.dep]);
+    const w = parseCsvAmount(r[mp.wd]);
+    const dp = parseCsvAmount(r[mp.dep]);
     if (w > 0) {
       amt = w;
     } else if (dp > 0) {
@@ -97,16 +106,16 @@ function impReadAmount(r, mp) {
 }
 
 /** Why a row cannot be imported ('' when it can). */
-function impRowError(date, amt, fail) {
-  if (!validDate(date)) return 'Unreadable date';
-  if (!(Math.round(amt) >= 1 && amt <= MAXAMT)) return 'Unreadable amount';
+function importRowError(date, amt, fail) {
+  if (!isValidDate(date)) return 'Unreadable date';
+  if (!(Math.round(amt) >= 1 && amt <= MAX_AMOUNT)) return 'Unreadable amount';
   return fail ? 'Failed payment' : '';
 }
 
 /** Payment method guessed for an imported row. */
-function impRowMethod(isCard, ref) {
+function importRowMethod(isCard, ref) {
   if (isCard) return 'Credit card';
-  if (IMP.file.kind == 'pdf') return 'Paytm';
+  if (importState.file.kind == 'pdf') return 'Paytm';
   return ref ? 'UPI' : 'Bank transfer';
 }
 
@@ -114,17 +123,17 @@ function impRowMethod(isCard, ref) {
  * Compares a parsed row with what is already saved and sets row.st ('dup', 'maybe' or 'new'),
  * row.match and row.inc. `type` is the direction the row was read with.
  */
-function impClassify(row, fp, type) {
+function importClassify(row, fp, type) {
   const { acct, date, mer, ref } = row;
   const exact =
-    S.txns.find(t => t.fp == fp) ||
+    appState.txns.find(transaction => transaction.fp == fp) ||
     (!ref &&
-      S.txns.find(
-        t =>
-          (t.acct == acct || t.to == acct) &&
-          t.amt == row.amt &&
-          t.date == date &&
-          normMer(t.mer) == normMer(mer)
+      appState.txns.find(
+        transaction =>
+          (transaction.acct == acct || transaction.to == acct) &&
+          transaction.amt == row.amt &&
+          transaction.date == date &&
+          normaliseMerchant(transaction.mer) == normaliseMerchant(mer)
       ));
   const fd = !exact && findDup({ type, amt: row.amt, date, acct, to: '', mer, ref });
   const fuzzy = fd && fd.tx;
@@ -138,35 +147,37 @@ function impClassify(row, fp, type) {
  * against what is already saved. An income row that matches a saved entry takes that entry's type
  * (for example a transfer).
  */
-function impMarkAgainstSaved(row, type, seen) {
+function importMarkAgainstSaved(row, type, seen) {
   const { acct, date, mer, ref } = row;
   if (type == 'income') {
-    const ex = S.txns.find(
-      t =>
-        (t.acct == acct || t.to == acct) &&
-        normMer(t.mer) == normMer(mer) &&
-        t.amt == row.amt &&
-        t.date == date
+    const ex = appState.txns.find(
+      transaction =>
+        (transaction.acct == acct || transaction.to == acct) &&
+        normaliseMerchant(transaction.mer) == normaliseMerchant(mer) &&
+        transaction.amt == row.amt &&
+        transaction.date == date
     );
     if (ex) row.type = ex.type;
   }
-  let fp = ref ? 'ref:' + ref : 'fp:' + hash([acct, date, row.amt, type, normMer(mer)].join('|'));
+  let fp = ref
+    ? 'ref:' + ref
+    : 'fp:' + hashString([acct, date, row.amt, type, normaliseMerchant(mer)].join('|'));
   seen[fp] = (seen[fp] || 0) + 1;
   if (seen[fp] > 1) fp += '#' + seen[fp];
   row.fp = fp;
-  impClassify(row, fp, type);
+  importClassify(row, fp, type);
 }
 
 /** Turns one CSV row (the i-th after the header) into an import row. */
-function impParseRow(r, i, mp, acct, seen) {
-  const { amt, type } = impReadAmount(r, mp);
-  const date = pDate(r[mp.date] || '');
+function importParseRow(r, i, mp, acct, seen) {
+  const { amt, type } = importReadAmount(r, mp);
+  const date = parseCsvDate(r[mp.date] || '');
   const mer = (r[mp.desc] || '').replace(/^(Paid to|Received from|UPI[-\/])\s*/i, '').trim();
   const ref = mp.ref >= 0 ? (String(r[mp.ref] || '').match(/\d{9,}/) || [''])[0] : '';
   const fail = /failed/i.test(r.join(' '));
-  const ok = validDate(date) && Math.round(amt) >= 1 && amt <= MAXAMT && mer && !fail;
-  const sg = suggestCat(mer, type);
-  const isCard = S.cards.some(c => c.id == acct);
+  const ok = isValidDate(date) && Math.round(amt) >= 1 && amt <= MAX_AMOUNT && mer && !fail;
+  const sg = suggestCategory(mer, type);
+  const isCard = appState.cards.some(card => card.id == acct);
   const row = {
     i,
     date,
@@ -176,22 +187,22 @@ function impParseRow(r, i, mp, acct, seen) {
     mer,
     ref,
     acct,
-    method: impRowMethod(isCard, ref),
+    method: importRowMethod(isCard, ref),
     cat: sg.cat,
     by: sg.by,
     review: !!sg.review,
     ok,
-    err: impRowError(date, amt, fail),
+    err: importRowError(date, amt, fail),
   };
-  if (ok) impMarkAgainstSaved(row, type, seen);
+  if (ok) importMarkAgainstSaved(row, type, seen);
   else row.st = 'fail';
   return row;
 }
 
 /** Turns every row after the header into an import row, using the chosen column mapping and account. */
-function impParse() {
-  const mp = IMP.map;
-  const acct = IMP.acct;
+function importParse() {
+  const mp = importState.map;
+  const acct = importState.acct;
   const seen = {};
-  return IMP.rows.slice(1).map((r, i) => impParseRow(r, i, mp, acct, seen));
+  return importState.rows.slice(1).map((r, i) => importParseRow(r, i, mp, acct, seen));
 }

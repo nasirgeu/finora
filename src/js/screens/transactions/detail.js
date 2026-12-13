@@ -4,9 +4,9 @@
  * One transaction: edit, duplicate, delete with undo, create a rule from it.
  */
 
-const TXN_TYPE_NAMES = { expense: 'Expense', income: 'Income', transfer: 'Transfer' };
+const TX_TYPE_NAMES = { expense: 'Expense', income: 'Income', transfer: 'Transfer' };
 
-const TXN_SOURCE_NAMES = {
+const TX_SOURCE_NAMES = {
   demo: 'Demo data',
   manual: 'Added manually',
   sms: 'Bank SMS (reviewed)',
@@ -17,9 +17,9 @@ const TXN_SOURCE_NAMES = {
 };
 
 /** Top of the detail page: category icon, merchant, signed amount and the date and time. */
-function txnHero(t, icn, col) {
+function txDetailHero(t, icn, col) {
   const sign = t.type == 'income' ? '+' : t.type == 'expense' ? '−' : '';
-  const when = pd(t.date).toLocaleDateString('en-IN', {
+  const when = parseDateKey(t.date).toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -29,13 +29,13 @@ function txnHero(t, icn, col) {
     [
       `<div style="text-align:center;padding:14px 0 18px">`,
       `<span class="ib" style="background:${col};width:60px;height:60px;border-radius:18px;margin:0 auto 10px">`,
-      ic(icn),
+      iconSvg(icn),
       `</span>`,
     ].join(''),
-    `<div style="font-weight:600;font-size:17px">${esc(t.mer)}</div>`,
+    `<div style="font-weight:600;font-size:17px">${escapeHtml(t.mer)}</div>`,
     [
       `<div class="big num ${t.type == 'income' ? 'pos' : ''}" style="margin:4px 0">`,
-      `${sign}${M(t.amt)}`,
+      `${sign}${formatMoney(t.amt)}`,
       `</div>`,
     ].join(''),
     `<div class="sub small">${when} · ${t.time}</div></div>`,
@@ -43,28 +43,28 @@ function txnHero(t, icn, col) {
 }
 
 /** The label / value pairs shown for a transaction; fields that are empty are left out. */
-function txnDetailPairs(t) {
+function txDetailPairs(t) {
   return [
-    ['Type', TXN_TYPE_NAMES[t.type]],
-    ['Category', mainOfTx(t)],
+    ['Type', TX_TYPE_NAMES[t.type]],
+    ['Category', mainCategoryOfTx(t)],
     t.cap && t.cap != t.mer ? ['Original caption', t.cap] : null,
-    [t.type == 'transfer' ? 'From' : 'Account', acctName(t.acct)],
-    t.to ? ['To', acctName(t.to)] : null,
+    [t.type == 'transfer' ? 'From' : 'Account', accountName(t.acct)],
+    t.to ? ['To', accountName(t.to)] : null,
     ['Payment method', t.method],
     t.ref ? ['UPI / bank reference', t.ref] : null,
-    ['Source', TXN_SOURCE_NAMES[t.src] || t.src],
+    ['Source', TX_SOURCE_NAMES[t.src] || t.src],
     t.tags && t.tags.length ? ['Tags', t.tags.map(x => '#' + x).join(' ')] : null,
     t.note ? ['Note', t.note] : null,
   ].filter(Boolean);
 }
 
 /** The list of label / value rows. */
-function txnDetailList(t) {
-  const rows = txnDetailPairs(t)
+function txDetailList(t) {
+  const rows = txDetailPairs(t)
     .map(([a, b]) =>
-      li({
+      listItem({
         t1: `<span class="sub" style="font-weight:400">${a}</span>`,
-        rt: `<span style="white-space:normal">${esc(b)}</span>`,
+        rt: `<span style="white-space:normal">${escapeHtml(b)}</span>`,
         cls: 'noic',
       })
     )
@@ -73,7 +73,7 @@ function txnDetailList(t) {
 }
 
 /** Receipt section: heading with Remove, the photo when there is one, and the attach / replace button. */
-function txnReceiptSection(t) {
+function txReceiptSection(t) {
   const remove = t.receipt ? `<a data-act="rcDel" data-id="${t.id}">Remove</a>` : '';
   const photo = t.receipt
     ? [
@@ -85,7 +85,7 @@ function txnReceiptSection(t) {
   const attach = [
     [
       `<label class="btn sec" style="cursor:pointer;margin-bottom:12px">`,
-      `${ic('paperclip')} ${t.receipt ? 'Replace' : 'Attach'} receipt photo`,
+      `${iconSvg('paperclip')} ${t.receipt ? 'Replace' : 'Attach'} receipt photo`,
     ].join(''),
     [
       `<input type="file" accept="image/*" data-ch="rcAtt" data-id="${t.id}" style="display:none">`,
@@ -96,34 +96,34 @@ function txnReceiptSection(t) {
 }
 
 /** Duplicate / Rule / Delete buttons. */
-function txnActionButtons(t) {
+function txDetailButtons(t) {
   return [
     [
       `<div class="g3" style="margin:4px 0 12px">`,
       `<button class="btn sec" data-act="dupTx" data-id="${t.id}">`,
-      `${ic('copy')}Duplicate</button>`,
+      `${iconSvg('copy')}Duplicate</button>`,
     ].join(''),
-    `<button class="btn sec" data-act="ruleFrom" data-id="${t.id}">${ic('wand-sparkles')}Rule</button>`,
+    `<button class="btn sec" data-act="ruleFrom" data-id="${t.id}">${iconSvg('wand-sparkles')}Rule</button>`,
     [
       `<button class="btn danger" data-act="delTx" data-id="${t.id}">`,
-      `${ic('trash-2')}Delete</button>`,
+      `${iconSvg('trash-2')}Delete</button>`,
       `</div>`,
     ].join(''),
   ].join('');
 }
 
 /** Other transactions from the same merchant (first six), or nothing when there are none. */
-function txnSimilarList(t, sim) {
+function txSimilarList(t, sim) {
   if (!sim.length) return '';
   const rows = sim
     .slice(0, 6)
-    .map(x => txRow(x))
+    .map(x => transactionRow(x))
     .join('');
   return [
     `<div class="sh">`,
-    `<span>Other ${esc(t.mer)} transactions</span>`,
+    `<span>Other ${escapeHtml(t.mer)} transactions</span>`,
     `<span>`,
-    `${sim.length} · ${MS(sum(sim, x => x.amt))}`,
+    `${sim.length} · ${formatMoneyShort(sumBy(sim, x => x.amt))}`,
     `</span>`,
     `</div>`,
     `<div class="list">${rows}</div>`,
@@ -131,17 +131,21 @@ function txnSimilarList(t, sim) {
 }
 
 /** Footnote explaining the fingerprint used to stop double imports. */
-function txnFingerprintHint(t) {
+function txFingerprintHint(t) {
   return [
-    `<p class="hint">Fingerprint ${esc(t.fp || '')} — used to stop the same transaction being imported twice.</p>`,
+    `<p class="hint">Fingerprint ${escapeHtml(t.fp || '')} — used to stop the same transaction being imported twice.</p>`,
   ].join('');
 }
 
-SC.txn = p => {
-  const t = byId(S.txns, p.id);
-  if (!t) return { title: 'Transaction', body: empty('file-x', 'This transaction was deleted') };
-  const sim = S.txns.filter(x => x.id != t.id && normMer(x.mer) == normMer(t.mer));
-  const [icn, col] = catIc(t.cat);
+screens.txn = p => {
+  const t = findById(appState.txns, p.id);
+  if (!t)
+    return { title: 'Transaction', body: emptyView('file-x', 'This transaction was deleted') };
+  const sim = appState.txns.filter(
+    transaction =>
+      transaction.id != t.id && normaliseMerchant(transaction.mer) == normaliseMerchant(t.mer)
+  );
+  const [icn, col] = categoryIcon(t.cat);
   return {
     title: 'Transaction',
     large: false,
@@ -150,51 +154,51 @@ SC.txn = p => {
     ].join(''),
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
-      txnHero(t, icn, col),
-      txnDetailList(t),
-      txnReceiptSection(t),
-      txnActionButtons(t),
-      txnSimilarList(t, sim),
-      txnFingerprintHint(t),
+      txDetailHero(t, icn, col),
+      txDetailList(t),
+      txReceiptSection(t),
+      txDetailButtons(t),
+      txSimilarList(t, sim),
+      txFingerprintHint(t),
     ].join('\n '),
   };
 };
 
-A.delTx = async d => {
-  const t = byId(S.txns, d.id);
+actions.delTx = async d => {
+  const transaction = findById(appState.txns, d.id);
   if (
-    !(await ask(
+    !(await confirmDialog(
       'Delete transaction?',
-      `${esc(t.mer)} · ${M(t.amt, { show: true })} will be removed and all totals updated.`,
+      `${escapeHtml(transaction.mer)} · ${formatMoney(transaction.amt, { show: true })} will be removed and all totals updated.`,
       'Delete',
       true
     ))
   )
     return;
-  const i = S.txns.indexOf(t);
-  S.txns.splice(i, 1);
-  audit('Deleted transaction', t.mer + ' ' + t.amt);
-  save();
-  back();
+  const i = appState.txns.indexOf(transaction);
+  appState.txns.splice(i, 1);
+  logAudit('Deleted transaction', transaction.mer + ' ' + transaction.amt);
+  saveState();
+  goBack();
   toast(
     'Transaction deleted',
     () => {
-      S.txns.splice(i, 0, t);
-      audit('Restored transaction', t.mer);
-      save();
-      rr();
+      appState.txns.splice(i, 0, transaction);
+      logAudit('Restored transaction', transaction.mer);
+      saveState();
+      rerender();
     },
     'trash-2'
   );
 };
 
-A.dupTx = d => {
-  const t = byId(S.txns, d.id);
+actions.dupTx = d => {
+  const transaction = findById(appState.txns, d.id);
   txForm(
     {
-      ...t,
+      ...transaction,
       id: null,
-      date: TD,
+      date: TODAY_KEY,
       time: new Date().toTimeString().slice(0, 5),
       ref: '',
       src: 'manual',
@@ -203,14 +207,14 @@ A.dupTx = d => {
   );
 };
 
-A.edit = d => txForm(byId(S.txns, d.id));
+actions.edit = d => txForm(findById(appState.txns, d.id));
 
-A.ruleFrom = d => {
-  const t = byId(S.txns, d.id);
+actions.ruleFrom = d => {
+  const transaction = findById(appState.txns, d.id);
   ruleForm({
     field: 'merchant',
-    val: t.mer.split(/[·\-]/)[0].trim(),
-    cat: t.cat,
+    val: transaction.mer.split(/[·\-]/)[0].trim(),
+    cat: transaction.cat,
     tag: '',
     on: true,
   });

@@ -4,13 +4,15 @@
  * Revives user-edited tax rules and applies them.
  */
 
-const TAXDEF = JSON.parse(JSON.stringify(TAXRULES, (k, v) => (v === Infinity ? 'Infinity' : v)));
+const DEFAULT_TAX_RULES = JSON.parse(
+  JSON.stringify(TAX_RULES, (k, v) => (v === Infinity ? 'Infinity' : v))
+);
 
 function revive(o) {
   return JSON.parse(JSON.stringify(o), (k, v) => (v === 'Infinity' ? Infinity : v));
 }
 
 function applyTax(reset) {
-  Object.assign(TAXRULES, revive(TAXDEF));
-  if (!reset && S && S.taxRules) Object.assign(TAXRULES, revive(S.taxRules));
+  Object.assign(TAX_RULES, revive(DEFAULT_TAX_RULES));
+  if (!reset && appState && appState.taxRules) Object.assign(TAX_RULES, revive(appState.taxRules));
 }

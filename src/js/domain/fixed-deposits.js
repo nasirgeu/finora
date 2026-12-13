@@ -4,24 +4,30 @@
  * FD value on any date, maturity and totals.
  */
 
-function fdVal(f, date = TD) {
-  if (date < f.start) return 0;
-  const end = fdMat(f);
-  const days = Math.min(ddiff(f.start, date), ddiff(f.start, end));
-  return f.P * (1 + f.rate / 100 / f.comp) ** ((f.comp * days) / 365);
+function fdValue(fixedDeposit, date = TODAY_KEY) {
+  if (date < fixedDeposit.start) return 0;
+  const end = fdMaturity(fixedDeposit);
+  const days = Math.min(
+    daysBetween(fixedDeposit.start, date),
+    daysBetween(fixedDeposit.start, end)
+  );
+  return (
+    fixedDeposit.P *
+    (1 + fixedDeposit.rate / 100 / fixedDeposit.comp) ** ((fixedDeposit.comp * days) / 365)
+  );
 }
 
-function fdMat(f) {
-  return addM(mkOf(f.start), f.months) + f.start.slice(7);
+function fdMaturity(f) {
+  return addMonths(monthKeyOf(f.start), f.months) + f.start.slice(7);
 }
 
-function fdAll() {
-  const h = S.fds.map(f => ({
-    ...f,
-    val: fdVal(f),
-    mat: fdMat(f),
-    matAmt: fdVal(f, fdMat(f)),
-    left: ddiff(TD, fdMat(f)),
+function fdSummary() {
+  const h = appState.fds.map(fixedDeposit => ({
+    ...fixedDeposit,
+    val: fdValue(fixedDeposit),
+    mat: fdMaturity(fixedDeposit),
+    matAmt: fdValue(fixedDeposit, fdMaturity(fixedDeposit)),
+    left: daysBetween(TODAY_KEY, fdMaturity(fixedDeposit)),
   }));
-  return { h, inv: sum(h, x => x.P), val: sum(h, x => x.val) };
+  return { h, inv: sumBy(h, x => x.P), val: sumBy(h, x => x.val) };
 }

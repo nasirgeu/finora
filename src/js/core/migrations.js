@@ -1,13 +1,13 @@
 /**
  * Data migrations
  *
- * Runs on every load. Each step is guarded by a marker (S.migN) so it runs once and never
+ * Runs on every load. Each step is guarded by a marker (appState.migN) so it runs once and never
  * breaks saved data. Add new steps at the TOP of migrate(): once a saved state reaches
- * schema 2 (S.mig >= 2) the function returns early, after the late steps below.
+ * schema 2 (appState.mig >= 2) the function returns early, after the late steps below.
  */
 
 function migrate(S) {
-  sortTx(S);
+  sortTransactions(S);
   removeSeededSamples(S);
   trimHomeSectionsToEssentials(S);
   dropRetiredSavedSection(S);
@@ -15,10 +15,11 @@ function migrate(S) {
   hideNewHomeSectionsByDefault(S);
   if (S.mig >= 2) {
     applyLateSteps(S);
-    return S;
+  } else {
+    upgradeFromFirstVersion(S);
+    mergeBudgets(S);
   }
-  upgradeFromFirstVersion(S);
-  mergeBudgets(S);
+  repairHomeLayout(S);
   return S;
 }
 
@@ -39,6 +40,23 @@ function trimHomeSectionsToEssentials(S) {
     S.set.dash.order = all;
     S.set.dash.off = all.filter(k => !keep.includes(k));
   }
+}
+
+/**
+ * Keeps the Home layout consistent on every load: each section appears once in the order, only
+ * sections that exist are listed, and any section missing from an older layout is added switched off
+ * so it can be turned on in Customize Home. (An earlier default layout listed "recent" twice, which
+ * drew the Recent card twice and gave Customize Home two rows that shared one switch.)
+ */
+function repairHomeLayout(S) {
+  if (!(S.set && S.set.dash)) return;
+  const known = Object.keys(HOME_SECTION_NAMES);
+  const dash = S.set.dash;
+  const order = [...new Set(dash.order || [])].filter(key => known.includes(key));
+  const missing = known.filter(key => !order.includes(key));
+  const off = [...new Set([...(dash.off || []), ...missing])].filter(key => known.includes(key));
+  dash.order = [...order, ...missing];
+  dash.off = off;
 }
 
 /** The "Saved" Home section was folded into Spent / Income / Saved cards. */
@@ -143,7 +161,7 @@ function recategoriseLegacyRecords(S) {
   S.txns.forEach(t => {
     const [c, sb] = legacyCategory(t.cat, t.mer);
     t.cat = c;
-    t.sub = t.sub || sb || autoSub(t.mer, c);
+    t.sub = t.sub || sb || autoSubcategory(t.mer, c);
   });
   (S.rules || []).forEach(r => {
     r.cat = legacyCategory(r.cat, r.val)[0];
@@ -162,13 +180,13 @@ function recategoriseLegacyRecords(S) {
   S.rules.forEach(r => {
     if (/uber/i.test(r.val)) r.cat = 'Transportation';
   });
-  (S.recurring || []).forEach(r => {
-    const [c, sb] = legacyCategory(r.cat, r.name);
-    r.cat = c;
-    r.sub = r.sub || sb || autoSub(r.name, c);
-    r.freq = r.freq || 'Monthly';
-    r.type = r.type || 'expense';
-    r.startM = r.startM || S.start;
+  (S.recurring || []).forEach(recurringItem => {
+    const [c, sb] = legacyCategory(recurringItem.cat, recurringItem.name);
+    recurringItem.cat = c;
+    recurringItem.sub = recurringItem.sub || sb || autoSubcategory(recurringItem.name, c);
+    recurringItem.freq = recurringItem.freq || 'Monthly';
+    recurringItem.type = recurringItem.type || 'expense';
+    recurringItem.startM = recurringItem.startM || S.start;
   });
   (S.budgets || []).forEach(b => {
     b.cat = legacyCategory(b.cat, '')[0];
@@ -186,14 +204,14 @@ function fillLegacyDefaults(S) {
   S.cards.forEach(c => {
     c.bill = c.bill || 1;
   });
-  S.loans.forEach(l => {
-    if (!l.disb)
-      l.disb =
-        l.id == 'car'
+  S.loans.forEach(loan => {
+    if (!loan.disb)
+      loan.disb =
+        loan.id == 'car'
           ? '2024-06-20'
-          : l.id == 'pl'
+          : loan.id == 'pl'
             ? '2026-01-07'
-            : addM(mkOf(l.first), -1) + l.first.slice(7);
+            : addMonths(monthKeyOf(loan.first), -1) + loan.first.slice(7);
   });
 }
 
@@ -246,7 +264,7 @@ function demoReminders() {
       id: 'x1',
       name: 'Car PUC renewal',
       amt: 150,
-      date: addD(TD, 18),
+      date: addDays(TODAY_KEY, 18),
       repeat: 'Yearly',
       on: true,
     },
@@ -254,7 +272,7 @@ function demoReminders() {
       id: 'x2',
       name: 'Review monthly budget',
       amt: 0,
-      date: dayK(addM(CURM, 1), 1),
+      date: dateInMonth(addMonths(CURRENT_MONTH_KEY, 1), 1),
       repeat: 'Monthly',
       on: true,
     },
@@ -264,7 +282,7 @@ function demoReminders() {
 /** Sample stocks, NPS, goal contributions and reminders. Only ever added in demo mode (#demo). */
 function addDemoOnlyExtras(S) {
   if (!S.stocks || !S.stocks.length) S.stocks = demoStocks();
-  S.stockAt = S.stockAt || TD + ' 09:15';
+  S.stockAt = S.stockAt || TODAY_KEY + ' 09:15';
   if (!S.otherAssets.some(o => o.type == 'NPS'))
     S.otherAssets.push({
       id: 'nps',
@@ -299,7 +317,6 @@ function resetHomeLayout(S) {
       'alloc',
       'goals',
       'upcoming',
-      'recent',
       'insights',
       'health',
     ],
@@ -335,7 +352,7 @@ function mergeBudgets(S) {
   if (!Array.isArray(S.budgets)) return;
   const o = {};
   S.budgets.forEach(b => {
-    const m = mainOf(b.cat);
+    const m = mainCategoryOf(b.cat);
     if (o[m]) {
       o[m].limit += b.limit;
       o[m].cf = o[m].cf || b.cf;

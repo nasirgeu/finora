@@ -1,44 +1,62 @@
-const C = 'finora-v1797139246';
-const F = [
+/**
+ * Finora service worker
+ *
+ * Keeps the app working offline. Every request goes to the network first (so a new version is
+ * picked up as soon as the phone is online) and falls back to the cached copy when it is not.
+ *
+ * tools/build.js rewrites CACHE_NAME on every build. A new name makes the browser install this
+ * worker again and delete the old cache, which is how an update reaches the phone.
+ */
+const CACHE_NAME = 'finora-v1797142912';
+
+/** Files cached when the worker is installed, so the app opens without a connection. */
+const PRECACHED_FILES = [
   './',
   './index.html',
-  './xlsx.mini.min.js',
-  './pdf.min.js',
-  './pdf.worker.min.js',
+  './vendor/xlsx.mini.min.js',
+  './vendor/pdf.min.js',
+  './vendor/pdf.worker.min.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
 ];
-self.addEventListener('install', e => {
-  e.waitUntil(
+
+self.addEventListener('install', event => {
+  event.waitUntil(
     caches
-      .open(C)
-      .then(c => c.addAll(F))
+      .open(CACHE_NAME)
+      .then(cache => cache.addAll(PRECACHED_FILES))
       .then(() => self.skipWaiting())
   );
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
     caches
       .keys()
-      .then(k => Promise.all(k.filter(x => x != C).map(x => caches.delete(x))))
+      .then(names =>
+        Promise.all(names.filter(name => name != CACHE_NAME).map(name => caches.delete(name)))
+      )
       .then(() => self.clients.claim())
   );
 });
-self.addEventListener('fetch', e => {
-  if (e.request.method != 'GET') return;
-  e.respondWith(
-    fetch(e.request, { cache: 'no-cache' })
-      .then(r => {
-        if (r.ok && new URL(e.request.url).origin == location.origin) {
-          const cp = r.clone();
-          caches.open(C).then(c => c.put(e.request, cp));
+
+self.addEventListener('fetch', event => {
+  if (event.request.method != 'GET') return;
+  event.respondWith(
+    fetch(event.request, { cache: 'no-cache' })
+      .then(response => {
+        if (response.ok && new URL(event.request.url).origin == location.origin) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
         }
-        return r;
+        return response;
       })
       .catch(() =>
-        caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('./index.html'))
+        caches
+          .match(event.request, { ignoreSearch: true })
+          .then(cached => cached || caches.match('./index.html'))
       )
   );
 });

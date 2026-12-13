@@ -4,10 +4,10 @@
  * Explains each component of the health score.
  */
 
-SC.health = () => {
-  const h = health();
-  const ks = agg().keys.slice(-7, -1);
-  const hist = ks.map(k => ({ k, s: health(k).score }));
+screens.health = () => {
+  const h = healthReport();
+  const ks = monthlyAggregates().keys.slice(-7, -1);
+  const hist = ks.map(k => ({ k, s: healthReport(k).score }));
   const weak = h.comp.slice().sort((a, b) => a.s - b.s);
   // The sections are joined with a newline and a space, exactly as the old single template did.
   return {
@@ -42,7 +42,7 @@ function healthScoreCard(h) {
   return [
     [
       `<div class="card" style="text-align:center">`,
-      ring(h.score, 130, healthScoreColor(h.score), 12, h.score),
+      progressRing(h.score, 130, healthScoreColor(h.score), 12, h.score),
     ].join(''),
     `<div style="font-weight:600;font-size:17px;margin-top:6px">${healthScoreWord(h.score)}</div>`,
     `<div class="small sub">Out of 100 · weighted average of seven measures</div></div>`,
@@ -51,8 +51,8 @@ function healthScoreCard(h) {
 
 /** Line chart of the score at each of the last six month ends. */
 function healthTrendSection(hist) {
-  const chart = cLine({
-    labels: hist.map(x => mlab(x.k)),
+  const chart = lineChart({
+    labels: hist.map(x => monthLabel(x.k)),
     series: [{ name: 'Score', col: 'var(--acc)', vals: hist.map(x => x.s), area: true }],
     h: 110,
   });
@@ -95,8 +95,8 @@ function healthComponentRow(c) {
       `</span>`,
       `</div>`,
     ].join(''),
-    `<div class="small" style="margin:4px 0 6px">${esc(c.v)}</div>`,
-    bar(c.s, c.s >= 70 ? 'var(--pos)' : c.s >= 40 ? 'var(--warn)' : 'var(--neg)'),
+    `<div class="small" style="margin:4px 0 6px">${escapeHtml(c.v)}</div>`,
+    progressBar(c.s, c.s >= 70 ? 'var(--pos)' : c.s >= 40 ? 'var(--warn)' : 'var(--neg)'),
     `<div class="tiny sub" style="margin-top:6px">${c.why}</div></div>`,
   ].join('');
 }
@@ -105,7 +105,7 @@ function healthComponentRow(c) {
 function healthTips(h) {
   return {
     'Savings rate': 'Automate a transfer to savings on salary day, before you spend.',
-    'Emergency fund': `Build liquid savings to ${M(h.avgExp * 6, { show: true })} (6 months of expenses).`,
+    'Emergency fund': `Build liquid savings to ${formatMoney(h.avgExp * 6, { show: true })} (6 months of expenses).`,
     'Debt-to-income': 'Prepay the highest-rate loan first — the personal loan at 12.5%.',
     'Budget adherence': 'Review the categories over limit and raise or tighten them.',
     'Cash flow stability': 'Smooth out big one-off spends by saving for them in advance.',
@@ -120,8 +120,8 @@ function healthTipsSection(h, weak) {
   const rows = weak
     .slice(0, 3)
     .map(c =>
-      li({
-        icon: ibx('lightbulb', '#a46400'),
+      listItem({
+        icon: actionChip('lightbulb', '#a46400'),
         t1: c.k,
         t2: `<span style="white-space:normal">${tips[c.k]}</span>`,
       })

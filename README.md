@@ -17,11 +17,12 @@ This repository holds the **installable web app (PWA)** version. It runs full-sc
 | `sw.js` | Service worker: caches the app so it works offline. |
 | `manifest.webmanifest` | App name, icons and full-screen settings for Add to Home Screen. |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons. |
-| `xlsx.mini.min.js` | SheetJS (Apache-2.0), loaded only when importing or exporting Excel files. |
+| `vendor/` | Third-party libraries, loaded only when needed: SheetJS (Excel import and export) and pdf.js (PDF statements), both Apache-2.0. |
+| `splash/` | iOS launch images. |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are. |
 | `src/` | Source code, split by area (see below). |
-| `scripts/build.js` | Rebuilds `index.html` from `src/` (Node only, no Python). `scripts/build.sh` is a thin wrapper. |
-| `scripts/run-all-tests.js` | Runs every test suite and prints a one-line summary each. |
+| `tools/` | Build and asset scripts: `build.js` rebuilds `index.html` from `src/` (Node only, no Python), `module-map.js` refreshes the module map, `make-splash.js` makes the launch images. |
+| `tests/` | Browser test suites (`tests/suites/`) and `run-all.js`, which runs them all and prints a one-line summary each. |
 
 ### Source files (`src/`)
 
@@ -39,7 +40,7 @@ This repository holds the **installable web app (PWA)** version. It runs full-sc
 
 `src/README.md` has the full module-by-module map and the conventions for new code.
 
-To change the app, edit files in `src/`, then run `node scripts/build.js` and commit the new `index.html` and `sw.js`.
+To change the app, edit files in `src/`, then run `node tools/build.js` and commit the new `index.html` and `sw.js`.
 
 ---
 

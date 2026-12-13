@@ -169,10 +169,18 @@
 
 .toast button {
   margin-left: auto;
+  min-height: 36px;
+  padding: 0 6px;
   border: 0;
   background: none;
   color: #e0deff;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* An offer such as "Update now": the whole toast is the button */
+.toast.offer {
+  cursor: pointer;
+  padding: 6px 8px 6px 14px;
 }

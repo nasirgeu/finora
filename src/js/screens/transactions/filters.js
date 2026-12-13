@@ -4,30 +4,28 @@
  * Text search, type chips and sort options for the list.
  */
 
-I.txq = el => {
-  TXF.q = el.value;
-  TXF.lim = 60;
+fieldHandlers.txq = el => {
+  transactionFilters.q = el.value;
+  transactionFilters.lim = 60;
   const l = document.getElementById('txl');
   l.innerHTML = txListHTML();
-  icons();
 };
 
-A.txclr = () => {
-  TXF.q = '';
-  rr();
+actions.txclr = () => {
+  transactionFilters.q = '';
+  rerender();
 };
 
-A.txtype = d => {
-  TXF.type = d.v;
-  TXF.lim = 60;
-  rr();
+actions.txtype = d => {
+  transactionFilters.type = d.v;
+  transactionFilters.lim = 60;
+  rerender();
 };
 
-A.more = () => {
-  TXF.lim += 60;
+actions.more = () => {
+  transactionFilters.lim += 60;
   const l = document.getElementById('txl');
   l.innerHTML = txListHTML();
-  icons();
 };
 
 const TX_SORT_OPTIONS = [
@@ -40,9 +38,9 @@ const TX_SORT_OPTIONS = [
 /** Sheet body for "Sort by": one row per order, with a tick on the current one. */
 function txSortBody() {
   const rows = TX_SORT_OPTIONS.map(([v, l]) =>
-    li({
+    listItem({
       t1: l,
-      rt: TXF.sort == v ? ic('check', 'acc') : '',
+      rt: transactionFilters.sort == v ? iconSvg('check', 'acc') : '',
       act: 'txsortv',
       ds: `data-v="${v}"`,
       cls: 'noic',
@@ -51,26 +49,26 @@ function txSortBody() {
   return `<div class="list">${rows}</div>`;
 }
 
-A.txsort = () => {
+actions.txsort = () => {
   sheet({
     title: 'Sort by',
     body: txSortBody(),
   });
 };
 
-A.txsortv = d => {
-  TXF.sort = d.v;
+actions.txsortv = d => {
+  transactionFilters.sort = d.v;
   closeSheet();
-  rr();
+  rerender();
 };
 
-/** Filter chips for a list of values; chips for values already in TXF[key] are switched on. */
+/** Filter chips for a list of values; chips for values already in transactionFilters[key] are switched on. */
 function txFilterChips(values, key) {
   return values
     .map(v =>
       [
-        `<button class="chip ${TXF[key].includes(v) ? 'on' : ''}" data-fk="${key}" data-fv="${esc(v)}">`,
-        esc(key == 'accts' ? acctName(v) : v),
+        `<button class="chip ${transactionFilters[key].includes(v) ? 'on' : ''}" data-fk="${key}" data-fv="${escapeHtml(v)}">`,
+        escapeHtml(key == 'accts' ? accountName(v) : v),
         `</button>`,
       ].join('')
     )
@@ -85,10 +83,14 @@ function txFilterGroup(title, chips) {
 /** Shortcut chips that fill the date range: this month, last month, last 90 days, this year. */
 function txFilterRangeChips() {
   return [
-    ['This month', CURM + '-01', TD],
-    ['Last month', addM(CURM, -1) + '-01', dayK(addM(CURM, -1), 31)],
-    ['Last 90 days', addD(TD, -90), TD],
-    ['This year', TD.slice(0, 4) + '-01-01', TD],
+    ['This month', CURRENT_MONTH_KEY + '-01', TODAY_KEY],
+    [
+      'Last month',
+      addMonths(CURRENT_MONTH_KEY, -1) + '-01',
+      dateInMonth(addMonths(CURRENT_MONTH_KEY, -1), 31),
+    ],
+    ['Last 90 days', addDays(TODAY_KEY, -90), TODAY_KEY],
+    ['This year', TODAY_KEY.slice(0, 4) + '-01-01', TODAY_KEY],
   ]
     .map(([l, f, t]) => `<button class="chip" data-rng="${f}|${t}">${l}</button>`)
     .join('');
@@ -98,8 +100,8 @@ function txFilterRangeChips() {
 function txFilterDates() {
   return [
     `<div class="sh">Date range</div><div class="g2" style="margin-bottom:6px">`,
-    `<input type="date" class="inp box" id="ff" value="${TXF.from}" aria-label="From">`,
-    `<input type="date" class="inp box" id="ft" value="${TXF.to}" aria-label="To"></div>`,
+    `<input type="date" class="inp box" id="ff" value="${transactionFilters.from}" aria-label="From">`,
+    `<input type="date" class="inp box" id="ft" value="${transactionFilters.to}" aria-label="To"></div>`,
     `<div class="chips" style="flex-wrap:wrap;margin:0">${txFilterRangeChips()}</div>`,
   ].join('');
 }
@@ -107,12 +109,15 @@ function txFilterDates() {
 /** Category, payment-method and account chip groups (the second block of the Filters sheet). */
 function txFilterGroups() {
   return [
-    txFilterGroup('Categories', txFilterChips([...EXPCATS, 'Income', 'Transfers'], 'cats')),
-    txFilterGroup('Payment method', txFilterChips(METHODS, 'meths')),
+    txFilterGroup(
+      'Categories',
+      txFilterChips([...EXPENSE_CATEGORIES, 'Income', 'Transfers'], 'cats')
+    ),
+    txFilterGroup('Payment method', txFilterChips(PAYMENT_METHODS, 'meths')),
     txFilterGroup(
       'Account',
       txFilterChips(
-        [...S.accounts, ...S.cards].map(a => a.id),
+        [...appState.accounts, ...appState.cards].map(a => a.id),
         'accts'
       )
     ),
@@ -131,7 +136,9 @@ function txFilterWireChips(sb) {
     if (c) {
       const k = c.dataset.fk;
       const v = c.dataset.fv;
-      TXF[k] = TXF[k].includes(v) ? TXF[k].filter(x => x != v) : [...TXF[k], v];
+      transactionFilters[k] = transactionFilters[k].includes(v)
+        ? transactionFilters[k].filter(x => x != v)
+        : [...transactionFilters[k], v];
       c.classList.toggle('on');
     }
     const r = e.target.closest('[data-rng]');
@@ -146,16 +153,16 @@ function txFilterWireChips(sb) {
 /** The sheet's Cancel button is relabelled Reset: it clears every filter. */
 function txFilterWireReset(ov) {
   ov.querySelector('[data-x=cancel]').addEventListener('click', () => {
-    TXF.cats = [];
-    TXF.meths = [];
-    TXF.accts = [];
-    TXF.from = '';
-    TXF.to = '';
-    rr();
+    transactionFilters.cats = [];
+    transactionFilters.meths = [];
+    transactionFilters.accts = [];
+    transactionFilters.from = '';
+    transactionFilters.to = '';
+    rerender();
   });
 }
 
-A.txfilt = () => {
+actions.txfilt = () => {
   sheet({
     title: 'Filters',
     ok: 'Apply',
@@ -166,10 +173,10 @@ A.txfilt = () => {
       txFilterWireReset(ov);
     },
     onOk(sb) {
-      TXF.from = fv(sb, '#ff');
-      TXF.to = fv(sb, '#ft');
-      TXF.lim = 60;
-      rr();
+      transactionFilters.from = fieldValue(sb, '#ff');
+      transactionFilters.to = fieldValue(sb, '#ft');
+      transactionFilters.lim = 60;
+      rerender();
     },
   });
 };

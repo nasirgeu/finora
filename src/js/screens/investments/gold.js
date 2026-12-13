@@ -11,17 +11,17 @@ function goldSub() {
 
 /** The "+" button in the Gold header. */
 function goldAddButton() {
-  return `<button class="nbtn" data-act="addGold" aria-label="Add gold">${ic('plus')}</button>`;
+  return `<button class="nbtn" data-act="addGold" aria-label="Add gold">${iconSvg('plus')}</button>`;
 }
 
 /** What the Gold screen shows before any gold has been added. */
 function goldEmptyBody() {
   return (
-    empty(
+    emptyView(
       'gem',
       'No gold yet',
       'Add coins, bars or jewellery. Its value uses the 24K rate you enter.'
-    ) + `<button class="btn" data-act="addGold">${ic('plus')} Add gold</button>`
+    ) + `<button class="btn" data-act="addGold">${iconSvg('plus')} Add gold</button>`
   );
 }
 
@@ -41,11 +41,11 @@ function goldTotalsHead(g) {
     [
       `<div style="text-align:right">`,
       `<div class="tiny sub">Estimated value</div>`,
-      `<div class="mid2 num">${M(g.val)}</div>`,
+      `<div class="mid2 num">${formatMoney(g.val)}</div>`,
     ].join(''),
     [
       `<div class="small ${g.val >= g.inv ? 'pos' : 'neg'}">`,
-      `${MS(gain, { plus: true })} (${PS((gain / g.inv) * 100)})</div>`,
+      `${formatMoneyShort(gain, { plus: true })} (${formatPercentSigned((gain / g.inv) * 100)})</div>`,
       `</div>`,
       `</div>`,
     ].join(''),
@@ -54,15 +54,15 @@ function goldTotalsHead(g) {
 
 /** Rest of the totals card: the 24K rate (with an edit button) and the 22K / 18K rates. Closes the card. */
 function goldRateRows(rateSet) {
-  const source = rateSet ? ' · ' + esc(S.goldRate.src) : '';
+  const source = rateSet ? ' · ' + escapeHtml(appState.goldRate.src) : '';
   const button = rateSet
-    ? '₹' + fmtN(S.goldRate.k24) + '/g · Edit'
+    ? '₹' + formatNumber(appState.goldRate.k24) + '/g · Edit'
     : 'Not set · Enter today’s rate';
   const purity = rateSet
     ? [
         `<div class="row small">`,
         `<span class="sub">22K · 18K (by purity)</span>`,
-        `<span class="num">₹${fmtN(goldRate(22))} · ₹${fmtN(goldRate(18))}`,
+        `<span class="num">₹${formatNumber(goldRate(22))} · ₹${formatNumber(goldRate(18))}`,
         `</span>`,
         `</div>`,
       ].join('')
@@ -74,15 +74,20 @@ function goldRateRows(rateSet) {
 }
 
 /** One holding row: type, weight and purity, purchase details, value and return. */
-function goldHoldingRow(x) {
-  return li({
-    icon: ibx('gem', '#C2872B'),
-    t1: esc(x.type) + ' · ' + x.g + ' g · ' + x.karat + 'K',
-    t2: 'Bought ' + dlab(x.date) + ' for ' + M(x.price) + (x.note ? ' · ' + esc(x.note) : ''),
-    rt: `<span class="num">${M(x.val)}</span>`,
-    rt2: `<span class="${x.gain >= 0 ? 'pos' : 'neg'}">${PS(x.ret)}</span>`,
+function goldHoldingRow(goldHolding) {
+  return listItem({
+    icon: actionChip('gem', '#C2872B'),
+    t1: escapeHtml(goldHolding.type) + ' · ' + goldHolding.g + ' g · ' + goldHolding.karat + 'K',
+    t2:
+      'Bought ' +
+      dateLabel(goldHolding.date) +
+      ' for ' +
+      formatMoney(goldHolding.price) +
+      (goldHolding.note ? ' · ' + escapeHtml(goldHolding.note) : ''),
+    rt: `<span class="num">${formatMoney(goldHolding.val)}</span>`,
+    rt2: `<span class="${goldHolding.gain >= 0 ? 'pos' : 'neg'}">${formatPercentSigned(goldHolding.ret)}</span>`,
     act: 'editGold',
-    ds: `data-id="${x.id}"`,
+    ds: `data-id="${goldHolding.id}"`,
   });
 }
 
@@ -93,7 +98,7 @@ function goldHoldingsList(g) {
 
 /** Note on how the estimated value is worked out and why resale is lower. */
 function goldValueNote() {
-  return note(
+  return noteBox(
     'Estimated value = weight × purity × today’s rate. Actual resale is usually lower: jewellers deduct making charges and 2–10% on buy-back.',
     'scale'
   );
@@ -107,8 +112,8 @@ function goldBody(g, rateSet) {
   );
 }
 
-SC.gold = () => {
-  const g = goldAll();
+screens.gold = () => {
+  const g = goldSummary();
   if (!g.h.length)
     return {
       title: 'Gold',
@@ -116,7 +121,7 @@ SC.gold = () => {
       right: goldAddButton(),
       body: goldEmptyBody(),
     };
-  const rateSet = isDemo() || /^Entered/.test(S.goldRate.src || '');
+  const rateSet = isDemo() || /^Entered/.test(appState.goldRate.src || '');
   return {
     title: 'Gold',
     sub: goldSub(),
@@ -129,7 +134,7 @@ SC.gold = () => {
 function goldRateBody() {
   const simulate = isDemo()
     ? '<button class="btn sec" data-act="goldSim">' +
-      ic('refresh-cw') +
+      iconSvg('refresh-cw') +
       ' Simulate a rate update</button>'
     : '';
   return [
@@ -140,7 +145,7 @@ function goldRateBody() {
       `<div class="fl">`,
       `<label>`,
       `<span>24K per gram</span>`,
-      `<input id="gr" type="number" inputmode="numeric" value="${S.goldRate.k24}">`,
+      `<input id="gr" type="number" inputmode="numeric" value="${appState.goldRate.k24}">`,
       `</label>`,
       `</div>`,
       `</div>`,
@@ -153,50 +158,54 @@ function goldRateBody() {
   ].join('');
 }
 
-A.goldRate = () =>
+actions.goldRate = () =>
   sheet({
     title: 'Gold rate',
     ok: 'Save',
     body: goldRateBody(),
     onOk(sb) {
-      const v = +fv(sb, '#gr');
+      const v = +fieldValue(sb, '#gr');
       if (!(v > 1000 && v < 100000))
-        return ferr(sb, 'Enter a rate between ₹1,000 and ₹1,00,000 per gram.');
-      S.goldRate = { k24: v, at: TD, src: 'Entered by you on ' + dlab(TD) };
-      save();
-      rr();
+        return showFormError(sb, 'Enter a rate between ₹1,000 and ₹1,00,000 per gram.');
+      appState.goldRate = {
+        k24: v,
+        at: TODAY_KEY,
+        src: 'Entered by you on ' + dateLabel(TODAY_KEY),
+      };
+      saveState();
+      rerender();
       toast('Gold rate updated');
     },
   });
 
-A.goldSim = () => {
-  S.goldRate = {
-    k24: Math.round(S.goldRate.k24 * (1 + (Math.random() - 0.45) * 0.02)),
-    at: TD,
+actions.goldSim = () => {
+  appState.goldRate = {
+    k24: Math.round(appState.goldRate.k24 * (1 + (Math.random() - 0.45) * 0.02)),
+    at: TODAY_KEY,
     src: 'Simulated update ' + new Date().toTimeString().slice(0, 5),
   };
-  save();
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('Gold rate updated (simulated)');
 };
 
 /** Sheet body for adding or editing a gold holding. */
-function goldFormBody(x, isNew) {
-  const types = GOLDTYPES.map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`).join(
-    ''
-  );
+function goldFormBody(goldHolding, isNew) {
+  const types = GOLD_TYPES.map(
+    t => `<option ${t == goldHolding.type ? 'selected' : ''}>${t}</option>`
+  ).join('');
   const purity = [24, 22, 18]
     .map(k =>
       [
-        `<option value="${k}" ${k == x.karat ? 'selected' : ''}>`,
+        `<option value="${k}" ${k == goldHolding.karat ? 'selected' : ''}>`,
         `${k}K (${((k / 24) * 100).toFixed(1)}%)</option>`,
       ].join('')
     )
     .join('');
   const remove = isNew
     ? ''
-    : `<button class="btn danger" data-act="delGold" data-id="${x.id}">Delete holding</button>`;
+    : `<button class="btn danger" data-act="delGold" data-id="${goldHolding.id}">Delete holding</button>`;
   return [
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
     `<label><span>Type</span><select id="gt">${types}</select></label>`,
@@ -204,66 +213,71 @@ function goldFormBody(x, isNew) {
     [
       `<label>`,
       `<span>Weight (g)</span>`,
-      `<input id="gg" type="number" step="0.01" inputmode="decimal" value="${x.g}">`,
+      `<input id="gg" type="number" step="0.01" inputmode="decimal" value="${goldHolding.g}">`,
       `</label>`,
     ].join(''),
     [
       `<label>`,
       `<span>Price paid ₹</span>`,
-      `<input id="gp" type="number" inputmode="numeric" value="${x.price}">`,
+      `<input id="gp" type="number" inputmode="numeric" value="${goldHolding.price}">`,
       `</label>`,
     ].join(''),
-    `<label><span>Bought on</span><input id="gd" type="date" value="${x.date}" max="${TD}"></label>`,
-    `<label><span>Note</span><input id="gn" value="${esc(x.note)}" placeholder="Optional"></label>`,
+    `<label><span>Bought on</span><input id="gd" type="date" value="${goldHolding.date}" max="${TODAY_KEY}"></label>`,
+    `<label><span>Note</span><input id="gn" value="${escapeHtml(goldHolding.note)}" placeholder="Optional"></label>`,
     `</div></div>${remove}`,
   ].join('');
 }
 
 function goldForm(x) {
   const isNew = !x;
-  x = x || { type: '24K gold', karat: 24, g: '', price: '', date: TD, note: '' };
+  x = x || { type: '24K gold', karat: 24, g: '', price: '', date: TODAY_KEY, note: '' };
   sheet({
     title: isNew ? 'Add gold' : 'Edit gold',
     ok: 'Save',
     body: goldFormBody(x, isNew),
     onOk(sb) {
-      const g = +fv(sb, '#gg');
-      const pr = +fv(sb, '#gp');
-      if (!(g > 0)) return ferr(sb, 'Enter the weight in grams.');
-      if (!(pr > 0)) return ferr(sb, 'Enter the price you paid.');
+      const g = +fieldValue(sb, '#gg');
+      const pr = +fieldValue(sb, '#gp');
+      if (!(g > 0)) return showFormError(sb, 'Enter the weight in grams.');
+      if (!(pr > 0)) return showFormError(sb, 'Enter the price you paid.');
       const o = {
-        type: fv(sb, '#gt'),
-        karat: +fv(sb, '#gk'),
+        type: fieldValue(sb, '#gt'),
+        karat: +fieldValue(sb, '#gk'),
         g,
         price: pr,
-        date: fv(sb, '#gd') || TD,
-        note: fv(sb, '#gn'),
+        date: fieldValue(sb, '#gd') || TODAY_KEY,
+        note: fieldValue(sb, '#gn'),
       };
-      if (isNew) S.gold.push({ id: uid('g'), ...o });
-      else Object.assign(byId(S.gold, x.id), o);
-      audit(isNew ? 'Added gold' : 'Edited gold', o.type + ' ' + g + 'g');
-      save();
-      rr();
+      if (isNew) appState.gold.push({ id: generateId('g'), ...o });
+      else Object.assign(findById(appState.gold, x.id), o);
+      logAudit(isNew ? 'Added gold' : 'Edited gold', o.type + ' ' + g + 'g');
+      saveState();
+      rerender();
       toast('Gold holding saved');
     },
   });
 }
 
-A.addGold = () => {
-  if (SHEETS.length) closeSheet();
+actions.addGold = () => {
+  if (openSheets.length) closeSheet();
   goldForm();
 };
 
-A.editGold = d => goldForm(byId(S.gold, d.id));
+actions.editGold = d => goldForm(findById(appState.gold, d.id));
 
-A.delGold = async d => {
+actions.delGold = async d => {
   if (
-    !(await ask('Delete this holding?', 'It will be removed from your net worth.', 'Delete', true))
+    !(await confirmDialog(
+      'Delete this holding?',
+      'It will be removed from your net worth.',
+      'Delete',
+      true
+    ))
   )
     return;
-  S.gold = S.gold.filter(g => g.id != d.id);
-  save();
+  appState.gold = appState.gold.filter(goldHolding => goldHolding.id != d.id);
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('Holding deleted');
 };

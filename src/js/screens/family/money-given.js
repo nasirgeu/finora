@@ -16,7 +16,7 @@ function famTx(g) {
     mer: 'Family · ' + g.who + (g.note ? ' · ' + g.note : ''),
     cat: 'Family & Personal',
     sub: '',
-    acct: g.acct || defAcct(),
+    acct: g.acct || defaultAccountId(),
     to: '',
     method: 'Bank transfer',
     date: g.date,
@@ -26,30 +26,30 @@ function famTx(g) {
     ref: '',
     src: 'manual',
   };
-  t.fp = fpOf(t) + '#' + g.id;
+  t.fp = fingerprintOf(t) + '#' + g.id;
   return t;
 }
 
 function famSync(g) {
-  S.txns = S.txns.filter(t => t.fam != g.id);
+  appState.txns = appState.txns.filter(transaction => transaction.fam != g.id);
   if (isFamExp(g)) {
-    S.txns.push(famTx(g));
-    sortTx(S);
+    appState.txns.push(famTx(g));
+    sortTransactions(appState);
   }
 }
 
-SC.given = () => {
+screens.given = () => {
   const L = givenList()
     .slice()
     .sort((a, b) => b.date.localeCompare(a.date));
-  const sv = sum(
+  const sv = sumBy(
     L.filter(g => !isFamExp(g)),
     g => g.amt
   );
-  const ex = sum(L.filter(isFamExp), g => g.amt);
+  const ex = sumBy(L.filter(isFamExp), g => g.amt);
   return {
     title: 'Family',
-    right: `<button class="nbtn" data-act="addGiven" aria-label="Add">${ic('plus')}</button>`,
+    right: `<button class="nbtn" data-act="addGiven" aria-label="Add">${iconSvg('plus')}</button>`,
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [givenTotals(sv, ex), givenEntries(L)].join('\n '),
   };
@@ -62,10 +62,10 @@ function givenTotals(sv, ex) {
       `<div class="g2">`,
       `<div class="stat">`,
       `<div class="l">Saved with family</div>`,
-      `<div class="v pos">${M(sv)}</div>`,
+      `<div class="v pos">${formatMoney(sv)}</div>`,
       `</div>`,
     ].join(''),
-    `<div class="stat"><div class="l">Spent on family</div><div class="v">${M(ex)}</div></div></div>`,
+    `<div class="stat"><div class="l">Spent on family</div><div class="v">${formatMoney(ex)}</div></div></div>`,
     [
       `<p class="hint"`,
       ` style="margin:8px 2px">Money you give and expect to keep counts as savings. Money spent on family, like a suit or household costs, counts as an expense.</p>`,
@@ -76,7 +76,7 @@ function givenTotals(sv, ex) {
 /** The "By person" and "All entries" lists, or an empty state when nothing is recorded. */
 function givenEntries(L) {
   if (!L.length)
-    return empty(
+    return emptyView(
       'hand-coins',
       'Nothing recorded yet',
       'Add money you gave to family. Choose whether it is a saving or an expense.'
@@ -95,14 +95,14 @@ function givenByPerson(L) {
   const rows = Object.entries(by)
     .sort((a, b) => b[1].s + b[1].e - (a[1].s + a[1].e))
     .map(([k, v]) =>
-      li({
-        icon: ibx('user'),
-        t1: esc(k),
+      listItem({
+        icon: actionChip('user'),
+        t1: escapeHtml(k),
         t2:
-          (v.s ? 'Saving ' + M(v.s, { show: true }) : '') +
+          (v.s ? 'Saving ' + formatMoney(v.s, { show: true }) : '') +
           (v.s && v.e ? ' · ' : '') +
-          (v.e ? 'Expense ' + M(v.e, { show: true }) : ''),
-        rt: `<span class="num">${M(v.s + v.e)}</span>`,
+          (v.e ? 'Expense ' + formatMoney(v.e, { show: true }) : ''),
+        rt: `<span class="num">${formatMoney(v.s + v.e)}</span>`,
       })
     )
     .join('');
@@ -111,15 +111,15 @@ function givenByPerson(L) {
 
 function givenAllEntries(L) {
   const rows = L.map(g =>
-    li({
-      icon: ibx(isFamExp(g) ? 'receipt' : 'hand-coins'),
-      t1: esc(g.who),
+    listItem({
+      icon: actionChip(isFamExp(g) ? 'receipt' : 'hand-coins'),
+      t1: escapeHtml(g.who),
       t2:
         (isFamExp(g) ? 'Expense' : 'Saving') +
         ' · ' +
-        (g.nodate ? 'date not known' : dlab(g.date)) +
-        (g.note ? ' · ' + esc(g.note) : ''),
-      rt: `<span class="num">${M(g.amt)}</span>`,
+        (g.nodate ? 'date not known' : dateLabel(g.date)) +
+        (g.note ? ' · ' + escapeHtml(g.note) : ''),
+      rt: `<span class="num">${formatMoney(g.amt)}</span>`,
       act: 'editGiven',
       ds: `data-id="${g.id}"`,
       chev: 1,
@@ -137,9 +137,7 @@ function givenFormBody(g, isNew) {
         .concat(['Father', 'Mother', 'Brother', 'Sister'])
     ),
   ];
-  const accounts = S.accounts
-    .map(a => `<option value="${a.id}" ${a.id == g.acct ? 'selected' : ''}>${esc(a.name)}</option>`)
-    .join('');
+  const accounts = accountOptions(g.acct);
   const remove = isNew
     ? ''
     : `<button class="btn danger" data-act="delGiven" data-id="${g.id}">Delete entry</button>`;
@@ -151,9 +149,9 @@ function givenFormBody(g, isNew) {
       `<div class="fl">`,
       `<label>`,
       `<span>Given to</span>`,
-      `<input id="gw" list="gwl" value="${esc(g.who)}" placeholder="Father">`,
+      `<input id="gw" list="gwl" value="${escapeHtml(g.who)}" placeholder="Father">`,
     ].join(''),
-    `<datalist id="gwl">${people.map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>`,
+    `<datalist id="gwl">${people.map(p => `<option value="${escapeHtml(p)}">`).join('')}</datalist></label>`,
     [
       `<label>`,
       `<span>Counts as</span>`,
@@ -182,7 +180,7 @@ function givenFormBody(g, isNew) {
     [
       `<label>`,
       `<span>Note</span>`,
-      `<input id="gn" value="${esc(g.note || '')}" placeholder="Suit, household, savings">`,
+      `<input id="gn" value="${escapeHtml(g.note || '')}" placeholder="Suit, household, savings">`,
       `</label>`,
       `</div>`,
       `</div>`,
@@ -193,61 +191,64 @@ function givenFormBody(g, isNew) {
 
 function givenForm(g) {
   const isNew = !g;
-  g = g || { who: '', amt: '', date: TD, acct: '', note: '', kind: 'saving' };
+  g = g || { who: '', amt: '', date: TODAY_KEY, acct: '', note: '', kind: 'saving' };
   sheet({
     title: isNew ? 'Add for family' : 'Edit family entry',
     ok: 'Save',
     body: givenFormBody(g, isNew),
     onOk(sb) {
-      const who = fv(sb, '#gw').trim();
-      const e = amtErr(fv(sb, '#ga'), 'Amount');
-      const date = fv(sb, '#gd');
-      if (!who) return ferr(sb, 'Enter who it is for.');
-      if (e) return ferr(sb, e);
-      if (!(+fv(sb, '#ga') > 0)) return ferr(sb, 'Amount must be more than zero.');
-      if (!validDate(date)) return ferr(sb, 'Enter a valid date.');
+      const who = fieldValue(sb, '#gw').trim();
+      const e = amountError(fieldValue(sb, '#ga'), 'Amount');
+      const date = fieldValue(sb, '#gd');
+      if (!who) return showFormError(sb, 'Enter who it is for.');
+      if (e) return showFormError(sb, e);
+      if (!(+fieldValue(sb, '#ga') > 0)) return showFormError(sb, 'Amount must be more than zero.');
+      if (!isValidDate(date)) return showFormError(sb, 'Enter a valid date.');
       const o = {
         who,
-        amt: Math.round(+fv(sb, '#ga')),
+        amt: Math.round(+fieldValue(sb, '#ga')),
         date,
-        acct: fv(sb, '#gc'),
-        note: fv(sb, '#gn').trim(),
-        kind: fv(sb, '#gk') == 'expense' ? 'expense' : 'saving',
+        acct: fieldValue(sb, '#gc'),
+        note: fieldValue(sb, '#gn').trim(),
+        kind: fieldValue(sb, '#gk') == 'expense' ? 'expense' : 'saving',
       };
-      S.given = givenList();
+      appState.given = givenList();
       let x;
       if (isNew) {
-        x = { id: uid('gv'), ...o };
-        S.given.push(x);
+        x = { id: generateId('gv'), ...o };
+        appState.given.push(x);
       } else {
-        x = byId(S.given, g.id);
+        x = findById(appState.given, g.id);
         Object.assign(x, o);
       }
       famSync(x);
-      audit(isNew ? 'Added family entry' : 'Edited family entry', who + ' ' + o.kind + ' ' + o.amt);
-      save();
-      rr();
+      logAudit(
+        isNew ? 'Added family entry' : 'Edited family entry',
+        who + ' ' + o.kind + ' ' + o.amt
+      );
+      saveState();
+      rerender();
       toast('Saved as ' + o.kind);
     },
   });
 }
 
-A.addGiven = () => {
-  if (SHEETS.length) closeSheet();
+actions.addGiven = () => {
+  if (openSheets.length) closeSheet();
   givenForm();
 };
 
-A.editGiven = d => givenForm(byId(givenList(), d.id));
+actions.editGiven = d => givenForm(findById(givenList(), d.id));
 
-A.delGiven = async d => {
-  const g = byId(givenList(), d.id);
+actions.delGiven = async d => {
+  const g = findById(givenList(), d.id);
   if (
     !g ||
-    !(await ask(
+    !(await confirmDialog(
       'Delete entry?',
-      esc(g.who) +
+      escapeHtml(g.who) +
         ' · ' +
-        M(g.amt, { show: true }) +
+        formatMoney(g.amt, { show: true }) +
         ' will be removed' +
         (isFamExp(g)
           ? ' along with its expense.'
@@ -257,11 +258,11 @@ A.delGiven = async d => {
     ))
   )
     return;
-  S.txns = S.txns.filter(t => t.fam != g.id);
-  S.given = givenList().filter(x => x.id != d.id);
+  appState.txns = appState.txns.filter(transaction => transaction.fam != g.id);
+  appState.given = givenList().filter(x => x.id != d.id);
   closeSheet();
-  audit('Deleted family entry', g.who + ' ' + g.amt);
-  save();
-  rr();
+  logAudit('Deleted family entry', g.who + ' ' + g.amt);
+  saveState();
+  rerender();
   toast('Entry deleted');
 };

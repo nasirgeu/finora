@@ -10,7 +10,7 @@ const DEMO_URL =
   '#demo'; /* sample data and sample tools exist only when the page is opened as #demo (tests); never in the installed app */
 
 function isDemo() {
-  return DEMO_URL && !!S && !S.empty;
+  return DEMO_URL && !!appState && !appState.empty;
 }
 
 /* Earlier versions seeded sample holdings into any non-empty saved state (including restored backups). Remove only the untouched sample records. */
@@ -22,10 +22,16 @@ function cleanSeed(S) {
     k3: ['Tata Motors', 25, 610, '2024-01-15'],
     k4: ['Nippon India Nifty BeES', 120, 212, '2023-08-01'],
   };
-  S.stocks = (S.stocks || []).filter(x => {
-    const q = SK[x.id];
-    if (q && x.name == q[0] && x.qty == q[1] && x.avg == q[2] && x.date == q[3]) {
-      gone.push(x.name);
+  S.stocks = (S.stocks || []).filter(holding => {
+    const q = SK[holding.id];
+    if (
+      q &&
+      holding.name == q[0] &&
+      holding.qty == q[1] &&
+      holding.avg == q[2] &&
+      holding.date == q[3]
+    ) {
+      gone.push(holding.name);
       return false;
     }
     return true;
@@ -57,7 +63,7 @@ function cleanSeed(S) {
     S.seedGone = gone;
     S.audit = S.audit || [];
     S.audit.unshift({
-      at: TD + ' ' + new Date().toTimeString().slice(0, 5),
+      at: TODAY_KEY + ' ' + new Date().toTimeString().slice(0, 5),
       a: 'Removed sample items',
       d: gone.join(', '),
     });

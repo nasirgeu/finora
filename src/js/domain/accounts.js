@@ -6,58 +6,65 @@
  */
 
 function givenList() {
-  return Array.isArray(S.given) ? S.given : [];
+  return Array.isArray(appState.given) ? appState.given : [];
 }
 
-function acctBal(id, upto) {
-  const a = byId(S.accounts, id);
-  if (!a) return 0;
-  let b = a.open || 0;
+function accountBalance(id, upto) {
+  const account = findById(appState.accounts, id);
+  if (!account) return 0;
+  let b = account.open || 0;
   for (const g of givenList()) {
     if (g.kind != 'expense' && g.acct == id && (!upto || g.date <= upto)) b -= g.amt;
   }
-  for (const t of S.txns) {
-    if (upto && t.date > upto) continue;
-    if (t.acct == id) b += t.type == 'income' ? t.amt : -t.amt;
-    if (t.to == id) b += t.amt;
+  for (const transaction of appState.txns) {
+    if (upto && transaction.date > upto) continue;
+    if (transaction.acct == id)
+      b += transaction.type == 'income' ? transaction.amt : -transaction.amt;
+    if (transaction.to == id) b += transaction.amt;
   }
   return b;
 }
 
-function cardOut(id, upto) {
-  const c = byId(S.cards, id);
-  if (!c) return 0;
-  let b = c.open || 0;
-  for (const t of S.txns) {
-    if (upto && t.date > upto) continue;
-    if (t.acct == id) b += t.type == 'income' ? -t.amt : t.amt;
-    if (t.to == id) b -= t.amt;
+function cardOutstanding(id, upto) {
+  const card = findById(appState.cards, id);
+  if (!card) return 0;
+  let b = card.open || 0;
+  for (const transaction of appState.txns) {
+    if (upto && transaction.date > upto) continue;
+    if (transaction.acct == id)
+      b += transaction.type == 'income' ? -transaction.amt : transaction.amt;
+    if (transaction.to == id) b -= transaction.amt;
   }
   return b;
 }
 
 function cardInfo(c) {
   const bill = c.bill || 1;
-  let se = addD(dayK(CURM, bill), -1);
-  if (se >= TD) se = addD(dayK(addM(CURM, -1), bill), -1);
-  const stmBal = Math.max(0, cardOut(c.id, se));
-  const paidSince = sum(
-    S.txns.filter(t => t.to == c.id && t.date > se),
+  let se = addDays(dateInMonth(CURRENT_MONTH_KEY, bill), -1);
+  if (se >= TODAY_KEY) se = addDays(dateInMonth(addMonths(CURRENT_MONTH_KEY, -1), bill), -1);
+  const stmBal = Math.max(0, cardOutstanding(c.id, se));
+  const paidSince = sumBy(
+    appState.txns.filter(transaction => transaction.to == c.id && transaction.date > se),
     t => t.amt
   );
   const stm = Math.max(0, stmBal - paidSince);
-  const nm = mkOf(addD(se, 1));
-  let due = dayK(nm, c.due);
-  if (due <= se) due = dayK(addM(nm, 1), c.due);
+  const nm = monthKeyOf(addDays(se, 1));
+  let due = dateInMonth(nm, c.due);
+  if (due <= se) due = dateInMonth(addMonths(nm, 1), c.due);
   const paid = stm <= 0;
   if (paid) {
-    const se2 = addD(dayK(addM(nm, 1), bill), -1);
-    due = dayK(mkOf(addD(se2, 1)), c.due);
-    if (due <= se2) due = dayK(addM(mkOf(addD(se2, 1)), 1), c.due);
+    const se2 = addDays(dateInMonth(addMonths(nm, 1), bill), -1);
+    due = dateInMonth(monthKeyOf(addDays(se2, 1)), c.due);
+    if (due <= se2) due = dateInMonth(addMonths(monthKeyOf(addDays(se2, 1)), 1), c.due);
   }
-  const out = cardOut(c.id);
-  const yr = sum(
-    S.txns.filter(t => t.acct == c.id && t.type == 'expense' && ddiff(t.date, TD) <= 365),
+  const out = cardOutstanding(c.id);
+  const yr = sumBy(
+    appState.txns.filter(
+      transaction =>
+        transaction.acct == c.id &&
+        transaction.type == 'expense' &&
+        daysBetween(transaction.date, TODAY_KEY) <= 365
+    ),
     t => t.amt
   );
   return {

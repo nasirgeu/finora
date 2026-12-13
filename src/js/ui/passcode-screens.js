@@ -17,7 +17,7 @@ function passBioKey(o) {
     `<button data-k="${o.bio ? 'bio' : 'x'}" class="${o.bio ? '' : 'ghost'}" `,
     o.bio ? 'aria-label="Use Face ID"' : 'tabindex="-1" aria-hidden="true"',
     `>`,
-    o.bio ? ic('scan-face') : '',
+    o.bio ? iconSvg('scan-face') : '',
     `</button>`,
   ].join('');
 }
@@ -47,11 +47,11 @@ function passPadMarkup(o, len) {
       `<div class="pkh">`,
       o.cancel ? '<button class="lnk" data-k="cancel">Cancel</button>' : '',
       `</div>`,
-      `<div class="pkl">${ic('lock')}</div>`,
+      `<div class="pkl">${iconSvg('lock')}</div>`,
     ].join(''),
     [
-      `<div class="pkt" id="pkt">${esc(o.title)}</div>`,
-      `<div class="pks" id="pks">${esc(o.sub || '')}</div>`,
+      `<div class="pkt" id="pkt">${escapeHtml(o.title)}</div>`,
+      `<div class="pks" id="pks">${escapeHtml(o.sub || '')}</div>`,
     ].join(''),
     [
       `<div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div>`,
@@ -165,8 +165,7 @@ function passPad(o) {
     if (b) key(b.dataset.k);
   });
   document.addEventListener('keydown', kd);
-  PH.appendChild(d);
-  icons();
+  phoneElement.appendChild(d);
   return api;
 }
 
@@ -178,16 +177,16 @@ function verifyPad(o = {}) {
       id: 'lockv',
       title: o.title || 'Enter Passcode',
       sub: o.sub || '',
-      len: S.set.pinLen || 4,
+      len: appState.set.pinLen || 4,
       cancel: true,
       onCancel: a => {
         a.close();
         res(false);
       },
       async onDone(c, a) {
-        if (Date.now() < LOCK_UNTIL)
+        if (Date.now() < lockoutUntil)
           return (
-            'Too many attempts. Try again in ' + Math.ceil((LOCK_UNTIL - Date.now()) / 1000) + 's'
+            'Too many attempts. Try again in ' + Math.ceil((lockoutUntil - Date.now()) / 1000) + 's'
           );
         if (await pinCheck(c)) {
           a.close();
@@ -196,7 +195,7 @@ function verifyPad(o = {}) {
         }
         fails++;
         if (fails >= 5) {
-          LOCK_UNTIL = Date.now() + 30000;
+          lockoutUntil = Date.now() + 30000;
           return 'Too many attempts. Try again in 30s';
         }
         return 'Wrong passcode. Try again.';
@@ -211,8 +210,8 @@ function passSetup(o = {}) {
     let first = null;
     const T = o.title || 'Create a Passcode';
     const S1 = o.sub || 'Choose a 6-digit passcode to protect your finances';
-    const was = LOCKED;
-    LOCKED = true;
+    const was = appLocked;
+    appLocked = true;
     passPad({
       id: 'lockv',
       title: T,
@@ -221,7 +220,7 @@ function passSetup(o = {}) {
       cancel: o.cancel,
       onCancel: a => {
         a.close();
-        LOCKED = was;
+        appLocked = was;
         res(false);
       },
       async onDone(c, a) {
@@ -239,7 +238,7 @@ function passSetup(o = {}) {
         }
         await pinSave(c);
         a.close();
-        LOCKED = was;
+        appLocked = was;
         res(true);
         return true;
       },
@@ -255,18 +254,18 @@ function setPinFlow(offerFace = true) {
     cancel: true,
   }).then(ok => {
     if (ok) {
-      S.set.lock = true;
-      save();
-      rr();
+      appState.set.lock = true;
+      saveState();
+      rerender();
       toast('App lock is on');
-      if (offerFace) setTimeout(bioAsk, 900);
+      if (offerFace) setTimeout(askForBiometric, 900);
     }
     return ok;
   });
 }
 
 function changePin() {
-  if (!S.set.pinSet) {
+  if (!appState.set.pinSet) {
     setPinFlow();
     return;
   }
@@ -280,14 +279,14 @@ function changePin() {
 }
 
 function forgotPin() {
-  ask(
+  confirmDialog(
     'Forgot your passcode?',
     'Finora can’t recover it, because everything stays on this iPhone. You can erase Finora and start again, then restore from a backup file if you made one.',
     'Erase Finora',
     true
   ).then(ok => {
     if (ok)
-      ask(
+      confirmDialog(
         'Erase everything?',
         'All Finora data on this iPhone will be deleted. This can’t be undone.',
         'Erase everything',
@@ -295,7 +294,7 @@ function forgotPin() {
       ).then(y => {
         if (y) {
           try {
-            localStorage.removeItem(LSKEY);
+            localStorage.removeItem(STORAGE_KEY);
           } catch (e) {}
           idbDel().then(() => location.reload());
         }

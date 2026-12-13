@@ -1,4 +1,4 @@
 build/
 node_modules/
-# written by tests/splash.js
+# written by tests/suites/launch-screen.js
 splash_test.png

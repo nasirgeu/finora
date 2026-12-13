@@ -25,6 +25,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Everything that reacts to a tap says so. iOS Safari ignores taps on plain divs and spans unless they
+   look clickable, which made some rows feel dead. */
+[data-act],
+[data-x],
+[data-r] {
+  cursor: pointer;
+}
+
 html,
 body {
   height: 100%;

@@ -44,6 +44,19 @@
   padding: 0;
 }
 
+/* Small text links ("Add", "Privacy"): an invisible tap area of about 44 pt, layout unchanged */
+a.lnk,
+a[data-act] {
+  position: relative;
+}
+
+a.lnk::after,
+a[data-act]::after {
+  content: '';
+  position: absolute;
+  inset: -12px -10px;
+}
+
 .list {
   background: var(--card);
   border-radius: var(--r-card);

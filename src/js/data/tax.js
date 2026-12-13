@@ -6,7 +6,7 @@
  */
 
 // Tax (rules table, versioned)
-const TAXRULES = {
+const TAX_RULES = {
   fy: 2025,
   ver: 'FY 2025-26 (Union Budget 2025)',
   newStd: 75000,
@@ -47,7 +47,7 @@ function slabTax(x, slabs) {
 }
 
 function taxNew(gross) {
-  const ti = Math.max(0, gross - TAXRULES.newStd);
-  if (ti <= TAXRULES.newRebate) return 0;
-  return Math.round(slabTax(ti, TAXRULES.newSlabs) * (1 + TAXRULES.cess));
+  const ti = Math.max(0, gross - TAX_RULES.newStd);
+  if (ti <= TAX_RULES.newRebate) return 0;
+  return Math.round(slabTax(ti, TAX_RULES.newSlabs) * (1 + TAX_RULES.cess));
 }

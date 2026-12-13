@@ -4,25 +4,25 @@
  * List of bank and cash accounts with edit and delete.
  */
 
-SC.accounts = () => {
+screens.accounts = () => {
   const grp = {};
-  S.accounts.forEach(a => {
-    const g = a.type || (a.kind == 'Cash' ? 'Cash wallet' : 'Savings account');
-    (grp[g] = grp[g] || []).push(a);
+  appState.accounts.forEach(account => {
+    const g = account.type || (account.kind == 'Cash' ? 'Cash wallet' : 'Savings account');
+    (grp[g] = grp[g] || []).push(account);
   });
-  const m = mfAll();
-  const tot = sum(S.accounts, a => acctBal(a.id));
-  const cc = sum(S.cards, c => Math.max(0, cardOut(c.id)));
+  const m = mutualFundSummary();
+  const tot = sumBy(appState.accounts, a => accountBalance(a.id));
+  const cc = sumBy(appState.cards, c => Math.max(0, cardOutstanding(c.id)));
   return {
     title: 'Accounts',
-    right: `<button class="nbtn" data-act="addAcct" aria-label="Add account">${ic('plus')}</button>`,
+    right: `<button class="nbtn" data-act="addAcct" aria-label="Add account">${iconSvg('plus')}</button>`,
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
       accountsTotals(tot, cc),
       accountGroups(grp),
       cardAccountsList(),
       investmentAccountsList(m),
-      note(
+      noteBox(
         'Every transaction belongs to an account. Balances are the opening balance plus all transactions — edit the opening balance if a balance looks off, or use Reconcile.',
         'link'
       ),
@@ -37,14 +37,14 @@ function accountsTotals(tot, cc) {
       `<div class="g2">`,
       `<div class="stat">`,
       `<div class="l">Bank and cash</div>`,
-      `<div class="v">${M(tot)}</div>`,
+      `<div class="v">${formatMoney(tot)}</div>`,
       `</div>`,
     ].join(''),
     [
       `<div class="stat">`,
       `<div class="l">Card dues</div>`,
       `<div class="v ${cc > 0 ? 'neg' : ''}">`,
-      `${M(cc)}`,
+      `${formatMoney(cc)}`,
       `</div>`,
       `</div>`,
       `</div>`,
@@ -56,7 +56,7 @@ function accountsTotals(tot, cc) {
 function accountGroups(grp) {
   return Object.entries(grp)
     .map(([g, L]) => {
-      const total = MS(sum(L, a => acctBal(a.id)));
+      const total = formatMoneyShort(sumBy(L, a => accountBalance(a.id)));
       return [
         `<div class="sh">`,
         `<span>`,
@@ -70,15 +70,19 @@ function accountGroups(grp) {
 }
 
 function accountRow(a) {
-  return li({
-    icon: ibx(a.kind == 'Cash' ? 'wallet' : 'landmark', a.kind == 'Cash' ? '#8E8E93' : '#3A7BD5'),
-    t1: esc(a.name),
+  return listItem({
+    icon: actionChip(
+      a.kind == 'Cash' ? 'wallet' : 'landmark',
+      a.kind == 'Cash' ? '#8E8E93' : '#3A7BD5'
+    ),
+    t1: escapeHtml(a.name),
     t2:
-      esc((a.provider || a.type || '') + (a.last ? ' · ••' + a.last : '')) +
+      escapeHtml((a.provider || a.type || '') + (a.last ? ' · ••' + a.last : '')) +
       ' · ' +
-      S.txns.filter(t => t.acct == a.id || t.to == a.id).length +
+      appState.txns.filter(transaction => transaction.acct == a.id || transaction.to == a.id)
+        .length +
       ' transactions',
-    rt: `<span class="num ${acctBal(a.id) < 0 ? 'neg' : ''}">${M(acctBal(a.id))}</span>`,
+    rt: `<span class="num ${accountBalance(a.id) < 0 ? 'neg' : ''}">${formatMoney(accountBalance(a.id))}</span>`,
     go: 'account',
     p: { id: a.id },
   });
@@ -87,18 +91,23 @@ function accountRow(a) {
 /** Credit cards with what is outstanding on each. */
 function cardAccountsList() {
   const rows =
-    S.cards
-      .map(c => {
-        const ci = cardInfo(c);
-        return li({
-          icon: ibx('credit-card', c.color || '#1b3a6b'),
-          t1: esc(c.name),
-          t2: esc(c.bank) + ' ••' + c.last + ' · available ' + MS(ci.avail),
-          rt: `<span class="num neg">${M(ci.out)}</span>`,
+    appState.cards
+      .map(card => {
+        const ci = cardInfo(card);
+        return listItem({
+          icon: actionChip('credit-card', card.color || '#1b3a6b'),
+          t1: escapeHtml(card.name),
+          t2:
+            escapeHtml(card.bank) +
+            ' ••' +
+            card.last +
+            ' · available ' +
+            formatMoneyShort(ci.avail),
+          rt: `<span class="num neg">${formatMoney(ci.out)}</span>`,
           go: 'cards',
         });
       })
-      .join('') || empty('credit-card', 'No cards');
+      .join('') || emptyView('credit-card', 'No cards');
   return [
     `<div class="sh">`,
     `<span>Credit cards</span>`,
@@ -110,37 +119,37 @@ function cardAccountsList() {
 
 /** Groww mutual funds, the demat account (when there are stocks), PPF and EPF. */
 function investmentAccountsList(m) {
-  const demat = S.stocks.length
-    ? li({
-        icon: ibx('trending-up', '#3A7BD5'),
+  const demat = appState.stocks.length
+    ? listItem({
+        icon: actionChip('trending-up', '#3A7BD5'),
         t1: 'Demat · stocks and ETFs',
-        t2: S.stocks.length + ' holdings',
-        rt: M(sum(S.stocks, s => s.qty * s.price)),
+        t2: appState.stocks.length + ' holdings',
+        rt: formatMoney(sumBy(appState.stocks, s => s.qty * s.price)),
         go: 'stocks',
       })
     : '';
   return [
     `<div class="sh">Investment accounts</div><div class="list">`,
-    li({
-      icon: ibx('chart-line', '#635BFF'),
+    listItem({
+      icon: actionChip('chart-line', '#635BFF'),
       t1: 'Groww',
       t2: 'Mutual funds · ' + m.fs.length + ' funds',
-      rt: M(m.val),
+      rt: formatMoney(m.val),
       go: 'mf',
     }),
     demat,
-    li({
-      icon: ibx('shield-check', '#5F6BD8'),
+    listItem({
+      icon: actionChip('shield-check', '#5F6BD8'),
       t1: 'PPF',
-      t2: 'Linked to ' + acctName(S.ppf.acct),
-      rt: M(ppfBal()),
+      t2: 'Linked to ' + accountName(appState.ppf.acct),
+      rt: formatMoney(ppfBalance()),
       go: 'ppf',
     }),
-    li({
-      icon: ibx('building-2', '#D14D86'),
+    listItem({
+      icon: actionChip('building-2', '#D14D86'),
       t1: 'EPF',
-      t2: 'UAN ' + esc(S.epf.uan),
-      rt: M(epfBal()),
+      t2: 'UAN ' + escapeHtml(appState.epf.uan),
+      rt: formatMoney(epfBalance()),
       go: 'epf',
     }),
     '</div>',
@@ -149,9 +158,9 @@ function investmentAccountsList(m) {
 
 /** Sheet body for editing an account: fields, current balance note and a delete button or reason. */
 function accountEditBody(a, txCount) {
-  const types = ACCTYPES.map(t => `<option ${t == a.type ? 'selected' : ''}>${t}</option>`).join(
-    ''
-  );
+  const types = ACCOUNT_TYPES.map(
+    t => `<option ${t == a.type ? 'selected' : ''}>${t}</option>`
+  ).join('');
   const footer = txCount
     ? `<p class="hint">${txCount} transactions use this account, so it can’t be deleted.</p>`
     : `<button class="btn danger" data-act="delAcct" data-id="${a.id}">Delete account</button>`;
@@ -163,15 +172,15 @@ function accountEditBody(a, txCount) {
       `<div class="fl">`,
       `<label>`,
       `<span>Name</span>`,
-      `<input id="ean" value="${esc(a.name)}">`,
+      `<input id="ean" value="${escapeHtml(a.name)}">`,
       `</label>`,
     ].join(''),
     `<label><span>Type</span><select id="eak">${types}</select></label>`,
-    `<label><span>Bank or provider</span><input id="eapv" value="${esc(a.provider || '')}"></label>`,
+    `<label><span>Bank or provider</span><input id="eapv" value="${escapeHtml(a.provider || '')}"></label>`,
     [
       `<label>`,
       `<span>Last 4 digits</span>`,
-      `<input id="eal" maxlength="4" inputmode="numeric" value="${esc(a.last || '')}">`,
+      `<input id="eal" maxlength="4" inputmode="numeric" value="${escapeHtml(a.last || '')}">`,
       `</label>`,
     ].join(''),
     [
@@ -183,49 +192,55 @@ function accountEditBody(a, txCount) {
       `</div>`,
     ].join(''),
     [
-      `<p class="hint">Current balance ${M(acctBal(a.id), { show: true })}. Changing the opening balance moves the current balance by the same amount.</p>`,
+      `<p class="hint">Current balance ${formatMoney(accountBalance(a.id), { show: true })}. Changing the opening balance moves the current balance by the same amount.</p>`,
       `${footer}`,
     ].join(''),
   ].join('');
 }
 
-A.editAcct = d => {
-  const a = byId(S.accounts, d.id);
-  const n = S.txns.filter(t => t.acct == a.id || t.to == a.id).length;
+actions.editAcct = d => {
+  const a = findById(appState.accounts, d.id);
+  const n = appState.txns.filter(
+    transaction => transaction.acct == a.id || transaction.to == a.id
+  ).length;
   sheet({
     title: 'Edit account',
     ok: 'Save',
     body: accountEditBody(a, n),
     onOk(sb) {
-      const nm = fv(sb, '#ean');
-      if (!nm) return ferr(sb, 'Enter a name.');
-      if (S.accounts.some(x => x != a && normMer(x.name) == normMer(nm)))
-        return ferr(sb, 'Another account has this name.');
-      const ob = +fv(sb, '#eab');
-      if (isNaN(ob)) return ferr(sb, 'Enter the opening balance.');
-      const ty = fv(sb, '#eak');
+      const nm = fieldValue(sb, '#ean');
+      if (!nm) return showFormError(sb, 'Enter a name.');
+      if (
+        appState.accounts.some(
+          account => account != a && normaliseMerchant(account.name) == normaliseMerchant(nm)
+        )
+      )
+        return showFormError(sb, 'Another account has this name.');
+      const ob = +fieldValue(sb, '#eab');
+      if (isNaN(ob)) return showFormError(sb, 'Enter the opening balance.');
+      const ty = fieldValue(sb, '#eak');
       Object.assign(a, {
         name: nm,
         type: ty,
-        provider: fv(sb, '#eapv'),
-        last: fv(sb, '#eal'),
+        provider: fieldValue(sb, '#eapv'),
+        last: fieldValue(sb, '#eal'),
         open: ob,
         kind: ty == 'Cash wallet' ? 'Cash' : 'Bank',
       });
       a.sub = ty + (a.last ? ' ••' + a.last : '');
-      audit('Edited account', nm);
-      save();
-      rr();
+      logAudit('Edited account', nm);
+      saveState();
+      rerender();
       toast('Account saved');
     },
   });
 };
 
-A.delAcct = async d => {
-  if (!(await ask('Delete account?', '', 'Delete', true))) return;
-  S.accounts = S.accounts.filter(a => a.id != d.id);
-  save();
+actions.delAcct = async d => {
+  if (!(await confirmDialog('Delete account?', '', 'Delete', true))) return;
+  appState.accounts = appState.accounts.filter(account => account.id != d.id);
+  saveState();
   closeSheet();
-  back();
+  goBack();
   toast('Account deleted');
 };

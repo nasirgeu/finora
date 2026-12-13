@@ -23,7 +23,7 @@ const HOME_SECTION_NAMES = {
   health: 'Health score',
 };
 
-A.customize = () => {
+actions.customize = () => {
   sheet({
     title: 'Customize Home',
     ok: 'Done',
@@ -35,36 +35,35 @@ A.customize = () => {
   });
 };
 
-/** Fills the sheet with a row per section (move up, move down, on/off switch). */
+/** Fills the sheet with a row per section (name, move up, move down, show switch). Tapping a row toggles it. */
 function customizeDraw(sb) {
-  const rows = S.set.dash.order.map(customizeRow).join('');
+  const rows = appState.set.dash.order.map(customizeRow).join('');
   sb.innerHTML = [
     `<p class="hint"`,
     ` style="margin:0 0 10px;padding:0 4px">Turn sections on or off and change their order.</p>`,
     `<div class="list cz">${rows}</div>`,
   ].join('');
-  icons();
 }
 
 /** One section row: its name, the up and down buttons (disabled at the ends) and the show switch. */
 function customizeRow(k, i) {
   const name = HOME_SECTION_NAMES[k];
-  const last = S.set.dash.order.length - 1;
+  const last = appState.set.dash.order.length - 1;
   return [
     `<div class="li noic" data-key="${k}"><div class="mid"><div class="t1">${name}</div></div>`,
     [
       `<button class="mv" data-mv="${i}" data-d="-1" aria-label="Move ${name} up" ${i == 0 ? 'disabled' : ''}>`,
-      ic('arrow-up'),
+      iconSvg('arrow-up'),
       `</button>`,
     ].join(''),
     [
       `<button class="mv" data-mv="${i}" data-d="1" aria-label="Move ${name} down" ${i == last ? 'disabled' : ''}>`,
-      ic('arrow-down'),
+      iconSvg('arrow-down'),
       `</button>`,
     ].join(''),
     [
       `<span class="tg">`,
-      `<input type="checkbox" data-sw="${k}" ${S.set.dash.off.includes(k) ? '' : 'checked'} aria-label="Show ${name}">`,
+      `<input type="checkbox" data-sw="${k}" ${appState.set.dash.off.includes(k) ? '' : 'checked'} aria-label="Show ${name}">`,
       `<i>`,
       `</i>`,
       `</span>`,
@@ -73,28 +72,36 @@ function customizeRow(k, i) {
   ].join('');
 }
 
-/** A tap in the sheet: a move button swaps two sections, a switch shows or hides one. */
+/**
+ * A tap in the sheet. A move button swaps two sections. A tap anywhere else on a row (its name, the
+ * space around the switch, or the switch itself) shows or hides that section.
+ */
 function customizeClick(sb, e) {
-  const m = e.target.closest('[data-mv]');
-  if (m) {
-    customizeMove(sb, m);
+  const moveButton = e.target.closest('[data-mv]');
+  if (moveButton) {
+    customizeMove(sb, moveButton);
     return;
   }
-  const w = e.target.closest('[data-sw]');
-  if (w) customizeToggle(w);
+  if (e.target.closest('button')) return;
+  const row = e.target.closest('[data-key]');
+  if (!row) return;
+  const showSwitch = row.querySelector('[data-sw]');
+  // The checkbox has already flipped itself when the tap landed on it; for any other tap, flip it here.
+  if (e.target !== showSwitch) showSwitch.checked = !showSwitch.checked;
+  customizeToggle(showSwitch);
 }
 
 /** Moves a section one place up or down, redraws the list and slides the rows to their new places. */
 function customizeMove(sb, m) {
   const i = +m.dataset.mv;
   const j = i + +m.dataset.d;
-  const o = S.set.dash.order;
+  const o = appState.set.dash.order;
   if (j < 0 || j >= o.length) return;
   const tops = customizeRowTops(sb);
   [o[i], o[j]] = [o[j], o[i]];
-  save();
+  saveState();
   customizeDraw(sb);
-  rr();
+  refreshHomeSoon();
   customizeSlideRows(sb, tops);
 }
 
@@ -124,7 +131,21 @@ function customizeSlideRows(sb, tops) {
 /** Shows or hides the section whose switch was tapped. */
 function customizeToggle(w) {
   const k = w.dataset.sw;
-  S.set.dash.off = w.checked ? S.set.dash.off.filter(x => x != k) : [...S.set.dash.off, k];
-  save();
-  rr();
+  appState.set.dash.off = w.checked
+    ? appState.set.dash.off.filter(x => x != k)
+    : [...appState.set.dash.off, k];
+  saveState();
+  refreshHomeSoon();
+}
+
+const HOME_REFRESH_DELAY_MS = 350;
+let homeRefreshTimer = 0;
+
+/**
+ * Redraws the Home screen behind the sheet once the owner pauses. Redrawing on every tap would block
+ * the phone for a moment each time and make quick taps on the switches feel dropped.
+ */
+function refreshHomeSoon() {
+  clearTimeout(homeRefreshTimer);
+  homeRefreshTimer = setTimeout(rerender, HOME_REFRESH_DELAY_MS);
 }

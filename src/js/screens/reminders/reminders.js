@@ -4,53 +4,60 @@
  * In-app reminders (a web app cannot alert while closed).
  */
 
-SC.reminders = () => ({
+screens.reminders = () => ({
   title: 'Reminders',
   sub: 'Shown here, on Home and in the Calendar. A web app on iPhone can’t alert you while Finora is closed.',
-  right: `<button class="nbtn" data-act="addRem" aria-label="Add reminder">${ic('plus')}</button>`,
+  right: `<button class="nbtn" data-act="addRem" aria-label="Add reminder">${iconSvg('plus')}</button>`,
   // The sections are joined with a newline and a space (a blank line before the last), exactly as the old single template did.
   body: [remindersNext45Days(), remindersOwnList()].join('\n ') + '\n\n ' + remindersCalendarLink(),
 });
 
 /** Commitments and reminders due in the next 45 days (at most 14), or "Nothing due". */
 function remindersNext45Days() {
-  const ev = upcoming(TD, addD(TD, 45)).filter(e => !e.paid && e.kind != 'Salary');
+  const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 45)).filter(e => !e.paid && e.kind != 'Salary');
   const rows = ev.length
     ? ev
         .slice(0, 14)
         .map(e =>
-          li({
-            icon: ibd(e.ic, e.kind == 'Reminder' ? '#D97706' : e.inflow ? 'var(--pos)' : '#5F6BD8'),
-            t1: esc(e.name),
-            t2: e.kind + ' · ' + relDay(e.d) + ' · ' + dlab(e.d),
-            rt: e.amt ? `<span class="num ${e.inflow ? 'pos' : ''}">${M(e.amt)}</span>` : '',
+          listItem({
+            icon: dataChip(
+              e.ic,
+              e.kind == 'Reminder' ? '#D97706' : e.inflow ? 'var(--pos)' : '#5F6BD8'
+            ),
+            t1: escapeHtml(e.name),
+            t2: e.kind + ' · ' + relativeDayLabel(e.d) + ' · ' + dateLabel(e.d),
+            rt: e.amt
+              ? `<span class="num ${e.inflow ? 'pos' : ''}">${formatMoney(e.amt)}</span>`
+              : '',
             act: 'evt',
-            ds: `data-e="${esc(JSON.stringify(e))}"`,
+            ds: `data-e="${escapeHtml(JSON.stringify(e))}"`,
           })
         )
         .join('')
-    : empty('bell', 'Nothing due');
+    : emptyView('bell', 'Nothing due');
   return `<div class="sh">Next 45 days</div><div class="list">${rows}</div>`;
 }
 
 /** The owner's own reminders with an on/off switch each. */
 function remindersOwnList() {
   const rows =
-    (S.reminders || [])
-      .map(x =>
-        li({
-          icon: ibx('bell', '#D9A100'),
-          t1: esc(x.name),
+    (appState.reminders || [])
+      .map(reminder =>
+        listItem({
+          icon: actionChip('bell', '#D9A100'),
+          t1: escapeHtml(reminder.name),
           t2:
-            (x.repeat == 'Once' ? dlab(x.date) : x.repeat + ' from ' + dlab(x.date)) +
-            (x.amt ? ' · ' + M(x.amt) : ''),
-          rt: toggle('remOn', x.on !== false, `data-id="${x.id}"`),
+            (reminder.repeat == 'Once'
+              ? dateLabel(reminder.date)
+              : reminder.repeat + ' from ' + dateLabel(reminder.date)) +
+            (reminder.amt ? ' · ' + formatMoney(reminder.amt) : ''),
+          rt: toggleSwitch('remOn', reminder.on !== false, `data-id="${reminder.id}"`),
           act: 'editRem',
-          ds: `data-id="${x.id}"`,
+          ds: `data-id="${reminder.id}"`,
         })
       )
       .join('') ||
-    empty(
+    emptyView(
       'bell-plus',
       'No custom reminders',
       'Add one for a PUC renewal, a tax deadline or anything else.'
@@ -67,27 +74,31 @@ function remindersOwnList() {
 function remindersCalendarLink() {
   return [
     `<div class="list">`,
-    li({ icon: ibx('calendar', '#c8352c'), t1: 'Open financial calendar', go: 'calendar' }),
+    listItem({
+      icon: actionChip('calendar', '#c8352c'),
+      t1: 'Open financial calendar',
+      go: 'calendar',
+    }),
     `</div>`,
   ].join('');
 }
 
-A.remOn = (d, el, e) => {
+actions.remOn = (d, el, e) => {
   e.stopPropagation();
-  const x = byId(S.reminders, d.id);
-  x.on = el.checked;
-  save();
+  const reminder = findById(appState.reminders, d.id);
+  reminder.on = el.checked;
+  saveState();
   toast(el.checked ? 'Reminder on' : 'Reminder off', null, el.checked ? 'bell' : 'bell-off');
 };
 
 /** Sheet body for a reminder: title, date, repeat, amount and a delete button when editing. */
-function remFormBody(x, isNew) {
+function remFormBody(reminder, isNew) {
   const repeats = ['Once', 'Monthly', 'Yearly']
-    .map(r => `<option ${r == x.repeat ? 'selected' : ''}>${r}</option>`)
+    .map(r => `<option ${r == reminder.repeat ? 'selected' : ''}>${r}</option>`)
     .join('');
   const remove = isNew
     ? ''
-    : `<button class="btn danger" data-act="delRem" data-id="${x.id}">Delete reminder</button>`;
+    : `<button class="btn danger" data-act="delRem" data-id="${reminder.id}">Delete reminder</button>`;
   return [
     [
       `<div class="err" style="display:none">`,
@@ -96,13 +107,13 @@ function remFormBody(x, isNew) {
       `<div class="fl">`,
       `<label>`,
       `<span>Title</span>`,
-      `<input id="rmn" value="${esc(x.name)}" placeholder="Pay society maintenance" autofocus>`,
+      `<input id="rmn" value="${escapeHtml(reminder.name)}" placeholder="Pay society maintenance" autofocus>`,
       `</label>`,
     ].join(''),
     [
       `<label>`,
       `<span>Date</span>`,
-      `<input id="rmd" type="date" value="${x.date}">`,
+      `<input id="rmd" type="date" value="${reminder.date}">`,
       `</label>`,
       `<label>`,
       `<span>Repeats</span>`,
@@ -112,7 +123,7 @@ function remFormBody(x, isNew) {
     [
       `<label>`,
       `<span>Amount ₹</span>`,
-      `<input id="rma" type="number" value="${x.amt || ''}" placeholder="Optional">`,
+      `<input id="rma" type="number" value="${reminder.amt || ''}" placeholder="Optional">`,
       `</label>`,
       `</div>`,
       `</div>`,
@@ -123,39 +134,43 @@ function remFormBody(x, isNew) {
 
 function remForm(x) {
   const isNew = !x;
-  x = x || { name: '', amt: '', date: addD(TD, 7), repeat: 'Once', on: true };
+  x = x || { name: '', amt: '', date: addDays(TODAY_KEY, 7), repeat: 'Once', on: true };
   sheet({
     title: isNew ? 'New reminder' : 'Edit reminder',
     ok: 'Save',
     body: remFormBody(x, isNew),
     onOk(sb) {
       const o = {
-        name: fv(sb, '#rmn'),
-        date: fv(sb, '#rmd'),
-        repeat: fv(sb, '#rmr'),
-        amt: +fv(sb, '#rma') || 0,
+        name: fieldValue(sb, '#rmn'),
+        date: fieldValue(sb, '#rmd'),
+        repeat: fieldValue(sb, '#rmr'),
+        amt: +fieldValue(sb, '#rma') || 0,
       };
-      if (!o.name) return ferr(sb, 'Give the reminder a title.');
-      if (!o.date) return ferr(sb, 'Choose a date.');
-      S.reminders = S.reminders || [];
-      if (isNew) S.reminders.push({ id: uid('x'), ...o, on: true });
-      else Object.assign(byId(S.reminders, x.id), o);
-      save();
-      rr();
-      toast('Reminder scheduled for 9:00 AM on ' + dlab(o.date) + ' (simulated)', null, 'bell');
+      if (!o.name) return showFormError(sb, 'Give the reminder a title.');
+      if (!o.date) return showFormError(sb, 'Choose a date.');
+      appState.reminders = appState.reminders || [];
+      if (isNew) appState.reminders.push({ id: generateId('x'), ...o, on: true });
+      else Object.assign(findById(appState.reminders, x.id), o);
+      saveState();
+      rerender();
+      toast(
+        'Reminder scheduled for 9:00 AM on ' + dateLabel(o.date) + ' (simulated)',
+        null,
+        'bell'
+      );
     },
   });
 }
 
-A.addRem = () => remForm();
+actions.addRem = () => remForm();
 
-A.editRem = d => remForm(byId(S.reminders, d.id));
+actions.editRem = d => remForm(findById(appState.reminders, d.id));
 
-A.delRem = async d => {
-  if (!(await ask('Delete reminder?', '', 'Delete', true))) return;
-  S.reminders = S.reminders.filter(x => x.id != d.id);
-  save();
+actions.delRem = async d => {
+  if (!(await confirmDialog('Delete reminder?', '', 'Delete', true))) return;
+  appState.reminders = appState.reminders.filter(reminder => reminder.id != d.id);
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('Reminder deleted');
 };

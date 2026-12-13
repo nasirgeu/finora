@@ -9,7 +9,7 @@ function dayOptions(selected) {
   return Array.from(
     { length: 28 },
     (_, i) =>
-      `<option value="${i + 1}" ${i + 1 == selected ? 'selected' : ''}>${i + 1}${th(i + 1)}</option>`
+      `<option value="${i + 1}" ${i + 1 == selected ? 'selected' : ''}>${i + 1}${ordinalSuffix(i + 1)}</option>`
   ).join('');
 }
 
@@ -17,7 +17,7 @@ function dayOptions(selected) {
 function cardFormBody(c, isNew) {
   const footer = isNew
     ? ''
-    : S.txns.some(t => t.acct == c.id || t.to == c.id)
+    : appState.txns.some(transaction => transaction.acct == c.id || transaction.to == c.id)
       ? '<p class="hint">This card has transactions, so it can’t be deleted.</p>'
       : `<button class="btn danger" data-act="delCard" data-id="${c.id}">Delete card</button>`;
   // The three field groups are joined with a newline and a space, exactly as the old single template did.
@@ -27,14 +27,14 @@ function cardFormBody(c, isNew) {
       [
         `<label>`,
         `<span>Card name</span>`,
-        `<input id="cn" value="${esc(c.name)}" placeholder="SBI SimplyCLICK">`,
+        `<input id="cn" value="${escapeHtml(c.name)}" placeholder="SBI SimplyCLICK">`,
         `</label>`,
       ].join(''),
-      `<label><span>Bank</span><input id="cb" value="${esc(c.bank)}"></label>`,
+      `<label><span>Bank</span><input id="cb" value="${escapeHtml(c.bank)}"></label>`,
       [
         `<label>`,
         `<span>Last 4 digits</span>`,
-        `<input id="cl" maxlength="4" inputmode="numeric" value="${esc(c.last)}">`,
+        `<input id="cl" maxlength="4" inputmode="numeric" value="${escapeHtml(c.last)}">`,
         `</label>`,
       ].join(''),
       [
@@ -78,7 +78,7 @@ function cardFormBody(c, isNew) {
       [
         `<label style="align-items:flex-start">`,
         `<span style="padding-top:13px">Benefits</span>`,
-        `<textarea id="cbn">${esc(c.benefits)}</textarea>`,
+        `<textarea id="cbn">${escapeHtml(c.benefits)}</textarea>`,
         `</label>`,
         `</div>`,
         `</div>`,
@@ -109,42 +109,47 @@ function cardForm(c) {
     body: cardFormBody(c, isNew),
     onOk(sb) {
       const o = {
-        name: fv(sb, '#cn'),
-        bank: fv(sb, '#cb'),
-        last: fv(sb, '#cl'),
-        limit: +fv(sb, '#clim'),
-        bill: +fv(sb, '#cbd'),
-        due: +fv(sb, '#cdd'),
-        fee: +fv(sb, '#cf') || 0,
-        waive: +fv(sb, '#cw') || 0,
-        rate: (+fv(sb, '#cr2') || 0) / 100,
-        benefits: fv(sb, '#cbn'),
+        name: fieldValue(sb, '#cn'),
+        bank: fieldValue(sb, '#cb'),
+        last: fieldValue(sb, '#cl'),
+        limit: +fieldValue(sb, '#clim'),
+        bill: +fieldValue(sb, '#cbd'),
+        due: +fieldValue(sb, '#cdd'),
+        fee: +fieldValue(sb, '#cf') || 0,
+        waive: +fieldValue(sb, '#cw') || 0,
+        rate: (+fieldValue(sb, '#cr2') || 0) / 100,
+        benefits: fieldValue(sb, '#cbn'),
       };
-      if (!o.name || !o.bank) return ferr(sb, 'Enter the card name and bank.');
-      if (!(o.limit > 0)) return ferr(sb, 'Enter the credit limit.');
+      if (!o.name || !o.bank) return showFormError(sb, 'Enter the card name and bank.');
+      if (!(o.limit > 0)) return showFormError(sb, 'Enter the credit limit.');
       if (isNew)
-        S.cards.push({ id: uid('c'), ...o, open: 0, color: PAL[S.cards.length % PAL.length] });
-      else Object.assign(byId(S.cards, c.id), o);
-      audit(isNew ? 'Added card' : 'Edited card', o.name);
-      save();
-      rr();
+        appState.cards.push({
+          id: generateId('c'),
+          ...o,
+          open: 0,
+          color: CHART_PALETTE[appState.cards.length % CHART_PALETTE.length],
+        });
+      else Object.assign(findById(appState.cards, c.id), o);
+      logAudit(isNew ? 'Added card' : 'Edited card', o.name);
+      saveState();
+      rerender();
       toast('Card saved');
     },
   });
 }
 
-A.addCard = () => {
-  if (SHEETS.length) closeSheet();
+actions.addCard = () => {
+  if (openSheets.length) closeSheet();
   cardForm();
 };
 
-A.editCard = d => cardForm(byId(S.cards, d.id));
+actions.editCard = d => cardForm(findById(appState.cards, d.id));
 
-A.delCard = async d => {
-  if (!(await ask('Delete card?', '', 'Delete', true))) return;
-  S.cards = S.cards.filter(c => c.id != d.id);
-  save();
+actions.delCard = async d => {
+  if (!(await confirmDialog('Delete card?', '', 'Delete', true))) return;
+  appState.cards = appState.cards.filter(card => card.id != d.id);
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('Card deleted');
 };

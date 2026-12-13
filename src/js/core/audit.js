@@ -1,10 +1,14 @@
 /**
  * Audit trail
  *
- * Records every change to a record in S.audit.
+ * Records every change to a record in appState.audit.
  */
 
-function audit(a, d) {
-  S.audit.unshift({ at: TD + ' ' + new Date().toTimeString().slice(0, 5), a, d: d || '' });
-  if (S.audit.length > 300) S.audit.length = 300;
+function logAudit(a, d) {
+  appState.audit.unshift({
+    at: TODAY_KEY + ' ' + new Date().toTimeString().slice(0, 5),
+    a,
+    d: d || '',
+  });
+  if (appState.audit.length > 300) appState.audit.length = 300;
 }

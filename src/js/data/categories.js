@@ -56,7 +56,7 @@ const CATS = {
 
 /* ===== ONE simple category system: 11 expense mains + Income + Transfers =====
    Transactions keep an internal engine tag in t.cat (Salary, EMI, Investment, Loan prepayment…) that calculations rely on;
-   users only ever see / pick the main category (mainOfTx). The details live in the caption (t.mer). */
+   users only ever see / pick the main category (mainCategoryOfTx). The details live in the caption (t.mer). */
 const MAINCATS = [
   'Food & Dining',
   'Shopping',
@@ -110,7 +110,7 @@ const MAINMAP = {
   'Loan prepayment': 'Transfers',
 };
 
-const CANON = {
+const CANONICAL_MAIN_CATEGORY = {
   Gym: 'Gym',
   'Food & Dining': 'Food',
   Shopping: 'Shopping',
@@ -126,43 +126,44 @@ const CANON = {
 
 const BUILTIN_MAIN = MAINCATS.slice();
 
-/* user-made categories (S.catsX) are extra expense mains, kept before 'Other' */
-let CUSTOMSET = new Set();
-let CATS0 = null;
+/* user-made categories (appState.catsX) are extra expense mains, kept before 'Other' */
+let customCategoryNames = new Set();
+let builtinCats = null;
 
 function syncCats() {
-  if (!CATS0) CATS0 = Object.assign({}, CATS);
-  CUSTOMSET.forEach(n => {
-    if (CATS0[n]) CATS[n] = CATS0[n];
+  if (!builtinCats) builtinCats = Object.assign({}, CATS);
+  customCategoryNames.forEach(n => {
+    if (builtinCats[n]) CATS[n] = builtinCats[n];
     else delete CATS[n];
   });
-  CUSTOMSET = new Set();
+  customCategoryNames = new Set();
   for (let i = MAINCATS.length - 1; i >= 0; i--)
     if (!BUILTIN_MAIN.includes(MAINCATS[i])) MAINCATS.splice(i, 1);
-  const l = (typeof S !== 'undefined' && S && S.catsX) || [];
+  const l = (typeof appState !== 'undefined' && appState && appState.catsX) || [];
   l.forEach(c => {
-    CUSTOMSET.add(c.name);
+    customCategoryNames.add(c.name);
     if (!MAINCATS.includes(c.name))
       MAINCATS.splice(Math.max(0, MAINCATS.indexOf('Other')), 0, c.name);
     CATS[c.name] = [c.icon || 'tag', c.color || '#6E5BD6'];
   });
 }
 
-function mainOf(c) {
-  return CUSTOMSET.has(c)
+function mainCategoryOf(c) {
+  return customCategoryNames.has(c)
     ? c
     : MAINMAP[c] || (MAINCATS.includes(c) || c == 'Income' || c == 'Transfers' ? c : 'Other');
 }
 
-function mainOfTx(t) {
-  return t.type == 'transfer' ? 'Transfers' : t.type == 'income' ? 'Income' : mainOf(t.cat);
+function mainCategoryOfTx(t) {
+  return t.type == 'transfer' ? 'Transfers' : t.type == 'income' ? 'Income' : mainCategoryOf(t.cat);
 }
 
 /* user picked main category m for transaction-type ty; keep the engine tag when it already belongs to m */
 function catFromPick(ty, m, cur) {
   if (ty == 'transfer') return m;
-  if (ty == 'income') return cur && mainOf(cur) == 'Income' ? cur : 'Other income';
-  return cur && mainOf(cur) == m
+  if (ty == 'income') return cur && mainCategoryOf(cur) == 'Income' ? cur : 'Other income';
+  return cur && mainCategoryOf(cur) == m
     ? cur
-    : CANON[m] || (MAINCATS.includes(m) && !BUILTIN_MAIN.includes(m) ? m : 'Miscellaneous');
+    : CANONICAL_MAIN_CATEGORY[m] ||
+        (MAINCATS.includes(m) && !BUILTIN_MAIN.includes(m) ? m : 'Miscellaneous');
 }

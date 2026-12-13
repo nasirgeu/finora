@@ -1,7 +1,7 @@
 /**
  * Icon library
  *
- * Inline Lucide icon paths keyed by name. Rendered by ic() in ui/foundation.js.
+ * Inline Lucide icon paths keyed by name. Rendered by iconSvg() in ui/foundation.js.
  */
 
 const ICONS = {

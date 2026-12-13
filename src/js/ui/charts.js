@@ -12,7 +12,7 @@ function niceMax(v) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-function axisFmt(v) {
+function formatAxisValue(v) {
   const a = Math.abs(v);
   const g = v < 0 ? '−' : '';
   return a >= 1e7
@@ -24,19 +24,19 @@ function axisFmt(v) {
         : g + Math.round(a);
 }
 
-const CW = () => (document.body.classList.contains('desk') ? 560 : 340);
+const chartWidth = () => (document.body.classList.contains('desk') ? 560 : 340);
 
 /** Colour key under a chart: one dot and name per series. */
 function chartLegend(ser) {
   return [
     `<div class="legend">`,
-    ser.map(s => `<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join(''),
+    ser.map(s => `<span><b style="background:${s.col}"></b>${escapeHtml(s.name)}</span>`).join(''),
     `</div>`,
   ].join('');
 }
 
-function cBars(o) {
-  const W = CW();
+function barChart(o) {
+  const W = chartWidth();
   const H = o.h || 160;
   const L = 34;
   const B = 18;
@@ -57,7 +57,7 @@ function cBars(o) {
     g += [
       `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`,
       `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">`,
-      `${S.set.hide ? '' : axisFmt(v)}`,
+      `${appState.set.hide ? '' : formatAxisValue(v)}`,
       `</text>`,
     ].join('');
   }
@@ -70,14 +70,14 @@ function cBars(o) {
       const h = Math.abs(y(v) - y(0));
       const sel = o.sel == i;
       g += [
-        `<rect x="${x0 + j * sw + 0.5}" y="${y0}" width="${Math.max(1, sw - 1)}" height="${Math.max(v ? 1 : 0, h)}" rx="${Math.min(3, sw / 3)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${o.sel != null && !sel ? 0.45 : 1}" data-tip="${esc(lb)} · ${esc(s.name || '')} ${esc(M(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`,
+        `<rect x="${x0 + j * sw + 0.5}" y="${y0}" width="${Math.max(1, sw - 1)}" height="${Math.max(v ? 1 : 0, h)}" rx="${Math.min(3, sw / 3)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${o.sel != null && !sel ? 0.45 : 1}" data-tip="${escapeHtml(lb)} · ${escapeHtml(s.name || '')} ${escapeHtml(formatMoney(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`,
       ].join('');
     });
     if (i % step == 0 || (i == n - 1 && n <= 14))
-      g += `<text x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle">${esc(lb)}</text>`;
+      g += `<text x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle">${escapeHtml(lb)}</text>`;
   });
   return [
-    `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Bar chart')}">`,
+    `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(o.aria || 'Bar chart')}">`,
     `${g}`,
     `</svg>`,
     ser.length > 1 || o.legend ? chartLegend(ser) : '',
@@ -96,13 +96,13 @@ function lineChartXLabels(o, n, W, H, x) {
     const st = i == 0 ? cx : cx - w / 2;
     if (st < edge + 8 || cx + w / 2 > W + 2) return;
     edge = st + w;
-    g += `<text x="${cx}" y="${H - 4}" text-anchor="${i == 0 ? 'start' : 'middle'}">${esc(lb)}</text>`;
+    g += `<text x="${cx}" y="${H - 4}" text-anchor="${i == 0 ? 'start' : 'middle'}">${escapeHtml(lb)}</text>`;
   });
   return g;
 }
 
-function cLine(o) {
-  const W = CW();
+function lineChart(o) {
+  const W = chartWidth();
   const H = o.h || 150;
   const L = o.noAxis ? 4 : 34;
   const B = 18;
@@ -131,7 +131,7 @@ function cLine(o) {
       g += [
         `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`,
         `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">`,
-        `${S.set.hide ? '' : axisFmt(v)}`,
+        `${appState.set.hide ? '' : formatAxisValue(v)}`,
         `</text>`,
       ].join('');
     }
@@ -160,7 +160,7 @@ function cLine(o) {
     s.vals.forEach((v, i) => {
       if (v != null)
         g += [
-          `<circle cx="${x(i)}" cy="${y(v)}" r="${n > 40 ? 6 : 9}" fill="transparent" data-tip="${esc(o.labels[i])} · ${esc(s.name || '')} ${esc(M(v))}"/>`,
+          `<circle cx="${x(i)}" cy="${y(v)}" r="${n > 40 ? 6 : 9}" fill="transparent" data-tip="${escapeHtml(o.labels[i])} · ${escapeHtml(s.name || '')} ${escapeHtml(formatMoney(v))}"/>`,
         ].join('');
     });
     const lp = pts[pts.length - 1];
@@ -168,25 +168,25 @@ function cLine(o) {
   });
   if (!o.noAxis) g += lineChartXLabels(o, n, W, H, x);
   return [
-    `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Line chart')}">`,
+    `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(o.aria || 'Line chart')}">`,
     `${g}`,
     `</svg>`,
     ser.length > 1 ? chartLegend(ser) : '',
   ].join('');
 }
 
-function cDonut(o) {
+function donutChart(o) {
   const sz = o.size || 150;
   const r = sz / 2 - 12;
   const C = 2 * Math.PI * r;
-  const t = sum(o.items, i => i.val) || 1;
+  const t = sumBy(o.items, i => i.val) || 1;
   let off = 0;
   let g = '';
   o.items.forEach((it, i) => {
     const f = it.val / t;
     g += [
-      `<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${it.col}" stroke-width="${o.sel == i ? 24 : 18}" stroke-dasharray="${Math.max(0, f * C - 1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz / 2} ${sz / 2})" data-tip="${esc(it.label)} ${esc(M(it.val))} · ${(f * 100).toFixed(1)}%" `,
-      o.act ? `data-act="${o.act}" data-v="${esc(it.label)}"` : '',
+      `<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${it.col}" stroke-width="${o.sel == i ? 24 : 18}" stroke-dasharray="${Math.max(0, f * C - 1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz / 2} ${sz / 2})" data-tip="${escapeHtml(it.label)} ${escapeHtml(formatMoney(it.val))} · ${(f * 100).toFixed(1)}%" `,
+      o.act ? `data-act="${o.act}" data-v="${escapeHtml(it.label)}"` : '',
       ` style="cursor:pointer"/>`,
     ].join('');
     off += f * C;
@@ -195,16 +195,16 @@ function cDonut(o) {
     `<svg class="ch" viewBox="0 0 ${sz} ${sz}" style="width:${sz}px;height:${sz}px;flex:none">`,
     `${g}`,
     `<text x="${sz / 2}" y="${sz / 2 - 2}" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--ink)">`,
-    esc(o.c1 || ''),
+    escapeHtml(o.c1 || ''),
     `</text>`,
     `<text x="${sz / 2}" y="${sz / 2 + 14}" text-anchor="middle" style="font-size:10px">`,
-    esc(o.c2 || ''),
+    escapeHtml(o.c2 || ''),
     `</text>`,
     `</svg>`,
   ].join('');
 }
 
-function ring(pct, sz = 64, col = 'var(--acc)', w = 7, lab) {
+function progressRing(pct, sz = 64, col = 'var(--acc)', w = 7, lab) {
   const r = sz / 2 - w / 2 - 1;
   const C = 2 * Math.PI * r;
   return [
@@ -218,7 +218,7 @@ function ring(pct, sz = 64, col = 'var(--acc)', w = 7, lab) {
   ].join('');
 }
 
-function hbars(items, o = {}) {
+function horizontalBars(items, o = {}) {
   const mx = Math.max(...items.map(i => i.val), 1);
   return items
     .map(i =>
@@ -229,14 +229,14 @@ function hbars(items, o = {}) {
         i.dot
           ? `<b style="width:9px;height:9px;border-radius:3px;background:${i.col};display:inline-block"></b>`
           : '',
-        esc(i.label),
+        escapeHtml(i.label),
         `</span>`,
         `<span class="num">`,
-        `${o.fmt ? o.fmt(i) : M(i.val)}`,
+        `${o.fmt ? o.fmt(i) : formatMoney(i.val)}`,
         i.extra ? ` <span class="sub small">${i.extra}</span>` : '',
         `</span>`,
         `</div>`,
-        bar((i.val / mx) * 100, i.col),
+        progressBar((i.val / mx) * 100, i.col),
         `</div>`,
       ].join('')
     )

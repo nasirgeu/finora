@@ -4,11 +4,14 @@
  * Match statement rows to existing transactions (demo only).
  */
 
-let RC = {};
+let reconcileState = {};
 
 /** True when a statement row and a saved entry are the same: same fingerprint, or same amount, date and merchant. */
 function reconcileSame(s, t) {
-  return t.fp == s.fp || (t.amt == s.amt && t.date == s.date && normMer(t.mer) == normMer(s.mer));
+  return (
+    t.fp == s.fp ||
+    (t.amt == s.amt && t.date == s.date && normaliseMerchant(t.mer) == normaliseMerchant(s.mer))
+  );
 }
 
 /**
@@ -17,15 +20,25 @@ function reconcileSame(s, t) {
  * side, duplicates, and both closing balances.
  */
 function reconcileCompare(acct, k) {
-  const app = S.txns.filter(t => (t.acct == acct || t.to == acct) && mkOf(t.date) == k);
+  const app = appState.txns.filter(
+    transaction =>
+      (transaction.acct == acct || transaction.to == acct) && monthKeyOf(transaction.date) == k
+  );
   const eff = t => (t.to == acct ? t.amt : t.type == 'income' ? t.amt : -t.amt);
   const sorted = app.slice().sort((a, b) => a.amt - b.amt);
   const drop = sorted[Math.floor(sorted.length / 2)];
-  const extra = { date: dayK(k, 25), mer: 'SMS alert charges', amt: 18, eff: -18 };
+  const extra = { date: dateInMonth(k, 25), mer: 'SMS alert charges', amt: 18, eff: -18 };
   const stmt = app
     .filter(t => t != drop)
     .map(t => ({ date: t.date, mer: t.mer, amt: t.amt, eff: eff(t), ref: t.ref, fp: t.fp }));
-  if (!S.txns.some(t => t.acct == acct && t.mer == 'SMS alert charges' && mkOf(t.date) == k))
+  if (
+    !appState.txns.some(
+      transaction =>
+        transaction.acct == acct &&
+        transaction.mer == 'SMS alert charges' &&
+        monthKeyOf(transaction.date) == k
+    )
+  )
     stmt.push(extra);
   const fpC = {};
   app.forEach(t => (fpC[t.fp] = (fpC[t.fp] || 0) + 1));
@@ -33,21 +46,21 @@ function reconcileCompare(acct, k) {
   const matched = stmt.filter(s => app.some(t => reconcileSame(s, t)));
   const missApp = stmt.filter(s => !matched.includes(s));
   const missStmt = app.filter(t => !stmt.some(s => reconcileSame(s, t)));
-  const appClose = acctBal(acct, dayK(k, 31));
-  const stClose = appClose - sum(missStmt, eff) + sum(missApp, s => s.eff);
+  const appClose = accountBalance(acct, dateInMonth(k, 31));
+  const stClose = appClose - sumBy(missStmt, eff) + sumBy(missApp, s => s.eff);
   return { matched, missApp, missStmt, dups, appClose, stClose };
 }
 
 /** Account and month pickers. */
 function reconcilePickers(acct, k) {
-  const accounts = S.accounts
-    .filter(a => a.kind == 'Bank')
-    .map(a => `<option value="${a.id}" ${a.id == acct ? 'selected' : ''}>${esc(a.name)}</option>`)
-    .join('');
-  const months = agg()
+  const accounts = accountOptions(
+    acct,
+    appState.accounts.filter(account => account.kind == 'Bank')
+  );
+  const months = monthlyAggregates()
     .keys.slice(-12, -1)
     .reverse()
-    .map(x => `<option value="${x}" ${x == k ? 'selected' : ''}>${mlong(x)}</option>`)
+    .map(x => `<option value="${x}" ${x == k ? 'selected' : ''}>${monthLabelLong(x)}</option>`)
     .join('');
   return [
     [
@@ -81,13 +94,13 @@ function reconcileStats(c) {
     [
       `<div class="stat">`,
       `<div class="l">Statement closing</div>`,
-      `<div class="v">${M(c.stClose)}</div>`,
+      `<div class="v">${formatMoney(c.stClose)}</div>`,
       `</div>`,
     ].join(''),
     [
       `<div class="stat">`,
       `<div class="l">Finora closing</div>`,
-      `<div class="v">${M(c.appClose)}</div>`,
+      `<div class="v">${formatMoney(c.appClose)}</div>`,
       `</div>`,
       `</div>`,
     ].join(''),
@@ -97,11 +110,11 @@ function reconcileStats(c) {
 /** Note saying whether the two closing balances agree. */
 function reconcileBalanceNote(c) {
   if (Math.round(c.stClose - c.appClose))
-    return note(
-      `Balance difference of ${M(c.stClose - c.appClose, { show: true })} — explained by the unmatched items below.`,
+    return noteBox(
+      `Balance difference of ${formatMoney(c.stClose - c.appClose, { show: true })} — explained by the unmatched items below.`,
       'scale'
     );
-  return note('Balances match.', 'circle-check');
+  return noteBox('Balances match.', 'circle-check');
 }
 
 /** A statement row that is missing in Finora, with an Add button (or "Added"). */
@@ -109,25 +122,26 @@ function reconcileMissingInApp(s, k, rv) {
   const add = rv[k + s.mer]
     ? '<span class="pill g">Added</span>'
     : [
-        `<button class="btn sm sec" data-act="rcAdd" data-m="${esc(s.mer)}" data-a="${s.amt}" data-d="${s.date}" data-t="${s.eff < 0 ? 'expense' : 'income'}">Add</button>`,
+        `<button class="btn sm sec" data-act="rcAdd" data-m="${escapeHtml(s.mer)}" data-a="${s.amt}" data-d="${s.date}" data-t="${s.eff < 0 ? 'expense' : 'income'}">Add</button>`,
       ].join('');
-  return li({
-    icon: ibx('file-plus', '#a46400'),
-    t1: esc(s.mer),
-    t2: dshort(s.date) + ' · ' + (s.eff < 0 ? '−' : '+') + M(s.amt, { show: true }),
+  return listItem({
+    icon: actionChip('file-plus', '#a46400'),
+    t1: escapeHtml(s.mer),
+    t2:
+      dateLabelShort(s.date) + ' · ' + (s.eff < 0 ? '−' : '+') + formatMoney(s.amt, { show: true }),
     rt: add,
   });
 }
 
 /** An entry in Finora that is not on the statement, with a Keep button (or "Reviewed"). */
 function reconcileMissingOnStatement(t, rv) {
-  return li({
-    icon: ib(t.cat),
-    t1: esc(t.mer),
+  return listItem({
+    icon: categoryChip(t.cat),
+    t1: escapeHtml(t.mer),
     t2:
-      dshort(t.date) +
+      dateLabelShort(t.date) +
       ' · ' +
-      M(t.amt, { show: true }) +
+      formatMoney(t.amt, { show: true }) +
       ' · check the date or whether it went through',
     rt: rv[t.id]
       ? '<span class="pill">Reviewed</span>'
@@ -141,13 +155,13 @@ function reconcileMissingOnStatement(t, rv) {
 function reconcileLists(c, k, rv) {
   const onStatement = c.missApp.length
     ? c.missApp.map(s => reconcileMissingInApp(s, k, rv)).join('')
-    : empty('check', 'None');
+    : emptyView('check', 'None');
   const inFinora = c.missStmt.length
     ? c.missStmt.map(t => reconcileMissingOnStatement(t, rv)).join('')
-    : empty('check', 'None');
+    : emptyView('check', 'None');
   const dups = c.dups.length
-    ? c.dups.map(t => txRow(t)).join('')
-    : empty('copy-check', 'No duplicates found');
+    ? c.dups.map(t => transactionRow(t)).join('')
+    : emptyView('copy-check', 'No duplicates found');
   return [
     `<div class="sh">On statement, missing in Finora</div><div class="list">${onStatement}</div>`,
     `<div class="sh">In Finora, not on statement</div><div class="list">${inFinora}</div>`,
@@ -155,13 +169,13 @@ function reconcileLists(c, k, rv) {
   ];
 }
 
-SC.reconcile = p => {
-  const acct = RC.acct || p.acct || defAcct();
-  const k = RC.k || addM(CURM, -1);
-  RC.acct = acct;
-  RC.k = k;
+screens.reconcile = p => {
+  const acct = reconcileState.acct || p.acct || defaultAccountId();
+  const k = reconcileState.k || addMonths(CURRENT_MONTH_KEY, -1);
+  reconcileState.acct = acct;
+  reconcileState.k = k;
   const c = reconcileCompare(acct, k);
-  const rv = S.recon || {};
+  const rv = appState.recon || {};
   return {
     title: 'Reconcile',
     sub: '<span class="demo">Sample bank statement</span> Finora never changes records without your tap.',
@@ -171,47 +185,47 @@ SC.reconcile = p => {
       reconcileStats(c),
       reconcileBalanceNote(c),
       ...reconcileLists(c, k, rv),
-      `<button class="btn sec" data-act="rcReport">${ic('file-text')} Reconciliation report</button>`,
+      `<button class="btn sec" data-act="rcReport">${iconSvg('file-text')} Reconciliation report</button>`,
     ].join('\n '),
   };
 };
 
-I.rcA = el => {
-  RC.acct = el.value;
-  rr();
+fieldHandlers.rcA = el => {
+  reconcileState.acct = el.value;
+  rerender();
 };
 
-I.rcK = el => {
-  RC.k = el.value;
-  rr();
+fieldHandlers.rcK = el => {
+  reconcileState.k = el.value;
+  rerender();
 };
 
-A.rcOk = (d, el, e) => {
+actions.rcOk = (d, el, e) => {
   e.stopPropagation();
-  S.recon = S.recon || {};
-  S.recon[d.id] = 1;
-  save();
-  rr();
+  appState.recon = appState.recon || {};
+  appState.recon[d.id] = 1;
+  saveState();
+  rerender();
   toast('Marked as reviewed');
 };
 
-A.rcAdd = async (d, el, e) => {
+actions.rcAdd = async (d, el, e) => {
   e.stopPropagation();
   if (
-    !(await ask(
+    !(await confirmDialog(
       'Add to Finora?',
-      `${esc(d.m)} · ${M(+d.a, { show: true })} on ${dlab(d.d)}`,
+      `${escapeHtml(d.m)} · ${formatMoney(+d.a, { show: true })} on ${dateLabel(d.d)}`,
       'Add'
     ))
   )
     return;
   const t = {
-    id: uid('t'),
+    id: generateId('t'),
     type: d.t,
     amt: +d.a,
     mer: d.m,
     cat: d.t == 'income' ? 'Other income' : 'Miscellaneous',
-    acct: RC.acct,
+    acct: reconcileState.acct,
     to: '',
     method: 'Bank transfer',
     date: d.d,
@@ -221,27 +235,27 @@ A.rcAdd = async (d, el, e) => {
     ref: '',
     src: 'import',
   };
-  t.fp = fpOf(t);
-  S.txns.push(t);
-  S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  S.recon = S.recon || {};
-  S.recon[RC.k + d.m] = 1;
-  audit('Reconciliation: added', d.m);
-  save();
-  rr();
+  t.fp = fingerprintOf(t);
+  appState.txns.push(t);
+  appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  appState.recon = appState.recon || {};
+  appState.recon[reconcileState.k + d.m] = 1;
+  logAudit('Reconciliation: added', d.m);
+  saveState();
+  rerender();
   toast('Added');
 };
 
-A.rcReport = () => {
-  const b = STAGE.querySelector('.body');
+actions.rcReport = () => {
+  const b = stageElement.querySelector('.body');
   const rows = [
     ['Finora reconciliation report'],
-    ['Account', acctName(RC.acct)],
-    ['Month', mlong(RC.k)],
+    ['Account', accountName(reconcileState.acct)],
+    ['Month', monthLabelLong(reconcileState.k)],
     ...[...b.querySelectorAll('.stat')].map(s => [
       s.querySelector('.l').textContent,
       s.querySelector('.v').textContent,
     ]),
   ];
-  saveFile('finora-reconciliation-' + RC.k + '.csv', toCSV(rows), 'text/csv');
+  saveFile('finora-reconciliation-' + reconcileState.k + '.csv', toCsv(rows), 'text/csv');
 };

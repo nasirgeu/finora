@@ -4,11 +4,13 @@
   "private": true,
   "description": "Finora: a private, local-first personal finance app (installable web app).",
   "scripts": {
-    "build": "node scripts/build.js",
-    "build:check": "node scripts/build.js --check",
-    "test": "node scripts/run-all-tests.js",
-    "format": "prettier --write \"src/**/*.{js,css,json}\" \"scripts/*.js\" sw.js",
-    "format:check": "prettier --check \"src/**/*.{js,css,json}\" \"scripts/*.js\" sw.js"
+    "build": "node tools/build.js",
+    "build:check": "node tools/build.js --check",
+    "test": "node tests/run-all.js",
+    "docs": "node tools/module-map.js",
+    "docs:check": "node tools/module-map.js --check",
+    "format": "prettier --write \"src/**/*.{js,css,json}\" \"tests/**/*.js\" \"tools/*.js\" sw.js",
+    "format:check": "prettier --check \"src/**/*.{js,css,json}\" \"tests/**/*.js\" \"tools/*.js\" sw.js"
   },
   "devDependencies": {
     "playwright": "^1.40.0",

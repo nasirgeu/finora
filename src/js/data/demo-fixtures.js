@@ -2,7 +2,7 @@
  * Demo fixtures
  *
  * The fixed sample records behind the #demo data (accounts, cards, loans, FDs, SIPs, budgets,
- * recurring payments, insurance, goals ...). gen() in demo-generator.js adds the transactions.
+ * recurring payments, insurance, goals ...). generateDemoState() in demo-generator.js adds the transactions.
  * Sample data only: nothing here is shown to the owner.
  */
 
@@ -64,7 +64,7 @@ function demoCards() {
   ];
 }
 
-// Loans (the EMI is filled in by gen()).
+// Loans (the EMI is filled in by generateDemoState()).
 function demoLoans() {
   return [
     {

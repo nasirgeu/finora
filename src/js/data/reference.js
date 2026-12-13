@@ -5,14 +5,22 @@
  * and gold types.
  */
 
-const EXPCATS = MAINCATS;
-const INCCATS = ['Income'];
+const EXPENSE_CATEGORIES = MAINCATS;
+const INCOME_CATEGORIES = ['Income'];
 
-const TRCATS = ['Transfer', 'Card payment', 'Investment', 'Loan prepayment'];
+const TRANSFER_CATEGORIES = ['Transfer', 'Card payment', 'Investment', 'Loan prepayment'];
 
-const METHODS = ['UPI', 'Debit card', 'Credit card', 'Cash', 'Bank transfer', 'Paytm', 'Other'];
+const PAYMENT_METHODS = [
+  'UPI',
+  'Debit card',
+  'Credit card',
+  'Cash',
+  'Bank transfer',
+  'Paytm',
+  'Other',
+];
 
-const FUNDDEF = [
+const FUND_DEFINITIONS = [
   {
     id: 'ppfas',
     name: 'Parag Parikh Flexi Cap Fund',
@@ -48,7 +56,7 @@ const FUNDDEF = [
   },
 ];
 
-const SUBS = {
+const SUBCATEGORIES = {
   Rent: ['House rent', 'Maintenance'],
   Food: ['Food delivery', 'Dining out', 'Coffee and snacks'],
   Groceries: ['Supermarket', 'Quick commerce', 'Vegetables'],
@@ -75,7 +83,7 @@ const SUBS = {
   'Rental income': ['Residential', 'Commercial'],
 };
 
-const ACCTYPES = [
+const ACCOUNT_TYPES = [
   'Salary account',
   'Savings account',
   'Cash wallet',
@@ -83,4 +91,4 @@ const ACCTYPES = [
   'Current account',
 ];
 
-const GOLDTYPES = ['24K gold', '22K gold', '18K gold', 'Digital gold', 'Jewellery'];
+const GOLD_TYPES = ['24K gold', '22K gold', '18K gold', 'Digital gold', 'Jewellery'];

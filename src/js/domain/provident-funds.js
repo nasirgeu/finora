@@ -4,15 +4,18 @@
  * Balances grown at the entered rate, with an optional manual override.
  */
 
-function ppfCalc() {
-  const p = S.ppf;
-  const fy0 = fyOf(mkOf(p.asOf));
-  const fyN = fyOf(CURM);
+function calculatePpf() {
+  const p = appState.ppf;
+  const fy0 = financialYearOf(monthKeyOf(p.asOf));
+  const fyN = financialYearOf(CURRENT_MONTH_KEY);
   let bal = p.bal0;
   const hist = [];
   const contribIn = fy =>
-    sum(
-      S.txns.filter(t => t.to == 'ppf' && fyOf(mkOf(t.date)) == fy),
+    sumBy(
+      appState.txns.filter(
+        transaction =>
+          transaction.to == 'ppf' && financialYearOf(monthKeyOf(transaction.date)) == fy
+      ),
       t => t.amt
     );
   for (let fy = fy0; fy <= fyN; fy++) {
@@ -22,7 +25,7 @@ function ppfCalc() {
       hist.push({ fy, open: bal, contrib: c, int: it, close: bal + c + it });
       bal += c + it;
     } else {
-      const mo = mdiff(fy + '-04', CURM) + 1;
+      const mo = monthsBetween(fy + '-04', CURRENT_MONTH_KEY) + 1;
       hist.push({ fy, open: bal, contrib: c, int: (it * mo) / 12, close: bal + c, accr: true });
       bal += c;
       return { bal, accr: (it * mo) / 12, hist, fyc: c };
@@ -31,36 +34,38 @@ function ppfCalc() {
   return { bal, accr: 0, hist, fyc: 0 };
 }
 
-function ppfBal() {
-  const p = S.ppf;
+function ppfBalance() {
+  const p = appState.ppf;
   if (p.manual)
     return (
       p.manual.bal +
-      sum(
-        S.txns.filter(t => t.to == 'ppf' && t.date > p.manual.d),
+      sumBy(
+        appState.txns.filter(
+          transaction => transaction.to == 'ppf' && transaction.date > p.manual.d
+        ),
         t => t.amt
       )
     );
-  return ppfCalc().bal;
+  return calculatePpf().bal;
 }
 
-function epfCalc() {
-  const e = S.epf;
+function calculateEpf() {
+  const e = appState.epf;
   let bal = e.bal0;
   const hist = [];
-  const fy0 = fyOf(mkOf(e.asOf));
-  const fyN = fyOf(CURM);
+  const fy0 = financialYearOf(monthKeyOf(e.asOf));
+  const fyN = financialYearOf(CURRENT_MONTH_KEY);
   for (let fy = fy0; fy <= fyN; fy++) {
-    const recs = S.sal.filter(s => fyOf(s.m) == fy);
+    const recs = appState.sal.filter(payslip => financialYearOf(payslip.m) == fy);
     let emp = 0;
     let er = 0;
     let w = 0;
-    recs.forEach(s => {
-      const a = s.pf;
-      const b = Math.round(s.basic * 0.0367);
+    recs.forEach(payslip => {
+      const a = payslip.pf;
+      const b = Math.round(payslip.basic * 0.0367);
       emp += a;
       er += b;
-      w += ((a + b) * (mdiff(s.m, fy + 1 + '-03') + 0)) / 12;
+      w += ((a + b) * (monthsBetween(payslip.m, fy + 1 + '-03') + 0)) / 12;
     });
     const it = ((bal * 1 + w) * e.rate) / 100;
     if (fy < fyN) {
@@ -71,7 +76,7 @@ function epfCalc() {
       bal += emp + er;
     }
   }
-  const last = S.sal[S.sal.length - 1] || { pf: 0, basic: 0 };
+  const last = appState.sal[appState.sal.length - 1] || { pf: 0, basic: 0 };
   return {
     bal,
     hist,
@@ -83,11 +88,11 @@ function epfCalc() {
   };
 }
 
-function epfBal() {
-  const e = S.epf;
+function epfBalance() {
+  const e = appState.epf;
   if (e.manual) {
-    const after = S.sal.filter(s => s.m > mkOf(e.manual.d));
-    return e.manual.bal + sum(after, s => s.pf + Math.round(s.basic * 0.0367));
+    const after = appState.sal.filter(payslip => payslip.m > monthKeyOf(e.manual.d));
+    return e.manual.bal + sumBy(after, payslip => payslip.pf + Math.round(payslip.basic * 0.0367));
   }
-  return epfCalc().bal;
+  return calculateEpf().bal;
 }

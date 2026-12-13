@@ -6,7 +6,7 @@
 
 /** Tip about keeping backups in a Files folder (a web app cannot create the folder itself). */
 function backupFolderTip() {
-  return note(
+  return noteBox(
     'Tip: in the Files app make a folder called <b>Finora</b> (best inside iCloud Drive). Save your first backup there with <b>Save to Files</b>; iOS then opens that folder again next time. A web app can’t choose or create the folder itself.',
     'database-backup'
   );
@@ -18,7 +18,7 @@ function backupSummaryCard() {
     [
       `<div class="card">`,
       `<div class="flex" style="gap:12px">`,
-      ibx('database-backup', '#3E9B5B'),
+      actionChip('database-backup', '#3E9B5B'),
       `<div class="grow">`,
       `<b>Full backup</b>`,
     ].join(''),
@@ -32,14 +32,14 @@ function backupSummaryCard() {
       `<div class="row small" style="margin-top:8px">`,
       `<span class="sub">Size</span>`,
       `<span>`,
-      `${(JSON.stringify(S).length / 1024).toFixed(0)} KB · ${S.txns.length.toLocaleString('en-IN')} transactions</span>`,
+      `${(JSON.stringify(appState).length / 1024).toFixed(0)} KB · ${appState.txns.length.toLocaleString('en-IN')} transactions</span>`,
       `</div>`,
     ].join(''),
     [
       `<div class="row small">`,
       `<span class="sub">Last backup</span>`,
-      `<span class="${bkNeeded() ? 'neg' : ''}">`,
-      S.lastBackup ? dlab(S.lastBackup) : 'Never',
+      `<span class="${isBackupNeeded() ? 'neg' : ''}">`,
+      appState.lastBackup ? dateLabel(appState.lastBackup) : 'Never',
       `</span>`,
       `</div>`,
       `</div>`,
@@ -49,7 +49,7 @@ function backupSummaryCard() {
 
 /** Warning that removing the app from the Home Screen deletes its data. */
 function backupRemovalWarning() {
-  return note(
+  return noteBox(
     '<b>Removing Finora from the Home Screen deletes all its data.</b> iPhone doesn’t warn apps before removal, so keep a recent backup in iCloud Drive or Files.',
     'triangle-alert'
   );
@@ -86,13 +86,13 @@ function backupExportButtons() {
   return [
     [
       `<button class="btn" data-act="bkExp">`,
-      `${ic('download')} Export backup (.json)</button>`,
+      `${iconSvg('download')} Export backup (.json)</button>`,
       `<div style="height:10px">`,
       `</div>`,
     ].join(''),
     [
       `<button class="btn sec" data-act="expXLS" data-k="everything">`,
-      `${ic('file-spreadsheet')} Export everything to Excel</button>`,
+      `${iconSvg('file-spreadsheet')} Export everything to Excel</button>`,
       `<div style="height:10px">`,
       `</div>`,
     ].join(''),
@@ -105,13 +105,13 @@ function backupRestoreButtons() {
   const undo = prevAt
     ? [
         `<button class="btn sec" data-act="undoRestore" style="margin-bottom:10px">`,
-        `${ic('rotate-ccw')} Undo last restore (${dlab(prevAt)})</button>`,
+        `${iconSvg('rotate-ccw')} Undo last restore (${dateLabel(prevAt)})</button>`,
       ].join('')
     : '';
   return [
     `${undo}`,
     `<label class="btn sec" style="cursor:pointer">`,
-    `${ic('upload')} Restore from file<input type="file" accept=".json,application/json" data-ch="bkFile" style="display:none">`,
+    `${iconSvg('upload')} Restore from file<input type="file" accept=".json,application/json" data-ch="bkFile" style="display:none">`,
     `</label>`,
   ].join('');
 }
@@ -128,16 +128,16 @@ const BACKUP_CSV_PIECES = [
 /** The "Export pieces" heading and list: one CSV per report kind, plus goals as JSON. */
 function backupExportPieces() {
   const csv = BACKUP_CSV_PIECES.map(([k, n]) =>
-    li({
-      icon: ibx('file-spreadsheet', '#3A7BD5'),
+    listItem({
+      icon: actionChip('file-spreadsheet', '#3A7BD5'),
       t1: n,
       act: 'expCSV',
       ds: `data-k="${k}"`,
       chev: 1,
     })
   ).join('');
-  const goals = li({
-    icon: ibx('target', '#A25BD0'),
+  const goals = listItem({
+    icon: actionChip('target', '#A25BD0'),
     t1: 'Goals (JSON)',
     act: 'expGoals',
     chev: 1,
@@ -145,7 +145,7 @@ function backupExportPieces() {
   return `<div class="sh">Export pieces</div><div class="list">${csv}${goals}</div>`;
 }
 
-SC.backup = () => ({
+screens.backup = () => ({
   title: 'Backup and restore',
   // The sections are joined with a newline and a space, exactly as the old single template did
   // (the empty last part is the newline and space the old template ended with).
@@ -159,9 +159,9 @@ SC.backup = () => ({
   ].join('\n '),
 });
 
-A.bkExp = async () => {
+actions.bkExp = async () => {
   const pw = document.getElementById('bpw').value;
-  const raw = JSON.stringify({ finora: 'backup', v: 1, at: TD, state: S });
+  const raw = JSON.stringify({ finora: 'backup', v: 1, at: TODAY_KEY, state: appState });
   let out = raw;
   if (pw) {
     if (pw.length < 6) {
@@ -169,49 +169,49 @@ A.bkExp = async () => {
       return;
     }
     try {
-      out = await enc(raw, pw);
+      out = await encryptBackup(raw, pw);
     } catch (e) {
       toast('Encryption isn’t available here', null, 'x');
       return;
     }
   }
-  const ok = await saveFile('finora-backup-' + TD + '.json', out, 'application/json');
+  const ok = await saveFile('finora-backup-' + TODAY_KEY + '.json', out, 'application/json');
   if (ok === false) return;
-  S.lastBackup = TD;
-  S.lastBackupTs = Date.now();
-  audit('Exported backup', pw ? 'encrypted' : 'unencrypted');
-  save();
-  S.lastBackupTs = Math.max(S.lastBackupTs, S.changedAt);
-  save();
-  rr();
+  appState.lastBackup = TODAY_KEY;
+  appState.lastBackupTs = Date.now();
+  logAudit('Exported backup', pw ? 'encrypted' : 'unencrypted');
+  saveState();
+  appState.lastBackupTs = Math.max(appState.lastBackupTs, appState.changedAt);
+  saveState();
+  rerender();
 };
 
-A.expGoals = () =>
+actions.expGoals = () =>
   saveFile(
-    'finora-goals-' + TD + '.json',
-    JSON.stringify(S.goals.map(goalInfo), null, 1),
+    'finora-goals-' + TODAY_KEY + '.json',
+    JSON.stringify(appState.goals.map(goalInfo), null, 1),
     'application/json'
   );
 
 /** Asks for the password of an encrypted backup and restores it once it decrypts. */
-function bkPasswordSheet(o) {
+function backupPasswordSheet(o) {
   sheet({
     title: 'Backup password',
     ok: 'Unlock',
     body: '<div class="err" style="display:none"></div><input type="password" id="rpw" class="inp box" placeholder="Password" autofocus>',
     onOk(sb) {
-      dec(o, fv(sb, '#rpw'))
+      decryptBackup(o, fieldValue(sb, '#rpw'))
         .then(t => {
           closeSheet();
           restore(JSON.parse(t));
         })
-        .catch(() => ferr(sb, 'Wrong password, or the file is damaged.'));
+        .catch(() => showFormError(sb, 'Wrong password, or the file is damaged.'));
       return false;
     },
   });
 }
 
-I.bkFile = el => {
+fieldHandlers.bkFile = el => {
   const f = el.files[0];
   if (!f) return;
   const rd = new FileReader();
@@ -220,11 +220,11 @@ I.bkFile = el => {
     try {
       o = JSON.parse(String(rd.result));
     } catch (e) {
-      ask('Not a Finora backup', 'The file isn’t valid JSON.', 'OK', false, '');
+      confirmDialog('Not a Finora backup', 'The file isn’t valid JSON.', 'OK', false, '');
       return;
     }
     if (o.finora == 'encrypted-backup') {
-      bkPasswordSheet(o);
+      backupPasswordSheet(o);
       return;
     }
     restore(o);

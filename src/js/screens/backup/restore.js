@@ -24,9 +24,9 @@ function isRestorableState(st) {
 /** Tells the owner why a backup cannot be restored (nothing is changed). Returns true when it was refused. */
 function refuseBadBackup(st) {
   const ok = isRestorableState(st);
-  const bad = ok ? st.txns.filter(t => txErr(t)).length : 0;
+  const bad = ok ? st.txns.filter(t => transactionError(t)).length : 0;
   if (ok && bad) {
-    ask(
+    confirmDialog(
       'Can’t restore',
       'This backup has ' +
         bad +
@@ -40,7 +40,7 @@ function refuseBadBackup(st) {
     return true;
   }
   if (!ok) {
-    ask(
+    confirmDialog(
       'Can’t restore',
       'This file is missing required data or is from an incompatible version. Nothing was changed.',
       'OK',
@@ -84,7 +84,7 @@ function restoreModeBody(o, st) {
     [
       `<div class="err" style="display:none">`,
       `</div>`,
-      `<p class="hint" style="margin:0 0 10px">Backup from ${esc(o.at)} · ${st.txns.length.toLocaleString('en-IN')} transactions.</p>`,
+      `<p class="hint" style="margin:0 0 10px">Backup from ${escapeHtml(o.at)} · ${st.txns.length.toLocaleString('en-IN')} transactions.</p>`,
     ].join(''),
     `<div class="list">${merge}${replace}</div>`,
   ].join('');
@@ -122,7 +122,7 @@ function askRestoreMode(o, st) {
 function planReplace(st) {
   return {
     next: keepSec(migrate(JSON.parse(JSON.stringify(st)))),
-    msg: `Your current data (${S.txns.length.toLocaleString('en-IN')} transactions) will be replaced by the backup (${st.txns.length.toLocaleString('en-IN')}). A copy of today's data is kept so you can undo.`,
+    msg: `Your current data (${appState.txns.length.toLocaleString('en-IN')} transactions) will be replaced by the backup (${st.txns.length.toLocaleString('en-IN')}). A copy of today's data is kept so you can undo.`,
     nothing: false,
   };
 }
@@ -132,7 +132,7 @@ const pluralS = n => (n == 1 ? '' : 's');
 
 /** What a "merge" restore would do: the merged data, the message to confirm and whether there is nothing to add. */
 function planMerge(st) {
-  const r = mergeState(S, st);
+  const r = mergeState(appState, st);
   return {
     next: r.state,
     msg: [
@@ -146,14 +146,14 @@ function planMerge(st) {
 
 /** Makes `next` the live data and refreshes everything that depends on it, noting the change in the audit log. */
 function adoptState(next, action, detail) {
-  S = next;
-  CACHE = null;
+  appState = next;
+  aggregatesCache = null;
   applyTax();
   buildNav();
-  audit(action, detail);
-  save();
+  logAudit(action, detail);
+  saveState();
   applyTheme();
-  goTab('home');
+  goToTab('home');
 }
 
 async function restore(o) {
@@ -163,11 +163,17 @@ async function restore(o) {
   if (!mode) return;
   const plan = mode == 'replace' ? planReplace(st) : planMerge(st);
   if (plan.nothing) {
-    ask('Nothing to merge', 'Everything in this backup is already in Finora.', 'OK', false, '');
+    confirmDialog(
+      'Nothing to merge',
+      'Everything in this backup is already in Finora.',
+      'OK',
+      false,
+      ''
+    );
     return;
   }
   if (
-    !(await ask(
+    !(await confirmDialog(
       mode == 'replace' ? 'Replace all data?' : 'Merge backup?',
       plan.msg,
       mode == 'replace' ? 'Replace' : 'Merge',
@@ -175,9 +181,9 @@ async function restore(o) {
     ))
   )
     return;
-  const prev = JSON.stringify(S);
+  const prev = JSON.stringify(appState);
   await idbSetK('prev', prev);
-  localStorage.setItem('finora.prevAt', TD);
+  localStorage.setItem('finora.prevAt', TODAY_KEY);
   adoptState(
     plan.next,
     mode == 'replace' ? 'Restored backup (replace)' : 'Restored backup (merge)',
@@ -191,7 +197,7 @@ function undoRestore(prev) {
   toast('Previous data brought back');
 }
 
-A.undoRestore = async () => {
+actions.undoRestore = async () => {
   const prev = await idbGetK('prev');
   if (!prev) {
     toast('Nothing to undo', null, 'info');
@@ -199,7 +205,7 @@ A.undoRestore = async () => {
     return;
   }
   if (
-    !(await ask(
+    !(await confirmDialog(
       'Undo last restore?',
       'Finora will go back to the data you had just before the last restore. Anything added since will be lost.',
       'Undo restore',
@@ -249,9 +255,9 @@ function mergeRecordLists(out, B, add, skip) {
     out[k] = out[k] || [];
     const have = new Set(out[k].map(mergeKeyOf));
     const names =
-      k == 'accounts' || k == 'cards' ? new Set(out[k].map(x => normMer(x.name))) : null;
+      k == 'accounts' || k == 'cards' ? new Set(out[k].map(x => normaliseMerchant(x.name))) : null;
     B[k].forEach(x => {
-      if (have.has(mergeKeyOf(x)) || (names && names.has(normMer(x.name)))) {
+      if (have.has(mergeKeyOf(x)) || (names && names.has(normaliseMerchant(x.name)))) {
         skip.other++;
         return;
       }
@@ -285,10 +291,10 @@ function mergeTransactions(out, B, add, skip) {
     out.txns.map(t => (t.ref && t.acct ? t.acct + '|' + t.ref : '')).filter(Boolean)
   );
   const loose = new Set(
-    out.txns.map(t => [t.acct, t.date, t.amt, t.type, normMer(t.mer)].join('|'))
+    out.txns.map(t => [t.acct, t.date, t.amt, t.type, normaliseMerchant(t.mer)].join('|'))
   );
   B.txns.forEach(t => {
-    const lk = [t.acct, t.date, t.amt, t.type, normMer(t.mer)].join('|');
+    const lk = [t.acct, t.date, t.amt, t.type, normaliseMerchant(t.mer)].join('|');
     if (
       ids.has(t.id) ||
       (t.fp && fps.has(t.fp)) ||

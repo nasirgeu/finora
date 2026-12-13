@@ -4,20 +4,21 @@
  * Blocks minus, exponent and more than two decimals in amount fields.
  */
 
-/* Number-field guard: no minus/exponent, max 2 decimals, min 0 unless data-neg or id in NEGOK */
-const NEGOK = ['ab', 'eab'];
+/* Number-field guard: no minus/exponent, max 2 decimals, min 0 unless data-neg or id in NEGATIVE_OK_FIELD_IDS */
+const NEGATIVE_OK_FIELD_IDS = ['ab', 'eab'];
 
-const nOK = e => e.dataset.neg != null || NEGOK.includes(e.id);
+const allowsNegative = e => e.dataset.neg != null || NEGATIVE_OK_FIELD_IDS.includes(e.id);
 
 function numInit(e) {
-  if (!nOK(e) && e.getAttribute('min') == null) e.min = '0';
+  if (!allowsNegative(e) && e.getAttribute('min') == null) e.min = '0';
   e.inputMode = e.inputMode || 'decimal';
 }
 
 function numKey(ev) {
   const e = ev.target;
   if (!e || e.type != 'number' || ev.ctrlKey || ev.metaKey) return;
-  if (['e', 'E', '+'].includes(ev.key) || (ev.key == '-' && !nOK(e))) ev.preventDefault();
+  if (['e', 'E', '+'].includes(ev.key) || (ev.key == '-' && !allowsNegative(e)))
+    ev.preventDefault();
 }
 
 function numIn(ev) {
@@ -26,7 +27,7 @@ function numIn(ev) {
   const v = e.value;
   if (v !== '') delete e.dataset.bad;
   if (v === '') return;
-  if (!nOK(e) && +v < 0) {
+  if (!allowsNegative(e) && +v < 0) {
     e.value = '';
     e.dataset.bad = 'neg';
     return;
@@ -48,7 +49,7 @@ function numCheck(sb) {
       return lab + ' can’t be negative.';
     }
     if (e.validity && e.validity.badInput) return lab + ' is not a valid number.';
-    if (e.value !== '' && !nOK(e) && +e.value < 0) return lab + ' can’t be negative.';
+    if (e.value !== '' && !allowsNegative(e) && +e.value < 0) return lab + ' can’t be negative.';
     if (e.value !== '' && !isFinite(+e.value)) return lab + ' is not a valid number.';
     if (e.value !== '' && /rate|%|inflation|return/i.test(lab) && +e.value > 100)
       return lab + ' must be between 0 and 100.';

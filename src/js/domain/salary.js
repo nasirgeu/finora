@@ -4,10 +4,19 @@
  * Net and gross pay from a payslip.
  */
 
-function salNet(s) {
-  return s.basic + s.hra + s.special + s.other - s.pf - s.tds - s.pt - (s.od || 0);
+function salaryNet(payslip) {
+  return (
+    payslip.basic +
+    payslip.hra +
+    payslip.special +
+    payslip.other -
+    payslip.pf -
+    payslip.tds -
+    payslip.pt -
+    (payslip.od || 0)
+  );
 }
 
-function salGross(s) {
-  return s.basic + s.hra + s.special + s.other;
+function salaryGross(payslip) {
+  return payslip.basic + payslip.hra + payslip.special + payslip.other;
 }

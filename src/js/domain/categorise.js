@@ -4,7 +4,7 @@
  * Keyword rules and learned corrections that suggest a category for a merchant.
  */
 
-const KW = {
+const KEYWORD_CATEGORIES = {
   brother: 'Family',
   sister: 'Family',
   parents: 'Family',
@@ -76,7 +76,7 @@ const KW = {
   pepperfry: 'Household',
 };
 
-function autoSub(mer, cat) {
+function autoSubcategory(mer, cat) {
   const m = String(mer || '').toLowerCase();
   const map = [
     [/swiggy|zomato|domino/, 'Food delivery'],
@@ -128,28 +128,40 @@ function autoSub(mer, cat) {
     [/savings interest/, 'Savings'],
   ];
   for (const [re, sub] of map)
-    if (re.test(m) && (!SUBS[cat] || SUBS[cat].includes(sub))) return sub;
+    if (re.test(m) && (!SUBCATEGORIES[cat] || SUBCATEGORIES[cat].includes(sub))) return sub;
   return '';
 }
 
-function suggestCat(mer, type) {
+function suggestCategory(mer, type) {
   const m = String(mer || '').toLowerCase();
   {
-    const lk = S.learn && S.learn[normMer(mer)];
+    const lk = appState.learn && appState.learn[normaliseMerchant(mer)];
     if (
       lk &&
       (type == 'income'
-        ? mainOf(lk.cat) == 'Income'
-        : mainOf(lk.cat) != 'Income' && mainOf(lk.cat) != 'Transfers')
+        ? mainCategoryOf(lk.cat) == 'Income'
+        : mainCategoryOf(lk.cat) != 'Income' && mainCategoryOf(lk.cat) != 'Transfers')
     )
       return { cat: lk.cat, sub: '', by: 'Your earlier correction' };
   }
-  for (const r of S.rules)
-    if (r.on && ruleMatch(r, { mer, note: '' }))
-      return { cat: r.cat, sub: autoSub(mer, r.cat), by: 'Rule: “' + r.val + '”', tag: r.tag };
-  for (const k in KW)
-    if (m.includes(k)) return { cat: KW[k], sub: autoSub(mer, KW[k]), by: 'Merchant match' };
-  const prev = S.txns.find(t => normMer(t.mer) == normMer(mer));
+  for (const rule of appState.rules)
+    if (rule.on && ruleMatch(rule, { mer, note: '' }))
+      return {
+        cat: rule.cat,
+        sub: autoSubcategory(mer, rule.cat),
+        by: 'Rule: “' + rule.val + '”',
+        tag: rule.tag,
+      };
+  for (const k in KEYWORD_CATEGORIES)
+    if (m.includes(k))
+      return {
+        cat: KEYWORD_CATEGORIES[k],
+        sub: autoSubcategory(mer, KEYWORD_CATEGORIES[k]),
+        by: 'Merchant match',
+      };
+  const prev = appState.txns.find(
+    transaction => normaliseMerchant(transaction.mer) == normaliseMerchant(mer)
+  );
   if (prev) return { cat: prev.cat, sub: prev.sub || '', by: 'Same as last time' };
   return {
     cat: type == 'income' ? 'Other income' : 'Miscellaneous',

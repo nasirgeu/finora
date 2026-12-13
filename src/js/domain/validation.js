@@ -5,11 +5,11 @@
  */
 
 // Validation (shared by forms, import and restore)
-const MAXAMT = 1e10;
+const MAX_AMOUNT = 1e10;
 
-function defAcct() {
-  const A = S.accounts || [];
-  const pick = A.find(a => a.id === S.set.defAcct);
+function defaultAccountId() {
+  const A = appState.accounts || [];
+  const pick = A.find(a => a.id === appState.set.defAcct);
   if (pick) return pick.id;
   return (
     A.find(
@@ -21,7 +21,7 @@ function defAcct() {
   ).id;
 }
 
-function validDate(d) {
+function isValidDate(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return false;
   const x = new Date(d + 'T00:00:00Z');
   return (
@@ -32,35 +32,35 @@ function validDate(d) {
   );
 }
 
-function decOK(v, n = 2) {
+function hasValidDecimals(v, n = 2) {
   const m = String(v)
     .trim()
     .match(/^\d+(\.(\d+))?$/);
   return !!m && (!m[2] || m[2].length <= n);
 }
 
-function amtErr(v, label = 'Amount', o = {}) {
+function amountError(v, label = 'Amount', o = {}) {
   const s = String(v).trim();
   if (s === '') return 'Enter ' + label.toLowerCase() + '.';
   if (/^-/.test(s)) return label + ' can’t be negative.';
   if (!/^\d+(\.\d*)?$/.test(s)) return label + ' has invalid characters.';
-  if (!decOK(s, o.dec ?? 2))
+  if (!hasValidDecimals(s, o.dec ?? 2))
     return label + ' can have at most ' + (o.dec ?? 2) + ' decimal places.';
   const n = +s;
   if (!isFinite(n)) return label + ' is not a valid number.';
   if (!o.zero && n <= 0) return label + ' must be greater than zero.';
-  if (n > (o.max || MAXAMT)) return label + ' looks too large.';
+  if (n > (o.max || MAX_AMOUNT)) return label + ' looks too large.';
   return '';
 }
 
-const TXTYPES = ['expense', 'income', 'transfer'];
+const TRANSACTION_TYPES = ['expense', 'income', 'transfer'];
 
-function txErr(t) {
+function transactionError(t) {
   if (!t || typeof t != 'object') return 'not a record';
-  if (!TXTYPES.includes(t.type)) return 'invalid type';
-  if (!(typeof t.amt == 'number' && isFinite(t.amt) && t.amt > 0 && t.amt <= MAXAMT))
+  if (!TRANSACTION_TYPES.includes(t.type)) return 'invalid type';
+  if (!(typeof t.amt == 'number' && isFinite(t.amt) && t.amt > 0 && t.amt <= MAX_AMOUNT))
     return 'amount must be above zero';
-  if (!validDate(t.date)) return 'invalid date';
+  if (!isValidDate(t.date)) return 'invalid date';
   if (!String(t.mer || '').trim()) return 'missing title';
   return '';
 }

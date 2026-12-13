@@ -5,27 +5,31 @@
  * in.
  */
 
-function fundUsed(id) {
-  return (S.sips || []).some(s => s.fund == id) || S.txns.some(t => t.to == 'mf:' + id);
+function isFundUsed(id) {
+  return (
+    (appState.sips || []).some(sip => sip.fund == id) ||
+    appState.txns.some(transaction => transaction.to == 'mf:' + id)
+  );
 }
 
-function fundsVis(sel) {
-  return FUNDDEF.filter(f => f.custom || isDemo() || fundUsed(f.id) || f.id == sel);
+function visibleFunds(sel) {
+  return FUND_DEFINITIONS.filter(f => f.custom || isDemo() || isFundUsed(f.id) || f.id == sel);
 }
 
 // NAV / mutual funds
-let NAVP = {};
+let navCache = {};
 
 function syncFunds() {
-  for (let i = FUNDDEF.length - 1; i >= 0; i--) if (FUNDDEF[i].custom) FUNDDEF.splice(i, 1);
-  (S.cfunds || []).forEach(c =>
-    FUNDDEF.push({
-      id: c.id,
-      name: c.name,
-      plan: c.plan || 'Direct · Growth',
-      cat: c.cat || 'Other',
-      amc: c.amc || '',
-      col: c.col || '#635BFF',
+  for (let i = FUND_DEFINITIONS.length - 1; i >= 0; i--)
+    if (FUND_DEFINITIONS[i].custom) FUND_DEFINITIONS.splice(i, 1);
+  (appState.cfunds || []).forEach(customFund =>
+    FUND_DEFINITIONS.push({
+      id: customFund.id,
+      name: customFund.name,
+      plan: customFund.plan || 'Direct · Growth',
+      cat: customFund.cat || 'Other',
+      amc: customFund.amc || '',
+      col: customFund.col || '#635BFF',
       custom: true,
       n0: 1,
       mu: 0,
@@ -36,10 +40,10 @@ function syncFunds() {
 
 function buildNav() {
   syncFunds();
-  NAVP = {};
-  const R = rng(S.navSeed || 1357);
-  const n = mdiff(S.start, CURM) + 1;
-  for (const f of FUNDDEF) {
+  navCache = {};
+  const R = seededRandom(appState.navSeed || 1357);
+  const n = monthsBetween(appState.start, CURRENT_MONTH_KEY) + 1;
+  for (const f of FUND_DEFINITIONS) {
     if (f.custom) continue;
     let v = f.n0;
     const a = [];
@@ -48,16 +52,16 @@ function buildNav() {
       const z = (R() + R() + R() - 1.5) * 2;
       v = v * Math.exp(f.mu / 12 - (f.sd * f.sd) / 2 + f.sd * z);
     }
-    NAVP[f.id] = a;
-    if (!S.mf.nav[f.id]) S.mf.nav[f.id] = +a[n - 1].toFixed(4);
+    navCache[f.id] = a;
+    if (!appState.mf.nav[f.id]) appState.mf.nav[f.id] = +a[n - 1].toFixed(4);
   }
 }
 
 function navAt(fid, date) {
-  const a = NAVP[fid];
-  if (!a) return S.mf.nav[fid] || 0;
-  const i = clamp(mdiff(S.start, mkOf(date)), 0, a.length - 1);
-  return mkOf(date) >= CURM ? S.mf.nav[fid] : a[i];
+  const a = navCache[fid];
+  if (!a) return appState.mf.nav[fid] || 0;
+  const i = clamp(monthsBetween(appState.start, monthKeyOf(date)), 0, a.length - 1);
+  return monthKeyOf(date) >= CURRENT_MONTH_KEY ? appState.mf.nav[fid] : a[i];
 }
 
 function xirr(cf) {
@@ -67,7 +71,7 @@ function xirr(cf) {
     let f = 0;
     let df = 0;
     for (const [d, a] of cf) {
-      const t = ddiff(cf[0][0], d) / 365;
+      const t = daysBetween(cf[0][0], d) / 365;
       f += a / (1 + r) ** t;
       df += (-t * a) / (1 + r) ** (t + 1);
     }
@@ -83,16 +87,16 @@ function xirr(cf) {
   return r * 100;
 }
 
-function fundHold(fid, upto) {
-  const lots = S.txns
-    .filter(t => t.to == 'mf:' + fid && (!upto || t.date <= upto))
+function fundHoldings(fid, upto) {
+  const lots = appState.txns
+    .filter(transaction => transaction.to == 'mf:' + fid && (!upto || transaction.date <= upto))
     .sort((a, b) => a.date.localeCompare(b.date))
     .map(t => ({ date: t.date, amt: t.amt, t }));
   lots.forEach(l => {
     l.nav = navAt(fid, l.date);
     l.units = l.nav ? l.amt / l.nav : 0;
   });
-  const cf = (S.cfunds || []).find(x => x.id == fid);
+  const cf = (appState.cfunds || []).find(customFund => customFund.id == fid);
   if (cf && (!upto || cf.since <= upto))
     lots.unshift({
       date: cf.since,
@@ -100,11 +104,11 @@ function fundHold(fid, upto) {
       units: cf.units,
       nav: cf.units ? cf.inv / cf.units : 0,
     });
-  const units = sum(lots, l => l.units);
-  const inv = sum(lots, l => l.amt);
-  const nav = upto ? navAt(fid, upto) : S.mf.nav[fid];
+  const units = sumBy(lots, l => l.units);
+  const inv = sumBy(lots, l => l.amt);
+  const nav = upto ? navAt(fid, upto) : appState.mf.nav[fid];
   const val = units * nav;
-  const x = upto ? 0 : xirr([...lots.map(l => [l.date, -l.amt]), [TD, val]]);
+  const x = upto ? 0 : xirr([...lots.map(l => [l.date, -l.amt]), [TODAY_KEY, val]]);
   return {
     units,
     inv,
@@ -118,10 +122,10 @@ function fundHold(fid, upto) {
   };
 }
 
-function mfAll() {
-  const fs = FUNDDEF.map(f => ({ ...f, ...fundHold(f.id) })).filter(f => f.units > 0);
-  const inv = sum(fs, f => f.inv);
-  const val = sum(fs, f => f.val);
+function mutualFundSummary() {
+  const fs = FUND_DEFINITIONS.map(f => ({ ...f, ...fundHoldings(f.id) })).filter(f => f.units > 0);
+  const inv = sumBy(fs, f => f.inv);
+  const val = sumBy(fs, f => f.val);
   const lots = fs.flatMap(f => f.lots.map(l => [l.date, -l.amt]));
   lots.sort((a, b) => a[0].localeCompare(b[0]));
   return {
@@ -130,6 +134,6 @@ function mfAll() {
     val,
     gain: val - inv,
     ret: inv ? ((val - inv) / inv) * 100 : 0,
-    xirr: xirr([...lots, [TD, val]]),
+    xirr: xirr([...lots, [TODAY_KEY, val]]),
   };
 }

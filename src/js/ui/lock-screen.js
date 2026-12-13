@@ -4,26 +4,26 @@
  * Locks the app, shows the passcode screen and unlocks.
  */
 
-const APPVER = '2.2';
+const APP_VERSION = '2.2';
 
-let LOCKED = false;
-let HIDDEN_AT = 0;
+let appLocked = false;
+let hiddenAt = 0;
 
-function tryBio(api) {
-  if (BIOBUSY || !document.getElementById('lock')) return;
-  BIOBUSY = true;
+function tryBiometricUnlock(api) {
+  if (biometricBusy || !document.getElementById('lock')) return;
+  biometricBusy = true;
   api.msg('');
-  bioVerify()
+  verifyBiometric()
     .then(ok => {
-      BIOBUSY = false;
+      biometricBusy = false;
       if (ok) {
-        FAILS = 0;
-        lkSave();
+        failedAttempts = 0;
+        saveLockout();
         unlocked();
       }
     })
     .catch(e => {
-      BIOBUSY = false;
+      biometricBusy = false;
       api.msg(
         e && e.name == 'NotAllowedError'
           ? 'Tap the Face ID button to try again, or enter your passcode.'
@@ -33,36 +33,41 @@ function tryBio(api) {
 }
 
 function lockNow() {
-  if (LOCKED || !S.set.pinSet) return;
-  LOCKED = true;
-  const bio = bioOn();
+  if (appLocked || !appState.set.pinSet) return;
+  appLocked = true;
+  const bio = isBiometricEnabled();
   passPad({
     title: 'Welcome back',
     sub: bio ? 'Tap Face ID or enter your passcode' : 'Enter your passcode',
-    len: S.set.pinLen || 4,
+    len: appState.set.pinLen || 4,
     bio,
     forgot: true,
-    onBio: tryBio,
+    onBio: tryBiometricUnlock,
     onForgot: forgotPin,
     async onDone(c) {
-      const wait = Math.ceil((LOCK_UNTIL - Date.now()) / 1000);
+      const wait = Math.ceil((lockoutUntil - Date.now()) / 1000);
       if (wait > 0) return 'Too many attempts. Try again in ' + wait + 's';
       if (await pinCheck(c)) {
-        FAILS = 0;
-        lkSave();
+        failedAttempts = 0;
+        saveLockout();
         unlocked();
         return true;
       }
-      FAILS++;
-      lkSave();
-      if (FAILS >= 5) {
-        LOCK_UNTIL = Date.now() + 30000 * Math.pow(2, Math.min(FAILS - 5, 4));
-        lkSave();
+      failedAttempts++;
+      saveLockout();
+      if (failedAttempts >= 5) {
+        lockoutUntil = Date.now() + 30000 * Math.pow(2, Math.min(failedAttempts - 5, 4));
+        saveLockout();
         return (
-          'Too many attempts. Try again in ' + Math.ceil((LOCK_UNTIL - Date.now()) / 1000) + 's'
+          'Too many attempts. Try again in ' + Math.ceil((lockoutUntil - Date.now()) / 1000) + 's'
         );
       }
-      return 'Wrong passcode. ' + (5 - FAILS) + (5 - FAILS == 1 ? ' try' : ' tries') + ' left.';
+      return (
+        'Wrong passcode. ' +
+        (5 - failedAttempts) +
+        (5 - failedAttempts == 1 ? ' try' : ' tries') +
+        ' left.'
+      );
     },
   });
 }
@@ -74,8 +79,8 @@ function unlocked() {
     l.classList.add('out');
     setTimeout(() => l.remove(), 240);
   }
-  LOCKED = false;
+  appLocked = false;
   setTimeout(() => {
-    bioAsk() || backupNudge();
+    askForBiometric() || backupNudge();
   }, 800);
 }

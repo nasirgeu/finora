@@ -4,10 +4,10 @@
  * Chat screen and message handling.
  */
 
-let CHAT = [];
-let CFOBUSY = false;
+let chatMessages = [];
+let chatBusy = false;
 
-const CFO_SUGGESTIONS = [
+const AI_SUGGESTIONS = [
   'How much did I spend this month?',
   'What was my highest spending category this year?',
   'How much did I save in the last 12 months?',
@@ -20,9 +20,9 @@ const CFO_SUGGESTIONS = [
   'How much money can I invest after my monthly expenses?',
 ];
 
-SC.cfo = () => {
-  if (!CHAT.length)
-    CHAT = [
+screens.cfo = () => {
+  if (!chatMessages.length)
+    chatMessages = [
       {
         r: 'ai',
         t: 'Hi! I’m Finora AI, your personal CFO. I answer from the data in this app and tell you when something is missing. I don’t recommend specific investments.',
@@ -32,30 +32,30 @@ SC.cfo = () => {
   return {
     title: 'Finora AI',
     large: false,
-    right: `<button class="nbtn" data-act="cfoClr" aria-label="Clear chat">${ic('rotate-ccw')}</button>`,
+    right: `<button class="nbtn" data-act="cfoClr" aria-label="Clear chat">${iconSvg('rotate-ccw')}</button>`,
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
       [
         `<div class="note" style="margin-top:8px">`,
-        ic('sparkles'),
+        iconSvg('sparkles'),
         `<div>Answers are worked out on this phone from your own data. Nothing is sent anywhere.</div>`,
         `</div>`,
       ].join(''),
-      cfoInsightsPanel(),
-      cfoChatLog(),
-      `<div class="cfoc"><div class="chips">${CFO_SUGGESTIONS.map(cfoSuggestionChip).join('')}</div>`,
-      cfoComposer(),
+      aiInsightsPanel(),
+      aiChatLog(),
+      `<div class="cfoc"><div class="chips">${AI_SUGGESTIONS.map(aiSuggestionChip).join('')}</div>`,
+      aiComposer(),
     ].join('\n '),
-    mount: cfoChatMount,
+    mount: aiChatMount,
   };
 };
 
 /** Collapsible list of insights above the chat (open while the chat is new), or nothing. */
-function cfoInsightsPanel() {
+function aiInsightsPanel() {
   if (!insights().length) return '';
   return [
     [
-      `<details class="card" style="padding:10px 14px" ${CHAT.length <= 1 ? 'open' : ''}>`,
+      `<details class="card" style="padding:10px 14px" ${chatMessages.length <= 1 ? 'open' : ''}>`,
       `<summary style="cursor:pointer;font-weight:600">Insights for you · ${insights().length}`,
       `</summary>`,
     ].join(''),
@@ -69,22 +69,22 @@ function cfoInsightsPanel() {
 }
 
 /** The conversation so far, plus a "Thinking…" bubble while an answer is being prepared. */
-function cfoChatLog() {
-  const typing = CFOBUSY ? '<div class="bub ai" id="typing">Thinking…</div>' : '';
-  return `<div class="chat" id="chat">${CHAT.map(cfoBubble).join('')}${typing}</div>`;
+function aiChatLog() {
+  const typing = chatBusy ? '<div class="bub ai" id="typing">Thinking…</div>' : '';
+  return `<div class="chat" id="chat">${chatMessages.map(aiBubble).join('')}${typing}</div>`;
 }
 
-function cfoBubble(m) {
-  const by = m.by ? `<div class="tiny sub" style="margin-top:6px">${esc(m.by)}</div>` : '';
-  return `<div class="bub ${m.r == 'me' ? 'me' : 'ai'}">${esc(m.t)}${by}</div>`;
+function aiBubble(m) {
+  const by = m.by ? `<div class="tiny sub" style="margin-top:6px">${escapeHtml(m.by)}</div>` : '';
+  return `<div class="bub ${m.r == 'me' ? 'me' : 'ai'}">${escapeHtml(m.t)}${by}</div>`;
 }
 
-function cfoSuggestionChip(x) {
-  return `<button class="chip" data-act="cfoAsk" data-q="${esc(x)}">${esc(x)}</button>`;
+function aiSuggestionChip(x) {
+  return `<button class="chip" data-act="cfoAsk" data-q="${escapeHtml(x)}">${escapeHtml(x)}</button>`;
 }
 
 /** The question box with its send button; it closes the .cfoc wrapper opened with the chips. */
-function cfoComposer() {
+function aiComposer() {
   return [
     [
       `<form id="cfoF">`,
@@ -92,12 +92,12 @@ function cfoComposer() {
       ` enterkeyhint="send" autocapitalize="sentences">`,
       `</textarea>`,
     ].join(''),
-    `<button class="snd" aria-label="Send" disabled>${ic('arrow-up')}</button></form></div>`,
+    `<button class="snd" aria-label="Send" disabled>${iconSvg('arrow-up')}</button></form></div>`,
   ].join('');
 }
 
 /** Wires the question box: auto-grow, Enter to send on desktop, submit, scroll to the end, keep focus. */
-function cfoChatMount(el) {
+function aiChatMount(el) {
   const f = el.querySelector('#cfoF');
   const ta = el.querySelector('#cfoQ');
   const sn = f.querySelector('.snd');
@@ -118,7 +118,7 @@ function cfoChatMount(el) {
     const q = ta.value.trim();
     if (q) {
       window.__cfoKeep = document.activeElement === ta;
-      cfoAsk(q);
+      aiAsk(q);
     }
   });
   const b = el.querySelector('.body');
@@ -129,23 +129,23 @@ function cfoChatMount(el) {
   }
 }
 
-A.cfoAsk = d => cfoAsk(d.q);
+actions.cfoAsk = d => aiAsk(d.q);
 
-A.cfoClr = () => {
-  CHAT = [];
-  rr();
+actions.cfoClr = () => {
+  chatMessages = [];
+  rerender();
 };
 
-async function cfoAsk(q) {
-  if (CFOBUSY) return;
-  CHAT.push({ r: 'me', t: q });
-  CFOBUSY = true;
-  rr();
+async function aiAsk(q) {
+  if (chatBusy) return;
+  chatMessages.push({ r: 'me', t: q });
+  chatBusy = true;
+  rerender();
   let ans = '';
   let by = '';
-  ans = cfoLocal(q);
+  ans = aiAnswer(q);
   by = 'Worked out on this phone';
-  CFOBUSY = false;
-  CHAT.push({ r: 'ai', t: ans, by });
-  if (topOf().s == 'cfo') rr();
+  chatBusy = false;
+  chatMessages.push({ r: 'ai', t: ans, by });
+  if (topOfStack().s == 'cfo') rerender();
 }

@@ -4,8 +4,8 @@
  * Five tab stacks, push / pop / re-render, and screen transitions.
  */
 
-function topOf(t = CUR) {
-  const s = STK[t];
+function topOfStack(t = currentTab) {
+  const s = tabStacks[t];
   return s[s.length - 1];
 }
 
@@ -15,15 +15,15 @@ function screenMarkup(r, hd, hasBack, prev) {
   const back = hasBack
     ? [
         `<button class="bk" data-act="back" aria-label="Back">`,
-        ic('chevron-left'),
-        `<span>${esc(prev || 'Back')}</span>`,
+        iconSvg('chevron-left'),
+        `<span>${escapeHtml(prev || 'Back')}</span>`,
         `</button>`,
       ].join('')
     : '';
   const title = hd
-    ? `<h1 class="lt">${esc(r.title)}</h1>`
-    : `${back}<div class="t">${esc(r.title)}</div>`;
-  const bigTitle = r.large === false || hd ? '' : `<h1 class="lt">${esc(r.title)}</h1>`;
+    ? `<h1 class="lt">${escapeHtml(r.title)}</h1>`
+    : `${back}<div class="t">${escapeHtml(r.title)}</div>`;
+  const bigTitle = r.large === false || hd ? '' : `<h1 class="lt">${escapeHtml(r.title)}</h1>`;
   const sub = r.sub ? `<p class="ltsub">${r.sub}</p>` : '';
   return [
     `<div class="nb ${barClass}">${title}<div class="sp"></div>${r.right || ''}</div>`,
@@ -37,18 +37,18 @@ function screenMarkup(r, hd, hasBack, prev) {
   ].join('');
 }
 
-function render(dir) {
-  const st = STK[CUR];
+function renderScreen(dir) {
+  const st = tabStacks[currentTab];
   const top = st[st.length - 1];
   let r;
   try {
-    r = SC[top.s](top.p || {});
+    r = screens[top.s](top.p || {});
   } catch (e) {
     console.error(e);
     r = {
       title: 'Something went wrong',
-      body: note(
-        'This screen hit an error: ' + esc(e.message) + '. Go back and try again.',
+      body: noteBox(
+        'This screen hit an error: ' + escapeHtml(e.message) + '. Go back and try again.',
         'triangle-alert'
       ),
     };
@@ -59,8 +59,8 @@ function render(dir) {
   el.className = 'scr' + (dir ? ' ' + dir : '');
   const hd = st.length == 1 && r.large !== false; // top-level screens: title and actions share one header row
   el.innerHTML = screenMarkup(r, hd, st.length > 1, prev);
-  const old = [...STAGE.children];
-  STAGE.appendChild(el);
+  const old = [...stageElement.children];
+  stageElement.appendChild(el);
   if (dir == 'in' || dir == 'back') {
     setTimeout(() => old.forEach(o => o.remove()), 340);
   } else old.forEach(o => o.remove());
@@ -84,8 +84,9 @@ function render(dir) {
     { passive: true }
   );
   r.mount && r.mount(el);
-  icons();
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t == CUR));
+  document
+    .querySelectorAll('.tab')
+    .forEach(b => b.classList.toggle('on', b.dataset.t == currentTab));
   const sd = document.querySelector('.side .demo');
   if (sd) sd.style.display = isDemo() ? '' : 'none';
   const ts = top.s;
@@ -94,51 +95,52 @@ function render(dir) {
     .forEach(b =>
       b.classList.toggle(
         'on',
-        b.dataset.t == CUR && (b.dataset.s == ts || (st.length > 1 && b.dataset.s == st[1].s))
+        b.dataset.t == currentTab &&
+          (b.dataset.s == ts || (st.length > 1 && b.dataset.s == st[1].s))
       )
     );
 }
 
-const ONGO = {};
+const screenEnterHooks = {};
 
-function go(s, p) {
-  ONGO[s] && ONGO[s]();
-  const st = STK[CUR];
+function navigate(s, p) {
+  screenEnterHooks[s] && screenEnterHooks[s]();
+  const st = tabStacks[currentTab];
   st.push({ s, p });
-  render('in');
+  renderScreen('in');
 }
 
-function back() {
-  const st = STK[CUR];
+function goBack() {
+  const st = tabStacks[currentTab];
   if (st.length > 1) {
     st.pop();
-    render('back');
+    renderScreen('back');
   }
 }
 
-function tab(t) {
-  if (t == CUR) {
-    if (STK[t].length > 1) {
-      STK[t].length = 1;
-      render('back');
+function switchTab(t) {
+  if (t == currentTab) {
+    if (tabStacks[t].length > 1) {
+      tabStacks[t].length = 1;
+      renderScreen('back');
     } else {
-      const b = STAGE.querySelector('.body');
+      const b = stageElement.querySelector('.body');
       b && b.scrollTo({ top: 0, behavior: 'smooth' });
     }
     return;
   }
-  CUR = t;
-  render('fade');
+  currentTab = t;
+  renderScreen('fade');
 }
 
-function rr() {
-  render('');
+function rerender() {
+  renderScreen('');
 }
 
-function goTab(t, s, p) {
-  s && ONGO[s] && ONGO[s]();
-  CUR = t;
-  STK[t].length = 1;
-  if (s && s != STK[t][0].s) STK[t].push({ s, p });
-  render('fade');
+function goToTab(t, s, p) {
+  s && screenEnterHooks[s] && screenEnterHooks[s]();
+  currentTab = t;
+  tabStacks[t].length = 1;
+  if (s && s != tabStacks[t][0].s) tabStacks[t].push({ s, p });
+  renderScreen('fade');
 }

@@ -5,31 +5,34 @@
  */
 
 /** Sheet body for adding or editing a SIP: fund, amount, frequency, date, account and an on/off switch. */
-function sipFormBody(s, isNew) {
-  const funds = fundsVis(s.fund)
-    .map(f => `<option value="${f.id}" ${f.id == s.fund ? 'selected' : ''}>${esc(f.name)}</option>`)
+function sipFormBody(sip, isNew) {
+  const funds = visibleFunds(sip.fund)
+    .map(
+      f =>
+        `<option value="${f.id}" ${f.id == sip.fund ? 'selected' : ''}>${escapeHtml(f.name)}</option>`
+    )
     .join('');
   const freqs = ['Monthly', 'Quarterly']
-    .map(x => `<option ${x == s.freq ? 'selected' : ''}>${x}</option>`)
+    .map(x => `<option ${x == sip.freq ? 'selected' : ''}>${x}</option>`)
     .join('');
   const days = Array.from(
     { length: 28 },
-    (_, i) => `<option ${i + 1 == s.day ? 'selected' : ''}>${i + 1}</option>`
+    (_, i) => `<option ${i + 1 == sip.day ? 'selected' : ''}>${i + 1}</option>`
   ).join('');
-  const accounts = S.accounts
-    .filter(a => a.kind == 'Bank')
-    .map(a => `<option value="${a.id}" ${a.id == s.acct ? 'selected' : ''}>${esc(a.name)}</option>`)
-    .join('');
+  const accounts = accountOptions(
+    sip.acct,
+    appState.accounts.filter(account => account.kind == 'Bank')
+  );
   const remove = isNew
     ? ''
-    : `<button class="btn danger" data-act="delSip" data-id="${s.id}">Delete SIP</button>`;
+    : `<button class="btn danger" data-act="delSip" data-id="${sip.id}">Delete SIP</button>`;
   return [
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
     `<label><span>Fund</span><select id="sf">${funds}</select></label>`,
     [
       `<label>`,
       `<span>Amount ₹</span>`,
-      `<input id="sa" type="number" inputmode="numeric" value="${s.amt}">`,
+      `<input id="sa" type="number" inputmode="numeric" value="${sip.amt}">`,
       `</label>`,
     ].join(''),
     `<label><span>Frequency</span><select id="sq">${freqs}</select></label>`,
@@ -41,7 +44,7 @@ function sipFormBody(s, isNew) {
       `<span class="grow">`,
       `</span>`,
       `<span class="tg">`,
-      `<input type="checkbox" id="son" ${s.on ? 'checked' : ''}>`,
+      `<input type="checkbox" id="son" ${sip.on ? 'checked' : ''}>`,
       `<i>`,
       `</i>`,
       `</span>`,
@@ -52,59 +55,63 @@ function sipFormBody(s, isNew) {
 }
 
 function sipForm(s) {
-  if (!s && !fundsVis().length) {
-    if (SHEETS.length) closeSheet();
+  if (!s && !visibleFunds().length) {
+    if (openSheets.length) closeSheet();
     toast('Add your fund first, then its SIP');
     fundForm();
     return;
   }
   const isNew = !s;
   s = s || {
-    fund: (fundsVis()[0] || {}).id || '',
+    fund: (visibleFunds()[0] || {}).id || '',
     amt: 5000,
     day: 5,
     freq: 'Monthly',
-    acct: defAcct(),
+    acct: defaultAccountId(),
     on: true,
-    start: TD,
+    start: TODAY_KEY,
   };
   sheet({
     title: isNew ? 'Add SIP' : 'Edit SIP',
     ok: 'Save',
     body: sipFormBody(s, isNew),
     onOk(sb) {
-      const amt = +fv(sb, '#sa');
-      if (!(amt >= 100)) return ferr(sb, 'SIP amount must be at least ₹100.');
+      const amt = +fieldValue(sb, '#sa');
+      if (!(amt >= 100)) return showFormError(sb, 'SIP amount must be at least ₹100.');
       const o = {
-        fund: fv(sb, '#sf'),
+        fund: fieldValue(sb, '#sf'),
         amt,
-        freq: fv(sb, '#sq'),
-        day: +fv(sb, '#sd'),
-        acct: fv(sb, '#sac'),
+        freq: fieldValue(sb, '#sq'),
+        day: +fieldValue(sb, '#sd'),
+        acct: fieldValue(sb, '#sac'),
         on: sb.querySelector('#son').checked,
       };
-      if (isNew) S.sips.push({ id: uid('s'), ...o, start: TD });
-      else Object.assign(byId(S.sips, s.id), o);
-      audit(isNew ? 'Added SIP' : 'Edited SIP', byId(FUNDDEF, o.fund).name + ' ' + amt);
-      save();
-      rr();
-      toast('SIP saved · next on ' + dlab(nextDate(o.day)));
+      if (isNew) appState.sips.push({ id: generateId('s'), ...o, start: TODAY_KEY });
+      else Object.assign(findById(appState.sips, s.id), o);
+      logAudit(
+        isNew ? 'Added SIP' : 'Edited SIP',
+        findById(FUND_DEFINITIONS, o.fund).name + ' ' + amt
+      );
+      saveState();
+      rerender();
+      toast('SIP saved · next on ' + dateLabel(nextDate(o.day)));
     },
   });
 }
 
-A.addSip = () => {
-  if (SHEETS.length) closeSheet();
+actions.addSip = () => {
+  if (openSheets.length) closeSheet();
   sipForm();
 };
 
-A.editSip = d => sipForm(byId(S.sips, d.id));
+actions.editSip = d => sipForm(findById(appState.sips, d.id));
 
-A.delSip = async d => {
-  if (!(await ask('Delete SIP?', 'Past purchases stay in your history.', 'Delete', true))) return;
-  S.sips = S.sips.filter(s => s.id != d.id);
-  save();
+actions.delSip = async d => {
+  if (!(await confirmDialog('Delete SIP?', 'Past purchases stay in your history.', 'Delete', true)))
+    return;
+  appState.sips = appState.sips.filter(sip => sip.id != d.id);
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('SIP deleted');
 };

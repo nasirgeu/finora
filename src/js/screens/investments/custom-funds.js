@@ -11,11 +11,11 @@ function fundFormBody(c, isNew) {
     : `<button class="btn danger" data-act="delFund" data-id="${c.id}">Delete fund</button>`;
   return [
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
-    `<label><span>Fund name</span><input id="cfn" value="${esc(c.name)}"></label>`,
+    `<label><span>Fund name</span><input id="cfn" value="${escapeHtml(c.name)}"></label>`,
     [
       `<label>`,
       `<span>Category</span>`,
-      `<input id="cfc" value="${esc(c.cat)}" placeholder="Small cap, Liquid…">`,
+      `<input id="cfc" value="${escapeHtml(c.cat)}" placeholder="Small cap, Liquid…">`,
       `</label>`,
     ].join(''),
     [
@@ -43,74 +43,74 @@ function fundFormBody(c, isNew) {
 
 function fundForm(c) {
   const isNew = !c;
-  c = c || { name: '', cat: 'Other', amc: '', units: '', inv: '', nav: '', since: TD };
-  if (!isNew) c = { ...c, nav: S.mf.nav[c.id] };
+  c = c || { name: '', cat: 'Other', amc: '', units: '', inv: '', nav: '', since: TODAY_KEY };
+  if (!isNew) c = { ...c, nav: appState.mf.nav[c.id] };
   sheet({
     title: isNew ? 'Add your fund' : 'Edit fund',
     ok: 'Save',
     body: fundFormBody(c, isNew),
     onOk(sb) {
-      const name = fv(sb, '#cfn').trim();
-      const u = +fv(sb, '#cfu');
-      const inv = Math.round(+fv(sb, '#cfi'));
-      const nav = +fv(sb, '#cfv');
-      const since = fv(sb, '#cfd') || TD;
-      if (!name) return ferr(sb, 'Enter the fund name.');
-      if (!(u > 0)) return ferr(sb, 'Enter the units you hold.');
-      if (!(inv > 0)) return ferr(sb, 'Enter the amount invested.');
-      if (!(nav > 0)) return ferr(sb, 'Enter today’s NAV.');
-      if (!validDate(since)) return ferr(sb, 'Enter a valid date.');
-      S.cfunds = S.cfunds || [];
-      const o = { name, cat: fv(sb, '#cfc').trim() || 'Other', units: u, inv, since };
+      const name = fieldValue(sb, '#cfn').trim();
+      const u = +fieldValue(sb, '#cfu');
+      const inv = Math.round(+fieldValue(sb, '#cfi'));
+      const nav = +fieldValue(sb, '#cfv');
+      const since = fieldValue(sb, '#cfd') || TODAY_KEY;
+      if (!name) return showFormError(sb, 'Enter the fund name.');
+      if (!(u > 0)) return showFormError(sb, 'Enter the units you hold.');
+      if (!(inv > 0)) return showFormError(sb, 'Enter the amount invested.');
+      if (!(nav > 0)) return showFormError(sb, 'Enter today’s NAV.');
+      if (!isValidDate(since)) return showFormError(sb, 'Enter a valid date.');
+      appState.cfunds = appState.cfunds || [];
+      const o = { name, cat: fieldValue(sb, '#cfc').trim() || 'Other', units: u, inv, since };
       if (isNew) {
-        const id = uid('cf');
-        S.cfunds.push({
+        const id = generateId('cf');
+        appState.cfunds.push({
           id,
           ...o,
-          col: ['#635BFF', '#3A7BD5', '#E0673A', '#3E9B5B', '#C2872B'][S.cfunds.length % 5],
+          col: ['#635BFF', '#3A7BD5', '#E0673A', '#3E9B5B', '#C2872B'][appState.cfunds.length % 5],
         });
-        S.mf.nav[id] = nav;
+        appState.mf.nav[id] = nav;
       } else {
-        Object.assign(byId(S.cfunds, c.id), o);
-        S.mf.nav[c.id] = nav;
+        Object.assign(findById(appState.cfunds, c.id), o);
+        appState.mf.nav[c.id] = nav;
       }
-      S.mf.navAt = relDay(TD);
+      appState.mf.navAt = relativeDayLabel(TODAY_KEY);
       syncFunds();
-      audit(isNew ? 'Added fund' : 'Edited fund', name);
-      save();
-      rr();
+      logAudit(isNew ? 'Added fund' : 'Edited fund', name);
+      saveState();
+      rerender();
       toast('Fund saved');
     },
   });
 }
 
-A.addFund = () => {
-  if (SHEETS.length) closeSheet();
+actions.addFund = () => {
+  if (openSheets.length) closeSheet();
   fundForm();
 };
 
-A.editFund = d => fundForm(byId(S.cfunds, d.id));
+actions.editFund = d => fundForm(findById(appState.cfunds, d.id));
 
-A.delFund = async d => {
-  const c = byId(S.cfunds, d.id);
+actions.delFund = async d => {
+  const customFund = findById(appState.cfunds, d.id);
   if (
-    !c ||
-    !(await ask(
+    !customFund ||
+    !(await confirmDialog(
       'Delete fund?',
-      c.name +
+      customFund.name +
         ' and its holding will be removed from Finora. SIPs and purchases linked to it stay in your transactions.',
       'Delete',
       true
     ))
   )
     return;
-  S.cfunds = S.cfunds.filter(x => x.id != d.id);
-  S.sips = S.sips.filter(x => x.fund != d.id);
-  delete S.mf.nav[d.id];
+  appState.cfunds = appState.cfunds.filter(customFund => customFund.id != d.id);
+  appState.sips = appState.sips.filter(sip => sip.fund != d.id);
+  delete appState.mf.nav[d.id];
   syncFunds();
   closeSheet();
-  audit('Deleted fund', c.name);
-  save();
-  rr();
+  logAudit('Deleted fund', customFund.name);
+  saveState();
+  rerender();
   toast('Fund deleted');
 };

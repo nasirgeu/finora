@@ -4,15 +4,15 @@
  * Reminds the owner to back up, because iOS gives no uninstall hook.
  */
 
-function bkDays() {
-  return S.lastBackupTs ? Math.floor((Date.now() - S.lastBackupTs) / 864e5) : null;
+function daysSinceBackup() {
+  return appState.lastBackupTs ? Math.floor((Date.now() - appState.lastBackupTs) / 864e5) : null;
 }
 
-function bkNeeded() {
+function isBackupNeeded() {
   return false; /* backup reminders switched off on request; delete this line to bring them back */
-  if (!S || !S.txns.length) return false;
-  const last = S.lastBackupTs || 0;
-  return last == 0 || (S.changedAt || 0) > last;
+  if (!appState || !appState.txns.length) return false;
+  const last = appState.lastBackupTs || 0;
+  return last == 0 || (appState.changedAt || 0) > last;
 }
 
 /** Sheet body: how long since the last backup, why it matters, and the Back up now button. */
@@ -22,7 +22,7 @@ function backupNudgeBody(days) {
   return [
     [
       `<div style="text-align:center;margin:6px 0 14px">`,
-      `<span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:#c8352c">${ic('triangle-alert')}</span>`,
+      `<span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:#c8352c">${iconSvg('triangle-alert')}</span>`,
       `<div class="mid2">${when}</div>`,
       `</div>`,
     ].join(''),
@@ -33,7 +33,7 @@ function backupNudgeBody(days) {
     ].join(''),
     [
       `<button class="btn" data-x="bk" style="margin-top:4px">`,
-      `${ic('download')} Back up now</button>`,
+      `${iconSvg('download')} Back up now</button>`,
       `<p class="hint"`,
       ` style="margin-top:10px;text-align:center">Save the file to iCloud Drive or Files. You can restore it any time.</p>`,
     ].join(''),
@@ -41,9 +41,9 @@ function backupNudgeBody(days) {
 }
 
 function backupNudge(force) {
-  if (LOCKED || SHEETS.length || !S) return;
-  if (!force && !bkNeeded()) return;
-  const d = bkDays();
+  if (appLocked || openSheets.length || !appState) return;
+  if (!force && !isBackupNeeded()) return;
+  const d = daysSinceBackup();
   sheet({
     title: 'Back up your data',
     cancel: 'Later',
@@ -51,10 +51,10 @@ function backupNudge(force) {
     mount(sb, ov) {
       sb.querySelector('[data-x=bk]').onclick = () => {
         closeSheet(ov);
-        goTab('more', 'backup');
+        goToTab('more', 'backup');
       };
     },
   });
 }
 
-A.bkNow = () => backupNudge(true);
+actions.bkNow = () => backupNudge(true);

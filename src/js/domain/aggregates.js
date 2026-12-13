@@ -5,37 +5,37 @@
  */
 
 // Aggregates (cached)
-function agg() {
-  if (CACHE) return CACHE;
+function monthlyAggregates() {
+  if (aggregatesCache) return aggregatesCache;
   const by = {};
   const keys = [];
-  for (let k = S.start; k <= CURM; k = addM(k, 1)) {
+  for (let k = appState.start; k <= CURRENT_MONTH_KEY; k = addMonths(k, 1)) {
     keys.push(k);
     by[k] = { k, inc: 0, exp: 0, cats: {}, meth: {}, n: 0, max: null, days: {} };
   }
-  for (const t of S.txns) {
-    const k = mkOf(t.date);
+  for (const transaction of appState.txns) {
+    const k = monthKeyOf(transaction.date);
     const b = by[k];
     if (!b) continue;
     b.n++;
-    if (t.type == 'income') b.inc += t.amt;
-    else if (t.type == 'expense') {
-      b.exp += t.amt;
+    if (transaction.type == 'income') b.inc += transaction.amt;
+    else if (transaction.type == 'expense') {
+      b.exp += transaction.amt;
       {
-        const mc = mainOfTx(t);
-        b.cats[mc] = (b.cats[mc] || 0) + t.amt;
+        const mc = mainCategoryOfTx(transaction);
+        b.cats[mc] = (b.cats[mc] || 0) + transaction.amt;
       }
-      b.meth[t.method] = (b.meth[t.method] || 0) + t.amt;
-      const dd = +t.date.slice(8);
-      b.days[dd] = (b.days[dd] || 0) + t.amt;
-      if (!b.max || t.amt > b.max.amt) b.max = t;
+      b.meth[transaction.method] = (b.meth[transaction.method] || 0) + transaction.amt;
+      const dd = +transaction.date.slice(8);
+      b.days[dd] = (b.days[dd] || 0) + transaction.amt;
+      if (!b.max || transaction.amt > b.max.amt) b.max = transaction;
     }
   }
   keys.forEach(k => {
     const b = by[k];
-    const cs = capSave(
-      invSavedIn(k + '-01', k + '-31'),
-      debtSavedIn(k + '-01', k + '-31'),
+    const cs = capSavings(
+      investedSavingsIn(k + '-01', k + '-31'),
+      debtRepaidSavingsIn(k + '-01', k + '-31'),
       b.inc,
       b.exp
     );
@@ -45,21 +45,21 @@ function agg() {
     b.kept = cs.kept;
     b.rate = b.inc ? (b.sav / b.inc) * 100 : 0;
   });
-  CACHE = { by, keys };
-  return CACHE;
+  aggregatesCache = { by, keys };
+  return aggregatesCache;
 }
 
-function nwHist() {
-  const c = agg();
+function netWorthHistory() {
+  const c = monthlyAggregates();
   if (c.nwh) return c.nwh;
   c.nwh = c.keys.map(k => {
-    const n = k == CURM ? nw() : nw(dayK(k, 31));
+    const n = k == CURRENT_MONTH_KEY ? netWorth() : netWorth(dateInMonth(k, 31));
     return {
       k,
       v: n.net,
       A: n.A,
       L: n.L,
-      inv: sum(
+      inv: sumBy(
         n.parts.filter(
           p => p.grp == 'Investments' || p.grp == 'Retirement' || (p.k == 'oa' && p.inv)
         ),
@@ -70,23 +70,25 @@ function nwHist() {
   return c.nwh;
 }
 
-function periodTx(from, to, f) {
-  return S.txns.filter(t => t.date >= from && t.date <= to && (!f || f(t)));
+function transactionsBetween(from, to, f) {
+  return appState.txns.filter(
+    transaction => transaction.date >= from && transaction.date <= to && (!f || f(transaction))
+  );
 }
 
-function sumUp(tx) {
-  const inc = sum(
+function summariseTransactions(tx) {
+  const inc = sumBy(
     tx.filter(t => t.type == 'income'),
     t => t.amt
   );
-  const exp = sum(
+  const exp = sumBy(
     tx.filter(t => t.type == 'expense'),
     t => t.amt
   );
   const ds = tx.map(t => t.date).sort();
-  const cs = capSave(
-    ds.length ? invSavedIn(ds[0], ds[ds.length - 1]) : 0,
-    ds.length ? debtSavedIn(ds[0], ds[ds.length - 1]) : 0,
+  const cs = capSavings(
+    ds.length ? investedSavingsIn(ds[0], ds[ds.length - 1]) : 0,
+    ds.length ? debtRepaidSavingsIn(ds[0], ds[ds.length - 1]) : 0,
     inc,
     exp
   );

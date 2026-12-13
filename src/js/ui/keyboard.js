@@ -9,21 +9,21 @@
    So: when a field is focused and the visual viewport is much shorter than the window, body gets .kb and
    --vvh/--vvt (visible height/offset). The app shell (.phone) is sized to that, so sheets, the chat composer and
    every scroll area end exactly above the keyboard. The tab bar and Create button are hidden meanwhile. */
-const isTyp = e =>
+const isTextField = e =>
   e &&
   (e.tagName == 'TEXTAREA' ||
     e.tagName == 'SELECT' ||
     (e.tagName == 'INPUT' && !/^(checkbox|radio|button|submit|range|file|color)$/.test(e.type)) ||
     e.isContentEditable);
 
-function kbSync() {
+function syncKeyboard() {
   const vv = window.visualViewport;
   const R = document.documentElement;
   const B = document.body;
   if (!B) return;
   const full = B.classList.contains('full');
   const gap = vv ? Math.round(innerHeight - vv.height) : 0;
-  const open = !!(vv && full && gap > 110 && isTyp(document.activeElement));
+  const open = !!(vv && full && gap > 110 && isTextField(document.activeElement));
   if (open) {
     if (vv.offsetTop > 0 || scrollY > 0) scrollTo(0, 0);
     R.style.setProperty('--vvh', Math.round(vv.height) + 'px');
@@ -34,13 +34,13 @@ function kbSync() {
   }
   if (B.classList.contains('kb') !== open) {
     B.classList.toggle('kb', open);
-    if (open) setTimeout(kbReveal, 60);
+    if (open) setTimeout(revealFocusedField, 60);
   }
 }
 
-function kbReveal() {
+function revealFocusedField() {
   const e = document.activeElement;
-  if (!isTyp(e) || e.closest('.cfoc')) return;
+  if (!isTextField(e) || e.closest('.cfoc')) return;
   try {
     e.scrollIntoView({ block: 'center', behavior: 'smooth' });
   } catch (_) {
@@ -48,11 +48,11 @@ function kbReveal() {
   }
 }
 
-function kbInit() {
+function initKeyboard() {
   const vv = window.visualViewport;
   if (vv) {
-    vv.addEventListener('resize', kbSync);
-    vv.addEventListener('scroll', kbSync);
+    vv.addEventListener('resize', syncKeyboard);
+    vv.addEventListener('scroll', syncKeyboard);
   }
   document.addEventListener('focusin', e => {
     const t = e.target;
@@ -62,20 +62,20 @@ function kbInit() {
       t.enterKeyHint = /search|q$|^gq$/i.test((t.getAttribute('aria-label') || '') + t.id)
         ? 'search'
         : 'done';
-    setTimeout(kbSync, 120);
+    setTimeout(syncKeyboard, 120);
     setTimeout(() => {
-      kbSync();
-      kbReveal();
+      syncKeyboard();
+      revealFocusedField();
     }, 420);
   });
-  document.addEventListener('focusout', () => setTimeout(kbSync, 80));
+  document.addEventListener('focusout', () => setTimeout(syncKeyboard, 80));
   /* tap outside a field dismisses the keyboard, like native iOS */
   document.addEventListener(
     'touchstart',
     e => {
       const a = document.activeElement;
       if (
-        isTyp(a) &&
+        isTextField(a) &&
         !e.target.closest('input,textarea,select,label,button,.cfoc,[contenteditable]')
       )
         a.blur();

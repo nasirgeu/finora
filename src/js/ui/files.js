@@ -24,7 +24,7 @@ async function saveFile(filename, data, mime) {
     if (outcome === 'cancelled') return false;
   }
   if (typeof data != 'string') {
-    ask(
+    confirmDialog(
       'Download not available here',
       'Excel files can only be downloaded where this page has download permission. Use CSV export instead — it opens in Excel too.',
       'OK',
@@ -71,29 +71,29 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-let XL = null;
+let sheetJsPromise = null;
 
-function loadXLSX() {
+function loadXlsx() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
-  if (XL) return XL;
-  XL = new Promise((res, rej) => {
+  if (sheetJsPromise) return sheetJsPromise;
+  sheetJsPromise = new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = 'xlsx.mini.min.js';
+    s.src = 'vendor/xlsx.mini.min.js';
     s.onload = () => res(window.XLSX);
     s.onerror = () => {
-      XL = null;
+      sheetJsPromise = null;
       rej(new Error('load'));
     };
     document.head.appendChild(s);
   });
-  return XL;
+  return sheetJsPromise;
 }
 
 /** Sheet body shown when a download is not possible: a note, a copy button and the file as text. */
 function showTextBody(title, data) {
-  const hint = note(
+  const hint = noteBox(
     'Downloads aren’t available in this view, so the file is shown here. Copy it and save it as ' +
-      esc(title) +
+      escapeHtml(title) +
       '.',
     'file-text'
   );
@@ -101,10 +101,10 @@ function showTextBody(title, data) {
     hint,
     [
       `<button class="btn sec" data-x="copy" style="margin-bottom:10px">`,
-      `${ic('copy')} Copy to clipboard</button>`,
+      `${iconSvg('copy')} Copy to clipboard</button>`,
     ].join(''),
     [
-      `<textarea class="inp box" style="height:340px;font:12px/1.4 ui-monospace,monospace;text-align:left;padding:10px" readonly>${esc(data)}</textarea>`,
+      `<textarea class="inp box" style="height:340px;font:12px/1.4 ui-monospace,monospace;text-align:left;padding:10px" readonly>${escapeHtml(data)}</textarea>`,
     ].join(''),
   ].join('');
 }
@@ -132,4 +132,4 @@ const csvCell = v => {
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 
-const toCSV = rows => rows.map(r => r.map(csvCell).join(',')).join('\n');
+const toCsv = rows => rows.map(r => r.map(csvCell).join(',')).join('\n');

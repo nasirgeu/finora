@@ -18,16 +18,18 @@ function ruleOpText(op) {
 
 /** One rule in the list: what it matches, the category and tag it sets, past matches and an on/off switch. */
 function ruleRow(r) {
-  const tag = r.tag ? ' · #' + esc(r.tag) : '';
-  const pastMatches = S.txns.filter(t => ruleMatch({ op: 'contains', ...r }, t)).length;
+  const tag = r.tag ? ' · #' + escapeHtml(r.tag) : '';
+  const pastMatches = appState.txns.filter(transaction =>
+    ruleMatch({ op: 'contains', ...r }, transaction)
+  ).length;
   return [
-    `<div class="li"><span class="ib soft">${ic('wand-sparkles')}</span>`,
+    `<div class="li"><span class="ib soft">${iconSvg('wand-sparkles')}</span>`,
     [
       `<div class="mid" data-act="editRule" data-id="${r.id}" style="cursor:pointer">`,
-      `<div class="t1">If ${r.field} ${ruleOpText(r.op)} “${esc(r.val)}”</div>`,
+      `<div class="t1">If ${r.field} ${ruleOpText(r.op)} “${escapeHtml(r.val)}”</div>`,
     ].join(''),
-    `<div class="t2">→ ${esc(r.cat)}${tag} · ${pastMatches} past matches</div></div>`,
-    `${toggle('ruleOn', r.on, `data-id="${r.id}"`)}</div>`,
+    `<div class="t2">→ ${escapeHtml(r.cat)}${tag} · ${pastMatches} past matches</div></div>`,
+    `${toggleSwitch('ruleOn', r.on, `data-id="${r.id}"`)}</div>`,
   ].join('');
 }
 
@@ -35,8 +37,8 @@ function ruleRow(r) {
 function rulesDetectionsLink() {
   return [
     `<div class="list">`,
-    li({
-      icon: ibx('scan-search', '#5F6BD8'),
+    listItem({
+      icon: actionChip('scan-search', '#5F6BD8'),
       t1: 'Smart detections',
       t2: 'Recurring, subscriptions, refunds, anomalies and more',
       go: 'detect',
@@ -45,25 +47,26 @@ function rulesDetectionsLink() {
   ].join('');
 }
 
-SC.rules = () => ({
+screens.rules = () => ({
   title: 'Rules',
-  right: `<button class="nbtn" data-act="addRule" aria-label="Add rule">${ic('plus')}</button>`,
+  right: `<button class="nbtn" data-act="addRule" aria-label="Add rule">${iconSvg('plus')}</button>`,
   sub: 'Applied first when categorising new and imported transactions.',
   // The two lists are joined with a newline and a space, exactly as the old single template did.
-  body: [`<div class="list">${S.rules.map(ruleRow).join('')}</div>`, rulesDetectionsLink()].join(
-    '\n '
-  ),
+  body: [
+    `<div class="list">${appState.rules.map(ruleRow).join('')}</div>`,
+    rulesDetectionsLink(),
+  ].join('\n '),
 });
 
-A.ruleOn = (d, el) => {
-  byId(S.rules, d.id).on = el.checked;
-  save();
+actions.ruleOn = (d, el) => {
+  findById(appState.rules, d.id).on = el.checked;
+  saveState();
   toast(el.checked ? 'Rule on' : 'Rule off');
 };
 
-A.addRule = () => ruleForm();
+actions.addRule = () => ruleForm();
 
-A.editRule = d => ruleForm(byId(S.rules, d.id));
+actions.editRule = d => ruleForm(findById(appState.rules, d.id));
 
 const RULE_CONDITIONS = [
   ['contains', 'contains'],
@@ -76,7 +79,7 @@ function ruleFormFields(r) {
   const conditions = RULE_CONDITIONS.map(
     ([v, l]) => `<option value="${v}" ${v == r.op ? 'selected' : ''}>${l}</option>`
   ).join('');
-  const categories = [...EXPCATS, ...INCCATS]
+  const categories = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES]
     .map(c => `<option ${c == r.cat ? 'selected' : ''}>${c}</option>`)
     .join('');
   return [
@@ -96,12 +99,12 @@ function ruleFormFields(r) {
       `</label>`,
     ].join(''),
     `<label><span>Condition</span><select id="ro">${conditions}</select></label>`,
-    `<label><span>Text</span><input id="rv" value="${esc(r.val)}" placeholder="Airtel"></label></div>`,
+    `<label><span>Text</span><input id="rv" value="${escapeHtml(r.val)}" placeholder="Airtel"></label></div>`,
     `<div class="fl"><label><span>Category</span><select id="rcat">${categories}</select></label>`,
     [
       `<label>`,
       `<span>Add tag</span>`,
-      `<input id="rtag" value="${esc(r.tag)}" placeholder="Optional">`,
+      `<input id="rtag" value="${escapeHtml(r.tag)}" placeholder="Optional">`,
       `</label>`,
       `</div>`,
       `</div>`,
@@ -118,7 +121,7 @@ function ruleFormActions(r, isNew) {
       ].join('');
   return [
     `<button class="btn sec" data-x="test" style="margin-bottom:10px">`,
-    `${ic('flask-conical')} Test against history</button>`,
+    `${iconSvg('flask-conical')} Test against history</button>`,
     `<div id="rtest">`,
     `</div>`,
     `${remove}`,
@@ -138,10 +141,10 @@ function ruleTestResult(x, m, ch) {
       [
         `<div class="row">`,
         `<span>`,
-        `${esc(t.mer)} · ${dshort(t.date)}`,
+        `${escapeHtml(t.mer)} · ${dateLabelShort(t.date)}`,
         `</span>`,
         `<span>`,
-        `${esc(t.cat)} → ${esc(x.cat)}`,
+        `${escapeHtml(t.cat)} → ${escapeHtml(x.cat)}`,
         `</span>`,
         `</div>`,
       ].join('')
@@ -162,7 +165,7 @@ function ruleTestResult(x, m, ch) {
 /** After confirming, recategorises the past entries that match (and adds the tag if one is typed). */
 async function applyRuleToHistory(sb, x, ch) {
   if (
-    !(await ask(
+    !(await confirmDialog(
       'Recategorise ' + ch.length + ' transactions?',
       'This changes past records. It’s logged in the audit history.',
       'Apply'
@@ -171,10 +174,11 @@ async function applyRuleToHistory(sb, x, ch) {
     return;
   ch.forEach(t => {
     t.cat = x.cat;
-    if (fv(sb, '#rtag')) t.tags = [...new Set([...(t.tags || []), fv(sb, '#rtag')])];
+    if (fieldValue(sb, '#rtag'))
+      t.tags = [...new Set([...(t.tags || []), fieldValue(sb, '#rtag')])];
   });
-  audit('Applied rule to history', x.val + ' → ' + x.cat + ' (' + ch.length + ')');
-  save();
+  logAudit('Applied rule to history', x.val + ' → ' + x.cat + ' (' + ch.length + ')');
+  saveState();
   toast(ch.length + ' transactions updated');
   sb.querySelector('[data-x=test]').click();
 }
@@ -182,16 +186,16 @@ async function applyRuleToHistory(sb, x, ch) {
 /** Runs the rule being edited against past entries and shows what it would do. */
 function runRuleTest(sb) {
   const x = {
-    field: fv(sb, '#rf'),
-    op: fv(sb, '#ro'),
-    val: fv(sb, '#rv'),
-    cat: fv(sb, '#rcat'),
+    field: fieldValue(sb, '#rf'),
+    op: fieldValue(sb, '#ro'),
+    val: fieldValue(sb, '#rv'),
+    cat: fieldValue(sb, '#rcat'),
   };
   if (!x.val) {
-    ferr(sb, 'Enter the text to match.');
+    showFormError(sb, 'Enter the text to match.');
     return;
   }
-  const m = S.txns.filter(t => ruleMatch(x, t));
+  const m = appState.txns.filter(transaction => ruleMatch(x, transaction));
   const ch = m.filter(t => t.cat != x.cat);
   sb.querySelector('#rtest').innerHTML = ruleTestResult(x, m, ch);
   const ap = sb.querySelector('[data-x=apply]');
@@ -212,28 +216,28 @@ function ruleForm(r) {
     },
     onOk(sb) {
       const o = {
-        field: fv(sb, '#rf'),
-        op: fv(sb, '#ro'),
-        val: fv(sb, '#rv'),
-        cat: fv(sb, '#rcat'),
-        tag: fv(sb, '#rtag'),
+        field: fieldValue(sb, '#rf'),
+        op: fieldValue(sb, '#ro'),
+        val: fieldValue(sb, '#rv'),
+        cat: fieldValue(sb, '#rcat'),
+        tag: fieldValue(sb, '#rtag'),
       };
-      if (!o.val) return ferr(sb, 'Enter the text to match.');
-      if (isNew) S.rules.unshift({ id: uid('u'), ...o, on: true });
-      else Object.assign(byId(S.rules, r.id), o);
-      audit(isNew ? 'Added rule' : 'Edited rule', o.val + ' → ' + o.cat);
-      save();
-      if (topOf().s == 'rules') rr();
+      if (!o.val) return showFormError(sb, 'Enter the text to match.');
+      if (isNew) appState.rules.unshift({ id: generateId('u'), ...o, on: true });
+      else Object.assign(findById(appState.rules, r.id), o);
+      logAudit(isNew ? 'Added rule' : 'Edited rule', o.val + ' → ' + o.cat);
+      saveState();
+      if (topOfStack().s == 'rules') rerender();
       toast('Rule saved');
     },
   });
 }
 
-A.delRule = async d => {
-  if (!(await ask('Delete rule?', '', 'Delete', true))) return;
-  S.rules = S.rules.filter(r => r.id != d.id);
-  save();
+actions.delRule = async d => {
+  if (!(await confirmDialog('Delete rule?', '', 'Delete', true))) return;
+  appState.rules = appState.rules.filter(rule => rule.id != d.id);
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('Rule deleted');
 };

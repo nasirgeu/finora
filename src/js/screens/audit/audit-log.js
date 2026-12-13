@@ -4,17 +4,21 @@
  * Chronological list of changes.
  */
 
-SC.audit = () => ({
+screens.audit = () => ({
   title: 'Audit history',
   sub: 'Every change Finora makes to your records',
   body: [
     `<div class="list">`,
-    S.audit
+    appState.audit
       .slice(0, 150)
       .map(a =>
-        li({ icon: ibx('history', '#8E8E93'), t1: esc(a.a), t2: esc(a.d) + ' · ' + esc(a.at) })
+        listItem({
+          icon: actionChip('history', '#8E8E93'),
+          t1: escapeHtml(a.a),
+          t2: escapeHtml(a.d) + ' · ' + escapeHtml(a.at),
+        })
       )
-      .join('') || empty('history', 'No changes yet'),
+      .join('') || emptyView('history', 'No changes yet'),
     `</div>`,
   ].join(''),
 });

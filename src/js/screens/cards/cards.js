@@ -4,29 +4,29 @@
  * Cards with dues, statements and card payment.
  */
 
-SC.cards = () => ({
+screens.cards = () => ({
   title: 'Credit cards',
   sub: 'No credit score or bureau data is accessed.',
-  right: `<button class="nbtn" data-act="addCard" aria-label="Add card">${ic('plus')}</button>`,
-  body: cardsEmptyState() + S.cards.map(cardPanel).join('') + cardsSpendingChart(),
+  right: `<button class="nbtn" data-act="addCard" aria-label="Add card">${iconSvg('plus')}</button>`,
+  body: cardsEmptyState() + appState.cards.map(cardPanel).join('') + cardsSpendingChart(),
 });
 
 function cardsEmptyState() {
-  if (S.cards.length) return '';
-  return empty('credit-card', 'No cards yet', 'Add a credit card to track dues and rewards.');
+  if (appState.cards.length) return '';
+  return emptyView('credit-card', 'No cards yet', 'Add a credit card to track dues and rewards.');
 }
 
 /** One card: the coloured card face, then a panel with limit use, statement details and payments. */
 function cardPanel(c) {
   const ci = cardInfo(c);
-  const pays = S.txns.filter(t => t.to == c.id).slice(0, 6);
+  const pays = appState.txns.filter(transaction => transaction.to == c.id).slice(0, 6);
   // The parts are joined with a newline and a space, exactly as the old single template did.
   return (
     [
       cardFace(c, ci),
       cardUsageHead(c, ci),
       cardStatementRows(c, ci),
-      `<div class="tiny sub" style="margin-top:6px">${esc(c.benefits)}</div>`,
+      `<div class="tiny sub" style="margin-top:6px">${escapeHtml(c.benefits)}</div>`,
       cardSpentThisMonth(c),
       cardPaymentHistory(pays),
       cardButtons(c, ci),
@@ -40,16 +40,16 @@ function cardFace(c, ci) {
     [
       `<div style="border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,${c.color},#0a0f1a);margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between">`,
     ].join(''),
-    `<div class="flex" style="justify-content:space-between"><b>${esc(c.bank)}</b>${ic('nfc')}</div>`,
+    `<div class="flex" style="justify-content:space-between"><b>${escapeHtml(c.bank)}</b>${iconSvg('nfc')}</div>`,
     [
       `<div>`,
       `<div style="font-size:12px;opacity:.7">Outstanding</div>`,
-      `<div class="big num" style="color:#fff">${M(ci.out)}</div>`,
+      `<div class="big num" style="color:#fff">${formatMoney(ci.out)}</div>`,
       `</div>`,
     ].join(''),
     [
       `<div class="flex" style="justify-content:space-between;font-size:13px">`,
-      `<span>${esc(c.name)}</span>`,
+      `<span>${escapeHtml(c.name)}</span>`,
       `<span>•••• ${c.last}`,
       `</span>`,
       `</div>`,
@@ -64,13 +64,13 @@ function cardUsageHead(c, ci) {
     [
       `<div class="card">`,
       `<div class="flex small" style="justify-content:space-between;margin-bottom:5px">`,
-      `<span>Credit used ${P(ci.util, 0)}`,
+      `<span>Credit used ${formatPercent(ci.util, 0)}`,
       `</span>`,
-      `<span class="sub">Limit ${MS(c.limit)}`,
+      `<span class="sub">Limit ${formatMoneyShort(c.limit)}`,
       `</span>`,
       `</div>`,
     ].join(''),
-    `${bar(ci.util, ci.util > 30 ? 'var(--warn)' : 'var(--acc)')}`,
+    `${progressBar(ci.util, ci.util > 30 ? 'var(--warn)' : 'var(--acc)')}`,
     [
       `<div class="tiny sub"`,
       ` style="margin-top:4px">Keeping use under 30% of the limit is generally considered healthy.</div>`,
@@ -81,29 +81,33 @@ function cardUsageHead(c, ci) {
 /** Label/value rows: available limit, billing and due dates, statement, unbilled, rewards and fee. */
 function cardStatementRows(c, ci) {
   const billing =
-    c.bill == 1 ? '1st (statement closes month-end)' : c.bill + th(c.bill) + ' of each month';
-  const due = ci.stm ? dlab(ci.due) + ' · ' + ddiff(TD, ci.due) + ' days' : 'Paid';
+    c.bill == 1
+      ? '1st (statement closes month-end)'
+      : c.bill + ordinalSuffix(c.bill) + ' of each month';
+  const due = ci.stm
+    ? dateLabel(ci.due) + ' · ' + daysBetween(TODAY_KEY, ci.due) + ' days'
+    : 'Paid';
   return [
     [
       `<div class="row" style="margin-top:6px">`,
       `<span>Available limit</span>`,
-      `<b class="num pos">${M(ci.avail)}</b>`,
+      `<b class="num pos">${formatMoney(ci.avail)}</b>`,
       `</div>`,
     ].join(''),
     `<div class="row"><span>Billing date</span><b>${billing}</b></div>`,
-    `<div class="row"><span>Statement balance</span><b class="num">${M(ci.stm)}</b></div>`,
+    `<div class="row"><span>Statement balance</span><b class="num">${formatMoney(ci.stm)}</b></div>`,
     [
       `<div class="row">`,
       `<span>Minimum due (estimate: 5%, min ₹200)</span>`,
-      `<b class="num">${M(ci.min)}</b>`,
+      `<b class="num">${formatMoney(ci.min)}</b>`,
       `</div>`,
     ].join(''),
     `<div class="row"><span>Due date</span><b>${due}</b></div>`,
-    `<div class="row"><span>Unbilled (next statement)</span><b class="num">${M(ci.unb)}</b></div>`,
+    `<div class="row"><span>Unbilled (next statement)</span><b class="num">${formatMoney(ci.unb)}</b></div>`,
     [
       `<div class="row">`,
       `<span>Rewards earned, last 12 months</span>`,
-      `<b class="num pos">${M(ci.rewards)}</b>`,
+      `<b class="num pos">${formatMoney(ci.rewards)}</b>`,
       `</div>`,
     ].join(''),
     `<div class="row"><span>Annual fee</span><b>${cardAnnualFee(c, ci)}</b></div>`,
@@ -113,22 +117,27 @@ function cardStatementRows(c, ci) {
 function cardAnnualFee(c, ci) {
   if (!c.fee) return 'Free';
   const waiver = c.waive
-    ? ` · waived at ${MS(c.waive)} spend (${Math.round((ci.yr / c.waive) * 100)}% there)`
+    ? ` · waived at ${formatMoneyShort(c.waive)} spend (${Math.round((ci.yr / c.waive) * 100)}% there)`
     : '';
-  return M(c.fee) + waiver;
+  return formatMoney(c.fee) + waiver;
 }
 
 /** Bars of this month's spending on the card by category, or nothing when there is none. */
 function cardSpentThisMonth(c) {
   const byc = {};
-  S.txns
-    .filter(t => t.acct == c.id && t.type == 'expense' && mkOf(t.date) == CURM)
+  appState.txns
+    .filter(
+      transaction =>
+        transaction.acct == c.id &&
+        transaction.type == 'expense' &&
+        monthKeyOf(transaction.date) == CURRENT_MONTH_KEY
+    )
     .forEach(t => (byc[t.cat] = (byc[t.cat] || 0) + t.amt));
   if (!Object.keys(byc).length) return '';
-  const bars = hbars(
+  const bars = horizontalBars(
     Object.entries(byc)
       .sort((a, b) => b[1] - a[1])
-      .map(([k, v]) => ({ label: k, val: v, col: catIc(k)[1], dot: 1 }))
+      .map(([k, v]) => ({ label: k, val: v, col: categoryIcon(k)[1], dot: 1 }))
   );
   return `<div class="sh" style="margin-left:0">Spent this month</div>${bars}`;
 }
@@ -140,9 +149,9 @@ function cardPaymentHistory(pays) {
           [
             `<div class="row small">`,
             `<span>`,
-            `${dlab(t.date)} · from ${esc(acctName(t.acct))}`,
+            `${dateLabel(t.date)} · from ${escapeHtml(accountName(t.acct))}`,
             `</span>`,
-            `<b class="num">${M(t.amt)}</b>`,
+            `<b class="num">${formatMoney(t.amt)}</b>`,
             `</div>`,
           ].join('')
         )
@@ -156,7 +165,7 @@ function cardButtons(c, ci) {
   const pay =
     ci.stm > 0
       ? [
-          `<button class="btn" data-act="payCard" data-id="${c.id}">Pay ${MS(ci.stm, { show: true })}`,
+          `<button class="btn" data-act="payCard" data-id="${c.id}">Pay ${formatMoneyShort(ci.stm, { show: true })}`,
           `</button>`,
         ].join('')
       : '<span></span>';
@@ -170,15 +179,20 @@ function cardButtons(c, ci) {
 
 /** Bar chart of each card's spending over the last six months. */
 function cardsSpendingChart() {
-  const ks = agg().keys.slice(-6);
-  const chart = cBars({
-    labels: ks.map(k => MN[+k.slice(5) - 1]),
-    series: S.cards.map((c, i) => ({
-      name: c.name,
+  const ks = monthlyAggregates().keys.slice(-6);
+  const chart = barChart({
+    labels: ks.map(k => MONTH_SHORT_NAMES[+k.slice(5) - 1]),
+    series: appState.cards.map((card, i) => ({
+      name: card.name,
       col: i ? '#E0673A' : '#1b3a6b',
       vals: ks.map(k =>
-        sum(
-          S.txns.filter(t => t.acct == c.id && t.type == 'expense' && mkOf(t.date) == k),
+        sumBy(
+          appState.txns.filter(
+            transaction =>
+              transaction.acct == card.id &&
+              transaction.type == 'expense' &&
+              monthKeyOf(transaction.date) == k
+          ),
           t => t.amt
         )
       ),
@@ -188,42 +202,42 @@ function cardsSpendingChart() {
   return `<div class="sh">Spending by card · last 6 months</div><div class="card">${chart}</div>`;
 }
 
-A.payCard = async d => {
-  const c = byId(S.cards, d.id);
-  const ci = cardInfo(c);
+actions.payCard = async d => {
+  const card = findById(appState.cards, d.id);
+  const ci = cardInfo(card);
   if (!ci.stm) {
     toast('Nothing due on this card');
     return;
   }
   if (
-    !(await ask(
+    !(await confirmDialog(
       'Pay card bill?',
-      `${M(ci.stm, { show: true })} from ${esc(acctName(S.accounts.find(a => a.kind == 'Bank')?.id || ''))} to ${esc(c.name)}. This records a transfer; it does not move real money.`,
+      `${formatMoney(ci.stm, { show: true })} from ${escapeHtml(accountName(appState.accounts.find(account => account.kind == 'Bank')?.id || ''))} to ${escapeHtml(card.name)}. This records a transfer; it does not move real money.`,
       'Record payment'
     ))
   )
     return;
   const t = {
-    id: uid('t'),
+    id: generateId('t'),
     type: 'transfer',
     amt: ci.stm,
-    mer: c.name + ' bill payment',
+    mer: card.name + ' bill payment',
     cat: 'Card payment',
-    acct: (S.accounts.find(a => a.kind == 'Bank') || S.accounts[0]).id,
-    to: c.id,
+    acct: (appState.accounts.find(account => account.kind == 'Bank') || appState.accounts[0]).id,
+    to: card.id,
     method: 'Bank transfer',
-    date: TD,
+    date: TODAY_KEY,
     time: new Date().toTimeString().slice(0, 5),
     tags: [],
     note: '',
     ref: '',
     src: 'manual',
   };
-  t.fp = fpOf(t);
-  S.txns.unshift(t);
-  audit('Paid card bill', c.name + ' ' + ci.stm);
-  save();
-  if (SHEETS.length) closeSheet();
-  rr();
+  t.fp = fingerprintOf(t);
+  appState.txns.unshift(t);
+  logAudit('Paid card bill', card.name + ' ' + ci.stm);
+  saveState();
+  if (openSheets.length) closeSheet();
+  rerender();
   toast('Card payment recorded');
 };

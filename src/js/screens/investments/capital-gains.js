@@ -7,10 +7,10 @@
 /** Every purchase lot of every fund, with its gain if sold today and whether it is long-term (over a year). */
 function capgainsLots() {
   const out = [];
-  FUNDDEF.forEach(f => {
-    const h = fundHold(f.id);
+  FUND_DEFINITIONS.forEach(f => {
+    const h = fundHoldings(f.id);
     h.lots.forEach(l => {
-      const age = ddiff(l.date, TD);
+      const age = daysBetween(l.date, TODAY_KEY);
       const v = l.units * h.nav;
       out.push({ f: f.name, lt: age > 365, g: v - l.amt });
     });
@@ -25,14 +25,14 @@ function capgainsTiles(lt, st) {
       `<div class="g2">`,
       `<div class="stat">`,
       `<div class="l">Long-term (held > 1 yr)</div>`,
-      `<div class="v pos">${M(lt)}</div>`,
+      `<div class="v pos">${formatMoney(lt)}</div>`,
       `</div>`,
     ].join(''),
     [
       `<div class="stat">`,
       `<div class="l">Short-term</div>`,
       `<div class="v ${st >= 0 ? 'pos' : 'neg'}">`,
-      `${M(st)}`,
+      `${formatMoney(st)}`,
       `</div>`,
       `</div>`,
       `</div>`,
@@ -50,23 +50,23 @@ function capgainsCard(lt, st, ex) {
       `<b>₹0</b>`,
       `</div>`,
     ].join(''),
-    `<div class="row"><span>Unrealised LTCG</span><b class="num">${M(lt)}</b></div>`,
+    `<div class="row"><span>Unrealised LTCG</span><b class="num">${formatMoney(lt)}</b></div>`,
     [
       `<div class="row">`,
       `<span>LTCG exemption available</span>`,
-      `<b class="num">${M(TAXRULES.ltcgEx)}</b>`,
+      `<b class="num">${formatMoney(TAX_RULES.ltcgEx)}</b>`,
       `</div>`,
     ].join(''),
     [
       `<div class="row">`,
       `<span>Tax if all LTCG sold (12.5%)</span>`,
-      `<b class="num">${M(Math.max(0, lt - ex) * TAXRULES.ltcg * 1.04)}</b>`,
+      `<b class="num">${formatMoney(Math.max(0, lt - ex) * TAX_RULES.ltcg * 1.04)}</b>`,
       `</div>`,
     ].join(''),
     [
       `<div class="row">`,
       `<span>Tax if all STCG sold (20%)</span>`,
-      `<b class="num">${M(Math.max(0, st) * TAXRULES.stcg * 1.04)}</b>`,
+      `<b class="num">${formatMoney(Math.max(0, st) * TAX_RULES.stcg * 1.04)}</b>`,
       `</div>`,
       `</div>`,
     ].join(''),
@@ -75,11 +75,11 @@ function capgainsCard(lt, st, ex) {
 
 /** Tip about harvesting long-term gains, with the tax-rules version and a not-advice disclaimer. */
 function capgainsTip() {
-  return note(
+  return noteBox(
     'Tip: selling up to ' +
-      M(TAXRULES.ltcgEx, { show: true }) +
+      formatMoney(TAX_RULES.ltcgEx, { show: true }) +
       ' of long-term gains each year and reinvesting (“harvesting”) keeps them tax-free. Rules: ' +
-      TAXRULES.ver +
+      TAX_RULES.ver +
       '. Verify current rules before acting; this is not tax advice.',
     'receipt-indian-rupee'
   );
@@ -88,18 +88,18 @@ function capgainsTip() {
 /** One fund row: its long-term and short-term gains. */
 function capgainsFundRow(f, out) {
   const o = out.filter(x => x.f == f.name);
-  const lt = sum(
+  const lt = sumBy(
     o.filter(x => x.lt),
     x => x.g
   );
-  const st = sum(
+  const st = sumBy(
     o.filter(x => !x.lt),
     x => x.g
   );
-  return li({
-    icon: ibd('chart-line', f.col),
-    t1: esc(f.name),
-    t2: 'LT ' + MS(lt) + ' · ST ' + MS(st),
+  return listItem({
+    icon: dataChip('chart-line', f.col),
+    t1: escapeHtml(f.name),
+    t2: 'LT ' + formatMoneyShort(lt) + ' · ST ' + formatMoneyShort(st),
     cls: '',
   });
 }
@@ -109,22 +109,22 @@ function capgainsByFund(out) {
   return [
     `<div class="sh">By fund</div>`,
     `<div class="list">`,
-    FUNDDEF.map(f => capgainsFundRow(f, out)).join(''),
+    FUND_DEFINITIONS.map(f => capgainsFundRow(f, out)).join(''),
     `</div>`,
   ].join('');
 }
 
-SC.capgains = () => {
+screens.capgains = () => {
   const out = capgainsLots();
-  const lt = sum(
+  const lt = sumBy(
     out.filter(x => x.lt),
     x => x.g
   );
-  const st = sum(
+  const st = sumBy(
     out.filter(x => !x.lt),
     x => x.g
   );
-  const ex = Math.min(TAXRULES.ltcgEx, Math.max(0, lt));
+  const ex = Math.min(TAX_RULES.ltcgEx, Math.max(0, lt));
   return {
     title: 'Capital gains',
     sub: 'Equity mutual funds · if sold today',

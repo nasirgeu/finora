@@ -5,8 +5,8 @@
  */
 
 function loanPays(l, at) {
-  return S.txns
-    .filter(t => t.loan == l.id && (!at || t.date <= at))
+  return appState.txns
+    .filter(transaction => transaction.loan == l.id && (!at || transaction.date <= at))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
@@ -51,7 +51,7 @@ function loanHistory(l, at, r) {
 
 /** The EMIs still to pay from balance `b`, one row per month on the loan's EMI day. */
 function loanProjection(l, b, emis, r, e) {
-  const fm = mkOf(l.first);
+  const fm = monthKeyOf(l.first);
   const dd = +l.first.slice(8);
   const proj = [];
   let bb = b;
@@ -63,7 +63,7 @@ function loanProjection(l, b, emis, r, e) {
     bb -= p;
     proj.push({
       i: k + 1,
-      date: dayK(addM(fm, k), dd),
+      date: dateInMonth(addMonths(fm, k), dd),
       emi: Math.round(p + it),
       int: it,
       prin: p,
@@ -74,9 +74,9 @@ function loanProjection(l, b, emis, r, e) {
   return proj;
 }
 
-function loanInfo(l, at = TD) {
+function loanInfo(l, at = TODAY_KEY) {
   const r = l.rate / 1200;
-  const e = l.emi || emiOf(l.P, l.rate, l.n);
+  const e = l.emi || computeEmi(l.P, l.rate, l.n);
   const { b, intPaid, prinPaid, emis, pre, hist } = loanHistory(l, at, r);
   const proj = loanProjection(l, b, emis, r, e);
   const out = Math.max(0, b);
@@ -90,10 +90,10 @@ function loanInfo(l, at = TD) {
     pre,
     out,
     next: nxt,
-    overdue: !!(nxt && nxt.date < TD && !at),
+    overdue: !!(nxt && nxt.date < TODAY_KEY && !at),
     intPaid,
     prinPaid,
-    totInt: intPaid + sum(proj, x => x.int),
+    totInt: intPaid + sumBy(proj, x => x.int),
     left: proj.length,
     pct: l.P ? (prinPaid / l.P) * 100 : 0,
     end: proj.length

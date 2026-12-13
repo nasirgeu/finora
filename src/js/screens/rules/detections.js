@@ -7,11 +7,14 @@
 /** Expenses of the last year that are more than 4 times the median of their category (and over ₹3,000). */
 function detectUnusualSpending() {
   const anom = [];
-  S.txns
-    .filter(t => t.type == 'expense' && ddiff(t.date, TD) <= 365)
+  appState.txns
+    .filter(
+      transaction =>
+        transaction.type == 'expense' && daysBetween(transaction.date, TODAY_KEY) <= 365
+    )
     .forEach(t => {
-      const h = S.txns
-        .filter(x => x.cat == t.cat && x.type == 'expense')
+      const h = appState.txns
+        .filter(transaction => transaction.cat == t.cat && transaction.type == 'expense')
         .map(x => x.amt)
         .sort((a, b) => a - b);
       const md = h[Math.floor(h.length / 2)];
@@ -23,8 +26,8 @@ function detectUnusualSpending() {
 /** Transactions that share a fingerprint with another one. */
 function detectDuplicateTxns() {
   const fpC = {};
-  S.txns.forEach(t => (fpC[t.fp] = (fpC[t.fp] || 0) + 1));
-  return S.txns.filter(t => fpC[t.fp] > 1);
+  appState.txns.forEach(transaction => (fpC[transaction.fp] = (fpC[transaction.fp] || 0) + 1));
+  return appState.txns.filter(transaction => fpC[transaction.fp] > 1);
 }
 
 /** A heading with a count, then the rows, or an "empty" line when there are none. */
@@ -34,7 +37,7 @@ function detectBlock(title, count, items, emptyText) {
     `<span>${title}</span>`,
     `<span>${count}</span>`,
     `</div>`,
-    `<div class="list">${items || empty('check', emptyText)}</div>`,
+    `<div class="list">${items || emptyView('check', emptyText)}</div>`,
   ].join('');
 }
 
@@ -42,7 +45,7 @@ function detectBlock(title, count, items, emptyText) {
 function detectTxBlock(title, list, limit, emptyText) {
   const rows = list
     .slice(0, limit)
-    .map(t => txRow(t))
+    .map(t => transactionRow(t))
     .join('');
   return detectBlock(title, list.length, rows, emptyText);
 }
@@ -52,10 +55,10 @@ function detectRecurringBlock(rec) {
   const rows = rec
     .slice(0, 6)
     .map(r =>
-      li({
-        icon: ib(r.cat),
-        t1: esc(r.mer),
-        t2: r.months + ' months · about ' + M(r.med),
+      listItem({
+        icon: categoryChip(r.cat),
+        t1: escapeHtml(r.mer),
+        t2: r.months + ' months · about ' + formatMoney(r.med),
         go: 'recurring',
       })
     )
@@ -66,21 +69,30 @@ function detectRecurringBlock(rec) {
 /** The subscriptions block: each subscription with its usual monthly amount. */
 function detectSubscriptionsBlock(subs) {
   const rows = subs
-    .map(r => li({ icon: ib('Subscriptions'), t1: esc(r.mer), rt: M(r.med) + '/mo' }))
+    .map(r =>
+      listItem({
+        icon: categoryChip('Subscriptions'),
+        t1: escapeHtml(r.mer),
+        rt: formatMoney(r.med) + '/mo',
+      })
+    )
     .join('');
   return detectBlock('Subscriptions', subs.length, rows, 'None');
 }
 
-SC.detect = () => {
+screens.detect = () => {
   const rec = detectRecurring();
   const subs = rec.filter(r => r.cat == 'Subscriptions');
-  const l90 = S.txns.filter(t => ddiff(t.date, TD) <= 90);
+  const l90 = appState.txns.filter(transaction => daysBetween(transaction.date, TODAY_KEY) <= 90);
   const refunds = l90.filter(t => t.cat == 'Refunds');
   const atm = l90.filter(t => /atm/i.test(t.mer));
   const self = l90.filter(
-    t => t.type == 'transfer' && S.accounts.some(a => a.id == t.to) && !/atm/i.test(t.mer)
+    t =>
+      t.type == 'transfer' &&
+      appState.accounts.some(account => account.id == t.to) &&
+      !/atm/i.test(t.mer)
   );
-  const sal = S.txns.filter(t => t.cat == 'Salary').slice(0, 3);
+  const sal = appState.txns.filter(transaction => transaction.cat == 'Salary').slice(0, 3);
   const anom = detectUnusualSpending();
   const dups = detectDuplicateTxns();
   // The three groups are joined with a newline and a space, exactly as the old single template did.
@@ -95,7 +107,7 @@ SC.detect = () => {
         detectTxBlock('Cash withdrawals · 90 days', atm, 3, 'None') +
         detectTxBlock('Transfers between your accounts · 90 days', self, 3, 'None') +
         detectTxBlock('Duplicate transactions', dups, 6, 'No duplicates'),
-      note(
+      noteBox(
         'Transfers, cash withdrawals and card bill payments are excluded from spending so they aren’t counted twice.',
         'info'
       ),

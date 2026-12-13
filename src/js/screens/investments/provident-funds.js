@@ -6,12 +6,12 @@
 
 /** Start of the PPF balance card: balance (calculated or entered) and interest accrued so far. The card stays open. */
 function ppfBalanceHead(c, bal) {
-  const label = S.ppf.manual
-    ? 'Balance (entered ' + dlab(S.ppf.manual.d) + ')'
+  const label = appState.ppf.manual
+    ? 'Balance (entered ' + dateLabel(appState.ppf.manual.d) + ')'
     : 'Calculated balance';
   return [
-    `<div class="card"><div class="tiny sub">${label}</div><div class="big num">${M(bal)}</div>`,
-    `<div class="small sub">+ ${M(c.accr)} interest accrued this year, credited on 31 March</div>`,
+    `<div class="card"><div class="tiny sub">${label}</div><div class="big num">${formatMoney(bal)}</div>`,
+    `<div class="small sub">+ ${formatMoney(c.accr)} interest accrued this year, credited on 31 March</div>`,
   ].join('');
 }
 
@@ -20,18 +20,18 @@ function ppfContributionLimit(c, fy) {
   const left =
     c.fyc >= 150000
       ? 'Yearly limit reached'
-      : M(150000 - c.fyc) +
+      : formatMoney(150000 - c.fyc) +
         ' more allowed this year · deposit by the 5th to earn that month’s interest';
   return [
     [
       `<div style="margin:12px 0 4px" class="flex small">`,
       `<span class="grow">`,
-      `${fyLab(fy)} contribution</span>`,
+      `${financialYearLabel(fy)} contribution</span>`,
       `<b class="num">`,
-      `${M(c.fyc)} / ₹1,50,000</b>`,
+      `${formatMoney(c.fyc)} / ₹1,50,000</b>`,
       `</div>`,
     ].join(''),
-    `${bar(c.fyc / 1500)}<div class="tiny sub" style="margin-top:4px">${left}</div></div>`,
+    `${progressBar(c.fyc / 1500)}<div class="tiny sub" style="margin-top:4px">${left}</div></div>`,
   ].join('');
 }
 
@@ -42,13 +42,13 @@ function ppfDateTiles(yrsLeft) {
       `<div class="g2">`,
       `<div class="stat">`,
       `<div class="l">Opened</div>`,
-      `<div class="v">${dlab(S.ppf.opened)}</div>`,
+      `<div class="v">${dateLabel(appState.ppf.opened)}</div>`,
       `</div>`,
     ].join(''),
     [
       `<div class="stat">`,
       `<div class="l">Matures</div>`,
-      `<div class="v">${dlab(S.ppf.maturity)}</div>`,
+      `<div class="v">${dateLabel(appState.ppf.maturity)}</div>`,
       `<div class="tiny sub">`,
       `${yrsLeft.toFixed(1)} years left</div>`,
       `</div>`,
@@ -61,13 +61,13 @@ function ppfDateTiles(yrsLeft) {
 function ppfHistoryRow(h) {
   return [
     `<tr>`,
-    `<td>${fyLab(h.fy).replace('FY ', '')}</td>`,
-    `<td>${MS(h.open)}</td>`,
-    `<td>${MS(h.contrib)}</td>`,
+    `<td>${financialYearLabel(h.fy).replace('FY ', '')}</td>`,
+    `<td>${formatMoneyShort(h.open)}</td>`,
+    `<td>${formatMoneyShort(h.contrib)}</td>`,
     `<td>`,
-    `${MS(h.int)}${h.accr ? '*' : ''}`,
+    `${formatMoneyShort(h.int)}${h.accr ? '*' : ''}`,
     `</td>`,
-    `<td>${MS(h.close)}</td>`,
+    `<td>${formatMoneyShort(h.close)}</td>`,
     `</tr>`,
   ].join('');
 }
@@ -105,9 +105,9 @@ function ppfActions() {
     [
       `<div class="g2">`,
       `<button class="btn sec" data-act="ppfAdd">`,
-      `${ic('plus')}Add deposit</button>`,
+      `${iconSvg('plus')}Add deposit</button>`,
       `<button class="btn sec" data-act="ppfBal">`,
-      `${ic('pencil')}Update balance</button>`,
+      `${iconSvg('pencil')}Update balance</button>`,
       `</div>`,
     ].join(''),
     [
@@ -117,14 +117,15 @@ function ppfActions() {
   ].join('');
 }
 
-SC.ppf = () => {
-  const c = ppfCalc();
-  const bal = ppfBal();
-  const fy = fyOf(CURM);
-  const yrsLeft = ddiff(TD, S.ppf.maturity) / 365;
+screens.ppf = () => {
+  const c = calculatePpf();
+  const bal = ppfBalance();
+  const fy = financialYearOf(CURRENT_MONTH_KEY);
+  const yrsLeft = daysBetween(TODAY_KEY, appState.ppf.maturity) / 365;
   return {
     title: 'PPF',
-    sub: 'Public Provident Fund · ' + S.ppf.rate + '% (rate set quarterly by the government)',
+    sub:
+      'Public Provident Fund · ' + appState.ppf.rate + '% (rate set quarterly by the government)',
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
       ppfBalanceHead(c, bal),
@@ -136,17 +137,17 @@ SC.ppf = () => {
   };
 };
 
-A.ppfAdd = () =>
+actions.ppfAdd = () =>
   txForm(
     {
       type: 'transfer',
       amt: '',
       mer: 'PPF deposit',
       cat: 'Investment',
-      acct: S.ppf.acct,
+      acct: appState.ppf.acct,
       to: 'ppf',
       method: 'Bank transfer',
-      date: TD,
+      date: TODAY_KEY,
       time: '10:00',
       tags: [],
       note: '',
@@ -154,9 +155,9 @@ A.ppfAdd = () =>
     'PPF deposit'
   );
 
-A.ppfBal = () => manualBal('PPF', S.ppf);
+actions.ppfBal = () => manualBal('PPF', appState.ppf);
 
-A.epfBal = () => manualBal('EPF', S.epf);
+actions.epfBal = () => manualBal('EPF', appState.epf);
 
 /** Sheet body for entering a PPF / EPF balance; offers a way back to the calculated balance. */
 function manualBalBody(n, obj) {
@@ -168,13 +169,13 @@ function manualBalBody(n, obj) {
     [
       `<label>`,
       `<span>Balance ₹</span>`,
-      `<input id="mb" type="number" value="${Math.round(n == 'PPF' ? ppfBal() : epfBal())}">`,
+      `<input id="mb" type="number" value="${Math.round(n == 'PPF' ? ppfBalance() : epfBalance())}">`,
       `</label>`,
     ].join(''),
     [
       `<label>`,
       `<span>As of</span>`,
-      `<input id="md" type="date" value="${TD}" max="${TD}">`,
+      `<input id="md" type="date" value="${TODAY_KEY}" max="${TODAY_KEY}">`,
       `</label>`,
       `</div>`,
       `</div>`,
@@ -189,33 +190,33 @@ function manualBal(n, obj) {
     ok: 'Save',
     body: manualBalBody(n, obj),
     onOk(sb) {
-      const b = +fv(sb, '#mb');
-      if (!(b >= 0)) return ferr(sb, 'Enter a balance.');
-      obj.manual = { bal: b, d: fv(sb, '#md') || TD };
-      audit('Updated ' + n + ' balance', String(b));
-      save();
-      rr();
+      const b = +fieldValue(sb, '#mb');
+      if (!(b >= 0)) return showFormError(sb, 'Enter a balance.');
+      obj.manual = { bal: b, d: fieldValue(sb, '#md') || TODAY_KEY };
+      logAudit('Updated ' + n + ' balance', String(b));
+      saveState();
+      rerender();
       toast(n + ' balance updated');
     },
   });
 }
 
-A.clrMan = d => {
-  (d.n == 'PPF' ? S.ppf : S.epf).manual = null;
-  save();
+actions.clrMan = d => {
+  (d.n == 'PPF' ? appState.ppf : appState.epf).manual = null;
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('Using calculated balance');
 };
 
 /** The EPF balance card: balance (calculated or entered) and the employer. */
 function epfBalanceCard(bal) {
-  const label = S.epf.manual
-    ? 'Balance (entered ' + dlab(S.epf.manual.d) + ')'
+  const label = appState.epf.manual
+    ? 'Balance (entered ' + dateLabel(appState.epf.manual.d) + ')'
     : 'Calculated from your payslips';
   return [
-    `<div class="card"><div class="tiny sub">${label}</div><div class="big num">${M(bal)}</div>`,
-    `<div class="small sub">${esc(S.epf.employer)}</div></div>`,
+    `<div class="card"><div class="tiny sub">${label}</div><div class="big num">${formatMoney(bal)}</div>`,
+    `<div class="small sub">${escapeHtml(appState.epf.employer)}</div></div>`,
   ].join('');
 }
 
@@ -223,17 +224,17 @@ function epfBalanceCard(bal) {
 function epfMonthlyContribution(c) {
   return [
     `<div class="sh">Monthly contribution</div><div class="g3">`,
-    `<div class="stat"><div class="l">You (12%)</div><div class="v">${M(c.monthly.emp)}</div></div>`,
+    `<div class="stat"><div class="l">You (12%)</div><div class="v">${formatMoney(c.monthly.emp)}</div></div>`,
     [
       `<div class="stat">`,
       `<div class="l">Employer to EPF</div>`,
-      `<div class="v">${M(c.monthly.er)}</div>`,
+      `<div class="v">${formatMoney(c.monthly.er)}</div>`,
       `</div>`,
     ].join(''),
     [
       `<div class="stat">`,
       `<div class="l">Employer to EPS</div>`,
-      `<div class="v">${M(c.monthly.eps)}</div>`,
+      `<div class="v">${formatMoney(c.monthly.eps)}</div>`,
       `</div>`,
       `</div>`,
     ].join(''),
@@ -248,11 +249,11 @@ function epfMonthlyContribution(c) {
 function epfHistoryRow(h) {
   return [
     `<tr>`,
-    `<td>${fyLab(h.fy).replace('FY ', '')}</td>`,
-    `<td>${MS(h.emp)}</td>`,
-    `<td>${MS(h.er)}</td>`,
-    `<td>${h.accr ? '—' : MS(h.int)}</td>`,
-    `<td>${MS(h.close)}</td>`,
+    `<td>${financialYearLabel(h.fy).replace('FY ', '')}</td>`,
+    `<td>${formatMoneyShort(h.emp)}</td>`,
+    `<td>${formatMoneyShort(h.er)}</td>`,
+    `<td>${h.accr ? '—' : formatMoneyShort(h.int)}</td>`,
+    `<td>${formatMoneyShort(h.close)}</td>`,
     `</tr>`,
   ].join('');
 }
@@ -281,8 +282,8 @@ function epfHistoryTable(c) {
 
 /** Line chart of the EPF balance at the end of each financial year. */
 function epfBalanceChart(c) {
-  const chart = cLine({
-    labels: c.hist.map(h => fyLab(h.fy).replace('FY ', '')),
+  const chart = lineChart({
+    labels: c.hist.map(h => financialYearLabel(h.fy).replace('FY ', '')),
     series: [{ name: 'EPF balance', col: '#D14D86', vals: c.hist.map(h => h.close), area: true }],
     h: 120,
   });
@@ -292,7 +293,7 @@ function epfBalanceChart(c) {
 /** Update-balance button, with a note that Finora has no EPFO connection. */
 function epfActions() {
   return [
-    `<button class="btn sec" data-act="epfBal">${ic('pencil')}Update balance from passbook</button>`,
+    `<button class="btn sec" data-act="epfBal">${iconSvg('pencil')}Update balance from passbook</button>`,
     [
       `<p class="hint"`,
       ` style="margin-top:12px">Finora has no EPFO connection. Download your passbook from the EPFO member portal and enter the balance here.</p>`,
@@ -300,12 +301,16 @@ function epfActions() {
   ].join('');
 }
 
-SC.epf = () => {
-  const c = epfCalc();
-  const bal = epfBal();
+screens.epf = () => {
+  const c = calculateEpf();
+  const bal = epfBalance();
   return {
     title: 'EPF',
-    sub: 'Employees’ Provident Fund · ' + S.epf.rate + '% · UAN ' + esc(S.epf.uan),
+    sub:
+      'Employees’ Provident Fund · ' +
+      appState.epf.rate +
+      '% · UAN ' +
+      escapeHtml(appState.epf.uan),
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
       epfBalanceCard(bal),

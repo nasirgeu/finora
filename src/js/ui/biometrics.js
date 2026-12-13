@@ -4,19 +4,19 @@
  * WebAuthn passkeys for unlocking in the Home Screen app.
  */
 
-const b64u = b => {
+const toBase64Url = b => {
   let s = '';
   new Uint8Array(b).forEach(x => (s += String.fromCharCode(x)));
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 
-const ub64u = s => {
+const fromBase64Url = s => {
   s = s.replace(/-/g, '+').replace(/_/g, '/');
   while (s.length % 4) s += '=';
   return Uint8Array.from(atob(s), c => c.charCodeAt(0));
 };
 
-function bioAvail() {
+function isBiometricAvailable() {
   return !!(
     window.PublicKeyCredential &&
     navigator.credentials &&
@@ -26,11 +26,11 @@ function bioAvail() {
   );
 }
 
-function bioOn() {
-  return !!(S && S.set.bio && bioAvail());
+function isBiometricEnabled() {
+  return !!(appState && appState.set.bio && isBiometricAvailable());
 }
 
-async function bioSetup() {
+async function setUpBiometric() {
   const cred = await navigator.credentials.create({
     publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -54,17 +54,19 @@ async function bioSetup() {
     },
   });
   if (!cred) throw new Error('cancelled');
-  S.set.bio = b64u(cred.rawId);
-  S.set.lock = true;
-  save();
+  appState.set.bio = toBase64Url(cred.rawId);
+  appState.set.lock = true;
+  saveState();
   return true;
 }
 
-async function bioVerify() {
+async function verifyBiometric() {
   const r = await navigator.credentials.get({
     publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
-      allowCredentials: [{ type: 'public-key', id: ub64u(S.set.bio), transports: ['internal'] }],
+      allowCredentials: [
+        { type: 'public-key', id: fromBase64Url(appState.set.bio), transports: ['internal'] },
+      ],
       userVerification: 'required',
       timeout: 60000,
     },
@@ -73,23 +75,23 @@ async function bioVerify() {
 }
 
 // First-run offer: on a real iPhone (Home Screen app) ask once whether to switch on Face ID
-function bioAsk() {
+function askForBiometric() {
   if (
-    LOCKED ||
-    SHEETS.length ||
-    !S ||
-    !S.set.onboarded ||
-    !S.set.pinSet ||
-    !S.set.lock ||
-    !bioAvail() ||
-    S.set.bio ||
-    S.set.bioAsked ||
-    (S.set.bioTry || 0) >= 3
+    appLocked ||
+    openSheets.length ||
+    !appState ||
+    !appState.set.onboarded ||
+    !appState.set.pinSet ||
+    !appState.set.lock ||
+    !isBiometricAvailable() ||
+    appState.set.bio ||
+    appState.set.bioAsked ||
+    (appState.set.bioTry || 0) >= 3
   )
     return false;
-  S.set.bioTry = (S.set.bioTry || 0) + 1;
-  save();
-  ask(
+  appState.set.bioTry = (appState.set.bioTry || 0) + 1;
+  saveState();
+  confirmDialog(
     'Use Face ID to unlock Finora?',
     'Unlock with a glance instead of typing your passcode. Your face data stays on this iPhone and is never shared with Finora. You can change this any time in Profile → Settings.',
     'Turn on Face ID',
@@ -97,18 +99,18 @@ function bioAsk() {
     'Not now'
   ).then(async ok => {
     if (!ok) {
-      S.set.bioAsked = true;
-      save();
+      appState.set.bioAsked = true;
+      saveState();
       return;
     }
     try {
-      await bioSetup();
-      S.set.bioAsked = true;
-      save();
+      await setUpBiometric();
+      appState.set.bioAsked = true;
+      saveState();
       toast('Face ID is on. Finora will ask for it when it opens.', null, 'scan-face');
       setTimeout(backupNudge, 1500);
     } catch (e) {
-      await ask(
+      await confirmDialog(
         'Face ID wasn’t set up',
         e && e.name == 'NotAllowedError'
           ? 'It was cancelled. Finora will offer again next time, or you can turn it on in Profile → Settings → Face ID.'

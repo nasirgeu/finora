@@ -7,7 +7,7 @@
 /** Card with the FD totals (value, principal, interest so far) and a bar split by bank. */
 function fdSummaryCard(f, banks) {
   const split = stackBar(
-    Object.entries(banks).map(([b, v], i) => ({ label: b, val: v, col: PAL[i + 2] }))
+    Object.entries(banks).map(([b, v], i) => ({ label: b, val: v, col: CHART_PALETTE[i + 2] }))
   );
   return [
     [
@@ -15,15 +15,15 @@ function fdSummaryCard(f, banks) {
       `<div class="g2">`,
       `<div>`,
       `<div class="tiny sub">Current value</div>`,
-      `<div class="big num">${M(f.val)}</div>`,
+      `<div class="big num">${formatMoney(f.val)}</div>`,
       `</div>`,
     ].join(''),
     [
       `<div style="text-align:right">`,
       `<div class="tiny sub">Principal</div>`,
-      `<div class="mid2 num">${M(f.inv)}</div>`,
+      `<div class="mid2 num">${formatMoney(f.inv)}</div>`,
     ].join(''),
-    `<div class="small pos">${MS(f.val - f.inv, { plus: true })} interest so far</div></div></div>`,
+    `<div class="small pos">${formatMoneyShort(f.val - f.inv, { plus: true })} interest so far</div></div></div>`,
     `<div style="margin-top:12px">${split}</div></div>`,
   ].join('');
 }
@@ -32,13 +32,15 @@ function fdSummaryCard(f, banks) {
 function fdMaturityRow(x) {
   const tenure = (x.months / 12).toFixed(1).replace('.0', '');
   const when =
-    x.left >= 0 ? 'Matures ' + dlab(x.mat) + ' · in ' + x.left + ' days' : 'Matured ' + dlab(x.mat);
-  return li({
-    icon: ibx('piggy-bank', '#3E9B5B'),
-    t1: esc(x.bank) + ' · ' + x.rate + '% · ' + tenure + ' yrs',
+    x.left >= 0
+      ? 'Matures ' + dateLabel(x.mat) + ' · in ' + x.left + ' days'
+      : 'Matured ' + dateLabel(x.mat);
+  return listItem({
+    icon: actionChip('piggy-bank', '#3E9B5B'),
+    t1: escapeHtml(x.bank) + ' · ' + x.rate + '% · ' + tenure + ' yrs',
     t2: when + ' · ' + x.type + (x.remind ? ' · reminder on' : ''),
-    rt: `<span class="num">${M(x.val)}</span>`,
-    rt2: '→ ' + M(x.matAmt),
+    rt: `<span class="num">${formatMoney(x.val)}</span>`,
+    rt2: '→ ' + formatMoney(x.matAmt),
     act: 'editFd',
     ds: `data-id="${x.id}"`,
   });
@@ -61,15 +63,15 @@ function fdHoldings(f, banks) {
 /** What the screen shows when there are no deposits. */
 function fdEmptyState() {
   return (
-    empty(
+    emptyView(
       'piggy-bank',
       'No fixed deposits yet',
       'Add an FD to track its maturity date and value.'
-    ) + `<button class="btn" data-act="addFd">${ic('plus')} Add a fixed deposit</button>`
+    ) + `<button class="btn" data-act="addFd">${iconSvg('plus')} Add a fixed deposit</button>`
   );
 }
 
-/** The interest calculator: principal, rate and months inputs and the result area (see I.fdc). */
+/** The interest calculator: principal, rate and months inputs and the result area (see fieldHandlers.fdc). */
 function fdCalculatorCard() {
   return [
     `<div class="sh">Interest calculator</div><div class="card"><div class="g3">`,
@@ -98,13 +100,13 @@ function fdTaxHint() {
   ].join('');
 }
 
-SC.fd = () => {
-  const f = fdAll();
+screens.fd = () => {
+  const f = fdSummary();
   const banks = {};
   f.h.forEach(x => (banks[x.bank] = (banks[x.bank] || 0) + x.val));
   return {
     title: 'Fixed deposits',
-    right: `<button class="nbtn" data-act="addFd" aria-label="Add FD">${ic('plus')}</button>`,
+    right: `<button class="nbtn" data-act="addFd" aria-label="Add FD">${iconSvg('plus')}</button>`,
     // The three parts are joined with a newline and a space, exactly as the old single template did.
     body: [
       f.h.length ? fdHoldings(f, banks) : fdEmptyState(),
@@ -112,12 +114,12 @@ SC.fd = () => {
       fdTaxHint(),
     ].join('\n '),
     mount(el) {
-      I.fdc();
+      fieldHandlers.fdc();
     },
   };
 };
 
-I.fdc = () => {
+fieldHandlers.fdc = () => {
   const p = +document.getElementById('cp').value;
   const r = +document.getElementById('cr').value;
   const m = +document.getElementById('cm').value;
@@ -128,17 +130,17 @@ I.fdc = () => {
   }
   const mat = p * (1 + r / 400) ** ((4 * m) / 12);
   o.innerHTML = [
-    `<div class="row"><span>Maturity amount</span><b class="num">${M(mat, { show: true })}</b></div>`,
+    `<div class="row"><span>Maturity amount</span><b class="num">${formatMoney(mat, { show: true })}</b></div>`,
     [
       `<div class="row">`,
       `<span>Interest earned</span>`,
-      `<b class="num pos">${M(mat - p, { show: true })}</b>`,
+      `<b class="num pos">${formatMoney(mat - p, { show: true })}</b>`,
       `</div>`,
     ].join(''),
     [
       `<div class="row">`,
       `<span>Effective annual yield</span>`,
-      `<b>${P(((1 + r / 400) ** 4 - 1) * 100, 2)}</b>`,
+      `<b>${formatPercent(((1 + r / 400) ** 4 - 1) * 100, 2)}</b>`,
       `</div>`,
     ].join(''),
   ].join('');
@@ -150,21 +152,19 @@ function fdDraft() {
     bank: '',
     P: '',
     rate: 7,
-    start: TD,
+    start: TODAY_KEY,
     months: 12,
     comp: 4,
     type: 'Cumulative',
-    acct: defAcct(),
+    acct: defaultAccountId(),
   };
 }
 
 /** Sheet body for adding or editing an FD; a new FD can also record the money leaving the bank. */
-function fdFormBody(x, isNew) {
-  const accounts = S.accounts
-    .map(a => `<option value="${a.id}" ${a.id == x.acct ? 'selected' : ''}>${esc(a.name)}</option>`)
-    .join('');
+function fdFormBody(fixedDeposit, isNew) {
+  const accounts = accountOptions(fixedDeposit.acct);
   const types = ['Cumulative', 'Quarterly payout', 'Monthly payout']
-    .map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`)
+    .map(t => `<option ${t == fixedDeposit.type ? 'selected' : ''}>${t}</option>`)
     .join('');
   const record = isNew
     ? [
@@ -182,19 +182,19 @@ function fdFormBody(x, isNew) {
     : '';
   const remove = isNew
     ? ''
-    : `<button class="btn danger" data-act="delFd" data-id="${x.id}">Delete deposit</button>`;
+    : `<button class="btn danger" data-act="delFd" data-id="${fixedDeposit.id}">Delete deposit</button>`;
   return [
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
-    `<label><span>Bank</span><input id="fb" value="${esc(x.bank)}" placeholder="SBI"></label>`,
-    `<label><span>Principal ₹</span><input id="fp" type="number" value="${x.P}"></label>`,
+    `<label><span>Bank</span><input id="fb" value="${escapeHtml(fixedDeposit.bank)}" placeholder="SBI"></label>`,
+    `<label><span>Principal ₹</span><input id="fp" type="number" value="${fixedDeposit.P}"></label>`,
     [
       `<label>`,
       `<span>Rate % p.a.</span>`,
-      `<input id="fr" type="number" step="0.05" value="${x.rate}">`,
+      `<input id="fr" type="number" step="0.05" value="${fixedDeposit.rate}">`,
       `</label>`,
     ].join(''),
-    `<label><span>Start date</span><input id="fs" type="date" value="${x.start}"></label>`,
-    `<label><span>Tenure (months)</span><input id="fmo" type="number" value="${x.months}"></label>`,
+    `<label><span>Start date</span><input id="fs" type="date" value="${fixedDeposit.start}"></label>`,
+    `<label><span>Tenure (months)</span><input id="fmo" type="number" value="${fixedDeposit.months}"></label>`,
     `<label><span>Opened from</span><select id="fac">${accounts}</select></label>${record}`,
     [
       `<label>`,
@@ -202,7 +202,7 @@ function fdFormBody(x, isNew) {
       `<span class="grow">`,
       `</span>`,
       `<span class="tg">`,
-      `<input type="checkbox" id="frm" ${x.remind !== false ? 'checked' : ''}>`,
+      `<input type="checkbox" id="frm" ${fixedDeposit.remind !== false ? 'checked' : ''}>`,
       `<i>`,
       `</i>`,
       `</span>`,
@@ -216,31 +216,31 @@ function fdFormBody(x, isNew) {
 /** Reads the FD sheet's fields into a deposit record. */
 function fdFromSheet(sb) {
   return {
-    bank: fv(sb, '#fb'),
-    P: +fv(sb, '#fp'),
-    rate: +fv(sb, '#fr'),
-    start: fv(sb, '#fs'),
-    months: +fv(sb, '#fmo'),
-    type: fv(sb, '#fty'),
+    bank: fieldValue(sb, '#fb'),
+    P: +fieldValue(sb, '#fp'),
+    rate: +fieldValue(sb, '#fr'),
+    start: fieldValue(sb, '#fs'),
+    months: +fieldValue(sb, '#fmo'),
+    type: fieldValue(sb, '#fty'),
     comp: 4,
-    acct: fv(sb, '#fac') || defAcct(),
+    acct: fieldValue(sb, '#fac') || defaultAccountId(),
     remind: sb.querySelector('#frm').checked,
   };
 }
 
 /** The first thing wrong with a deposit, or '' when it can be saved. */
-function fdError(o) {
-  if (!o.bank) return 'Enter the bank name.';
-  if (!(o.P > 0)) return 'Enter the principal.';
-  if (!(o.rate > 0 && o.rate < 20)) return 'Enter a rate between 0 and 20%.';
-  if (!(o.months > 0)) return 'Enter the tenure in months.';
+function fdError(fixedDeposit) {
+  if (!fixedDeposit.bank) return 'Enter the bank name.';
+  if (!(fixedDeposit.P > 0)) return 'Enter the principal.';
+  if (!(fixedDeposit.rate > 0 && fixedDeposit.rate < 20)) return 'Enter a rate between 0 and 20%.';
+  if (!(fixedDeposit.months > 0)) return 'Enter the tenure in months.';
   return '';
 }
 
 /** Records the principal leaving the bank as a transfer into the new FD. */
 function recordFdTransfer(o, nf) {
   const t = {
-    id: uid('t'),
+    id: generateId('t'),
     type: 'transfer',
     amt: Math.round(o.P),
     mer: o.bank + ' fixed deposit',
@@ -256,17 +256,17 @@ function recordFdTransfer(o, nf) {
     ref: '',
     src: 'manual',
   };
-  t.fp = fpOf(t);
-  S.txns.push(t);
-  S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  t.fp = fingerprintOf(t);
+  appState.txns.push(t);
+  appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 }
 
 /** Adds a new FD and, if the box is ticked and the account exists, the transfer out of the bank. */
 function addFdFromSheet(sb, o) {
-  const nf = { id: uid('f'), ...o };
-  S.fds.push(nf);
+  const nf = { id: generateId('f'), ...o };
+  appState.fds.push(nf);
   const bk = sb.querySelector('#fdbk');
-  if (bk && bk.checked && byId(S.accounts, o.acct)) recordFdTransfer(o, nf);
+  if (bk && bk.checked && findById(appState.accounts, o.acct)) recordFdTransfer(o, nf);
 }
 
 function fdForm(x) {
@@ -279,30 +279,37 @@ function fdForm(x) {
     onOk(sb) {
       const o = fdFromSheet(sb);
       const error = fdError(o);
-      if (error) return ferr(sb, error);
+      if (error) return showFormError(sb, error);
       if (isNew) addFdFromSheet(sb, o);
-      else Object.assign(byId(S.fds, x.id), o);
-      audit(isNew ? 'Added FD' : 'Edited FD', o.bank + ' ' + o.P);
-      save();
-      rr();
-      toast('Deposit saved · matures ' + dlab(fdMat(o)));
+      else Object.assign(findById(appState.fds, x.id), o);
+      logAudit(isNew ? 'Added FD' : 'Edited FD', o.bank + ' ' + o.P);
+      saveState();
+      rerender();
+      toast('Deposit saved · matures ' + dateLabel(fdMaturity(o)));
     },
   });
 }
 
-A.addFd = () => {
-  if (SHEETS.length) closeSheet();
+actions.addFd = () => {
+  if (openSheets.length) closeSheet();
   fdForm();
 };
 
-A.editFd = d => fdForm(byId(S.fds, d.id));
+actions.editFd = d => fdForm(findById(appState.fds, d.id));
 
-A.delFd = async d => {
-  if (!(await ask('Delete deposit?', 'It will be removed from your net worth.', 'Delete', true)))
+actions.delFd = async d => {
+  if (
+    !(await confirmDialog(
+      'Delete deposit?',
+      'It will be removed from your net worth.',
+      'Delete',
+      true
+    ))
+  )
     return;
-  S.fds = S.fds.filter(f => f.id != d.id);
-  save();
+  appState.fds = appState.fds.filter(fixedDeposit => fixedDeposit.id != d.id);
+  saveState();
   closeSheet();
-  rr();
+  rerender();
   toast('Deposit deleted');
 };

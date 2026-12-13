@@ -5,38 +5,46 @@
  */
 
 // hide the app contents in the iPhone app switcher
-function cover(on) {
+function setPrivacyCover(on) {
   let c = document.getElementById('cover');
   if (on) {
-    if (c || !S || !S.set.lock || !S.set.pinSet) return;
+    if (c || !appState || !appState.set.lock || !appState.set.pinSet) return;
     c = document.createElement('div');
     c.id = 'cover';
     c.className = 'lock';
     c.innerHTML = [
-      `<div class="pkl" style="width:84px;height:84px;border-radius:24px">${ic('wallet')}</div>`,
+      `<div class="pkl" style="width:84px;height:84px;border-radius:24px">${iconSvg('wallet')}</div>`,
       `<div class="pkt">Finora</div>`,
     ].join('');
-    PH.appendChild(c);
-    icons();
+    phoneElement.appendChild(c);
   } else if (c) c.remove();
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (!S) return;
+  if (!appState) return;
   if (document.hidden) {
-    HIDDEN_AT = Date.now();
-    cover(true);
+    hiddenAt = Date.now();
+    setPrivacyCover(true);
   } else {
-    if (S.set.lock && HIDDEN_AT && Date.now() - HIDDEN_AT >= S.set.auto * 60000) lockNow();
-    cover(false);
+    if (appState.set.lock && hiddenAt && Date.now() - hiddenAt >= appState.set.auto * 60000)
+      lockNow();
+    setPrivacyCover(false);
   }
 });
 
-let IDLE = Date.now();
+let lastActivityAt = Date.now();
 
-['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => (IDLE = Date.now())));
+['pointerdown', 'keydown'].forEach(ev =>
+  document.addEventListener(ev, () => (lastActivityAt = Date.now()))
+);
 
 setInterval(() => {
-  if (S && S.set.lock && S.set.pinSet && S.set.auto > 0 && Date.now() - IDLE > S.set.auto * 60000)
+  if (
+    appState &&
+    appState.set.lock &&
+    appState.set.pinSet &&
+    appState.set.auto > 0 &&
+    Date.now() - lastActivityAt > appState.set.auto * 60000
+  )
     lockNow();
 }, 5000);

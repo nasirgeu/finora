@@ -68,7 +68,7 @@ const PRIVACY_LIMITS = [
 
 /** One row of a privacy list: an icon chip, a title and a one-line explanation. */
 function privacyRow([ico, col, t, s]) {
-  return li({ icon: ibx(ico, col), t1: t, t2: s });
+  return listItem({ icon: actionChip(ico, col), t1: t, t2: s });
 }
 
 /** The reassurance card at the top: shield, headline and a short promise. */
@@ -76,7 +76,7 @@ function privacyHeroCard() {
   return [
     [
       `<div class="card" style="text-align:center">`,
-      `<span class="ib" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px;background:#635BFF">${ic('shield-check')}</span>`,
+      `<span class="ib" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px;background:#635BFF">${iconSvg('shield-check')}</span>`,
     ].join(''),
     `<b style="font-size:17px">Your data stays with you</b>`,
     [
@@ -94,17 +94,22 @@ function privacyList(title, rows) {
 
 /** Lock now and hide balances. */
 function privacyControls() {
-  const lock = li({ icon: ibx('lock', '#1b3a6b'), t1: 'Lock now', act: 'lockNow', chev: 1 });
-  const hide = li({
-    icon: ibx('eye-off', '#8E8E93'),
+  const lock = listItem({
+    icon: actionChip('lock', '#1b3a6b'),
+    t1: 'Lock now',
+    act: 'lockNow',
+    chev: 1,
+  });
+  const hide = listItem({
+    icon: actionChip('eye-off', '#8E8E93'),
     t1: 'Hide balances',
-    rt: toggle('setTg', S.set.hide, 'data-k="hide"'),
+    rt: toggleSwitch('setTg', appState.set.hide, 'data-k="hide"'),
     cls: '',
   });
   return `<div class="sh">Controls</div><div class="list">${lock}${hide}</div>`;
 }
 
-SC.privacy = () => ({
+screens.privacy = () => ({
   title: 'Privacy and security',
   // The sections are joined with a newline and a space, exactly as the old single template did.
   body: [

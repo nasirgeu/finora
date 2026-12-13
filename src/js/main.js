@@ -1,27 +1,27 @@
 /**
  * Entry point
  *
- * init() runs once when the page loads. Each step below is a small named function, in the
+ * initApp() runs once when the page loads. Each step below is a small named function, in the
  * order they must run.
  */
 
 const LAUNCH_SCREEN_MIN_MS = 1500;
 const LAUNCH_SCREEN_FADE_MS = 480;
 
-async function init() {
+async function initApp() {
   const recovered = await restoreSavedState();
   requestPersistentStorage();
-  if (!S) startWithFreshState();
+  if (!appState) startWithFreshState();
   const launchScreen = document.getElementById('boot');
 
-  S = migrate(S);
+  appState = migrate(appState);
   syncCats();
   applyTax();
   buildNav();
   shell();
   applyTheme();
-  save();
-  render('');
+  saveState();
+  renderScreen('');
   nativeInit();
 
   noticeRemovedSamples();
@@ -34,18 +34,18 @@ async function init() {
 }
 
 /**
- * Loads S from localStorage. If that is empty, falls back to the IndexedDB safety copy.
+ * Loads `appState` from localStorage. If that is empty, falls back to the IndexedDB safety copy.
  * Resolves true when the data was recovered from the safety copy.
  */
 async function restoreSavedState() {
-  S = load();
-  if (S) return false;
+  appState = loadState();
+  if (appState) return false;
   const json = await idbGet();
   if (!json) return false;
   try {
     const saved = JSON.parse(json);
     if (saved && saved.v == 1 && Array.isArray(saved.txns)) {
-      S = saved;
+      appState = saved;
       return true;
     }
   } catch (e) {}
@@ -62,33 +62,51 @@ function requestPersistentStorage() {
 /** First launch: demo data only when the URL is #demo, otherwise an empty app with onboarding. */
 function startWithFreshState() {
   const demo = location.hash == '#demo';
-  S = demo ? gen() : emptyState();
-  if (!demo) S.set.onboarded = false;
+  appState = demo ? generateDemoState() : emptyState();
+  if (!demo) appState.set.onboarded = false;
 }
 
 /** Tells the owner once if migrate() removed sample holdings an older version had added. */
 function noticeRemovedSamples() {
-  if (!S.seedGone) return;
-  const removed = S.seedGone;
-  delete S.seedGone;
-  save();
+  if (!appState.seedGone) return;
+  const removed = appState.seedGone;
+  delete appState.seedGone;
+  saveState();
   const names = removed.slice(0, 3).join(', ') + (removed.length > 3 ? '…' : '');
   const plural = removed.length == 1 ? '' : 's';
   const message = `Removed ${removed.length} sample item${plural} an older version had added: ${names}`;
   setTimeout(() => toast(message, null, 'trash-2'), 3200);
 }
 
-/** When a new service worker takes over, offers to reload so the new version is used. */
+const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
+
+/**
+ * Offers to reload when a new service worker takes over, so the new version is used. The Home Screen
+ * app can stay open in the background for days, so it also looks for a new version whenever it is
+ * brought back to the front (at most every 30 minutes). Only the app's own sw.js is requested.
+ */
 function watchForAppUpdates() {
   try {
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      const hadController = !!navigator.serviceWorker.controller;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (hadController) {
-          toast('Finora has an update', () => location.reload(), 'refresh-cw', 'Update now');
-        }
-      });
-    }
+    if (!('serviceWorker' in navigator && location.protocol.startsWith('http'))) return;
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController) {
+        toast('Finora has an update', () => location.reload(), 'refresh-cw', 'Update now');
+      }
+    });
+    let lastCheck = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (
+        document.visibilityState != 'visible' ||
+        Date.now() - lastCheck < UPDATE_CHECK_INTERVAL_MS
+      )
+        return;
+      lastCheck = Date.now();
+      navigator.serviceWorker
+        .getRegistration()
+        .then(registration => registration && registration.update())
+        .catch(() => {});
+    });
   } catch (e) {}
 }
 
@@ -109,24 +127,24 @@ function dismissLaunchScreen(launchScreen) {
 
 /** Decides what the owner sees first: welcome pages, the lock screen, or Home with a gentle nudge. */
 function startFirstScreenFlow() {
-  if (!S.set.onboarded) {
+  if (!appState.set.onboarded) {
     onboard();
-  } else if (S.set.lock && S.set.pinSet) {
+  } else if (appState.set.lock && appState.set.pinSet) {
     lockNow();
   } else {
     setTimeout(() => {
-      bioAsk() || backupNudge();
+      askForBiometric() || backupNudge();
     }, 1200);
   }
 }
 
 /** The #add shortcut (Home Screen quick action) opens the Add transaction form straight away. */
 function openQuickAddIfRequested() {
-  const lockIsOff = !(S.set.lock && S.set.pinSet);
-  if (location.hash != '#add' || !S.set.onboarded || !lockIsOff) return;
+  const lockIsOff = !(appState.set.lock && appState.set.pinSet);
+  if (location.hash != '#add' || !appState.set.onboarded || !lockIsOff) return;
   setTimeout(() => {
     try {
-      A.add();
+      actions.add();
     } catch (e) {}
   }, 300);
 }
@@ -138,4 +156,4 @@ function announceRecovery() {
   );
 }
 
-init();
+initApp();

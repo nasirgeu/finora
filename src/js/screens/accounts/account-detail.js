@@ -6,7 +6,7 @@
 
 /** Sheet body for adding an account: name, type, provider, last digits and opening balance. */
 function accountAddBody() {
-  const types = ACCTYPES.map(t => `<option>${t}</option>`).join('');
+  const types = ACCOUNT_TYPES.map(t => `<option>${t}</option>`).join('');
   return [
     [
       `<div class="err" style="display:none">`,
@@ -34,67 +34,75 @@ function accountAddBody() {
   ].join('');
 }
 
-A.addAcct = () => {
-  if (SHEETS.length) closeSheet();
+actions.addAcct = () => {
+  if (openSheets.length) closeSheet();
   sheet({
     title: 'Add account',
     ok: 'Save',
     body: accountAddBody(),
     onOk(sb) {
-      const n = fv(sb, '#an');
-      const b = +fv(sb, '#ab');
-      if (!n) return ferr(sb, 'Enter a name.');
-      if (S.accounts.some(a => normMer(a.name) == normMer(n)))
-        return ferr(sb, 'An account with this name already exists.');
-      if (fv(sb, '#ab') === '' || isNaN(b)) return ferr(sb, 'Enter the opening balance.');
-      const ty = fv(sb, '#ak');
-      S.accounts.push({
-        id: uid('a'),
+      const n = fieldValue(sb, '#an');
+      const b = +fieldValue(sb, '#ab');
+      if (!n) return showFormError(sb, 'Enter a name.');
+      if (
+        appState.accounts.some(account => normaliseMerchant(account.name) == normaliseMerchant(n))
+      )
+        return showFormError(sb, 'An account with this name already exists.');
+      if (fieldValue(sb, '#ab') === '' || isNaN(b))
+        return showFormError(sb, 'Enter the opening balance.');
+      const ty = fieldValue(sb, '#ak');
+      appState.accounts.push({
+        id: generateId('a'),
         name: n,
         type: ty,
-        provider: fv(sb, '#apv'),
+        provider: fieldValue(sb, '#apv'),
         kind: ty == 'Cash wallet' ? 'Cash' : 'Bank',
-        sub: ty + (fv(sb, '#al') ? ' ••' + fv(sb, '#al') : ''),
-        last: fv(sb, '#al'),
+        sub: ty + (fieldValue(sb, '#al') ? ' ••' + fieldValue(sb, '#al') : ''),
+        last: fieldValue(sb, '#al'),
         open: b,
       });
-      audit('Added account', n);
-      save();
-      rr();
+      logAudit('Added account', n);
+      saveState();
+      rerender();
       toast('Account added');
     },
   });
 };
 
-SC.account = p => {
-  const a = byId(S.accounts, p.id);
-  if (!a) return { title: 'Account', body: empty('landmark', 'This account no longer exists') };
-  const tx = S.txns.filter(t => t.acct == a.id || t.to == a.id);
+screens.account = p => {
+  const account = findById(appState.accounts, p.id);
+  if (!account)
+    return { title: 'Account', body: emptyView('landmark', 'This account no longer exists') };
+  const tx = appState.txns.filter(
+    transaction => transaction.acct == account.id || transaction.to == account.id
+  );
   return {
-    title: a.name,
+    title: account.name,
     right: [
-      `<button class="lnk" style="font-size:17px;padding:8px" data-act="editAcct" data-id="${a.id}">Edit</button>`,
+      `<button class="lnk" style="font-size:17px;padding:8px" data-act="editAcct" data-id="${account.id}">Edit</button>`,
     ].join(''),
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
-      accountSummaryCard(a, tx),
-      accountButtons(a),
+      accountSummaryCard(account, tx),
+      accountButtons(account),
       [
-        `<button class="btn sec" style="margin-top:12px" data-act="matchBal" data-id="${a.id}">`,
-        `${ic('equal')}Match to my real balance</button>`,
+        `<button class="btn sec" style="margin-top:12px" data-act="matchBal" data-id="${account.id}">`,
+        `${iconSvg('equal')}Match to my real balance</button>`,
       ].join(''),
-      accountRecentActivity(a, tx),
+      accountRecentActivity(account, tx),
     ].join('\n '),
   };
 };
 
 /** Balance, opening balance note and the twelve-month balance line. */
 function accountSummaryCard(a, tx) {
-  const bal = acctBal(a.id);
-  const ks = agg().keys.slice(-12);
-  const bs = ks.map(k => acctBal(a.id, k == CURM ? TD : dayK(k, 31)));
-  const chart = cLine({
-    labels: ks.map(mlab),
+  const bal = accountBalance(a.id);
+  const ks = monthlyAggregates().keys.slice(-12);
+  const bs = ks.map(k =>
+    accountBalance(a.id, k == CURRENT_MONTH_KEY ? TODAY_KEY : dateInMonth(k, 31))
+  );
+  const chart = lineChart({
+    labels: ks.map(monthLabel),
     series: [{ name: 'Balance', col: '#3A7BD5', vals: bs, area: true }],
     h: 120,
   });
@@ -102,12 +110,12 @@ function accountSummaryCard(a, tx) {
     [
       `<div class="card">`,
       `<div class="tiny sub">`,
-      `${esc(a.type || a.kind)}${a.provider ? ' · ' + esc(a.provider) : ''}${a.last ? ' · ••' + esc(a.last) : ''}`,
+      `${escapeHtml(a.type || a.kind)}${a.provider ? ' · ' + escapeHtml(a.provider) : ''}${a.last ? ' · ••' + escapeHtml(a.last) : ''}`,
       `</div>`,
     ].join(''),
-    `<div class="big num">${M(bal)}</div>`,
+    `<div class="big num">${formatMoney(bal)}</div>`,
     [
-      `<div class="small sub">Opening balance ${M(a.open || 0)} on ${dlab(S.start + '-01')} · ${tx.length} transactions</div>`,
+      `<div class="small sub">Opening balance ${formatMoney(a.open || 0)} on ${dateLabel(appState.start + '-01')} · ${tx.length} transactions</div>`,
     ].join(''),
     `<div style="margin-top:10px">${chart}</div></div>`,
   ].join('');
@@ -116,13 +124,13 @@ function accountSummaryCard(a, tx) {
 /** Reconcile (demo only) and All activity buttons. */
 function accountButtons(a) {
   const reconcile = isDemo()
-    ? `<button class="btn sec" ${gp('reconcile', { acct: a.id })}>${ic('scale')}Reconcile</button>`
+    ? `<button class="btn sec" ${navAttrs('reconcile', { acct: a.id })}>${iconSvg('scale')}Reconcile</button>`
     : '';
   return [
     `<div class="${isDemo() ? 'g2' : ''}">`,
     `${reconcile}`,
     `<button class="btn sec" data-act="acctFilter" data-id="${a.id}">`,
-    `${ic('list')}All activity</button>`,
+    `${iconSvg('list')}All activity</button>`,
     `</div>`,
   ].join('');
 }
@@ -132,7 +140,7 @@ function accountRecentActivity(a, tx) {
   const rows = tx
     .slice(0, 15)
     .map(t => {
-      const r = txRow(t);
+      const r = transactionRow(t);
       return t.to == a.id ? r.replace('−₹', '+₹').replace('class="num "', 'class="num pos"') : r;
     })
     .join('');
@@ -160,44 +168,44 @@ function matchBalanceBody(cur) {
       `</div>`,
     ].join(''),
     [
-      `<p class="hint">Finora shows ${M(cur, { show: true })} from the opening balance and transactions. If your real balance differs, the gap is money Finora hasn’t seen. Matching changes only the opening balance; no transactions are added, and you can undo it.</p>`,
+      `<p class="hint">Finora shows ${formatMoney(cur, { show: true })} from the opening balance and transactions. If your real balance differs, the gap is money Finora hasn’t seen. Matching changes only the opening balance; no transactions are added, and you can undo it.</p>`,
     ].join(''),
   ].join('');
 }
 
-A.matchBal = d => {
-  const a = byId(S.accounts, d.id);
-  if (!a) return;
-  const cur = acctBal(a.id);
+actions.matchBal = d => {
+  const account = findById(appState.accounts, d.id);
+  if (!account) return;
+  const cur = accountBalance(account.id);
   sheet({
     title: 'Match to real balance',
     ok: 'Adjust',
     body: matchBalanceBody(cur),
     onOk(sb) {
-      const v = fv(sb, '#mbv');
-      if (v === '' || !isFinite(+v)) return ferr(sb, 'Enter your balance.');
+      const v = fieldValue(sb, '#mbv');
+      if (v === '' || !isFinite(+v)) return showFormError(sb, 'Enter your balance.');
       const gap = Math.round(+v) - Math.round(cur);
       if (!gap) {
         return;
       }
-      const old = a.open || 0;
-      a.open = old + gap;
-      audit('Matched balance', a.name + ' gap ' + gap);
-      save();
-      rr();
+      const old = account.open || 0;
+      account.open = old + gap;
+      logAudit('Matched balance', account.name + ' gap ' + gap);
+      saveState();
+      rerender();
       toast(
-        'Opening balance changed by ' + (gap > 0 ? '+' : '−') + '₹' + fmtN(Math.abs(gap)),
+        'Opening balance changed by ' + (gap > 0 ? '+' : '−') + '₹' + formatNumber(Math.abs(gap)),
         () => {
-          a.open = old;
-          save();
-          rr();
+          account.open = old;
+          saveState();
+          rerender();
         }
       );
     },
   });
 };
 
-A.acctFilter = d => {
-  TXF = { ...TXF, accts: [d.id], cats: [], type: 'all', q: '' };
-  goTab('txns', 'txns');
+actions.acctFilter = d => {
+  transactionFilters = { ...transactionFilters, accts: [d.id], cats: [], type: 'all', q: '' };
+  goToTab('txns', 'txns');
 };

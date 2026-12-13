@@ -95,7 +95,7 @@ function settingsNameSection() {
   return [
     `<div class="sh">Your name</div><div class="list"><div class="li noic"><div class="mid">`,
     [
-      `<input id="snm" data-in="setName" value="${esc(S.set.name || '')}" placeholder="Shown on your profile" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
+      `<input id="snm" data-in="setName" value="${escapeHtml(appState.set.name || '')}" placeholder="Shown on your profile" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
     ].join(''),
     `</div></div></div>`,
   ].join('');
@@ -103,9 +103,9 @@ function settingsNameSection() {
 
 /** Link to the user-made categories, with how many there are. */
 function settingsCategoriesSection() {
-  const n = (S.catsX || []).length;
-  const row = li({
-    icon: ibx('tag', '#5145CD'),
+  const n = (appState.catsX || []).length;
+  const row = listItem({
+    icon: actionChip('tag', '#5145CD'),
     t1: 'My categories',
     t2: (n || 'None yet') + (n ? ' of your own' : ''),
     go: 'cats',
@@ -116,10 +116,10 @@ function settingsCategoriesSection() {
 
 /** The account new entries use by default. */
 function settingsDefaultAccountSection() {
-  const accounts = (S.accounts || []).map(a => [a.id, esc(a.name)]);
+  const accounts = (appState.accounts || []).map(account => [account.id, escapeHtml(account.name)]);
   const row = settingRow(
     'New entries use',
-    settingSelect('defAcct', accounts, defAcct()),
+    settingSelect('defAcct', accounts, defaultAccountId()),
     'Used for new transactions, SIPs, FDs and income. SBI is picked automatically if you have it.'
   );
   return `<div class="sh">Default account</div><div class="list">${row}</div>`;
@@ -133,7 +133,7 @@ function settingsAppearanceSection(s) {
     settingRow('On a computer, show', settingSelect('view', SETTING_VIEWS, s.view || 'phone')),
     settingRow(
       'Hide balances',
-      toggle('setTg', s.hide, 'data-k="hide"'),
+      toggleSwitch('setTg', s.hide, 'data-k="hide"'),
       'Shows ₹ •••• until you tap the eye'
     ),
     `</div>`,
@@ -144,11 +144,14 @@ function settingsAppearanceSection(s) {
 function trackFromOptions() {
   const o = [];
   for (let i = -12; i <= 12; i++) {
-    const k = addM(CURM, i);
-    o.push([k, mlong(k)]);
+    const k = addMonths(CURRENT_MONTH_KEY, i);
+    o.push([k, monthLabelLong(k)]);
   }
-  if (!o.some(x => x[0] == (S.set.trackFrom || '2027-01')))
-    o.push([S.set.trackFrom || '2027-01', mlong(S.set.trackFrom || '2027-01')]);
+  if (!o.some(x => x[0] == (appState.set.trackFrom || '2027-01')))
+    o.push([
+      appState.set.trackFrom || '2027-01',
+      monthLabelLong(appState.set.trackFrom || '2027-01'),
+    ]);
   return o;
 }
 
@@ -156,7 +159,7 @@ function trackFromOptions() {
 function settingsProgressSection() {
   const row = settingRow(
     'Start counting from',
-    settingSelect('trackFrom', trackFromOptions(), S.set.trackFrom || '2027-01'),
+    settingSelect('trackFrom', trackFromOptions(), appState.set.trackFrom || '2027-01'),
     'Home’s Overall Progress adds up your savings from this month on.'
   );
   return `<div class="sh">Overall progress</div><div class="list">${row}</div>`;
@@ -200,7 +203,7 @@ function settingsMoneySection(s) {
 
 /** The Face ID row: set up / turn off where it works, an explanation where it does not. */
 function settingsFaceIdRow(s) {
-  if (!bioAvail())
+  if (!isBiometricAvailable())
     return settingRow(
       'Face ID',
       '<span class="sub small">Home Screen app only</span>',
@@ -221,13 +224,18 @@ function settingsSecuritySection(s) {
     `<div class="sh">Security</div><div class="list">`,
     settingRow(
       'App lock',
-      toggle('setTg', s.lock, 'data-k="lock"'),
+      toggleSwitch('setTg', s.lock, 'data-k="lock"'),
       'Ask for Face ID or passcode when Finora opens'
     ),
     settingsFaceIdRow(s),
     settingRow('Auto-lock', settingSelect('auto', SETTING_AUTO_LOCKS, s.auto)),
-    li({ t1: s.pinSet ? 'Change passcode' : 'Set a passcode', act: 'chPin', cls: 'noic', chev: 1 }),
-    li({ t1: 'Lock now', act: 'lockNow', cls: 'noic', chev: 1 }),
+    listItem({
+      t1: s.pinSet ? 'Change passcode' : 'Set a passcode',
+      act: 'chPin',
+      cls: 'noic',
+      chev: 1,
+    }),
+    listItem({ t1: 'Lock now', act: 'lockNow', cls: 'noic', chev: 1 }),
     `</div>`,
   ].join('');
 }
@@ -236,12 +244,16 @@ function settingsSecuritySection(s) {
 function settingsDataSection() {
   return [
     `<div class="sh">Data</div><div class="list">`,
-    li({ icon: ibx('database-backup', '#3E9B5B'), t1: 'Backup and restore', go: 'backup' }),
-    li({ icon: ibx('file-down', '#3A7BD5'), t1: 'Export data', go: 'reports' }),
-    li({ icon: ibx('history', '#8E8E93'), t1: 'Audit history', go: 'audit' }),
-    li({ icon: ibx('wand-sparkles', '#A25BD0'), t1: 'Rules', go: 'rules' }),
-    li({
-      icon: ibx('trash-2', '#c8352c'),
+    listItem({
+      icon: actionChip('database-backup', '#3E9B5B'),
+      t1: 'Backup and restore',
+      go: 'backup',
+    }),
+    listItem({ icon: actionChip('file-down', '#3A7BD5'), t1: 'Export data', go: 'reports' }),
+    listItem({ icon: actionChip('history', '#8E8E93'), t1: 'Audit history', go: 'audit' }),
+    listItem({ icon: actionChip('wand-sparkles', '#A25BD0'), t1: 'Rules', go: 'rules' }),
+    listItem({
+      icon: actionChip('trash-2', '#c8352c'),
       t1: '<span class="neg">Delete all data</span>',
       act: 'delAll',
     }),
@@ -264,9 +276,10 @@ function settingsAboutSection(check) {
     ].join(''),
     settingRow(
       'Finora version',
-      '<span class="sub">' + APPVER + '</span>',
+      '<span class="sub">' + APP_VERSION + '</span>',
       'Private personal finance for India'
     ),
+    listItem({ t1: 'Check for updates', act: 'checkForUpdate', cls: 'noic', chev: 1 }),
     settingRow(
       'Privacy',
       '<span class="sub small">On this iPhone only</span>',
@@ -281,16 +294,42 @@ function settingsAboutSection(check) {
   ].join('');
 }
 
+/**
+ * "Check for updates": asks the browser to look for a new version of the app files. If one is found
+ * it installs by itself and the "Finora has an update" offer appears (see watchForAppUpdates in main.js).
+ */
+actions.checkForUpdate = async () => {
+  const canUpdate = 'serviceWorker' in navigator && location.protocol.startsWith('http');
+  if (!canUpdate) {
+    toast('Updates are checked in the installed app', null, 'info');
+    return;
+  }
+  toast('Checking for updates…', null, 'refresh-cw');
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) throw new Error('not installed yet');
+    await registration.update();
+    const foundNewVersion = registration.installing || registration.waiting;
+    toast(
+      foundNewVersion ? 'Update found, installing…' : 'You have the latest version',
+      null,
+      foundNewVersion ? 'refresh-cw' : 'circle-check'
+    );
+  } catch (e) {
+    toast('Couldn’t check. Are you online?', null, 'x');
+  }
+};
+
 /** Footer line: number of transactions and since when. */
 function settingsFooter() {
   return [
-    `<p class="tiny sub" style="text-align:center;margin-top:14px">Finora · ${S.txns.length.toLocaleString('en-IN')} transactions since ${mlong(S.start)}`,
+    `<p class="tiny sub" style="text-align:center;margin-top:14px">Finora · ${appState.txns.length.toLocaleString('en-IN')} transactions since ${monthLabelLong(appState.start)}`,
     `</p>`,
   ].join('');
 }
 
-SC.settings = () => {
-  const s = S.set;
+screens.settings = () => {
+  const s = appState.set;
   const check = screenCheckText();
   return {
     title: 'Settings',
@@ -306,34 +345,34 @@ SC.settings = () => {
   };
 };
 
-I.setName = el => {
-  S.set.name = el.value.slice(0, 40);
-  save();
+fieldHandlers.setName = el => {
+  appState.set.name = el.value.slice(0, 40);
+  saveState();
 };
 
-I.setSel = el => {
+fieldHandlers.setSel = el => {
   const k = el.dataset.k;
   let v = el.value;
   if (['fyStart', 'budDay', 'saveRate', 'auto'].includes(k)) v = +v;
-  if (k == 'auto') S.set.auto = v;
-  S.set[k] = v;
-  save();
+  if (k == 'auto') appState.set.auto = v;
+  appState.set[k] = v;
+  saveState();
   if (k == 'theme') applyTheme();
   if (k == 'view') setLayout();
   toast('Saved');
-  rr();
+  rerender();
 };
 
-A.bioOn = async () => {
-  if (!S.set.pinSet) {
+actions.bioOn = async () => {
+  if (!appState.set.pinSet) {
     if (!(await setPinFlow(false))) return;
   }
   try {
-    await bioSetup();
-    rr();
+    await setUpBiometric();
+    rerender();
     toast('Face ID is on. Finora will ask for it when it opens.', null, 'scan-face');
   } catch (e) {
-    ask(
+    confirmDialog(
       'Face ID wasn’t set up',
       e && e.name == 'NotAllowedError'
         ? 'It was cancelled. Try again and look at your iPhone when asked.'
@@ -345,9 +384,9 @@ A.bioOn = async () => {
   }
 };
 
-A.bioOff = async () => {
+actions.bioOff = async () => {
   if (
-    !(await ask(
+    !(await confirmDialog(
       'Turn off Face ID?',
       'Finora will use your passcode instead. You can also delete the “Finora app lock” passkey in iPhone Settings → Passwords.',
       'Turn off',
@@ -355,14 +394,14 @@ A.bioOff = async () => {
     ))
   )
     return;
-  S.set.bio = null;
-  save();
-  rr();
+  appState.set.bio = null;
+  saveState();
+  rerender();
   toast('Face ID off');
 };
 
-A.setTg = (d, el) => {
-  if (d.k == 'lock' && el.checked && !S.set.pinSet) {
+actions.setTg = (d, el) => {
+  if (d.k == 'lock' && el.checked && !appState.set.pinSet) {
     el.checked = false;
     setPinFlow();
     return;
@@ -371,18 +410,18 @@ A.setTg = (d, el) => {
     el.checked = true;
     verifyPad({ sub: 'Confirm to turn off App lock' }).then(ok => {
       if (ok) {
-        S.set.lock = false;
-        save();
+        appState.set.lock = false;
+        saveState();
         el.checked = false;
         toast('App lock off');
       }
     });
     return;
   }
-  S.set[d.k] = el.checked;
-  save();
+  appState.set[d.k] = el.checked;
+  saveState();
   toast(el.checked ? 'On' : 'Off');
 };
 
 // PIN
-A.chPin = () => changePin();
+actions.chPin = () => changePin();

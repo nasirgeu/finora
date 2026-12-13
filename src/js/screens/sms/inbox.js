@@ -6,15 +6,15 @@
 
 /** Parses an inbox message and finds a saved transaction it duplicates, if any. */
 function inboxParsed(m) {
-  const p = parseSMS(m.text);
-  const fp = p.ref ? 'ref:' + p.ref : fpOf({ ...p, mer: p.mer });
+  const p = parseSms(m.text);
+  const fp = p.ref ? 'ref:' + p.ref : fingerprintOf({ ...p, mer: p.mer });
   const dup =
-    S.txns.find(t => t.fp == fp) ||
-    S.txns.find(
-      t =>
-        t.amt == p.amt &&
-        t.date == p.date &&
-        normMer(t.mer).slice(0, 5) == normMer(p.mer).slice(0, 5)
+    appState.txns.find(transaction => transaction.fp == fp) ||
+    appState.txns.find(
+      transaction =>
+        transaction.amt == p.amt &&
+        transaction.date == p.date &&
+        normaliseMerchant(transaction.mer).slice(0, 5) == normaliseMerchant(p.mer).slice(0, 5)
     );
   return { ...p, fp, dup };
 }
@@ -37,9 +37,9 @@ function inboxStatus(m, p) {
 function inboxMessageHead(m, st) {
   return [
     `<div class="flex small">`,
-    `<b>${esc(m.from)}</b>`,
+    `<b>${escapeHtml(m.from)}</b>`,
     `<span class="sub grow">`,
-    `${relDay(m.at.slice(0, 10))} ${m.at.slice(11)}`,
+    `${relativeDayLabel(m.at.slice(0, 10))} ${m.at.slice(11)}`,
     `</span>`,
     inboxPill(st),
     `</div>`,
@@ -54,12 +54,12 @@ function inboxParsedFields(p) {
       `<dl class="kv">`,
       `<dt>Amount</dt>`,
       `<dd class="${p.type == 'income' ? 'pos' : ''}">`,
-      `${p.type == 'income' ? '+' : '−'}${M(p.amt, { show: true })}`,
+      `${p.type == 'income' ? '+' : '−'}${formatMoney(p.amt, { show: true })}`,
       `</dd>`,
     ].join(''),
-    `<dt>Merchant</dt><dd>${esc(p.mer)}</dd><dt>Date</dt><dd>${dlab(p.date)}</dd>`,
-    `<dt>Account</dt><dd>${esc(acctName(p.acct))} · ${p.method}</dd>`,
-    `<dt>Category</dt><dd>${esc(p.cat)} <span class="sub">(${esc(p.by)})</span></dd>`,
+    `<dt>Merchant</dt><dd>${escapeHtml(p.mer)}</dd><dt>Date</dt><dd>${dateLabel(p.date)}</dd>`,
+    `<dt>Account</dt><dd>${escapeHtml(accountName(p.acct))} · ${p.method}</dd>`,
+    `<dt>Category</dt><dd>${escapeHtml(p.cat)} <span class="sub">(${escapeHtml(p.by)})</span></dd>`,
     `${p.ref ? `<dt>Reference</dt><dd>${p.ref}</dd>` : ''}</dl>`,
   ].join('');
 }
@@ -83,7 +83,7 @@ function inboxActions(m, p, st) {
     const same = p.ref ? ' (same reference)' : '';
     return [
       `<div class="flex" style="margin-top:8px">`,
-      `<span class="tiny sub grow">Matches ${esc(p.dup.mer)} on ${dshort(p.dup.date)}${same}`,
+      `<span class="tiny sub grow">Matches ${escapeHtml(p.dup.mer)} on ${dateLabelShort(p.dup.date)}${same}`,
       `</span>`,
       `<button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button>`,
       `</div>`,
@@ -109,7 +109,7 @@ function inboxMessage(m) {
       [
         `<div class="msg" style="${m.st != 'new' ? 'opacity:.6' : ''}">`,
         inboxMessageHead(m, st),
-        `<div class="sms">${esc(m.text)}</div>`,
+        `<div class="sms">${escapeHtml(m.text)}</div>`,
       ].join(''),
       inboxParsedFields(p),
       inboxActions(m, p, st),
@@ -122,7 +122,7 @@ function inboxApproveAll(newOk) {
   if (!newOk.length) return '';
   return [
     `<button class="btn" data-act="smsAll" style="margin-bottom:12px">`,
-    `${ic('check-check')} Approve all ${newOk.length} new</button>`,
+    `${iconSvg('check-check')} Approve all ${newOk.length} new</button>`,
   ].join('');
 }
 
@@ -131,7 +131,7 @@ function inboxSimulateButton() {
   if (!isDemo()) return '';
   return (
     '<button class="btn plain" data-act="smsSim">' +
-    ic('message-square-plus') +
+    iconSvg('message-square-plus') +
     ' Simulate a new bank SMS</button>'
   );
 }
@@ -147,14 +147,14 @@ function inboxHowItWorks() {
   ].join('');
 }
 
-SC.inbox = () => {
-  const L = S.inbox
+screens.inbox = () => {
+  const L = appState.inbox
     .slice()
     .sort((a, b) => (a.st == 'new' ? 0 : 1) - (b.st == 'new' ? 0 : 1) || b.at.localeCompare(a.at));
   const newOk = L.filter(m => m.st == 'new' && !inboxParsed(m).dup && inboxParsed(m).ok);
   const messages =
     L.map(inboxMessage).join('') ||
-    empty(
+    emptyView(
       'inbox',
       'No messages',
       'Copy a bank SMS, then tap the clipboard button above to paste it here.'
@@ -165,7 +165,7 @@ SC.inbox = () => {
       (isDemo() ? '<span class="demo">Simulated messages</span> ' : '') +
       'Nothing is saved until you approve it.',
     right: [
-      `<button class="nbtn" data-act="smsPaste" aria-label="Paste an SMS">${ic('clipboard-paste')}</button>`,
+      `<button class="nbtn" data-act="smsPaste" aria-label="Paste an SMS">${iconSvg('clipboard-paste')}</button>`,
     ].join(''),
     // The parts are joined with a newline and a space, exactly as the old single template did.
     body: [inboxApproveAll(newOk), messages, inboxSimulateButton(), inboxHowItWorks()].join('\n '),
@@ -175,7 +175,7 @@ SC.inbox = () => {
 /** A draft transaction built from a parsed message. */
 function smsTx(m, p) {
   return {
-    id: uid('t'),
+    id: generateId('t'),
     type: p.type,
     amt: p.amt,
     mer: p.mer,
@@ -192,67 +192,67 @@ function smsTx(m, p) {
   };
 }
 
-A.smsOk = d => {
-  const m = byId(S.inbox, d.id);
-  const p = inboxParsed(m);
+actions.smsOk = d => {
+  const message = findById(appState.inbox, d.id);
+  const p = inboxParsed(message);
   if (p.dup) {
     toast('Already recorded');
     return;
   }
-  const t = smsTx(m, p);
+  const t = smsTx(message, p);
   t.fp = p.fp;
-  S.txns.unshift(t);
-  S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  m.st = 'approved';
-  m.tx = t.id;
-  audit('Approved SMS', p.mer + ' ' + p.amt);
-  save();
-  rr();
-  toast('Added ' + p.mer + ' · ' + M(p.amt, { show: true }), () => {
-    S.txns = S.txns.filter(x => x != t);
-    m.st = 'new';
-    save();
-    rr();
+  appState.txns.unshift(t);
+  appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  message.st = 'approved';
+  message.tx = t.id;
+  logAudit('Approved SMS', p.mer + ' ' + p.amt);
+  saveState();
+  rerender();
+  toast('Added ' + p.mer + ' · ' + formatMoney(p.amt, { show: true }), () => {
+    appState.txns = appState.txns.filter(transaction => transaction != t);
+    message.st = 'new';
+    saveState();
+    rerender();
   });
 };
 
-A.smsEdit = d => {
-  const m = byId(S.inbox, d.id);
-  const p = inboxParsed(m);
+actions.smsEdit = d => {
+  const message = findById(appState.inbox, d.id);
+  const p = inboxParsed(message);
   txForm(
     {
-      ...smsTx(m, p),
+      ...smsTx(message, p),
       id: null,
       onSaved: n => {
-        m.st = 'approved';
-        m.tx = n.id;
-        save();
-        rr();
+        message.st = 'approved';
+        message.tx = n.id;
+        saveState();
+        rerender();
       },
     },
     'Review SMS'
   );
 };
 
-A.smsNo = d => {
-  const m = byId(S.inbox, d.id);
-  m.st = 'ignored';
-  save();
-  rr();
+actions.smsNo = d => {
+  const message = findById(appState.inbox, d.id);
+  message.st = 'ignored';
+  saveState();
+  rerender();
   toast('Ignored', () => {
-    m.st = 'new';
-    save();
-    rr();
+    message.st = 'new';
+    saveState();
+    rerender();
   });
 };
 
-A.smsAll = async () => {
-  const L = S.inbox
-    .filter(m => m.st == 'new')
+actions.smsAll = async () => {
+  const L = appState.inbox
+    .filter(message => message.st == 'new')
     .map(m => [m, inboxParsed(m)])
     .filter(([m, p]) => !p.dup && p.ok);
   if (
-    !(await ask(
+    !(await confirmDialog(
       'Approve all?',
       `${L.length} transactions will be added. You can edit them later.`,
       'Approve all'
@@ -262,24 +262,28 @@ A.smsAll = async () => {
   L.forEach(([m, p]) => {
     const t = smsTx(m, p);
     t.fp = p.fp;
-    S.txns.unshift(t);
+    appState.txns.unshift(t);
     m.st = 'approved';
   });
-  S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  audit('Approved SMS batch', L.length + ' messages');
-  save();
-  rr();
+  appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  logAudit('Approved SMS batch', L.length + ' messages');
+  saveState();
+  rerender();
   toast(L.length + ' transactions added');
 };
 
-A.smsSim = () => {
+actions.smsSim = () => {
   const R = Math.random;
   const pick = a => a[Math.floor(R() * a.length)];
   const amt = Math.round(100 + R() * 1900);
   const ref = String(Math.floor(6e11 + R() * 3e11));
-  const d = pd(TD);
+  const d = parseDateKey(TODAY_KEY);
   const ds =
-    pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2);
+    padTwoDigits(d.getDate()) +
+    '/' +
+    padTwoDigits(d.getMonth() + 1) +
+    '/' +
+    String(d.getFullYear()).slice(2);
   const mer = pick([
     'ZOMATO',
     'UBER INDIA',
@@ -289,15 +293,15 @@ A.smsSim = () => {
     'APOLLO PHARMACY',
     'CHAAYOS',
   ]);
-  S.inbox.unshift({
-    id: uid('m'),
+  appState.inbox.unshift({
+    id: generateId('m'),
     from: 'HDFCBK',
-    at: TD + ' ' + new Date().toTimeString().slice(0, 5),
+    at: TODAY_KEY + ' ' + new Date().toTimeString().slice(0, 5),
     text: `Sent Rs.${amt}.00 From HDFC Bank A/C *4821 To ${mer} On ${ds} Ref ${ref} Not You? Call 18002586161`,
     st: 'new',
   });
-  save();
-  rr();
+  saveState();
+  rerender();
   toast('New bank SMS received (simulated)', null, 'message-square');
 };
 
@@ -318,24 +322,24 @@ function smsPasteBody() {
   ].join('');
 }
 
-A.smsPaste = () =>
+actions.smsPaste = () =>
   sheet({
     title: 'Paste an SMS',
     ok: 'Parse',
     body: smsPasteBody(),
     onOk(sb) {
-      const t = fv(sb, '#smst');
-      if (!t) return ferr(sb, 'Paste a message first.');
-      if (!parseSMS(t).ok) return ferr(sb, 'Couldn’t find an amount in that message.');
-      S.inbox.unshift({
-        id: uid('m'),
+      const t = fieldValue(sb, '#smst');
+      if (!t) return showFormError(sb, 'Paste a message first.');
+      if (!parseSms(t).ok) return showFormError(sb, 'Couldn’t find an amount in that message.');
+      appState.inbox.unshift({
+        id: generateId('m'),
         from: 'Pasted',
-        at: TD + ' ' + new Date().toTimeString().slice(0, 5),
+        at: TODAY_KEY + ' ' + new Date().toTimeString().slice(0, 5),
         text: t,
         st: 'new',
       });
-      save();
-      rr();
+      saveState();
+      rerender();
       toast('Added to inbox for review');
     },
   });

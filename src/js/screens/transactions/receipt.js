@@ -5,7 +5,7 @@
  */
 
 // RECEIPT PHOTO (attach only)
-function shrink(dataUrl) {
+function shrinkImage(dataUrl) {
   return new Promise(res => {
     const im = new Image();
     im.onload = () => {
@@ -21,31 +21,31 @@ function shrink(dataUrl) {
   });
 }
 
-I.rcAtt = el => {
+fieldHandlers.rcAtt = el => {
   const f = el.files[0];
   if (!f) return;
   const rd = new FileReader();
   rd.onload = async () => {
-    const th = await shrink(String(rd.result));
+    const th = await shrinkImage(String(rd.result));
     if (!th) {
       toast('Couldn’t read that image', null, 'x');
       return;
     }
-    const t = byId(S.txns, el.dataset.id);
-    t.receipt = th;
-    audit('Attached receipt', t.mer);
-    save();
-    rr();
+    const transaction = findById(appState.txns, el.dataset.id);
+    transaction.receipt = th;
+    logAudit('Attached receipt', transaction.mer);
+    saveState();
+    rerender();
     toast('Receipt attached');
   };
   rd.readAsDataURL(f);
 };
 
-A.rcDel = async d => {
-  if (!(await ask('Remove receipt?', '', 'Remove', true))) return;
-  const t = byId(S.txns, d.id);
-  delete t.receipt;
-  save();
-  rr();
+actions.rcDel = async d => {
+  if (!(await confirmDialog('Remove receipt?', '', 'Remove', true))) return;
+  const transaction = findById(appState.txns, d.id);
+  delete transaction.receipt;
+  saveState();
+  rerender();
   toast('Receipt removed');
 };

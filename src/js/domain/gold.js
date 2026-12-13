@@ -5,14 +5,20 @@
  */
 
 function goldRate(karat) {
-  return (S.goldRate.k24 * karat) / 24;
+  return (appState.goldRate.k24 * karat) / 24;
 }
 
-function goldAll() {
-  const h = S.gold.map(g => {
-    const rate = goldRate(g.karat);
-    const val = g.g * rate;
-    return { ...g, rate, val, gain: val - g.price, ret: ((val - g.price) / g.price) * 100 };
+function goldSummary() {
+  const h = appState.gold.map(goldHolding => {
+    const rate = goldRate(goldHolding.karat);
+    const val = goldHolding.g * rate;
+    return {
+      ...goldHolding,
+      rate,
+      val,
+      gain: val - goldHolding.price,
+      ret: ((val - goldHolding.price) / goldHolding.price) * 100,
+    };
   });
-  return { h, g: sum(h, x => x.g), inv: sum(h, x => x.price), val: sum(h, x => x.val) };
+  return { h, g: sumBy(h, x => x.g), inv: sumBy(h, x => x.price), val: sumBy(h, x => x.val) };
 }

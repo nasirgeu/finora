@@ -4,12 +4,12 @@
  * Seven weighted, explained components.
  */
 
-function health(atK) {
-  const c = agg();
-  const k = atK || CURM;
+function healthReport(atK) {
+  const c = monthlyAggregates();
+  const k = atK || CURRENT_MONTH_KEY;
   const L = healthPastMonths(c, k);
-  const inc = sum(L, b => b.inc);
-  const exp = sum(L, b => b.exp);
+  const inc = sumBy(L, b => b.inc);
+  const exp = sumBy(L, b => b.exp);
   const sr = inc ? ((inc - exp) / inc) * 100 : 0;
   const avgExp = exp / (L.length || 1);
   const liquid = healthLiquid(atK, k);
@@ -21,12 +21,12 @@ function health(atK) {
     sr,
     ef,
     dti,
-    budgets: S.budgets.map(b => budInfo(b)),
+    budgets: appState.budgets.map(budget => budgetInfo(budget)),
     cv: healthSavingsSwing(L),
     spread: healthSpread(),
     goalShare: healthGoalShare(),
   });
-  const score = Math.round(sum(comp, x => x.s * x.w) / 100);
+  const score = Math.round(sumBy(comp, x => x.s * x.w) / 100);
   return { score, comp, sr, ef, dti, avgExp };
 }
 
@@ -41,14 +41,15 @@ function healthPastMonths(c, k) {
 /** Bank balances (plus FDs when looking at today) that could cover expenses. */
 function healthLiquid(atK, k) {
   return (
-    sum(S.accounts, a => acctBal(a.id, atK ? dayK(k, 31) : undefined)) + (atK ? 0 : fdAll().val)
+    sumBy(appState.accounts, a => accountBalance(a.id, atK ? dateInMonth(k, 31) : undefined)) +
+    (atK ? 0 : fdSummary().val)
   );
 }
 
 /** The EMIs of every loan that still has a balance (at the end of month k when looking back). */
 function healthMonthlyEmi(atK, k) {
-  return sum(S.loans, l => {
-    const li = loanInfo(l, atK ? dayK(k, 28) : TD);
+  return sumBy(appState.loans, l => {
+    const li = loanInfo(l, atK ? dateInMonth(k, 28) : TODAY_KEY);
     return li.out > 0 ? l.emi : 0;
   });
 }
@@ -64,17 +65,17 @@ function healthSavingsSwing(L) {
 
 /** The investment asset classes held today and the share of the largest one. */
 function healthSpread() {
-  const N = nw();
+  const N = netWorth();
   const inv = N.parts.filter(p => p.grp != 'Bank accounts' && p.grp != 'Cash' && p.val > 0);
-  const tot = sum(inv, p => p.val) || 1;
+  const tot = sumBy(inv, p => p.val) || 1;
   const mx = inv.length ? Math.max(...inv.map(p => p.val)) / tot : 1;
   return { count: inv.length, mx };
 }
 
 /** Average of every goal's on-track ratio, each capped at 1 (0 when there are no goals). */
 function healthGoalShare() {
-  const gl = S.goals.map(goalInfo);
-  return gl.length ? sum(gl, g => Math.min(1, g.onTrack)) / gl.length : 0;
+  const gl = appState.goals.map(goalInfo);
+  return gl.length ? sumBy(gl, g => Math.min(1, g.onTrack)) / gl.length : 0;
 }
 
 /** The seven scored components (weights add up to 100), each with its value text and explanation. */
@@ -95,7 +96,7 @@ function healthSavingsRateComp(sr) {
     k: 'Savings rate',
     w: 20,
     s: clamp((sr / 30) * 100, 0, 100),
-    v: P(sr, 0),
+    v: formatPercent(sr, 0),
     why: 'Last 12 months: (income − expenses) ÷ income. 30% or more scores full marks.',
   };
 }
@@ -115,7 +116,7 @@ function healthDebtComp(dti) {
     k: 'Debt-to-income',
     w: 15,
     s: clamp(100 - ((dti - 10) / 40) * 100, 0, 100),
-    v: P(dti, 0) + ' of income',
+    v: formatPercent(dti, 0) + ' of income',
     why: 'Monthly EMIs ÷ average monthly income. Under 10% scores full marks, 50% or more scores zero.',
   };
 }

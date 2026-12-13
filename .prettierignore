@@ -1,8 +1,6 @@
 # Generated or vendored: never reformat
 index.html
-xlsx.mini.min.js
-pdf.min.js
-pdf.worker.min.js
+vendor/
 splash/
 node_modules/
 build/

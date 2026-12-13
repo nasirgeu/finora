@@ -4,66 +4,66 @@
  * Select several transactions to recategorise, tag, change method or delete.
  */
 
-A.selMode = () => {
-  SELM = !SELM;
-  SEL.clear();
-  rr();
+actions.selMode = () => {
+  selectMode = !selectMode;
+  selectedIds.clear();
+  rerender();
 };
 
-A.txSel = d => {
-  SEL.has(d.id) ? SEL.delete(d.id) : SEL.add(d.id);
-  rr();
+actions.txSel = d => {
+  selectedIds.has(d.id) ? selectedIds.delete(d.id) : selectedIds.add(d.id);
+  rerender();
 };
 
-A.selAll = () => {
+actions.selAll = () => {
   txFilter()
-    .slice(0, TXF.lim)
-    .forEach(t => SEL.add(t.id));
-  rr();
+    .slice(0, transactionFilters.lim)
+    .forEach(t => selectedIds.add(t.id));
+  rerender();
 };
 
-A.selNone = () => {
-  SEL.clear();
-  rr();
+actions.selNone = () => {
+  selectedIds.clear();
+  rerender();
 };
 
 /** True when something is selected; otherwise shows a hint and returns false. */
 function hasSelection() {
-  if (SEL.size) return true;
+  if (selectedIds.size) return true;
   toast('Select some transactions first', null, 'info');
   return false;
 }
 
 function bulkApply(label, fn) {
   if (!hasSelection()) return false;
-  const ids = [...SEL];
+  const ids = [...selectedIds];
   const snap = ids
     .map(id => {
-      const t = byId(S.txns, id);
-      return t ? JSON.parse(JSON.stringify(t)) : null;
+      const transaction = findById(appState.txns, id);
+      return transaction ? JSON.parse(JSON.stringify(transaction)) : null;
     })
     .filter(Boolean);
   ids.forEach(id => {
-    const t = byId(S.txns, id);
-    if (t) fn(t);
+    const transaction = findById(appState.txns, id);
+    if (transaction) fn(transaction);
   });
-  audit('Bulk edit', label + ' · ' + ids.length + ' transactions');
-  save();
-  SEL.clear();
-  rr();
+  logAudit('Bulk edit', label + ' · ' + ids.length + ' transactions');
+  saveState();
+  selectedIds.clear();
+  rerender();
   toast(label + ' · ' + ids.length + ' updated', () => {
     snap.forEach(o => {
-      const t = byId(S.txns, o.id);
-      if (t) Object.assign(t, o);
+      const transaction = findById(appState.txns, o.id);
+      if (transaction) Object.assign(transaction, o);
     });
-    save();
-    rr();
+    saveState();
+    rerender();
   });
 }
 
 /** Sheet body for "Change category": a category picker and how many transactions it applies to. */
 function bulkCatBody() {
-  const options = [...EXPCATS, 'Income'].map(c => `<option>${c}</option>`).join('');
+  const options = [...EXPENSE_CATEGORIES, 'Income'].map(c => `<option>${c}</option>`).join('');
   return [
     [
       `<div class="form">`,
@@ -75,27 +75,27 @@ function bulkCatBody() {
       `</div>`,
       `</div>`,
     ].join(''),
-    `<p class="hint">Applies to ${SEL.size} selected transactions. You can undo.</p>`,
+    `<p class="hint">Applies to ${selectedIds.size} selected transactions. You can undo.</p>`,
   ].join('');
 }
 
-A.bulkCat = () => {
+actions.bulkCat = () => {
   if (!hasSelection()) return;
   sheet({
     title: 'Change category',
     ok: 'Apply',
     body: bulkCatBody(),
     onOk(sb) {
-      const c = fv(sb, '#bkc');
+      const c = fieldValue(sb, '#bkc');
       bulkApply('Category → ' + c, t => {
         t.cat = c;
-        t.sub = autoSub(t.mer, c);
+        t.sub = autoSubcategory(t.mer, c);
       });
     },
   });
 };
 
-A.bulkTag = () => {
+actions.bulkTag = () => {
   if (!hasSelection()) return;
   sheet({
     title: 'Add tag',
@@ -106,8 +106,8 @@ A.bulkTag = () => {
       `<input class="inp box" id="bkt" placeholder="trip-goa" autofocus>`,
     ].join(''),
     onOk(sb) {
-      const g = fv(sb, '#bkt').replace(/^#/, '');
-      if (!g) return ferr(sb, 'Enter a tag.');
+      const g = fieldValue(sb, '#bkt').replace(/^#/, '');
+      if (!g) return showFormError(sb, 'Enter a tag.');
       bulkApply('Tag #' + g, t => {
         t.tags = [...new Set([...(t.tags || []), g])];
       });
@@ -117,7 +117,7 @@ A.bulkTag = () => {
 
 /** Sheet body for "Change payment method": a picker of the payment methods. */
 function bulkMethodBody() {
-  const options = METHODS.map(m => `<option>${m}</option>`).join('');
+  const options = PAYMENT_METHODS.map(m => `<option>${m}</option>`).join('');
   return [
     `<div class="form">`,
     `<div class="fl">`,
@@ -130,14 +130,14 @@ function bulkMethodBody() {
   ].join('');
 }
 
-A.bulkMeth = () => {
+actions.bulkMeth = () => {
   if (!hasSelection()) return;
   sheet({
     title: 'Change payment method',
     ok: 'Apply',
     body: bulkMethodBody(),
     onOk(sb) {
-      const m = fv(sb, '#bkm');
+      const m = fieldValue(sb, '#bkm');
       bulkApply('Method → ' + m, t => {
         t.method = m;
       });
@@ -145,11 +145,11 @@ A.bulkMeth = () => {
   });
 };
 
-A.bulkDel = async () => {
+actions.bulkDel = async () => {
   if (!hasSelection()) return;
-  const ids = [...SEL];
+  const ids = [...selectedIds];
   if (
-    !(await ask(
+    !(await confirmDialog(
       'Delete ' + ids.length + ' transactions?',
       'All totals, budgets and balances will update. You can undo right after.',
       'Delete',
@@ -157,19 +157,19 @@ A.bulkDel = async () => {
     ))
   )
     return;
-  const rem = S.txns.filter(t => ids.includes(t.id));
-  S.txns = S.txns.filter(t => !ids.includes(t.id));
-  audit('Bulk delete', ids.length + ' transactions');
-  save();
-  SEL.clear();
-  rr();
+  const rem = appState.txns.filter(transaction => ids.includes(transaction.id));
+  appState.txns = appState.txns.filter(transaction => !ids.includes(transaction.id));
+  logAudit('Bulk delete', ids.length + ' transactions');
+  saveState();
+  selectedIds.clear();
+  rerender();
   toast(
     ids.length + ' deleted',
     () => {
-      S.txns.push(...rem);
-      S.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-      save();
-      rr();
+      appState.txns.push(...rem);
+      appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+      saveState();
+      rerender();
     },
     'trash-2'
   );

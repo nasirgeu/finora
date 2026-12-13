@@ -4,24 +4,26 @@
  * The simplified More / Profile menu.
  */
 
-SC.more = () => {
+screens.more = () => {
   const grp = (t, items) =>
     [
       `<div class="sh">${t}</div>`,
       `<div class="list">`,
-      items.map(([n, i, c, go, sub]) => li({ icon: ibx(i, c), t1: n, t2: sub || '', go })).join(''),
+      items
+        .map(([n, i, c, go, sub]) => listItem({ icon: actionChip(i, c), t1: n, t2: sub || '', go }))
+        .join(''),
       `</div>`,
     ].join('');
   return {
     title: 'Profile',
-    right: `<button class="nbtn" data-act="lockNow" aria-label="Lock app">${ic('lock')}</button>`,
+    right: `<button class="nbtn" data-act="lockNow" aria-label="Lock app">${iconSvg('lock')}</button>`,
     body: [
-      `<div class="card flex tap" style="gap:12px" ${gp('settings')}>`,
+      `<div class="card flex tap" style="gap:12px" ${navAttrs('settings')}>`,
       `<span class="ib"`,
       ` style="width:48px;height:48px;border-radius:24px;background:var(--grad);font-weight:700">`,
-      S.set.name && S.set.name.trim()
-        ? esc(
-            S.set.name
+      appState.set.name && appState.set.name.trim()
+        ? escapeHtml(
+            appState.set.name
               .trim()
               .split(/\s+/)
               .map(w => w[0])
@@ -29,17 +31,17 @@ SC.more = () => {
               .join('')
               .toUpperCase()
           )
-        : ic('user'),
+        : iconSvg('user'),
       `</span>`,
       `<div class="grow">`,
-      `<b>${esc(S.set.name || 'Your profile')}</b>`,
+      `<b>${escapeHtml(appState.set.name || 'Your profile')}</b>`,
       `<div class="small sub">`,
-      `${S.set.name ? 'Personal' : 'Tap to add your name'} · stored on this device only</div>`,
+      `${appState.set.name ? 'Personal' : 'Tap to add your name'} · stored on this device only</div>`,
       `</div>`,
-      ic('chevron-right', 'chev'),
+      iconSvg('chevron-right', 'chev'),
       `</div>\n <div class="list" style="margin-bottom:14px">`,
-      li({
-        icon: ibx('circle-plus'),
+      listItem({
+        icon: actionChip('circle-plus'),
         t1: 'Update finances',
         t2: 'Add manually or import a statement',
         go: 'update',
@@ -70,12 +72,12 @@ SC.more = () => {
   };
 };
 
-A.lockNow = () => {
-  if (!S.set.pinSet) {
+actions.lockNow = () => {
+  if (!appState.set.pinSet) {
     changePin();
     return;
   }
-  S.set.lock = true;
-  save();
+  appState.set.lock = true;
+  saveState();
   lockNow();
 };

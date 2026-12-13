@@ -4,7 +4,7 @@
  * AES-256-GCM with a PBKDF2-derived key.
  */
 
-async function enc(txt, pw) {
+async function encryptBackup(txt, pw) {
   const e = new TextEncoder();
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -31,7 +31,7 @@ async function enc(txt, pw) {
   });
 }
 
-async function dec(o, pw) {
+async function decryptBackup(o, pw) {
   const e = new TextEncoder();
   const u = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const km = await crypto.subtle.importKey('raw', e.encode(pw), 'PBKDF2', false, ['deriveKey']);

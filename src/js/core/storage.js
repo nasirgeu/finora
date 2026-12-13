@@ -1,18 +1,18 @@
 /**
  * State and persistence
  *
- * The global state object S, localStorage as the primary store, IndexedDB as a safety
+ * The global state object `appState`, localStorage as the primary store, IndexedDB as a safety
  * copy, debounced saving.
  */
 
-let S = null;
-let CACHE = null;
+let appState = null;
+let aggregatesCache = null;
 
-const LSKEY = 'finora.v1';
+const STORAGE_KEY = 'finora.v1';
 
-function load() {
+function loadState() {
   try {
-    const j = localStorage.getItem(LSKEY);
+    const j = localStorage.getItem(STORAGE_KEY);
     if (j) {
       const o = JSON.parse(j);
       if (o && o.v == 1 && o.txns) return o;
@@ -21,15 +21,15 @@ function load() {
   return null;
 }
 
-let saveT = 0;
+let saveTimer = 0;
 
 // Primary store: localStorage (synchronous). Safety copy: IndexedDB, used to recover if iOS clears localStorage.
-let IDBP = null;
-let STORE_ERR = false;
+let idbPromise = null;
+let storageError = false;
 
-function idb() {
-  if (!IDBP)
-    IDBP = new Promise((res, rej) => {
+function openIdb() {
+  if (!idbPromise)
+    idbPromise = new Promise((res, rej) => {
       try {
         const r = indexedDB.open('finora', 1);
         r.onupgradeneeded = () => r.result.createObjectStore('kv');
@@ -39,11 +39,11 @@ function idb() {
         rej(e);
       }
     });
-  return IDBP;
+  return idbPromise;
 }
 
 function idbPut(j) {
-  return idb()
+  return openIdb()
     .then(
       d =>
         new Promise((res, rej) => {
@@ -57,7 +57,7 @@ function idbPut(j) {
 }
 
 function idbGet() {
-  return idb()
+  return openIdb()
     .then(
       d =>
         new Promise((res, rej) => {
@@ -70,7 +70,7 @@ function idbGet() {
 }
 
 function idbSetK(k, v) {
-  return idb()
+  return openIdb()
     .then(
       d =>
         new Promise((res, rej) => {
@@ -84,7 +84,7 @@ function idbSetK(k, v) {
 }
 
 function idbGetK(k) {
-  return idb()
+  return openIdb()
     .then(
       d =>
         new Promise((res, rej) => {
@@ -97,7 +97,7 @@ function idbGetK(k) {
 }
 
 function idbDel() {
-  return idb()
+  return openIdb()
     .then(
       d =>
         new Promise(res => {
@@ -111,22 +111,22 @@ function idbDel() {
     .catch(() => {});
 }
 
-function flush() {
-  clearTimeout(saveT);
-  saveT = 0;
-  if (!S) return;
+function flushSave() {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  if (!appState) return;
   let j;
   try {
-    j = JSON.stringify(S);
+    j = JSON.stringify(appState);
   } catch (e) {
     return;
   }
   try {
-    localStorage.setItem(LSKEY, j);
-    STORE_ERR = false;
+    localStorage.setItem(STORAGE_KEY, j);
+    storageError = false;
   } catch (e) {
-    if (!STORE_ERR) {
-      STORE_ERR = true;
+    if (!storageError) {
+      storageError = true;
       setTimeout(() => {
         try {
           toast(
@@ -141,18 +141,18 @@ function flush() {
   idbPut(j);
 }
 
-function save() {
-  CACHE = null;
+function saveState() {
+  aggregatesCache = null;
   syncCats();
-  if (S) S.changedAt = Date.now();
-  clearTimeout(saveT);
-  saveT = setTimeout(flush, 250);
+  if (appState) appState.changedAt = Date.now();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 250);
 }
 
 addEventListener('pagehide', () => {
-  if (saveT) flush();
+  if (saveTimer) flushSave();
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && saveT) flush();
+  if (document.hidden && saveTimer) flushSave();
 });
