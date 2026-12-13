@@ -5,6 +5,7 @@
  */
 
 // SMS INBOX
+/** Parses an inbox message and finds a saved transaction it duplicates, if any. */
 function inboxParsed(m) {
   const p = parseSMS(m.text);
   const fp = p.ref ? 'ref:' + p.ref : fpOf({ ...p, mer: p.mer });
@@ -19,37 +20,119 @@ function inboxParsed(m) {
   return { ...p, fp, dup };
 }
 
+/** Small status label on a message: Added, Ignored, Already recorded, Couldn’t read or New. */
+function inboxPill(st) {
+  if (st == 'approved') return '<span class="pill g">Added</span>';
+  if (st == 'ignored') return '<span class="pill">Ignored</span>';
+  if (st == 'dup') return '<span class="pill y">Already recorded</span>';
+  if (st == 'bad') return '<span class="pill r">Couldn’t read</span>';
+  return '<span class="pill a">New</span>';
+}
+
+/** Where a message stands: its saved state, or for a new one whether it is a duplicate or unreadable. */
+function inboxStatus(m, p) {
+  return m.st != 'new' ? m.st : p.dup ? 'dup' : !p.ok ? 'bad' : 'new';
+}
+
+/** Top line of a message card: sender, when it arrived and its status label. */
+function inboxMessageHead(m, st) {
+  return `<div class="flex small"><b>${esc(m.from)}</b><span class="sub grow">${relDay(m.at.slice(0, 10))} ${m.at.slice(11)}</span>${inboxPill(st)}</div>`;
+}
+
+/** What Finora read from the message: amount, merchant, date, account, category and reference. */
+function inboxParsedFields(p) {
+  if (!p.ok) return '';
+  return [
+    `<dl class="kv"><dt>Amount</dt><dd class="${p.type == 'income' ? 'pos' : ''}">${p.type == 'income' ? '+' : '−'}${M(p.amt, { show: true })}</dd>`,
+    `<dt>Merchant</dt><dd>${esc(p.mer)}</dd><dt>Date</dt><dd>${dlab(p.date)}</dd>`,
+    `<dt>Account</dt><dd>${esc(acctName(p.acct))} · ${p.method}</dd>`,
+    `<dt>Category</dt><dd>${esc(p.cat)} <span class="sub">(${esc(p.by)})</span></dd>`,
+    `${p.ref ? `<dt>Reference</dt><dd>${p.ref}</dd>` : ''}</dl>`,
+  ].join('');
+}
+
+/** Buttons under a message: Approve / Edit / Ignore, or Dismiss (with the matching record for duplicates). */
+function inboxActions(m, p, st) {
+  if (st == 'new') {
+    return [
+      `<div class="g3" style="margin-top:10px"><button class="btn sm" style="width:100%" data-act="smsOk" data-id="${m.id}">Approve</button>`,
+      `<button class="btn sm sec" style="width:100%" data-act="smsEdit" data-id="${m.id}">Edit</button>`,
+      `<button class="btn sm plain" style="width:100%" data-act="smsNo" data-id="${m.id}">Ignore</button></div>`,
+    ].join('');
+  }
+  if (st == 'dup') {
+    const same = p.ref ? ' (same reference)' : '';
+    return `<div class="flex" style="margin-top:8px"><span class="tiny sub grow">Matches ${esc(p.dup.mer)} on ${dshort(p.dup.date)}${same}</span><button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button></div>`;
+  }
+  if (st == 'bad') {
+    return `<div class="flex" style="margin-top:8px"><button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button></div>`;
+  }
+  return '';
+}
+
+/** One message card: the text as received, what was read from it and what can be done with it. */
+function inboxMessage(m) {
+  const p = inboxParsed(m);
+  const st = inboxStatus(m, p);
+  // The parts are joined with a newline and two spaces, exactly as the old single template did.
+  return (
+    [
+      `<div class="msg" style="${m.st != 'new' ? 'opacity:.6' : ''}">${inboxMessageHead(m, st)}<div class="sms">${esc(m.text)}</div>`,
+      inboxParsedFields(p),
+      inboxActions(m, p, st),
+    ].join('\n  ') + '</div>'
+  );
+}
+
+/** "Approve all N new" button, only when at least one new message can be approved. */
+function inboxApproveAll(newOk) {
+  if (!newOk.length) return '';
+  return `<button class="btn" data-act="smsAll" style="margin-bottom:12px">${ic('check-check')} Approve all ${newOk.length} new</button>`;
+}
+
+/** Demo-only button that adds a made-up bank SMS. */
+function inboxSimulateButton() {
+  if (!isDemo()) return '';
+  return (
+    '<button class="btn plain" data-act="smsSim">' +
+    ic('message-square-plus') +
+    ' Simulate a new bank SMS</button>'
+  );
+}
+
+/** Short explanation of how the inbox works. */
+function inboxHowItWorks() {
+  return [
+    `<div class="sh">How this works</div><div class="card small" style="line-height:1.55">`,
+    `iOS does not let apps read your messages. Copy a bank SMS, tap the clipboard button above and paste it here. `,
+    `Finora reads the amount, debit or credit, merchant, date and reference, checks for duplicates, and saves nothing until you approve it.</div>`,
+  ].join('');
+}
+
 SC.inbox = () => {
   const L = S.inbox
     .slice()
     .sort((a, b) => (a.st == 'new' ? 0 : 1) - (b.st == 'new' ? 0 : 1) || b.at.localeCompare(a.at));
   const newOk = L.filter(m => m.st == 'new' && !inboxParsed(m).dup && inboxParsed(m).ok);
+  const messages =
+    L.map(inboxMessage).join('') ||
+    empty(
+      'inbox',
+      'No messages',
+      'Copy a bank SMS, then tap the clipboard button above to paste it here.'
+    );
   return {
     title: 'SMS inbox',
     sub:
       (isDemo() ? '<span class="demo">Simulated messages</span> ' : '') +
       'Nothing is saved until you approve it.',
     right: `<button class="nbtn" data-act="smsPaste" aria-label="Paste an SMS">${ic('clipboard-paste')}</button>`,
-    body: `${newOk.length ? `<button class="btn" data-act="smsAll" style="margin-bottom:12px">${ic('check-check')} Approve all ${newOk.length} new</button>` : ''}
- ${
-   L.map(m => {
-     const p = inboxParsed(m);
-     const st = m.st != 'new' ? m.st : p.dup ? 'dup' : !p.ok ? 'bad' : 'new';
-     return `<div class="msg" style="${m.st != 'new' ? 'opacity:.6' : ''}"><div class="flex small"><b>${esc(m.from)}</b><span class="sub grow">${relDay(m.at.slice(0, 10))} ${m.at.slice(11)}</span>${st == 'approved' ? '<span class="pill g">Added</span>' : st == 'ignored' ? '<span class="pill">Ignored</span>' : st == 'dup' ? '<span class="pill y">Already recorded</span>' : st == 'bad' ? '<span class="pill r">Couldn’t read</span>' : '<span class="pill a">New</span>'}</div><div class="sms">${esc(m.text)}</div>
-  ${p.ok ? `<dl class="kv"><dt>Amount</dt><dd class="${p.type == 'income' ? 'pos' : ''}">${p.type == 'income' ? '+' : '−'}${M(p.amt, { show: true })}</dd><dt>Merchant</dt><dd>${esc(p.mer)}</dd><dt>Date</dt><dd>${dlab(p.date)}</dd><dt>Account</dt><dd>${esc(acctName(p.acct))} · ${p.method}</dd><dt>Category</dt><dd>${esc(p.cat)} <span class="sub">(${esc(p.by)})</span></dd>${p.ref ? `<dt>Reference</dt><dd>${p.ref}</dd>` : ''}</dl>` : ''}
-  ${st == 'new' ? `<div class="g3" style="margin-top:10px"><button class="btn sm" style="width:100%" data-act="smsOk" data-id="${m.id}">Approve</button><button class="btn sm sec" style="width:100%" data-act="smsEdit" data-id="${m.id}">Edit</button><button class="btn sm plain" style="width:100%" data-act="smsNo" data-id="${m.id}">Ignore</button></div>` : st == 'dup' ? `<div class="flex" style="margin-top:8px"><span class="tiny sub grow">Matches ${esc(p.dup.mer)} on ${dshort(p.dup.date)}${p.ref ? ' (same reference)' : ''}</span><button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button></div>` : st == 'bad' ? `<div class="flex" style="margin-top:8px"><button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button></div>` : ''}</div>`;
-   }).join('') ||
-   empty(
-     'inbox',
-     'No messages',
-     'Copy a bank SMS, then tap the clipboard button above to paste it here.'
-   )
- }
- ${isDemo() ? '<button class="btn plain" data-act="smsSim">' + ic('message-square-plus') + ' Simulate a new bank SMS</button>' : ''}
- <div class="sh">How this works</div><div class="card small" style="line-height:1.55">iOS does not let apps read your messages. Copy a bank SMS, tap the clipboard button above and paste it here. Finora reads the amount, debit or credit, merchant, date and reference, checks for duplicates, and saves nothing until you approve it.</div>`,
+    // The parts are joined with a newline and a space, exactly as the old single template did.
+    body: [inboxApproveAll(newOk), messages, inboxSimulateButton(), inboxHowItWorks()].join('\n '),
   };
 };
 
+/** A draft transaction built from a parsed message. */
 function smsTx(m, p) {
   return {
     id: uid('t'),
@@ -178,11 +261,19 @@ A.smsSim = () => {
   toast('New bank SMS received (simulated)', null, 'message-square');
 };
 
+/** Sheet body for pasting an SMS: a text box and the supported formats. */
+function smsPasteBody() {
+  return [
+    `<div class="err" style="display:none"></div><textarea class="inp box" id="smst" style="height:140px;text-align:left;padding:10px" placeholder="Paste a bank or UPI message"></textarea>`,
+    `<p class="hint" style="margin-top:8px">Supports HDFC, SBI, ICICI and Paytm formats. It goes to the inbox for review.</p>`,
+  ].join('');
+}
+
 A.smsPaste = () =>
   sheet({
     title: 'Paste an SMS',
     ok: 'Parse',
-    body: `<div class="err" style="display:none"></div><textarea class="inp box" id="smst" style="height:140px;text-align:left;padding:10px" placeholder="Paste a bank or UPI message"></textarea><p class="hint" style="margin-top:8px">Supports HDFC, SBI, ICICI and Paytm formats. It goes to the inbox for review.</p>`,
+    body: smsPasteBody(),
     onOk(sb) {
       const t = fv(sb, '#smst');
       if (!t) return ferr(sb, 'Paste a message first.');
