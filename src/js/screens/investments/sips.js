@@ -4,6 +4,37 @@
  * Add, edit and delete systematic investment plans.
  */
 
+/** Sheet body for adding or editing a SIP: fund, amount, frequency, date, account and an on/off switch. */
+function sipFormBody(s, isNew) {
+  const funds = fundsVis(s.fund)
+    .map(f => `<option value="${f.id}" ${f.id == s.fund ? 'selected' : ''}>${esc(f.name)}</option>`)
+    .join('');
+  const freqs = ['Monthly', 'Quarterly']
+    .map(x => `<option ${x == s.freq ? 'selected' : ''}>${x}</option>`)
+    .join('');
+  const days = Array.from(
+    { length: 28 },
+    (_, i) => `<option ${i + 1 == s.day ? 'selected' : ''}>${i + 1}</option>`
+  ).join('');
+  const accounts = S.accounts
+    .filter(a => a.kind == 'Bank')
+    .map(a => `<option value="${a.id}" ${a.id == s.acct ? 'selected' : ''}>${esc(a.name)}</option>`)
+    .join('');
+  const remove = isNew
+    ? ''
+    : `<button class="btn danger" data-act="delSip" data-id="${s.id}">Delete SIP</button>`;
+  return [
+    `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
+    `<label><span>Fund</span><select id="sf">${funds}</select></label>`,
+    `<label><span>Amount ₹</span><input id="sa" type="number" inputmode="numeric" value="${s.amt}"></label>`,
+    `<label><span>Frequency</span><select id="sq">${freqs}</select></label>`,
+    `<label><span>SIP date</span><select id="sd">${days}</select></label>`,
+    `<label><span>Debit from</span><select id="sac">${accounts}</select></label>`,
+    `<label><span>Active</span><span class="grow"></span><span class="tg"><input type="checkbox" id="son" ${s.on ? 'checked' : ''}><i></i></span></label>`,
+    `</div></div>${remove}`,
+  ].join('');
+}
+
 function sipForm(s) {
   if (!s && !fundsVis().length) {
     if (SHEETS.length) closeSheet();
@@ -24,22 +55,7 @@ function sipForm(s) {
   sheet({
     title: isNew ? 'Add SIP' : 'Edit SIP',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Fund</span><select id="sf">${fundsVis(
-      s.fund
-    )
-      .map(
-        f => `<option value="${f.id}" ${f.id == s.fund ? 'selected' : ''}>${esc(f.name)}</option>`
-      )
-      .join(
-        ''
-      )}</select></label><label><span>Amount ₹</span><input id="sa" type="number" inputmode="numeric" value="${s.amt}"></label><label><span>Frequency</span><select id="sq">${['Monthly', 'Quarterly'].map(x => `<option ${x == s.freq ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label><span>SIP date</span><select id="sd">${Array.from({ length: 28 }, (_, i) => `<option ${i + 1 == s.day ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label><label><span>Debit from</span><select id="sac">${S.accounts
-      .filter(a => a.kind == 'Bank')
-      .map(
-        a => `<option value="${a.id}" ${a.id == s.acct ? 'selected' : ''}>${esc(a.name)}</option>`
-      )
-      .join(
-        ''
-      )}</select></label><label><span>Active</span><span class="grow"></span><span class="tg"><input type="checkbox" id="son" ${s.on ? 'checked' : ''}><i></i></span></label></div></div>${isNew ? '' : `<button class="btn danger" data-act="delSip" data-id="${s.id}">Delete SIP</button>`}`,
+    body: sipFormBody(s, isNew),
     onOk(sb) {
       const amt = +fv(sb, '#sa');
       if (!(amt >= 100)) return ferr(sb, 'SIP amount must be at least ₹100.');

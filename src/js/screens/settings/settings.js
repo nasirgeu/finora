@@ -4,138 +4,279 @@
  * Theme, layout, passcode, Face ID, budget day and other switches.
  */
 
+/** One settings row: title, the control on the right and an optional explanation underneath. */
+function settingRow(t, ctl, sub) {
+  return `<div class="li noic"><div class="mid"><div class="t1">${t}</div>${sub ? `<div class="t2">${sub}</div>` : ''}</div>${ctl}</div>`;
+}
+
+/** A drop-down for setting `k`: opts are [value, label] pairs and `v` is the current value. */
+function settingSelect(k, opts, v) {
+  const options = opts
+    .map(
+      ([a, b]) => `<option value="${a}" ${String(a) == String(v) ? 'selected' : ''}>${b}</option>`
+    )
+    .join('');
+  return `<select class="inp" style="width:auto;color:var(--acc);font-size:15px" data-ch="setSel" data-k="${k}">${options}</select>`;
+}
+
+// Choices offered by the drop-downs, as [value, label] pairs.
+const SETTING_THEMES = [
+  ['system', 'System'],
+  ['light', 'Light'],
+  ['dark', 'Dark'],
+];
+const SETTING_VIEWS = [
+  ['phone', 'iPhone frame'],
+  ['auto', 'Sidebar layout'],
+];
+const SETTING_FORMATS = [
+  ['in', '1,00,000 (lakh)'],
+  ['intl', '100,000'],
+];
+const SETTING_FY_STARTS = [
+  [4, 'April'],
+  [1, 'January'],
+];
+const SETTING_BUDGET_DAYS = Array.from({ length: 28 }, (_, i) => [i + 1, 'Day ' + (i + 1)]);
+const SETTING_SAVE_RATES = [
+  [0, 'None'],
+  [10, '10%'],
+  [15, '15%'],
+  [20, '20%'],
+  [25, '25%'],
+  [30, '30%'],
+];
+const SETTING_AUTO_LOCKS = [
+  [0, 'Immediately'],
+  [0.5, 'After 30 seconds'],
+  [1, 'After 1 minute'],
+  [5, 'After 5 minutes'],
+  [15, 'After 15 minutes'],
+];
+
+/** One line describing the window, screen and safe-area sizes, to help debug layout on a phone. */
+function screenCheckText() {
+  try {
+    const p = document.querySelector('.phone');
+    const r = p ? p.getBoundingClientRect() : { height: 0 };
+    const pr = document.createElement('div');
+    pr.style.cssText =
+      'position:fixed;bottom:0;height:env(safe-area-inset-bottom);visibility:hidden';
+    document.body.appendChild(pr);
+    const sb = pr.getBoundingClientRect().height;
+    pr.remove();
+    const mode =
+      navigator.standalone || matchMedia('(display-mode: standalone)').matches
+        ? 'Home Screen app'
+        : 'browser';
+    return [
+      `window ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height}`,
+      ` · app ${Math.round(r.height)} · bottom inset ${sb} · ${mode}`,
+    ].join('');
+  } catch (e) {
+    return 'unavailable';
+  }
+}
+
+/** The name field shown on the profile. */
+function settingsNameSection() {
+  return [
+    `<div class="sh">Your name</div><div class="list"><div class="li noic"><div class="mid">`,
+    `<input id="snm" data-in="setName" value="${esc(S.set.name || '')}" placeholder="Shown on your profile" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
+    `</div></div></div>`,
+  ].join('');
+}
+
+/** Link to the user-made categories, with how many there are. */
+function settingsCategoriesSection() {
+  const n = (S.catsX || []).length;
+  const row = li({
+    icon: ibx('tag', '#5145CD'),
+    t1: 'My categories',
+    t2: (n || 'None yet') + (n ? ' of your own' : ''),
+    go: 'cats',
+    chev: 1,
+  });
+  return `<div class="sh">Categories</div><div class="list">${row}</div>`;
+}
+
+/** The account new entries use by default. */
+function settingsDefaultAccountSection() {
+  const accounts = (S.accounts || []).map(a => [a.id, esc(a.name)]);
+  const row = settingRow(
+    'New entries use',
+    settingSelect('defAcct', accounts, defAcct()),
+    'Used for new transactions, SIPs, FDs and income. SBI is picked automatically if you have it.'
+  );
+  return `<div class="sh">Default account</div><div class="list">${row}</div>`;
+}
+
+/** Theme, computer layout and the hide-balances switch. */
+function settingsAppearanceSection(s) {
+  return [
+    `<div class="sh">Appearance</div><div class="list">`,
+    settingRow('Theme', settingSelect('theme', SETTING_THEMES, s.theme)),
+    settingRow('On a computer, show', settingSelect('view', SETTING_VIEWS, s.view || 'phone')),
+    settingRow(
+      'Hide balances',
+      toggle('setTg', s.hide, 'data-k="hide"'),
+      'Shows ₹ •••• until you tap the eye'
+    ),
+    `</div>`,
+  ].join('');
+}
+
+/** Months to pick from for "Start counting from": a year either side of today, plus the saved month if outside that range. */
+function trackFromOptions() {
+  const o = [];
+  for (let i = -12; i <= 12; i++) {
+    const k = addM(CURM, i);
+    o.push([k, mlong(k)]);
+  }
+  if (!o.some(x => x[0] == (S.set.trackFrom || '2027-01')))
+    o.push([S.set.trackFrom || '2027-01', mlong(S.set.trackFrom || '2027-01')]);
+  return o;
+}
+
+/** The month Home's Overall Progress starts counting from. */
+function settingsProgressSection() {
+  const row = settingRow(
+    'Start counting from',
+    settingSelect('trackFrom', trackFromOptions(), S.set.trackFrom || '2027-01'),
+    'Home’s Overall Progress adds up your savings from this month on.'
+  );
+  return `<div class="sh">Overall progress</div><div class="list">${row}</div>`;
+}
+
+/** The first five sections (they run together with no line break between them). */
+function settingsTopSections(s) {
+  return [
+    settingsNameSection(),
+    settingsCategoriesSection(),
+    settingsDefaultAccountSection(),
+    settingsAppearanceSection(s),
+    settingsProgressSection(),
+  ].join('');
+}
+
+/** Currency, number format, financial year, budget month start and savings target. */
+function settingsMoneySection(s) {
+  return [
+    `<div class="sh">Money</div><div class="list">`,
+    settingRow('Currency', '<span class="sub">INR (₹)</span>'),
+    settingRow('Number format', settingSelect('fmt', SETTING_FORMATS, s.fmt)),
+    settingRow(
+      'Financial year starts',
+      settingSelect('fyStart', SETTING_FY_STARTS, s.fyStart),
+      'Used in reports. Tax always uses April–March.'
+    ),
+    settingRow(
+      'Budget month starts on',
+      settingSelect('budDay', SETTING_BUDGET_DAYS, s.budDay),
+      'Set it to your salary day'
+    ),
+    settingRow(
+      'Savings target',
+      settingSelect('saveRate', SETTING_SAVE_RATES, s.saveRate),
+      'Reserved before Safe to spend'
+    ),
+    `</div>`,
+  ].join('');
+}
+
+/** The Face ID row: set up / turn off where it works, an explanation where it does not. */
+function settingsFaceIdRow(s) {
+  if (!bioAvail())
+    return settingRow(
+      'Face ID',
+      '<span class="sub small">Home Screen app only</span>',
+      'Face ID works when Finora is opened from its Home Screen icon, not inside Safari.'
+    );
+  return settingRow(
+    'Face ID',
+    s.bio
+      ? `<button class="btn sm danger" data-act="bioOff">Turn off</button>`
+      : `<button class="btn sm" data-act="bioOn">Set up</button>`,
+    s.bio ? 'On · uses this iPhone’s Face ID' : 'Use your face instead of the passcode'
+  );
+}
+
+/** App lock, Face ID, auto-lock, passcode and lock now. */
+function settingsSecuritySection(s) {
+  return [
+    `<div class="sh">Security</div><div class="list">`,
+    settingRow(
+      'App lock',
+      toggle('setTg', s.lock, 'data-k="lock"'),
+      'Ask for Face ID or passcode when Finora opens'
+    ),
+    settingsFaceIdRow(s),
+    settingRow('Auto-lock', settingSelect('auto', SETTING_AUTO_LOCKS, s.auto)),
+    li({ t1: s.pinSet ? 'Change passcode' : 'Set a passcode', act: 'chPin', cls: 'noic', chev: 1 }),
+    li({ t1: 'Lock now', act: 'lockNow', cls: 'noic', chev: 1 }),
+    `</div>`,
+  ].join('');
+}
+
+/** Links to backup, export, audit history, rules and delete all data. */
+function settingsDataSection() {
+  return [
+    `<div class="sh">Data</div><div class="list">`,
+    li({ icon: ibx('database-backup', '#3E9B5B'), t1: 'Backup and restore', go: 'backup' }),
+    li({ icon: ibx('file-down', '#3A7BD5'), t1: 'Export data', go: 'reports' }),
+    li({ icon: ibx('history', '#8E8E93'), t1: 'Audit history', go: 'audit' }),
+    li({ icon: ibx('wand-sparkles', '#A25BD0'), t1: 'Rules', go: 'rules' }),
+    li({
+      icon: ibx('trash-2', '#c8352c'),
+      t1: '<span class="neg">Delete all data</span>',
+      act: 'delAll',
+    }),
+    `</div>`,
+  ].join('');
+}
+
+/** The screen-check line, version, privacy and what Finora does. */
+function settingsAboutSection(check) {
+  return [
+    `<div class="sh">About</div><div class="list"><div class="li noic"><div class="mid"><div class="small sub" style="user-select:text">Screen check: ${check}</div></div></div>`,
+    settingRow(
+      'Finora version',
+      '<span class="sub">' + APPVER + '</span>',
+      'Private personal finance for India'
+    ),
+    settingRow(
+      'Privacy',
+      '<span class="sub small">On this iPhone only</span>',
+      'No accounts, servers, analytics or ads. Your data never leaves this device unless you export it.'
+    ),
+    settingRow(
+      'What Finora does',
+      '<span class="sub small">See Privacy</span>',
+      'Prices, NAVs and gold rates are the ones you enter. Finora never fetches them, reads your SMS or sends alerts while closed.'
+    ),
+    `</div>`,
+  ].join('');
+}
+
+/** Footer line: number of transactions and since when. */
+function settingsFooter() {
+  return `<p class="tiny sub" style="text-align:center;margin-top:14px">Finora · ${S.txns.length.toLocaleString('en-IN')} transactions since ${mlong(S.start)}</p>`;
+}
+
 SC.settings = () => {
   const s = S.set;
-  const row = (t, ctl, sub) =>
-    `<div class="li noic"><div class="mid"><div class="t1">${t}</div>${sub ? `<div class="t2">${sub}</div>` : ''}</div>${ctl}</div>`;
-  const sel = (k, opts, v) =>
-    `<select class="inp" style="width:auto;color:var(--acc);font-size:15px" data-ch="setSel" data-k="${k}">${opts.map(([a, b]) => `<option value="${a}" ${String(a) == String(v) ? 'selected' : ''}>${b}</option>`).join('')}</select>`;
-  const scr = (() => {
-    try {
-      const p = document.querySelector('.phone');
-      const r = p ? p.getBoundingClientRect() : { height: 0 };
-      const pr = document.createElement('div');
-      pr.style.cssText =
-        'position:fixed;bottom:0;height:env(safe-area-inset-bottom);visibility:hidden';
-      document.body.appendChild(pr);
-      const sb = pr.getBoundingClientRect().height;
-      pr.remove();
-      return `window ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height} · app ${Math.round(r.height)} · bottom inset ${sb} · ${navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'Home Screen app' : 'browser'}`;
-    } catch (e) {
-      return 'unavailable';
-    }
-  })();
+  const check = screenCheckText();
   return {
     title: 'Settings',
-    body: `<div class="sh">Your name</div><div class="list"><div class="li noic"><div class="mid"><input id="snm" data-in="setName" value="${esc(S.set.name || '')}" placeholder="Shown on your profile" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name"></div></div></div><div class="sh">Categories</div><div class="list">${li({ icon: ibx('tag', '#5145CD'), t1: 'My categories', t2: ((S.catsX || []).length || 'None yet') + ((S.catsX || []).length ? ' of your own' : ''), go: 'cats', chev: 1 })}</div><div class="sh">Default account</div><div class="list">${row(
-      'New entries use',
-      sel(
-        'defAcct',
-        (S.accounts || []).map(a => [a.id, esc(a.name)]),
-        defAcct()
-      ),
-      'Used for new transactions, SIPs, FDs and income. SBI is picked automatically if you have it.'
-    )}</div><div class="sh">Appearance</div><div class="list">${row(
-      'Theme',
-      sel(
-        'theme',
-        [
-          ['system', 'System'],
-          ['light', 'Light'],
-          ['dark', 'Dark'],
-        ],
-        s.theme
-      )
-    )}${row(
-      'On a computer, show',
-      sel(
-        'view',
-        [
-          ['phone', 'iPhone frame'],
-          ['auto', 'Sidebar layout'],
-        ],
-        s.view || 'phone'
-      )
-    )}${row('Hide balances', toggle('setTg', s.hide, 'data-k="hide"'), 'Shows ₹ •••• until you tap the eye')}</div><div class="sh">Overall progress</div><div class="list">${row(
-      'Start counting from',
-      sel(
-        'trackFrom',
-        (() => {
-          const o = [];
-          for (let i = -12; i <= 12; i++) {
-            const k = addM(CURM, i);
-            o.push([k, mlong(k)]);
-          }
-          if (!o.some(x => x[0] == (S.set.trackFrom || '2027-01')))
-            o.push([S.set.trackFrom || '2027-01', mlong(S.set.trackFrom || '2027-01')]);
-          return o;
-        })(),
-        S.set.trackFrom || '2027-01'
-      ),
-      'Home’s Overall Progress adds up your savings from this month on.'
-    )}</div>
- <div class="sh">Money</div><div class="list">${row('Currency', '<span class="sub">INR (₹)</span>')}${row(
-   'Number format',
-   sel(
-     'fmt',
-     [
-       ['in', '1,00,000 (lakh)'],
-       ['intl', '100,000'],
-     ],
-     s.fmt
-   )
- )}${row(
-   'Financial year starts',
-   sel(
-     'fyStart',
-     [
-       [4, 'April'],
-       [1, 'January'],
-     ],
-     s.fyStart
-   ),
-   'Used in reports. Tax always uses April–March.'
- )}${row(
-   'Budget month starts on',
-   sel(
-     'budDay',
-     Array.from({ length: 28 }, (_, i) => [i + 1, 'Day ' + (i + 1)]),
-     s.budDay
-   ),
-   'Set it to your salary day'
- )}${row(
-   'Savings target',
-   sel(
-     'saveRate',
-     [
-       [0, 'None'],
-       [10, '10%'],
-       [15, '15%'],
-       [20, '20%'],
-       [25, '25%'],
-       [30, '30%'],
-     ],
-     s.saveRate
-   ),
-   'Reserved before Safe to spend'
- )}</div>
- <div class="sh">Security</div><div class="list">${row('App lock', toggle('setTg', s.lock, 'data-k="lock"'), 'Ask for Face ID or passcode when Finora opens')}${bioAvail() ? row('Face ID', s.bio ? `<button class="btn sm danger" data-act="bioOff">Turn off</button>` : `<button class="btn sm" data-act="bioOn">Set up</button>`, s.bio ? 'On · uses this iPhone’s Face ID' : 'Use your face instead of the passcode') : row('Face ID', '<span class="sub small">Home Screen app only</span>', 'Face ID works when Finora is opened from its Home Screen icon, not inside Safari.')}${row(
-   'Auto-lock',
-   sel(
-     'auto',
-     [
-       [0, 'Immediately'],
-       [0.5, 'After 30 seconds'],
-       [1, 'After 1 minute'],
-       [5, 'After 5 minutes'],
-       [15, 'After 15 minutes'],
-     ],
-     s.auto
-   )
- )}${li({ t1: s.pinSet ? 'Change passcode' : 'Set a passcode', act: 'chPin', cls: 'noic', chev: 1 })}${li({ t1: 'Lock now', act: 'lockNow', cls: 'noic', chev: 1 })}</div>
- <div class="sh">Data</div><div class="list">${li({ icon: ibx('database-backup', '#3E9B5B'), t1: 'Backup and restore', go: 'backup' })}${li({ icon: ibx('file-down', '#3A7BD5'), t1: 'Export data', go: 'reports' })}${li({ icon: ibx('history', '#8E8E93'), t1: 'Audit history', go: 'audit' })}${li({ icon: ibx('wand-sparkles', '#A25BD0'), t1: 'Rules', go: 'rules' })}${li({ icon: ibx('trash-2', '#c8352c'), t1: '<span class="neg">Delete all data</span>', act: 'delAll' })}</div>
- <div class="sh">About</div><div class="list"><div class="li noic"><div class="mid"><div class="small sub" style="user-select:text">Screen check: ${scr}</div></div></div>${row('Finora version', '<span class="sub">' + APPVER + '</span>', 'Private personal finance for India')}${row('Privacy', '<span class="sub small">On this iPhone only</span>', 'No accounts, servers, analytics or ads. Your data never leaves this device unless you export it.')}${row('What Finora does', '<span class="sub small">See Privacy</span>', 'Prices, NAVs and gold rates are the ones you enter. Finora never fetches them, reads your SMS or sends alerts while closed.')}</div>
- <p class="tiny sub" style="text-align:center;margin-top:14px">Finora · ${S.txns.length.toLocaleString('en-IN')} transactions since ${mlong(S.start)}</p>`,
+    // The sections are joined with a newline and a space, exactly as the old single template did.
+    body: [
+      settingsTopSections(s),
+      settingsMoneySection(s),
+      settingsSecuritySection(s),
+      settingsDataSection(),
+      settingsAboutSection(check),
+      settingsFooter(),
+    ].join('\n '),
   };
 };
 

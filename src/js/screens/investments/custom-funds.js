@@ -4,6 +4,23 @@
  * Funds the owner adds by hand with units, invested amount and NAV.
  */
 
+/** Sheet body for adding or editing a fund by hand: name, category, units, amount, NAV and date. */
+function fundFormBody(c, isNew) {
+  const remove = isNew
+    ? ''
+    : `<button class="btn danger" data-act="delFund" data-id="${c.id}">Delete fund</button>`;
+  return [
+    `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
+    `<label><span>Fund name</span><input id="cfn" value="${esc(c.name)}"></label>`,
+    `<label><span>Category</span><input id="cfc" value="${esc(c.cat)}" placeholder="Small cap, Liquid…"></label>`,
+    `<label><span>Units held</span><input id="cfu" type="number" inputmode="decimal" value="${c.units}"></label>`,
+    `<label><span>Amount invested ₹</span><input id="cfi" type="number" inputmode="numeric" value="${c.inv}"></label>`,
+    `<label><span>Current NAV ₹</span><input id="cfv" type="number" inputmode="decimal" value="${c.nav}"></label>`,
+    `<label><span>Held since</span><input id="cfd" type="date" value="${c.since}"></label>`,
+    `</div></div>${remove}`,
+  ].join('');
+}
+
 function fundForm(c) {
   const isNew = !c;
   c = c || { name: '', cat: 'Other', amc: '', units: '', inv: '', nav: '', since: TD };
@@ -11,7 +28,7 @@ function fundForm(c) {
   sheet({
     title: isNew ? 'Add your fund' : 'Edit fund',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Fund name</span><input id="cfn" value="${esc(c.name)}"></label><label><span>Category</span><input id="cfc" value="${esc(c.cat)}" placeholder="Small cap, Liquid…"></label><label><span>Units held</span><input id="cfu" type="number" inputmode="decimal" value="${c.units}"></label><label><span>Amount invested ₹</span><input id="cfi" type="number" inputmode="numeric" value="${c.inv}"></label><label><span>Current NAV ₹</span><input id="cfv" type="number" inputmode="decimal" value="${c.nav}"></label><label><span>Held since</span><input id="cfd" type="date" value="${c.since}"></label></div></div>${isNew ? '' : `<button class="btn danger" data-act="delFund" data-id="${c.id}">Delete fund</button>`}`,
+    body: fundFormBody(c, isNew),
     onOk(sb) {
       const name = fv(sb, '#cfn').trim();
       const u = +fv(sb, '#cfu');

@@ -4,6 +4,51 @@
  * Allocation across asset classes.
  */
 
+/** One legend row beside the donut: colour dot, asset type and its share of the total. */
+function allocationLegendRow(i, t) {
+  return [
+    `<div class="flex" style="justify-content:space-between;padding:3px 0"><span class="flex" style="gap:6px">`,
+    `<b style="width:9px;height:9px;border-radius:3px;background:${i.col}"></b>${esc(i.label)}</span>`,
+    `<b>${Math.round((i.val / t) * 100)}%</b></div>`,
+  ].join('');
+}
+
+/** Donut of the asset types with its legend. */
+function allocationDonutCard(items, t) {
+  const donut = cDonut({ items, size: 150, c1: items.length + '', c2: 'asset types' });
+  return [
+    `<div class="card flex" style="gap:14px">${donut}`,
+    `<div class="grow small">${items.map(i => allocationLegendRow(i, t)).join('')}</div></div>`,
+  ].join('');
+}
+
+/** Bars splitting the assets by risk: equity, fixed income, gold and cash. */
+function allocationRiskCard(eq, debt, gold, cash, t) {
+  const bars = hbars(
+    [
+      { label: 'Equity (mutual funds)', val: eq, col: '#635BFF' },
+      { label: 'Fixed income (FD, PPF, EPF)', val: debt, col: '#0FA3B1' },
+      { label: 'Gold', val: gold, col: '#C2872B' },
+      { label: 'Cash and bank', val: cash, col: '#8E8E93' },
+    ],
+    { fmt: i => Math.round((i.val / t) * 100) + '%' }
+  );
+  return `<div class="sh">By risk</div><div class="card">${bars}</div>`;
+}
+
+/** Describes the largest holding and warns when it is more than 40% of the assets. */
+function allocationNote(top, t) {
+  const share = Math.round((top.val / t) * 100);
+  const verdict =
+    top.val / t > 0.4
+      ? 'That is a high concentration — consider whether it matches your goals.'
+      : 'No single asset dominates.';
+  return note(
+    `Your largest holding is ${esc(top.label)} at ${share}% of assets. ${verdict} This is a description of your mix, not a recommendation.`,
+    'chart-pie'
+  );
+}
+
 SC.allocation = () => {
   const N = nw();
   const inv = N.parts.filter(p => p.val > 0);
@@ -30,16 +75,11 @@ SC.allocation = () => {
   const cash = grp['Cash and bank'] || 0;
   return {
     title: 'Diversification',
-    body: `<div class="card flex" style="gap:14px">${cDonut({ items, size: 150, c1: items.length + '', c2: 'asset types' })}<div class="grow small">${items.map(i => `<div class="flex" style="justify-content:space-between;padding:3px 0"><span class="flex" style="gap:6px"><b style="width:9px;height:9px;border-radius:3px;background:${i.col}"></b>${esc(i.label)}</span><b>${Math.round((i.val / t) * 100)}%</b></div>`).join('')}</div></div>
- <div class="sh">By risk</div><div class="card">${hbars(
-   [
-     { label: 'Equity (mutual funds)', val: eq, col: '#635BFF' },
-     { label: 'Fixed income (FD, PPF, EPF)', val: debt, col: '#0FA3B1' },
-     { label: 'Gold', val: gold, col: '#C2872B' },
-     { label: 'Cash and bank', val: cash, col: '#8E8E93' },
-   ],
-   { fmt: i => Math.round((i.val / t) * 100) + '%' }
- )}</div>
- ${note(`Your largest holding is ${esc(top.label)} at ${Math.round((top.val / t) * 100)}% of assets. ${top.val / t > 0.4 ? 'That is a high concentration — consider whether it matches your goals.' : 'No single asset dominates.'} This is a description of your mix, not a recommendation.`, 'chart-pie')}`,
+    // The sections are joined with a newline and a space, exactly as the old single template did.
+    body: [
+      allocationDonutCard(items, t),
+      allocationRiskCard(eq, debt, gold, cash, t),
+      allocationNote(top, t),
+    ].join('\n '),
   };
 };

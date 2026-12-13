@@ -9,6 +9,42 @@ A.addOther = () => {
   otherForm('asset');
 };
 
+/** Cost and "since" fields, shown for assets only (a debt has just an outstanding amount). */
+function otherAssetFields(x) {
+  return [
+    `<label><span>Cost ₹</span><input id="oc" type="number" value="${x.cost || ''}" placeholder="Optional"></label>`,
+    `<label><span>Since</span><input id="odt" type="date" value="${x.date || TD}" max="${TD}"></label>`,
+  ].join('');
+}
+
+/** Warning that tracked accounts, loans and cards must not be added a second time. */
+function otherDoubleCountNote(kind) {
+  return note(
+    kind == 'asset'
+      ? 'Don’t add a bank account or fund that Finora already tracks — it would be counted twice.'
+      : 'Don’t add loans or cards already tracked in Loans or Credit cards.',
+    'copy-x'
+  );
+}
+
+/** Sheet body for adding or editing a manual asset or debt. */
+function otherFormBody(kind, x, isNew, types) {
+  const typeOptions = types
+    .map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`)
+    .join('');
+  const assetFields = kind == 'asset' ? otherAssetFields(x) : '';
+  const remove = isNew
+    ? ''
+    : `<button class="btn danger" data-act="delOther" data-k="${kind}" data-id="${x.id}">Delete</button>`;
+  return [
+    `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
+    `<label><span>Type</span><select id="ot">${typeOptions}</select></label>`,
+    `<label><span>Name</span><input id="on" value="${esc(x.name)}"></label>`,
+    `<label><span>${kind == 'asset' ? 'Current value' : 'Outstanding'} ₹</span><input id="ov" type="number" value="${x.val}"></label>`,
+    `${assetFields}</div></div>${otherDoubleCountNote(kind)}${remove}`,
+  ].join('');
+}
+
 function otherForm(kind, x) {
   const isNew = !x;
   const L = kind == 'asset' ? S.otherAssets : S.otherLiabs;
@@ -26,7 +62,7 @@ function otherForm(kind, x) {
   sheet({
     title: (isNew ? 'Add ' : 'Edit ') + (kind == 'asset' ? 'asset' : 'debt'),
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Type</span><select id="ot">${types.map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label><span>Name</span><input id="on" value="${esc(x.name)}"></label><label><span>${kind == 'asset' ? 'Current value' : 'Outstanding'} ₹</span><input id="ov" type="number" value="${x.val}"></label>${kind == 'asset' ? `<label><span>Cost ₹</span><input id="oc" type="number" value="${x.cost || ''}" placeholder="Optional"></label><label><span>Since</span><input id="odt" type="date" value="${x.date || TD}" max="${TD}"></label>` : ''}</div></div>${note(kind == 'asset' ? 'Don’t add a bank account or fund that Finora already tracks — it would be counted twice.' : 'Don’t add loans or cards already tracked in Loans or Credit cards.', 'copy-x')}${isNew ? '' : `<button class="btn danger" data-act="delOther" data-k="${kind}" data-id="${x.id}">Delete</button>`}`,
+    body: otherFormBody(kind, x, isNew, types),
     onOk(sb) {
       const o = {
         type: fv(sb, '#ot'),
