@@ -10,9 +10,8 @@ function loanPays(l, at) {
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
-function loanInfo(l, at = TD) {
-  const r = l.rate / 1200;
-  const e = l.emi || emiOf(l.P, l.rate, l.n);
+/** Replays the recorded EMI and prepayment transactions: balance, interest and principal paid, and history rows. */
+function loanHistory(l, at, r) {
   let b = l.P;
   let intPaid = 0;
   let prinPaid = 0;
@@ -47,6 +46,11 @@ function loanInfo(l, at = TD) {
     emis++;
     hist.push({ i: emis, date: t.date, emi: t.amt, int: ip, prin: p, bal: b, past: 1 });
   }
+  return { b, intPaid, prinPaid, emis, pre, hist };
+}
+
+/** The EMIs still to pay from balance `b`, one row per month on the loan's EMI day. */
+function loanProjection(l, b, emis, r, e) {
   const fm = mkOf(l.first);
   const dd = +l.first.slice(8);
   const proj = [];
@@ -67,6 +71,14 @@ function loanInfo(l, at = TD) {
     });
     k++;
   }
+  return proj;
+}
+
+function loanInfo(l, at = TD) {
+  const r = l.rate / 1200;
+  const e = l.emi || emiOf(l.P, l.rate, l.n);
+  const { b, intPaid, prinPaid, emis, pre, hist } = loanHistory(l, at, r);
+  const proj = loanProjection(l, b, emis, r, e);
   const out = Math.max(0, b);
   const sc = [...hist, ...proj];
   const nxt = proj[0];

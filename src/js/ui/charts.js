@@ -68,6 +68,23 @@ function cBars(o) {
   return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Bar chart')}">${g}</svg>${ser.length > 1 || o.legend ? chartLegend(ser) : ''}`;
 }
 
+/** Month labels along the bottom of a line chart, skipping any that would overlap. */
+function lineChartXLabels(o, n, W, H, x) {
+  let g = '';
+  const step = Math.ceil(n / (o.maxLabels || 5));
+  let edge = -9;
+  o.labels.forEach((lb, i) => {
+    if (i % step) return;
+    const w = String(lb).length * 5.6;
+    const cx = x(i);
+    const st = i == 0 ? cx : cx - w / 2;
+    if (st < edge + 8 || cx + w / 2 > W + 2) return;
+    edge = st + w;
+    g += `<text x="${cx}" y="${H - 4}" text-anchor="${i == 0 ? 'start' : 'middle'}">${esc(lb)}</text>`;
+  });
+  return g;
+}
+
 function cLine(o) {
   const W = CW();
   const H = o.h || 150;
@@ -118,19 +135,7 @@ function cLine(o) {
     const lp = pts[pts.length - 1];
     g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="3.5" fill="${s.col}"/>`;
   });
-  if (!o.noAxis) {
-    const step = Math.ceil(n / (o.maxLabels || 5));
-    let edge = -9;
-    o.labels.forEach((lb, i) => {
-      if (i % step) return;
-      const w = String(lb).length * 5.6;
-      const cx = x(i);
-      const st = i == 0 ? cx : cx - w / 2;
-      if (st < edge + 8 || cx + w / 2 > W + 2) return;
-      edge = st + w;
-      g += `<text x="${cx}" y="${H - 4}" text-anchor="${i == 0 ? 'start' : 'middle'}">${esc(lb)}</text>`;
-    });
-  }
+  if (!o.noAxis) g += lineChartXLabels(o, n, W, H, x);
   return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Line chart')}">${g}</svg>${ser.length > 1 ? chartLegend(ser) : ''}`;
 }
 

@@ -197,63 +197,51 @@ function fillLegacyDefaults(S) {
   });
 }
 
-/** Sample stocks, NPS, goal contributions and reminders. Only ever added in demo mode (#demo). */
-function addDemoOnlyExtras(S) {
-  if (!S.stocks || !S.stocks.length)
-    S.stocks = [
-      {
-        id: 'k1',
-        type: 'Stock',
-        name: 'HDFC Bank Ltd',
-        qty: 20,
-        avg: 1510,
-        price: 1795,
-        date: '2022-11-02',
-      },
-      {
-        id: 'k2',
-        type: 'Stock',
-        name: 'Infosys',
-        qty: 15,
-        avg: 1420,
-        price: 1580,
-        date: '2023-03-10',
-      },
-      {
-        id: 'k3',
-        type: 'Stock',
-        name: 'Tata Motors',
-        qty: 25,
-        avg: 610,
-        price: 702,
-        date: '2024-01-15',
-      },
-      {
-        id: 'k4',
-        type: 'ETF',
-        name: 'Nippon India Nifty BeES',
-        qty: 120,
-        avg: 212,
-        price: 279,
-        date: '2023-08-01',
-      },
-    ];
-  S.stockAt = S.stockAt || TD + ' 09:15';
-  if (!S.otherAssets.some(o => o.type == 'NPS'))
-    S.otherAssets.push({
-      id: 'nps',
-      type: 'NPS',
-      name: 'NPS Tier I',
-      val: 186400,
-      cost: 150000,
-      inv: true,
-      date: '2023-04-01',
-    });
-  const gm = { o1: 10000, o2: 15000, o3: 20000 };
-  S.goals.forEach(g => {
-    if (g.monthly == null) g.monthly = gm[g.id] || 0;
-  });
-  S.reminders = S.reminders || [
+/** The four sample holdings seeded in demo mode. */
+function demoStocks() {
+  return [
+    {
+      id: 'k1',
+      type: 'Stock',
+      name: 'HDFC Bank Ltd',
+      qty: 20,
+      avg: 1510,
+      price: 1795,
+      date: '2022-11-02',
+    },
+    {
+      id: 'k2',
+      type: 'Stock',
+      name: 'Infosys',
+      qty: 15,
+      avg: 1420,
+      price: 1580,
+      date: '2023-03-10',
+    },
+    {
+      id: 'k3',
+      type: 'Stock',
+      name: 'Tata Motors',
+      qty: 25,
+      avg: 610,
+      price: 702,
+      date: '2024-01-15',
+    },
+    {
+      id: 'k4',
+      type: 'ETF',
+      name: 'Nippon India Nifty BeES',
+      qty: 120,
+      avg: 212,
+      price: 279,
+      date: '2023-08-01',
+    },
+  ];
+}
+
+/** The two sample reminders seeded in demo mode. */
+function demoReminders() {
+  return [
     {
       id: 'x1',
       name: 'Car PUC renewal',
@@ -271,6 +259,27 @@ function addDemoOnlyExtras(S) {
       on: true,
     },
   ];
+}
+
+/** Sample stocks, NPS, goal contributions and reminders. Only ever added in demo mode (#demo). */
+function addDemoOnlyExtras(S) {
+  if (!S.stocks || !S.stocks.length) S.stocks = demoStocks();
+  S.stockAt = S.stockAt || TD + ' 09:15';
+  if (!S.otherAssets.some(o => o.type == 'NPS'))
+    S.otherAssets.push({
+      id: 'nps',
+      type: 'NPS',
+      name: 'NPS Tier I',
+      val: 186400,
+      cost: 150000,
+      inv: true,
+      date: '2023-04-01',
+    });
+  const gm = { o1: 10000, o2: 15000, o3: 20000 };
+  S.goals.forEach(g => {
+    if (g.monthly == null) g.monthly = gm[g.id] || 0;
+  });
+  S.reminders = S.reminders || demoReminders();
 }
 
 /** Home layout used by schema 2: four visible sections, the rest available in Customize Home. */
