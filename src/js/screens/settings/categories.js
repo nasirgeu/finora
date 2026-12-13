@@ -79,81 +79,125 @@ function catNameErr(n, except) {
   return pr ? '“' + pr + '” is used by Finora itself. Try a different name.' : '';
 }
 
+/** One icon choice in the category form; the current icon starts selected. */
+function catIconChip(n, c) {
+  return `<button type="button" class="chip ${n == c.icon ? 'on' : ''}" data-i="${n}" aria-label="${n}" style="padding:9px 11px">${ic(n)}</button>`;
+}
+
+/** One colour choice (a round swatch) in the category form; the current colour starts selected. */
+function catColourChip(x, c) {
+  const border = x == c.color ? 'var(--ink)' : 'transparent';
+  return [
+    `<button type="button" class="chip ${x == c.color ? 'on' : ''}" data-c="${x}" aria-label="Colour" `,
+    `style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};border:3px solid ${border}"></button>`,
+  ].join('');
+}
+
+/** Sheet body for adding or editing a category: name, icon chips, colour chips and (when editing) a delete button. */
+function catFormBody(c, isNew) {
+  const remove = isNew
+    ? ''
+    : '<button type="button" class="btn plain" data-x="del" style="color:var(--neg);margin-top:14px">Delete this category</button>';
+  return [
+    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="cn" maxlength="20" placeholder="Pets, Gifts, Trips" value="${esc(c.name)}"></label></div></div>`,
+    `<div class="sh">Icon</div><div class="chips" id="cic" style="flex-wrap:wrap;margin:0 0 6px">${CATICONS.map(n => catIconChip(n, c)).join('')}</div>`,
+    `<div class="sh">Colour</div><div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATCOLS.map(x => catColourChip(x, c)).join('')}</div>${remove}`,
+  ].join('');
+}
+
+/** Makes the chips under `sel` single-choice: tapping one marks it (and outlines a colour swatch) and clears the rest. */
+function catPickChips(sb, sel, key) {
+  sb.querySelector(sel).addEventListener('click', e => {
+    const b = e.target.closest('button[' + key + ']');
+    if (!b) return;
+    sb.querySelectorAll(sel + ' button').forEach(x => {
+      x.classList.toggle('on', x == b);
+      if (key == 'data-c') x.style.borderColor = x == b ? 'var(--ink)' : 'transparent';
+    });
+  });
+}
+
+/** Wires the "Delete this category" button: confirm, then delete and close the sheet. */
+function catWireDelete(sb, c, done) {
+  const d = sb.querySelector('[data-x=del]');
+  if (d)
+    d.onclick = async () => {
+      const n = S.txns.filter(t => t.cat == c.name).length;
+      if (
+        await ask(
+          'Delete “' + c.name + '”?',
+          (n ? n + ' transaction' + (n > 1 ? 's' : '') + ' will move to Other. ' : '') +
+            'Budgets for it are removed. This can’t be undone.',
+          'Delete',
+          true
+        )
+      ) {
+        delCat(c.name);
+        closeSheet();
+        done && done();
+      }
+    };
+}
+
+/** Moves everything that uses the category `from` (transactions, budgets, rules, recurring items, learned picks) to `to`. */
+function catRenameEverywhere(from, to) {
+  S.txns.forEach(t => {
+    if (t.cat == from) t.cat = to;
+  });
+  (S.budgets || []).forEach(b => {
+    if (b.cat == from) b.cat = to;
+  });
+  (S.rules || []).forEach(r => {
+    if (r.cat == from) r.cat = to;
+  });
+  (S.recurring || []).forEach(r => {
+    if (r.cat == from) r.cat = to;
+  });
+  Object.keys(S.learn || {}).forEach(k => {
+    if (S.learn[k] == from) S.learn[k] = to;
+  });
+  delete CATS[from];
+}
+
+/** Saves the edits to an existing category (renaming it everywhere if the name changed). */
+function catSaveEdit(c, name, icn, col) {
+  const o = S.catsX.find(x => x.name == c.name);
+  if (!o) return;
+  if (name != c.name) catRenameEverywhere(c.name, name);
+  o.name = name;
+  o.icon = icn;
+  o.color = col;
+  audit('Edited category', name);
+}
+
+/** The chosen icon / colour in the form, or the category's current one if none is marked. */
+function catPicked(sb, sel, key, fallback) {
+  return (sb.querySelector(sel) || { dataset: { [key]: fallback } }).dataset[key];
+}
+
 function catForm(c, done) {
   const isNew = !c;
   c = c || { name: '', icon: CATICONS[0], color: CATCOLS[0] };
   sheet({
     title: isNew ? 'New category' : 'Edit category',
     ok: isNew ? 'Add category' : 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="cn" maxlength="20" placeholder="Pets, Gifts, Trips" value="${esc(c.name)}"></label></div></div><div class="sh">Icon</div><div class="chips" id="cic" style="flex-wrap:wrap;margin:0 0 6px">${CATICONS.map(n => `<button type="button" class="chip ${n == c.icon ? 'on' : ''}" data-i="${n}" aria-label="${n}" style="padding:9px 11px">${ic(n)}</button>`).join('')}</div><div class="sh">Colour</div><div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATCOLS.map(x => `<button type="button" class="chip ${x == c.color ? 'on' : ''}" data-c="${x}" aria-label="Colour" style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};border:3px solid ${x == c.color ? 'var(--ink)' : 'transparent'}"></button>`).join('')}</div>${isNew ? '' : '<button type="button" class="btn plain" data-x="del" style="color:var(--neg);margin-top:14px">Delete this category</button>'}`,
+    body: catFormBody(c, isNew),
     mount(sb) {
-      const pick = (sel, key) =>
-        sb.querySelector(sel).addEventListener('click', e => {
-          const b = e.target.closest('button[' + key + ']');
-          if (!b) return;
-          sb.querySelectorAll(sel + ' button').forEach(x => {
-            x.classList.toggle('on', x == b);
-            if (key == 'data-c') x.style.borderColor = x == b ? 'var(--ink)' : 'transparent';
-          });
-        });
-      pick('#cic', 'data-i');
-      pick('#cco', 'data-c');
-      const d = sb.querySelector('[data-x=del]');
-      if (d)
-        d.onclick = async () => {
-          const n = S.txns.filter(t => t.cat == c.name).length;
-          if (
-            await ask(
-              'Delete “' + c.name + '”?',
-              (n ? n + ' transaction' + (n > 1 ? 's' : '') + ' will move to Other. ' : '') +
-                'Budgets for it are removed. This can’t be undone.',
-              'Delete',
-              true
-            )
-          ) {
-            delCat(c.name);
-            closeSheet();
-            done && done();
-          }
-        };
+      catPickChips(sb, '#cic', 'data-i');
+      catPickChips(sb, '#cco', 'data-c');
+      catWireDelete(sb, c, done);
     },
     onOk(sb) {
       const name = fv(sb, '#cn').trim();
       const er = catNameErr(name, isNew ? '' : c.name);
       if (er) return ferr(sb, er);
-      const icn = (sb.querySelector('#cic .on') || { dataset: { i: c.icon } }).dataset.i;
-      const col = (sb.querySelector('#cco .on') || { dataset: { c: c.color } }).dataset.c;
+      const icn = catPicked(sb, '#cic .on', 'i', c.icon);
+      const col = catPicked(sb, '#cco .on', 'c', c.color);
       S.catsX = S.catsX || [];
       if (isNew) {
         S.catsX.push({ name, icon: icn, color: col });
         audit('Added category', name);
-      } else {
-        const o = S.catsX.find(x => x.name == c.name);
-        if (o) {
-          if (name != c.name) {
-            S.txns.forEach(t => {
-              if (t.cat == c.name) t.cat = name;
-            });
-            (S.budgets || []).forEach(b => {
-              if (b.cat == c.name) b.cat = name;
-            });
-            (S.rules || []).forEach(r => {
-              if (r.cat == c.name) r.cat = name;
-            });
-            (S.recurring || []).forEach(r => {
-              if (r.cat == c.name) r.cat = name;
-            });
-            Object.keys(S.learn || {}).forEach(k => {
-              if (S.learn[k] == c.name) S.learn[k] = name;
-            });
-            delete CATS[c.name];
-          }
-          o.name = name;
-          o.icon = icn;
-          o.color = col;
-          audit('Edited category', name);
-        }
-      }
+      } else catSaveEdit(c, name, icn, col);
       syncCats();
       save();
       done && done(name);
@@ -185,10 +229,29 @@ function delCat(name) {
 
 const newCatSheet = cb => catForm(null, cb);
 
+/** One row of the categories list: icon, name, how many transactions use it; tapping edits it. */
+function catRow(c) {
+  return [
+    `<div class="li tap" data-act="catEdit" data-n="${esc(c.name)}"><span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">${ic(c.icon)}</span>`,
+    `<div class="mid"><div class="t1">${esc(c.name)}</div><div class="t2">${S.txns.filter(t => t.cat == c.name).length} transactions</div></div>${ic('chevron-right', 'chev')}</div>`,
+  ].join('');
+}
+
+/** The list of the owner's categories (or an empty state) and the "New category" button. */
+function catsBody() {
+  const rows = (S.catsX || []).map(catRow).join('');
+  const none = empty(
+    'tag',
+    'No categories of your own yet',
+    'Add one here, or choose “New category” when you add a transaction.'
+  );
+  return `<div class="list">${rows || none}</div><button class="btn" data-act="catAdd" style="margin-top:14px">${ic('plus')} New category</button>`;
+}
+
 SC.cats = () => ({
   title: 'My categories',
   sub: 'Your own spending categories. They appear everywhere: add transaction, filters, budgets and analytics.',
-  body: `<div class="list">${(S.catsX || []).map(c => `<div class="li tap" data-act="catEdit" data-n="${esc(c.name)}"><span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">${ic(c.icon)}</span><div class="mid"><div class="t1">${esc(c.name)}</div><div class="t2">${S.txns.filter(t => t.cat == c.name).length} transactions</div></div>${ic('chevron-right', 'chev')}</div>`).join('') || empty('tag', 'No categories of your own yet', 'Add one here, or choose “New category” when you add a transaction.')}</div><button class="btn" data-act="catAdd" style="margin-top:14px">${ic('plus')} New category</button>`,
+  body: catsBody(),
 });
 
 A.catAdd = () => catForm(null, () => rr());
