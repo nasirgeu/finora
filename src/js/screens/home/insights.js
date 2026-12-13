@@ -303,8 +303,14 @@ function insightList(n) {
 /** One insight as a list row: a tinted icon and the sentence, linking to where it applies. */
 function insightRow(x) {
   return li({
-    icon: `<span class="ib" style="background:color-mix(in srgb,${x.col} 16%,transparent);color:${x.col}">${ic(x.ic)}</span>`,
-    t1: `<span style="white-space:normal;font-weight:400;font-size:14px;line-height:1.4">${esc(x.t)}</span>`,
+    icon: [
+      `<span class="ib" style="background:color-mix(in srgb,${x.col} 16%,transparent);color:${x.col}">`,
+      ic(x.ic),
+      `</span>`,
+    ].join(''),
+    t1: [
+      `<span style="white-space:normal;font-weight:400;font-size:14px;line-height:1.4">${esc(x.t)}</span>`,
+    ].join(''),
     go: x.go,
     p: x.p,
   });

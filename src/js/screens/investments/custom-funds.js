@@ -12,10 +12,30 @@ function fundFormBody(c, isNew) {
   return [
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
     `<label><span>Fund name</span><input id="cfn" value="${esc(c.name)}"></label>`,
-    `<label><span>Category</span><input id="cfc" value="${esc(c.cat)}" placeholder="Small cap, Liquid…"></label>`,
-    `<label><span>Units held</span><input id="cfu" type="number" inputmode="decimal" value="${c.units}"></label>`,
-    `<label><span>Amount invested ₹</span><input id="cfi" type="number" inputmode="numeric" value="${c.inv}"></label>`,
-    `<label><span>Current NAV ₹</span><input id="cfv" type="number" inputmode="decimal" value="${c.nav}"></label>`,
+    [
+      `<label>`,
+      `<span>Category</span>`,
+      `<input id="cfc" value="${esc(c.cat)}" placeholder="Small cap, Liquid…">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Units held</span>`,
+      `<input id="cfu" type="number" inputmode="decimal" value="${c.units}">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Amount invested ₹</span>`,
+      `<input id="cfi" type="number" inputmode="numeric" value="${c.inv}">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Current NAV ₹</span>`,
+      `<input id="cfv" type="number" inputmode="decimal" value="${c.nav}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Held since</span><input id="cfd" type="date" value="${c.since}"></label>`,
     `</div></div>${remove}`,
   ].join('');

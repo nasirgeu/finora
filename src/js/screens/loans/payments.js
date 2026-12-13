@@ -10,7 +10,48 @@ A.loanCharge = d => {
   sheet({
     title: 'Loan charge',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Charge</span><select id="lcn">${['Processing fee (with GST)', 'Stamp duty', 'GST on interest', 'Interest for the initial period', 'Other loan charge'].map(x => `<option>${x}</option>`).join('')}</select></label><label><span>Amount ₹</span><input id="lca" type="number" inputmode="decimal"></label><label><span>Date</span><input id="lcd" type="date" value="${TD}"></label><label><span>Paid from</span><select id="lcc">${S.accounts.map(a => `<option value="${a.id}" ${a.id == l.acct ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label></div></div><p class="hint">Loan fees, GST and interest leave your bank but are not counted as spending or as saving. The EMI itself is recorded separately.</p>`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Charge</span>`,
+      `<select id="lcn">`,
+      [
+        'Processing fee (with GST)',
+        'Stamp duty',
+        'GST on interest',
+        'Interest for the initial period',
+        'Other loan charge',
+      ]
+        .map(x => `<option>${x}</option>`)
+        .join(''),
+      `</select>`,
+      `</label>`,
+      `<label>`,
+      `<span>Amount ₹</span>`,
+      `<input id="lca" type="number" inputmode="decimal">`,
+      `</label>`,
+      `<label>`,
+      `<span>Date</span>`,
+      `<input id="lcd" type="date" value="${TD}">`,
+      `</label>`,
+      `<label>`,
+      `<span>Paid from</span>`,
+      `<select id="lcc">`,
+      S.accounts
+        .map(
+          a => `<option value="${a.id}" ${a.id == l.acct ? 'selected' : ''}>${esc(a.name)}</option>`
+        )
+        .join(''),
+      `</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+      `<p`,
+      ` class="hint">Loan fees, GST and interest leave your bank but are not counted as spending or as saving. The EMI itself is recorded separately.</p>`,
+    ].join(''),
     onOk(sb) {
       const amt = Math.round(+fv(sb, '#lca'));
       const date = fv(sb, '#lcd');
@@ -98,7 +139,33 @@ A.prepayRec = d => {
   sheet({
     title: 'Record prepayment',
     ok: 'Record',
-    body: `<div class="err" style="display:none"></div><div style="text-align:center"><input class="amtin" id="ppa" type="number" inputmode="numeric" placeholder="₹0" autofocus aria-label="Amount"></div><div class="form"><div class="fl"><label><span>Date</span><input id="ppd" type="date" value="${TD}" max="${TD}"></label><label><span>From</span><select id="ppf">${S.accounts.map(a => `<option value="${a.id}" ${a.id == l.acct ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label></div></div><p class="hint">Goes straight to principal (${M(li2.out, { show: true })} outstanding). It’s a transfer, so it doesn’t count as spending, and your net worth doesn’t change.</p>`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div style="text-align:center">`,
+      `<input class="amtin" id="ppa" type="number" inputmode="numeric" placeholder="₹0" autofocus`,
+      ` aria-label="Amount">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Date</span>`,
+      `<input id="ppd" type="date" value="${TD}" max="${TD}">`,
+      `</label>`,
+      `<label>`,
+      `<span>From</span>`,
+      `<select id="ppf">`,
+      S.accounts
+        .map(
+          a => `<option value="${a.id}" ${a.id == l.acct ? 'selected' : ''}>${esc(a.name)}</option>`
+        )
+        .join(''),
+      `</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+      `<p class="hint">Goes straight to principal (${M(li2.out, { show: true })} outstanding). It’s a transfer, so it doesn’t count as spending, and your net worth doesn’t change.</p>`,
+    ].join(''),
     onOk(sb) {
       const a = Math.round(+fv(sb, '#ppa'));
       if (!(a > 0)) return ferr(sb, 'Enter an amount.');

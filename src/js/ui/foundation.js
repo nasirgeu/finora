@@ -5,7 +5,6 @@
  * navigation links.
  */
 
-// UI core
 const esc = s =>
   String(s ?? '').replace(
     /[&<>"']/g,
@@ -17,7 +16,11 @@ const MISS = new Set();
 const ic = (n, c = '') => {
   const p = ICONS[n];
   if (!p) MISS.add(n);
-  return `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p || '<circle cx="12" cy="12" r="9"/>'}</svg>`;
+  return [
+    `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
+    `${p || '<circle cx="12" cy="12" r="9"/>'}`,
+    `</svg>`,
+  ].join('');
 };
 
 const SC = {};

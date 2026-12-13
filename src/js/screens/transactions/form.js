@@ -4,7 +4,6 @@
  * The single form used for every manual entry.
  */
 
-// Add / edit form
 A.add = () => txForm();
 
 /** <option> list of accounts and cards (and, with `inclInv`, funds, PPF, FDs and gold) with `sel` picked. */
@@ -86,7 +85,11 @@ function txTypeSwitch(type) {
 /** Big amount input and the inline error line under it. */
 function txAmountRow(t) {
   return [
-    `<div style="text-align:center;margin:6px 0 14px"><input class="amtin num" id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${t.amt || ''}" aria-label="Amount" autofocus></div>`,
+    [
+      `<div style="text-align:center;margin:6px 0 14px">`,
+      `<input class="amtin num" id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${t.amt || ''}" aria-label="Amount" autofocus>`,
+      `</div>`,
+    ].join(''),
     `<div class="err" style="display:none"></div>`,
   ].join('');
 }
@@ -94,7 +97,14 @@ function txAmountRow(t) {
 /** Title and category fields with the line that shows the suggested category. Opens the .form wrapper. */
 function txTitleGroup(t, type) {
   return [
-    `<div class="form"><div class="fl"><label><span>Title</span><input id="fm" placeholder="Swiggy, Rent, Salary" value="${esc(t.mer)}" maxlength="60"></label>`,
+    [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Title</span>`,
+      `<input id="fm" placeholder="Swiggy, Rent, Salary" value="${esc(t.mer)}" maxlength="60">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Category</span><select id="fc">${catOpts(type, t.cat)}</select></label>`,
     `<div class="hint" id="fsug" style="margin:0;padding:0 14px 8px"></div></div>`,
   ].join('');
@@ -106,8 +116,22 @@ function txAccountGroup(t, type) {
     ''
   );
   return [
-    `<div class="fl"><label><span id="fal">${type == 'transfer' ? 'From' : 'Account'}</span><select id="fac">${acctOpts(t.acct)}</select></label>`,
-    `<label id="ftol" style="${type == 'transfer' ? '' : 'display:none'}"><span>To</span><select id="fto"><option value="">Choose</option>${acctOpts(t.to, true)}</select></label>`,
+    [
+      `<div class="fl">`,
+      `<label>`,
+      `<span id="fal">${type == 'transfer' ? 'From' : 'Account'}</span>`,
+      `<select id="fac">${acctOpts(t.acct)}</select>`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label id="ftol" style="${type == 'transfer' ? '' : 'display:none'}">`,
+      `<span>To</span>`,
+      `<select id="fto">`,
+      `<option value="">Choose</option>`,
+      acctOpts(t.to, true),
+      `</select>`,
+      `</label>`,
+    ].join(''),
     `<label><span>Paid with</span><select id="fme">${methods}</select></label></div>`,
   ].join('');
 }
@@ -115,7 +139,13 @@ function txAccountGroup(t, type) {
 /** Date and time fields. */
 function txDateGroup(t) {
   return [
-    `<div class="fl"><label><span>Date</span><input id="fd" type="date" value="${t.date}" max="${addD(TD, 365)}"></label>`,
+    [
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Date</span>`,
+      `<input id="fd" type="date" value="${t.date}" max="${addD(TD, 365)}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Time</span><input id="fti" type="time" value="${t.time}"></label></div>`,
   ].join('');
 }
@@ -123,8 +153,26 @@ function txDateGroup(t) {
 /** "One-time purchase" switch (new entries only). */
 function txOneTimeSwitch() {
   return [
-    `<div id="fotw"><div class="fl"><label><span>One-time purchase</span><span class="grow"></span><span class="tg"><input type="checkbox" id="fot"><i></i></span></label></div>`,
-    `<p class="hint" style="margin:6px 4px 0">Bike, phone… kept out of monthly spending and added as an asset.</p></div>`,
+    [
+      `<div id="fotw">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>One-time purchase</span>`,
+      `<span class="grow">`,
+      `</span>`,
+      `<span class="tg">`,
+      `<input type="checkbox" id="fot">`,
+      `<i>`,
+      `</i>`,
+      `</span>`,
+      `</label>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<p class="hint"`,
+      ` style="margin:6px 4px 0">Bike, phone… kept out of monthly spending and added as an asset.</p>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -137,8 +185,20 @@ function txRepeatPicker() {
 /** Tags and note fields. */
 function txTagsNote(t) {
   return [
-    `<div class="fl"><label><span>Tags</span><input id="ftg" placeholder="family, trip" value="${esc((t.tags || []).join(', '))}"></label>`,
-    `<label style="align-items:flex-start"><span style="padding-top:13px">Note</span><textarea id="fn" placeholder="Optional">${esc(t.note)}</textarea></label></div>`,
+    [
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Tags</span>`,
+      `<input id="ftg" placeholder="family, trip" value="${esc((t.tags || []).join(', '))}">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label style="align-items:flex-start">`,
+      `<span style="padding-top:13px">Note</span>`,
+      `<textarea id="fn" placeholder="Optional">${esc(t.note)}</textarea>`,
+      `</label>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 

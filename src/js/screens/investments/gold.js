@@ -4,8 +4,6 @@
  * Holdings and the owner-entered gold rate.
  */
 
-// Gold
-
 /** Subtitle: says the rate is entered by the owner (or flagged as manual in demo mode). */
 function goldSub() {
   return isDemo() ? '<span class="demo">Manual rate · not live</span>' : 'Rate entered by you';
@@ -31,9 +29,26 @@ function goldEmptyBody() {
 function goldTotalsHead(g) {
   const gain = g.val - g.inv;
   return [
-    `<div class="card"><div class="g2"><div><div class="tiny sub">Total holding</div><div class="big num">${g.g.toFixed(2)} g</div></div>`,
-    `<div style="text-align:right"><div class="tiny sub">Estimated value</div><div class="mid2 num">${M(g.val)}</div>`,
-    `<div class="small ${g.val >= g.inv ? 'pos' : 'neg'}">${MS(gain, { plus: true })} (${PS((gain / g.inv) * 100)})</div></div></div>`,
+    [
+      `<div class="card">`,
+      `<div class="g2">`,
+      `<div>`,
+      `<div class="tiny sub">Total holding</div>`,
+      `<div class="big num">`,
+      `${g.g.toFixed(2)} g</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div style="text-align:right">`,
+      `<div class="tiny sub">Estimated value</div>`,
+      `<div class="mid2 num">${M(g.val)}</div>`,
+    ].join(''),
+    [
+      `<div class="small ${g.val >= g.inv ? 'pos' : 'neg'}">`,
+      `${MS(gain, { plus: true })} (${PS((gain / g.inv) * 100)})</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -44,7 +59,13 @@ function goldRateRows(rateSet) {
     ? '₹' + fmtN(S.goldRate.k24) + '/g · Edit'
     : 'Not set · Enter today’s rate';
   const purity = rateSet
-    ? `<div class="row small"><span class="sub">22K · 18K (by purity)</span><span class="num">₹${fmtN(goldRate(22))} · ₹${fmtN(goldRate(18))}</span></div>`
+    ? [
+        `<div class="row small">`,
+        `<span class="sub">22K · 18K (by purity)</span>`,
+        `<span class="num">₹${fmtN(goldRate(22))} · ₹${fmtN(goldRate(18))}`,
+        `</span>`,
+        `</div>`,
+      ].join('')
     : '';
   return [
     `<div class="row small" style="margin-top:8px"><span class="sub">24K rate${source}</span>`,
@@ -112,8 +133,23 @@ function goldRateBody() {
       ' Simulate a rate update</button>'
     : '';
   return [
-    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>24K per gram</span><input id="gr" type="number" inputmode="numeric" value="${S.goldRate.k24}"></label></div></div>`,
-    `<p class="hint">Enter today’s 24K rate from your jeweller or a published rate. 22K and 18K are calculated from purity.</p>${simulate}`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>24K per gram</span>`,
+      `<input id="gr" type="number" inputmode="numeric" value="${S.goldRate.k24}">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<p`,
+      ` class="hint">Enter today’s 24K rate from your jeweller or a published rate. 22K and 18K are calculated from purity.</p>`,
+      `${simulate}`,
+    ].join(''),
   ].join('');
 }
 
@@ -151,9 +187,11 @@ function goldFormBody(x, isNew) {
     ''
   );
   const purity = [24, 22, 18]
-    .map(
-      k =>
-        `<option value="${k}" ${k == x.karat ? 'selected' : ''}>${k}K (${((k / 24) * 100).toFixed(1)}%)</option>`
+    .map(k =>
+      [
+        `<option value="${k}" ${k == x.karat ? 'selected' : ''}>`,
+        `${k}K (${((k / 24) * 100).toFixed(1)}%)</option>`,
+      ].join('')
     )
     .join('');
   const remove = isNew
@@ -163,8 +201,18 @@ function goldFormBody(x, isNew) {
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
     `<label><span>Type</span><select id="gt">${types}</select></label>`,
     `<label><span>Purity</span><select id="gk">${purity}</select></label>`,
-    `<label><span>Weight (g)</span><input id="gg" type="number" step="0.01" inputmode="decimal" value="${x.g}"></label>`,
-    `<label><span>Price paid ₹</span><input id="gp" type="number" inputmode="numeric" value="${x.price}"></label>`,
+    [
+      `<label>`,
+      `<span>Weight (g)</span>`,
+      `<input id="gg" type="number" step="0.01" inputmode="decimal" value="${x.g}">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Price paid ₹</span>`,
+      `<input id="gp" type="number" inputmode="numeric" value="${x.price}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Bought on</span><input id="gd" type="date" value="${x.date}" max="${TD}"></label>`,
     `<label><span>Note</span><input id="gn" value="${esc(x.note)}" placeholder="Optional"></label>`,
     `</div></div>${remove}`,

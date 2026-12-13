@@ -4,16 +4,25 @@
  * FD list, calculator and the form that records money leaving the bank.
  */
 
-// Fixed deposits
-
 /** Card with the FD totals (value, principal, interest so far) and a bar split by bank. */
 function fdSummaryCard(f, banks) {
   const split = stackBar(
     Object.entries(banks).map(([b, v], i) => ({ label: b, val: v, col: PAL[i + 2] }))
   );
   return [
-    `<div class="card"><div class="g2"><div><div class="tiny sub">Current value</div><div class="big num">${M(f.val)}</div></div>`,
-    `<div style="text-align:right"><div class="tiny sub">Principal</div><div class="mid2 num">${M(f.inv)}</div>`,
+    [
+      `<div class="card">`,
+      `<div class="g2">`,
+      `<div>`,
+      `<div class="tiny sub">Current value</div>`,
+      `<div class="big num">${M(f.val)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div style="text-align:right">`,
+      `<div class="tiny sub">Principal</div>`,
+      `<div class="mid2 num">${M(f.inv)}</div>`,
+    ].join(''),
     `<div class="small pos">${MS(f.val - f.inv, { plus: true })} interest so far</div></div></div>`,
     `<div style="margin-top:12px">${split}</div></div>`,
   ].join('');
@@ -65,16 +74,28 @@ function fdCalculatorCard() {
   return [
     `<div class="sh">Interest calculator</div><div class="card"><div class="g3">`,
     `<input class="inp box" id="cp" type="number" value="100000" aria-label="Principal" data-in="fdc">`,
-    `<input class="inp box" id="cr" type="number" step="0.05" value="7.1" aria-label="Rate %" data-in="fdc">`,
+    [
+      `<input class="inp box" id="cr" type="number" step="0.05" value="7.1" aria-label="Rate %"`,
+      ` data-in="fdc">`,
+    ].join(''),
     `<input class="inp box" id="cm" type="number" value="36" aria-label="Months" data-in="fdc"></div>`,
-    `<div class="tiny sub" style="display:flex;justify-content:space-around;margin-top:4px"><span>Principal ₹</span><span>Rate %</span><span>Months</span></div>`,
+    [
+      `<div class="tiny sub" style="display:flex;justify-content:space-around;margin-top:4px">`,
+      `<span>Principal ₹</span>`,
+      `<span>Rate %</span>`,
+      `<span>Months</span>`,
+      `</div>`,
+    ].join(''),
     `<div id="fdout" style="margin-top:10px"></div></div>`,
   ].join('');
 }
 
 /** Footnote under the calculator about compounding and tax. */
 function fdTaxHint() {
-  return `<p class="hint">Values use quarterly compounding (cumulative FDs). Interest is taxable at your slab rate; banks deduct TDS above the threshold.</p>`;
+  return [
+    `<p`,
+    ` class="hint">Values use quarterly compounding (cumulative FDs). Interest is taxable at your slab rate; banks deduct TDS above the threshold.</p>`,
+  ].join('');
 }
 
 SC.fd = () => {
@@ -108,8 +129,18 @@ I.fdc = () => {
   const mat = p * (1 + r / 400) ** ((4 * m) / 12);
   o.innerHTML = [
     `<div class="row"><span>Maturity amount</span><b class="num">${M(mat, { show: true })}</b></div>`,
-    `<div class="row"><span>Interest earned</span><b class="num pos">${M(mat - p, { show: true })}</b></div>`,
-    `<div class="row"><span>Effective annual yield</span><b>${P(((1 + r / 400) ** 4 - 1) * 100, 2)}</b></div>`,
+    [
+      `<div class="row">`,
+      `<span>Interest earned</span>`,
+      `<b class="num pos">${M(mat - p, { show: true })}</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row">`,
+      `<span>Effective annual yield</span>`,
+      `<b>${P(((1 + r / 400) ** 4 - 1) * 100, 2)}</b>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 };
 
@@ -136,7 +167,18 @@ function fdFormBody(x, isNew) {
     .map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`)
     .join('');
   const record = isNew
-    ? `<label><span>Record the money leaving this account</span><span class="grow"></span><span class="tg"><input type="checkbox" id="fdbk" checked><i></i></span></label>`
+    ? [
+        `<label>`,
+        `<span>Record the money leaving this account</span>`,
+        `<span class="grow">`,
+        `</span>`,
+        `<span class="tg">`,
+        `<input type="checkbox" id="fdbk" checked>`,
+        `<i>`,
+        `</i>`,
+        `</span>`,
+        `</label>`,
+      ].join('')
     : '';
   const remove = isNew
     ? ''
@@ -145,11 +187,27 @@ function fdFormBody(x, isNew) {
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
     `<label><span>Bank</span><input id="fb" value="${esc(x.bank)}" placeholder="SBI"></label>`,
     `<label><span>Principal ₹</span><input id="fp" type="number" value="${x.P}"></label>`,
-    `<label><span>Rate % p.a.</span><input id="fr" type="number" step="0.05" value="${x.rate}"></label>`,
+    [
+      `<label>`,
+      `<span>Rate % p.a.</span>`,
+      `<input id="fr" type="number" step="0.05" value="${x.rate}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Start date</span><input id="fs" type="date" value="${x.start}"></label>`,
     `<label><span>Tenure (months)</span><input id="fmo" type="number" value="${x.months}"></label>`,
     `<label><span>Opened from</span><select id="fac">${accounts}</select></label>${record}`,
-    `<label><span>Renewal reminder</span><span class="grow"></span><span class="tg"><input type="checkbox" id="frm" ${x.remind !== false ? 'checked' : ''}><i></i></span></label>`,
+    [
+      `<label>`,
+      `<span>Renewal reminder</span>`,
+      `<span class="grow">`,
+      `</span>`,
+      `<span class="tg">`,
+      `<input type="checkbox" id="frm" ${x.remind !== false ? 'checked' : ''}>`,
+      `<i>`,
+      `</i>`,
+      `</span>`,
+      `</label>`,
+    ].join(''),
     `<label><span>Interest type</span><select id="fty">${types}</select></label>`,
     `</div></div>${remove}`,
   ].join('');

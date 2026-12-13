@@ -4,8 +4,6 @@
  * Create, rename and delete user-made categories.
  */
 
-// SETTINGS
-
 // My categories: user-made expense categories (S.catsX) shown in every category list
 const CATICONS = [
   'tag',
@@ -81,7 +79,11 @@ function catNameErr(n, except) {
 
 /** One icon choice in the category form; the current icon starts selected. */
 function catIconChip(n, c) {
-  return `<button type="button" class="chip ${n == c.icon ? 'on' : ''}" data-i="${n}" aria-label="${n}" style="padding:9px 11px">${ic(n)}</button>`;
+  return [
+    `<button type="button" class="chip ${n == c.icon ? 'on' : ''}" data-i="${n}" aria-label="${n}" style="padding:9px 11px">`,
+    ic(n),
+    `</button>`,
+  ].join('');
 }
 
 /** One colour choice (a round swatch) in the category form; the current colour starts selected. */
@@ -89,7 +91,10 @@ function catColourChip(x, c) {
   const border = x == c.color ? 'var(--ink)' : 'transparent';
   return [
     `<button type="button" class="chip ${x == c.color ? 'on' : ''}" data-c="${x}" aria-label="Colour" `,
-    `style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};border:3px solid ${border}"></button>`,
+    [
+      `style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};border:3px solid ${border}">`,
+      `</button>`,
+    ].join(''),
   ].join('');
 }
 
@@ -99,9 +104,27 @@ function catFormBody(c, isNew) {
     ? ''
     : '<button type="button" class="btn plain" data-x="del" style="color:var(--neg);margin-top:14px">Delete this category</button>';
   return [
-    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="cn" maxlength="20" placeholder="Pets, Gifts, Trips" value="${esc(c.name)}"></label></div></div>`,
-    `<div class="sh">Icon</div><div class="chips" id="cic" style="flex-wrap:wrap;margin:0 0 6px">${CATICONS.map(n => catIconChip(n, c)).join('')}</div>`,
-    `<div class="sh">Colour</div><div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATCOLS.map(x => catColourChip(x, c)).join('')}</div>${remove}`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Name</span>`,
+      `<input id="cn" maxlength="20" placeholder="Pets, Gifts, Trips" value="${esc(c.name)}">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="sh">Icon</div>`,
+      `<div class="chips" id="cic" style="flex-wrap:wrap;margin:0 0 6px">${CATICONS.map(n => catIconChip(n, c)).join('')}</div>`,
+    ].join(''),
+    [
+      `<div class="sh">Colour</div>`,
+      `<div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATCOLS.map(x => catColourChip(x, c)).join('')}</div>`,
+      `${remove}`,
+    ].join(''),
   ].join('');
 }
 
@@ -232,8 +255,21 @@ const newCatSheet = cb => catForm(null, cb);
 /** One row of the categories list: icon, name, how many transactions use it; tapping edits it. */
 function catRow(c) {
   return [
-    `<div class="li tap" data-act="catEdit" data-n="${esc(c.name)}"><span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">${ic(c.icon)}</span>`,
-    `<div class="mid"><div class="t1">${esc(c.name)}</div><div class="t2">${S.txns.filter(t => t.cat == c.name).length} transactions</div></div>${ic('chevron-right', 'chev')}</div>`,
+    [
+      `<div class="li tap" data-act="catEdit" data-n="${esc(c.name)}">`,
+      `<span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">`,
+      ic(c.icon),
+      `</span>`,
+    ].join(''),
+    [
+      `<div class="mid">`,
+      `<div class="t1">${esc(c.name)}</div>`,
+      `<div class="t2">`,
+      `${S.txns.filter(t => t.cat == c.name).length} transactions</div>`,
+      `</div>`,
+      ic('chevron-right', 'chev'),
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -245,7 +281,11 @@ function catsBody() {
     'No categories of your own yet',
     'Add one here, or choose “New category” when you add a transaction.'
   );
-  return `<div class="list">${rows || none}</div><button class="btn" data-act="catAdd" style="margin-top:14px">${ic('plus')} New category</button>`;
+  return [
+    `<div class="list">${rows || none}</div>`,
+    `<button class="btn" data-act="catAdd" style="margin-top:14px">`,
+    `${ic('plus')} New category</button>`,
+  ].join('');
 }
 
 SC.cats = () => ({

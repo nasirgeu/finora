@@ -4,7 +4,6 @@
  * Revives user-edited tax rules and applies them.
  */
 
-// TAX RULES
 const TAXDEF = JSON.parse(JSON.stringify(TAXRULES, (k, v) => (v === Infinity ? 'Infinity' : v)));
 
 function revive(o) {

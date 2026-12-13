@@ -51,6 +51,7 @@
       "js/data/reference.js",
       "js/data/tax.js",
       "js/data/loan-math.js",
+      "js/data/demo-fixtures.js",
       "js/data/demo-generator.js",
       "js/core/storage.js",
       "js/core/demo-mode.js",

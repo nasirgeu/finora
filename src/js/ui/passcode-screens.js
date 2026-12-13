@@ -13,13 +13,29 @@ function passDigitKey(n) {
 
 /** The bottom-left key: a Face ID button when a handler is given, otherwise an invisible spacer. */
 function passBioKey(o) {
-  return `<button data-k="${o.bio ? 'bio' : 'x'}" class="${o.bio ? '' : 'ghost'}" ${o.bio ? 'aria-label="Use Face ID"' : 'tabindex="-1" aria-hidden="true"'}>${o.bio ? ic('scan-face') : ''}</button>`;
+  return [
+    `<button data-k="${o.bio ? 'bio' : 'x'}" class="${o.bio ? '' : 'ghost'}" `,
+    o.bio ? 'aria-label="Use Face ID"' : 'tabindex="-1" aria-hidden="true"',
+    `>`,
+    o.bio ? ic('scan-face') : '',
+    `</button>`,
+  ].join('');
 }
 
 function passDeleteKey() {
   return [
-    `<button data-k="del" class="ghost" aria-label="Delete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
-    `<path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg></button>`,
+    [
+      `<button data-k="del" class="ghost" aria-label="Delete">`,
+      `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"`,
+      ` stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
+    ].join(''),
+    [
+      `<path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/>`,
+      `<path d="m18 9-6 6"/>`,
+      `<path d="m12 9 6 6"/>`,
+      `</svg>`,
+      `</button>`,
+    ].join(''),
   ].join('');
 }
 
@@ -27,10 +43,32 @@ function passDeleteKey() {
 function passPadMarkup(o, len) {
   const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(passDigitKey).join('');
   return [
-    `<div class="pkh">${o.cancel ? '<button class="lnk" data-k="cancel">Cancel</button>' : ''}</div><div class="pkl">${ic('lock')}</div>`,
-    `<div class="pkt" id="pkt">${esc(o.title)}</div><div class="pks" id="pks">${esc(o.sub || '')}</div>`,
-    `<div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div><div class="pke" id="pke" role="alert"></div>`,
-    `<div class="keys">${digits}${passBioKey(o)}<button data-k="0"><b>0</b><small></small></button>${passDeleteKey()}</div>`,
+    [
+      `<div class="pkh">`,
+      o.cancel ? '<button class="lnk" data-k="cancel">Cancel</button>' : '',
+      `</div>`,
+      `<div class="pkl">${ic('lock')}</div>`,
+    ].join(''),
+    [
+      `<div class="pkt" id="pkt">${esc(o.title)}</div>`,
+      `<div class="pks" id="pks">${esc(o.sub || '')}</div>`,
+    ].join(''),
+    [
+      `<div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div>`,
+      `<div class="pke" id="pke" role="alert">`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="keys">`,
+      `${digits}${passBioKey(o)}`,
+      `<button data-k="0">`,
+      `<b>0</b>`,
+      `<small>`,
+      `</small>`,
+      `</button>`,
+      passDeleteKey(),
+      `</div>`,
+    ].join(''),
     `${o.forgot ? '<button class="fg" data-k="forgot">Forgot passcode?</button>' : ''}`,
   ].join('');
 }

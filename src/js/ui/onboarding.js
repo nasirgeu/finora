@@ -11,12 +11,20 @@ function onboardingPage(p, i, count) {
     (_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`
   ).join('');
   return [
-    `<div class="art"><div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:#fff">${ic(p[0], '')}</div></div>`,
+    [
+      `<div class="art">`,
+      `<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:#fff">${ic(p[0], '')}</div>`,
+      `</div>`,
+    ].join(''),
     `<h1 class="lt" style="text-align:center">${p[1]}</h1>`,
-    `<p class="sub" style="text-align:center;font-size:16px;line-height:1.5;margin:0 0 28px">${p[2]}</p>`,
+    [
+      `<p class="sub" style="text-align:center;font-size:16px;line-height:1.5;margin:0 0 28px">${p[2]}</p>`,
+    ].join(''),
     `<div class="steps" style="width:80px;margin:0 auto 22px">${dots}</div>`,
     `<button class="btn" id="obn">${i < 2 ? 'Continue' : 'Start using Finora'}</button>`,
-    `<button class="btn plain" id="obs" style="margin-top:8px;background:none">${i < 2 ? 'Skip' : ''}</button>`,
+    [
+      `<button class="btn plain" id="obs" style="margin-top:8px;background:none">${i < 2 ? 'Skip' : ''}</button>`,
+    ].join(''),
   ].join('');
 }
 

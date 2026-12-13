@@ -4,8 +4,6 @@
  * What is stored where, in plain words.
  */
 
-// PRIVACY
-
 // What Finora does with the owner's data: icon, colour, title and explanation.
 const PRIVACY_HANDLED = [
   [
@@ -76,9 +74,16 @@ function privacyRow([ico, col, t, s]) {
 /** The reassurance card at the top: shield, headline and a short promise. */
 function privacyHeroCard() {
   return [
-    `<div class="card" style="text-align:center"><span class="ib" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px;background:#635BFF">${ic('shield-check')}</span>`,
+    [
+      `<div class="card" style="text-align:center">`,
+      `<span class="ib" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px;background:#635BFF">${ic('shield-check')}</span>`,
+    ].join(''),
     `<b style="font-size:17px">Your data stays with you</b>`,
-    `<p class="small sub" style="margin:6px 0 0;line-height:1.5">Finora has no account, no server and no analytics. Nothing is uploaded unless you export it.</p></div>`,
+    [
+      `<p class="small sub"`,
+      ` style="margin:6px 0 0;line-height:1.5">Finora has no account, no server and no analytics. Nothing is uploaded unless you export it.</p>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 

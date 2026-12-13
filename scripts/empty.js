@@ -1,4 +1,5 @@
-// empty.js — after "Delete all data", every create form must still save (no hard-coded demo accounts)
+// empty.js — after "Delete all data", every create form must still save (no hard-coded demo
+// accounts)
 const { chromium } = require('playwright');
 let fail = 0;
 (async () => {
@@ -39,14 +40,23 @@ let fail = 0;
       }))
     )
   );
-  const set = (id, v) =>
-    `{const e=document.querySelector('.sheet #${id}');if(e){e.value='${v}';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}}`;
-  const T = async (name, fn, fill) => {
+  // Types a value into a field of the open sheet, firing the same events a user would.
+  const fillSheet = fields =>
+    p.evaluate(fields => {
+      for (const [id, value] of Object.entries(fields)) {
+        const field = document.querySelector('.sheet #' + id);
+        if (!field) continue;
+        field.value = value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }, fields);
+  const T = async (name, fn, fields) => {
     await clear();
     const before = await p.evaluate(() => JSON.stringify(FIN.S()));
     await p.evaluate(fn);
     await p.waitForTimeout(350);
-    await p.evaluate('(' + fill + ')()');
+    await fillSheet(fields);
     await p.click('.sheet [data-x=ok]');
     await p.waitForTimeout(450);
     const r = await p.evaluate(() => ({
@@ -59,29 +69,25 @@ let fail = 0;
     }
     console.log(r.open || !changed ? 'FAIL ' : 'ok   ', name, r.err);
   };
-  await T('expense', () => FIN.A.add(), `()=>{${set('fa', '250')}${set('fm', 'Tea')}}`);
-  await T(
-    'income',
-    () => FIN.A.addIncome(),
-    `()=>{${set('fa', '5000')}${set('fm', 'Freelance gig')}}`
-  );
-  await T('budget', () => FIN.A.addBud(), `()=>{${set('bl', '4000')}}`);
-  await T(
-    'goal',
-    () => FIN.A.addGoal(),
-    `()=>{${set('gn2', 'Trip')}${set('gt2', '50000')}${set('gd2', '2030-01-01')}}`
-  );
-  await T(
-    'loan',
-    () => FIN.A.addLoan(),
-    `()=>{${set('ll', 'SBI')}${set('lp', '500000')}${set('lr', '9')}${set('lnn', '60')}${set('lf', '2027-01-05')}}`
-  );
-  await T(
-    'fd',
-    () => FIN.A.addFd(),
-    `()=>{${set('fb', 'SBI')}${set('fp', '100000')}${set('fr', '7')}${set('fmo', '12')}${set('fs', '2026-12-01')}}`
-  );
-  await T('gold', () => FIN.A.addGold(), `()=>{${set('gg', '10')}${set('gp', '6000')}}`);
+  await T('expense', () => FIN.A.add(), { fa: '250', fm: 'Tea' });
+  await T('income', () => FIN.A.addIncome(), { fa: '5000', fm: 'Freelance gig' });
+  await T('budget', () => FIN.A.addBud(), { bl: '4000' });
+  await T('goal', () => FIN.A.addGoal(), { gn2: 'Trip', gt2: '50000', gd2: '2030-01-01' });
+  await T('loan', () => FIN.A.addLoan(), {
+    ll: 'SBI',
+    lp: '500000',
+    lr: '9',
+    lnn: '60',
+    lf: '2027-01-05',
+  });
+  await T('fd', () => FIN.A.addFd(), {
+    fb: 'SBI',
+    fp: '100000',
+    fr: '7',
+    fmo: '12',
+    fs: '2026-12-01',
+  });
+  await T('gold', () => FIN.A.addGold(), { gg: '10', gp: '6000' });
   await clear();
   await p.evaluate(() => FIN.A.addSip());
   await p.waitForTimeout(350);
@@ -95,23 +101,22 @@ let fail = 0;
       'a SIP with no funds asks you to add your fund first (no sample funds offered)'
     );
   }
-  await T(
-    'fund',
-    () => FIN.A.addFund(),
-    `()=>{${set('cfn', 'Test Fund')}${set('cfu', '10')}${set('cfi', '1000')}${set('cfv', '120.5')}}`
-  );
-  await T('sip', () => FIN.A.addSip(), `()=>{${set('sa', '1000')}}`);
-  await T(
-    'recurring',
-    () => FIN.A.addRec(),
-    `()=>{${set('rn', 'Netflix')}${set('ra', '199')}${set('rd', '5')}}`
-  );
-  await T(
-    'card',
-    () => FIN.A.addCard(),
-    `()=>{${set('cn', 'Test card')}${set('cb', 'HDFC')}${set('clim', '100000')}${set('cbd', '5')}${set('cdd', '25')}}`
-  );
-  await T('account', () => FIN.A.addAcct(), `()=>{${set('an', 'Kotak')}${set('ab', '1000')}}`);
+  await T('fund', () => FIN.A.addFund(), {
+    cfn: 'Test Fund',
+    cfu: '10',
+    cfi: '1000',
+    cfv: '120.5',
+  });
+  await T('sip', () => FIN.A.addSip(), { sa: '1000' });
+  await T('recurring', () => FIN.A.addRec(), { rn: 'Netflix', ra: '199', rd: '5' });
+  await T('card', () => FIN.A.addCard(), {
+    cn: 'Test card',
+    cb: 'HDFC',
+    clim: '100000',
+    cbd: '5',
+    cdd: '25',
+  });
+  await T('account', () => FIN.A.addAcct(), { an: 'Kotak', ab: '1000' });
   console.log(
     JSON.stringify(
       await p.evaluate(() => ({

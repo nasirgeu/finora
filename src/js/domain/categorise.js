@@ -4,7 +4,6 @@
  * Keyword rules and learned corrections that suggest a category for a merchant.
  */
 
-// Rules / categorisation
 const KW = {
   brother: 'Family',
   sister: 'Family',

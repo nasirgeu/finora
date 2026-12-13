@@ -1,4 +1,5 @@
-// native.js — native-feel features: launch images + boot screen, edge-swipe back, pull to refresh, #add quick entry. Prints ALL NATIVE CHECKS PASSED
+// native.js — native-feel features: launch images + boot screen, edge-swipe back, pull to refresh,
+// #add quick entry. Prints ALL NATIVE CHECKS PASSED
 const { chromium } = require('playwright');
 const fs = require('fs');
 let bad = 0;

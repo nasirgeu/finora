@@ -20,9 +20,23 @@ function backupNudgeBody(days) {
   const when = days == null ? 'You haven’t backed up yet' : 'Last backup was ' + days + ' days ago';
   // The three parts are joined with a newline and a space, exactly as the old single template did.
   return [
-    `<div style="text-align:center;margin:6px 0 14px"><span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:#c8352c">${ic('triangle-alert')}</span><div class="mid2">${when}</div></div>`,
-    `<div class="card small" style="line-height:1.55"><b>Your data lives only inside this app on this iPhone.</b><br>If you remove Finora from the Home Screen, change phones, or clear Safari data, everything in it is deleted for good. iPhone doesn’t give apps a warning before removal, so back up regularly.</div>`,
-    `<button class="btn" data-x="bk" style="margin-top:4px">${ic('download')} Back up now</button><p class="hint" style="margin-top:10px;text-align:center">Save the file to iCloud Drive or Files. You can restore it any time.</p>`,
+    [
+      `<div style="text-align:center;margin:6px 0 14px">`,
+      `<span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:#c8352c">${ic('triangle-alert')}</span>`,
+      `<div class="mid2">${when}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="card small" style="line-height:1.55">`,
+      `<b>Your data lives only inside this app on this iPhone.</b>`,
+      `<br>If you remove Finora from the Home Screen, change phones, or clear Safari data, everything in it is deleted for good. iPhone doesn’t give apps a warning before removal, so back up regularly.</div>`,
+    ].join(''),
+    [
+      `<button class="btn" data-x="bk" style="margin-top:4px">`,
+      `${ic('download')} Back up now</button>`,
+      `<p class="hint"`,
+      ` style="margin-top:10px;text-align:center">Save the file to iCloud Drive or Files. You can restore it any time.</p>`,
+    ].join(''),
   ].join('\n ');
 }
 

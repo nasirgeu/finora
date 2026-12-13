@@ -55,7 +55,13 @@ function refuseBadBackup(st) {
 /** One radio option of the restore-mode sheet: a title, what it does and its value. */
 function restoreModeOption(title, text, value, checked) {
   return [
-    `<label class="li"><div class="mid"><div class="t1">${title}</div><div class="t2">${text}</div></div>`,
+    [
+      `<label class="li">`,
+      `<div class="mid">`,
+      `<div class="t1">${title}</div>`,
+      `<div class="t2">${text}</div>`,
+      `</div>`,
+    ].join(''),
     `<input type="radio" name="rmode" value="${value}"${checked}></label>`,
   ].join('');
 }
@@ -75,7 +81,11 @@ function restoreModeBody(o, st) {
     ''
   );
   return [
-    `<div class="err" style="display:none"></div><p class="hint" style="margin:0 0 10px">Backup from ${esc(o.at)} · ${st.txns.length.toLocaleString('en-IN')} transactions.</p>`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<p class="hint" style="margin:0 0 10px">Backup from ${esc(o.at)} · ${st.txns.length.toLocaleString('en-IN')} transactions.</p>`,
+    ].join(''),
     `<div class="list">${merge}${replace}</div>`,
   ].join('');
 }

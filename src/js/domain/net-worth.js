@@ -4,7 +4,6 @@
  * Assets minus liabilities, now or at any past date.
  */
 
-// Net worth
 function nw(at) {
   const d = at || TD;
   const parts = [

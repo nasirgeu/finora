@@ -4,7 +4,6 @@
  * Asset classes, allocation summary and the add-investment menu.
  */
 
-// INVESTMENTS
 const invFilter = a => a.filter(x => !(x.k == 'ppf' || x.k == 'epf') || x.val > 0 || x.inv > 0);
 
 /** Asset-class entry for mutual funds. */
@@ -176,7 +175,10 @@ function invFirstBody() {
       'Add what you own. Finora tracks its value and returns using the numbers you enter.'
     ),
     `<div class="list">${INV_START_ROWS.map(invStartRow).join('')}</div>`,
-    `<p class="hint">Finora has no live prices. You enter NAVs, share prices and the gold rate, and each value shows the date it was last updated.</p>`,
+    [
+      `<p`,
+      ` class="hint">Finora has no live prices. You enter NAVs, share prices and the gold rate, and each value shows the date it was last updated.</p>`,
+    ].join(''),
   ].join('');
 }
 
@@ -193,15 +195,26 @@ function invFirst() {
 function invSummaryHead(val, inv, gain) {
   return [
     `<div class="card"><div class="tiny sub">Current value</div><div class="big num">${M(val)}</div>`,
-    `<div class="flex small" style="gap:14px;margin-top:4px"><span class="sub">Invested ${MS(inv)}</span>`,
-    `<span class="${gain >= 0 ? 'pos' : 'neg'}">${MS(gain, { plus: true })} (${PS(inv ? (gain / inv) * 100 : 0)})</span></div>`,
+    [
+      `<div class="flex small" style="gap:14px;margin-top:4px">`,
+      `<span class="sub">Invested ${MS(inv)}`,
+      `</span>`,
+    ].join(''),
+    [
+      `<span class="${gain >= 0 ? 'pos' : 'neg'}">`,
+      `${MS(gain, { plus: true })} (${PS(inv ? (gain / inv) * 100 : 0)})</span>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
 /** One legend row beside the donut: colour dot, asset class and its share of the total. */
 function invLegendRow(i, val) {
   return [
-    `<div class="flex small" style="justify-content:space-between;padding:3px 0"><span class="flex" style="gap:6px">`,
+    [
+      `<div class="flex small" style="justify-content:space-between;padding:3px 0">`,
+      `<span class="flex" style="gap:6px">`,
+    ].join(''),
     `<b style="width:9px;height:9px;border-radius:3px;background:${i.col}"></b>${esc(i.label)}</span>`,
     `<span class="num sub">${Math.round((i.val / val) * 100)}%</span></div>`,
   ].join('');
@@ -235,7 +248,13 @@ function invClassRow(c) {
 
 /** The "Asset classes" heading and list. */
 function invClassList(cl) {
-  return `<div class="sh"><span>Asset classes</span><span>Value · return</span></div><div class="list">${cl.map(invClassRow).join('')}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>Asset classes</span>`,
+    `<span>Value · return</span>`,
+    `</div>`,
+    `<div class="list">${cl.map(invClassRow).join('')}</div>`,
+  ].join('');
 }
 
 /** Three stat tiles: mutual fund XIRR, absolute return and the monthly SIP total. */
@@ -270,7 +289,11 @@ function invHistoryCard() {
   });
   return [
     `<div class="sh">Investment history</div><div class="card">${chart}`,
-    `<div class="tiny sub">Money moved into investments each month (SIPs, lump sums, PPF, FDs, gold).</div></div>`,
+    [
+      `<div`,
+      ` class="tiny sub">Money moved into investments each month (SIPs, lump sums, PPF, FDs, gold).</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -287,7 +310,11 @@ function invValuesNote() {
 /** Buttons to the capital gains and diversification screens. */
 function invLinkButtons() {
   return [
-    `<div class="g2"><button class="btn sec" ${gp('capgains')}>${ic('receipt-indian-rupee')}Capital gains</button>`,
+    [
+      `<div class="g2">`,
+      `<button class="btn sec" ${gp('capgains')}>`,
+      `${ic('receipt-indian-rupee')}Capital gains</button>`,
+    ].join(''),
     `<button class="btn sec" ${gp('allocation')}>${ic('chart-pie')}Diversification</button></div>`,
   ].join('');
 }

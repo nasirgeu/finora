@@ -4,7 +4,6 @@
  * List and timeline views with filters and pagination.
  */
 
-// TRANSACTIONS
 let TXF = {
   q: '',
   type: 'all',
@@ -73,7 +72,13 @@ function txDayHeader(r, date) {
     r.filter(x => x.date == date && x.type == 'expense'),
     x => x.amt
   );
-  return `<div class="sh"><span>${txDayLabel(date)}</span><span class="num">${day ? '−' + M(day) : ''}</span></div><div class="list">`;
+  return [
+    `<div class="sh">`,
+    `<span>${txDayLabel(date)}</span>`,
+    `<span class="num">${day ? '−' + M(day) : ''}</span>`,
+    `</div>`,
+    `<div class="list">`,
+  ].join('');
 }
 
 /** The rows under a header per day (used when the list is sorted by date). */
@@ -99,13 +104,22 @@ function txRowsFlat(shown) {
 
 /** The "N transactions / In ... Out ..." line above the list. */
 function txSummaryRow(r, s) {
-  return `<div class="flex small sub" style="justify-content:space-between;margin:2px 4px 6px"><span>${r.length.toLocaleString('en-IN')} transactions</span><span>In <b class="pos">${MS(s.inc)}</b> · Out <b>${MS(s.exp)}</b></span></div>`;
+  return [
+    `<div class="flex small sub" style="justify-content:space-between;margin:2px 4px 6px">`,
+    `<span>`,
+    `${r.length.toLocaleString('en-IN')} transactions</span>`,
+    `<span>In <b class="pos">${MS(s.inc)}</b> · Out <b>${MS(s.exp)}</b>`,
+    `</span>`,
+    `</div>`,
+  ].join('');
 }
 
 /** The "Show N more" button under the list, when more transactions match than are shown. */
 function txShowMoreButton(r) {
   if (r.length <= TXF.lim) return '';
-  return `<button class="btn plain" data-act="more" style="margin-top:6px">Show ${Math.min(60, r.length - TXF.lim)} more</button>`;
+  return [
+    `<button class="btn plain" data-act="more" style="margin-top:6px">Show ${Math.min(60, r.length - TXF.lim)} more</button>`,
+  ].join('');
 }
 
 /** The list view body: summary line, rows (grouped by day when sorted by date) and the "show more" button. */
@@ -128,8 +142,17 @@ let TLM = CURM;
 function timelineMonthNav() {
   const nextOff = TLM >= CURM ? 'disabled style="opacity:.3"' : '';
   return [
-    `<div class="card flex" style="justify-content:space-between;padding:8px 10px"><button class="nbtn" data-act="tlm" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
-    `<b>${mlong(TLM)}</b><button class="nbtn" data-act="tlm" data-d="1" aria-label="Next month" ${nextOff}>${ic('chevron-right')}</button></div>`,
+    [
+      `<div class="card flex" style="justify-content:space-between;padding:8px 10px">`,
+      `<button class="nbtn" data-act="tlm" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
+    ].join(''),
+    [
+      `<b>${mlong(TLM)}</b>`,
+      `<button class="nbtn" data-act="tlm" data-d="1" aria-label="Next month" ${nextOff}>`,
+      ic('chevron-right'),
+      `</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -213,9 +236,21 @@ const TX_SORT_LABELS = { new: 'Newest', old: 'Oldest', hi: 'Highest', lo: 'Lowes
 
 /** Header buttons: select mode, SMS inbox (with a count of new messages) and import. */
 function txnsHeaderButtons(nm) {
-  const selecting = `<button class="nbtn" data-act="selMode" aria-label="${SELM ? 'Done selecting' : 'Select transactions'}">${ic(SELM ? 'x' : 'list-checks')}</button>`;
-  const inbox = `<button class="nbtn" ${gp('inbox')} aria-label="SMS inbox" style="margin-left:6px">${ic('inbox')}${nm ? `<span class="dot">${nm}</span>` : ''}</button>`;
-  const importBtn = `<button class="nbtn" ${gp('import')} aria-label="Import statement" style="margin-left:6px">${ic('file-up')}</button>`;
+  const selecting = [
+    `<button class="nbtn" data-act="selMode" aria-label="${SELM ? 'Done selecting' : 'Select transactions'}">`,
+    ic(SELM ? 'x' : 'list-checks'),
+    `</button>`,
+  ].join('');
+  const inbox = [
+    `<button class="nbtn" ${gp('inbox')} aria-label="SMS inbox" style="margin-left:6px">`,
+    `${ic('inbox')}${nm ? `<span class="dot">${nm}</span>` : ''}`,
+    `</button>`,
+  ].join('');
+  const importBtn = [
+    `<button class="nbtn" ${gp('import')} aria-label="Import statement" style="margin-left:6px">`,
+    ic('file-up'),
+    `</button>`,
+  ].join('');
   return selecting + inbox + importBtn;
 }
 
@@ -224,7 +259,13 @@ function txSearchBox() {
   const clear = TXF.q
     ? `<button class="lnk" data-act="txclr" aria-label="Clear">${ic('x')}</button>`
     : '';
-  return `<div class="search">${ic('search')}<input placeholder="Search merchant, category, amount, tag" value="${esc(TXF.q)}" data-in="txq" aria-label="Search transactions">${clear}</div>`;
+  return [
+    `<div class="search">`,
+    ic('search'),
+    `<input placeholder="Search merchant, category, amount, tag" value="${esc(TXF.q)}" data-in="txq" aria-label="Search transactions">`,
+    `${clear}`,
+    `</div>`,
+  ].join('');
 }
 
 /** Type chips (All / Expenses / Income / Transfers) plus the Filters and Sort chips. */
@@ -233,7 +274,11 @@ function txTypeChips(nf) {
     ([v, l]) =>
       `<button class="chip ${TXF.type == v ? 'on' : ''}" data-act="txtype" data-v="${v}">${l}</button>`
   ).join('');
-  const filters = `<button class="chip ${nf ? 'on' : ''}" data-act="txfilt">${ic('filter')}Filters${nf ? ' · ' + nf : ''}</button>`;
+  const filters = [
+    `<button class="chip ${nf ? 'on' : ''}" data-act="txfilt">`,
+    `${ic('filter')}Filters${nf ? ' · ' + nf : ''}`,
+    `</button>`,
+  ].join('');
   const sort = `<button class="chip" data-act="txsort">${ic('arrow-down-up')}${TX_SORT_LABELS[TXF.sort]}</button>`;
   return `<div class="chips">${types}${filters}${sort}</div>`;
 }
@@ -242,8 +287,18 @@ function txTypeChips(nf) {
 function txSelectBar() {
   if (!SELM) return '';
   return [
-    `<div class="flex small" style="justify-content:space-between;margin:0 4px 6px"><span><b>${SEL.size}</b> selected</span>`,
-    `<span><button class="lnk" data-act="selAll">Select all shown</button> · <button class="lnk" data-act="selNone">Clear</button></span></div>`,
+    [
+      `<div class="flex small" style="justify-content:space-between;margin:0 4px 6px">`,
+      `<span>`,
+      `<b>${SEL.size}</b> selected</span>`,
+    ].join(''),
+    [
+      `<span>`,
+      `<button class="lnk" data-act="selAll">Select all shown</button> · <button class="lnk"`,
+      ` data-act="selNone">Clear</button>`,
+      `</span>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 

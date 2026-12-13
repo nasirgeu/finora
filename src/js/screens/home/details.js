@@ -32,8 +32,16 @@ function dayBars(b, k, cur) {
   const monthName = esc(mlong(k).split(' ')[0]);
   const bars = vals.map((v, i) => dayBar(v, i, nd, cur, mx, monthName)).join('');
   return [
-    `<div style="display:flex;align-items:flex-end;gap:2px;height:86px;margin:10px 0 4px">${bars}</div>`,
-    `<div class="flex tiny sub" style="justify-content:space-between"><span>1</span><span>${Math.round(dm / 2)}</span><span>${dm}</span></div>`,
+    [
+      `<div style="display:flex;align-items:flex-end;gap:2px;height:86px;margin:10px 0 4px">${bars}</div>`,
+    ].join(''),
+    [
+      `<div class="flex tiny sub" style="justify-content:space-between">`,
+      `<span>1</span>`,
+      `<span>${Math.round(dm / 2)}</span>`,
+      `<span>${dm}</span>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -41,7 +49,10 @@ function dayBars(b, k, cur) {
 function dayBar(v, i, nd, cur, mx, monthName) {
   const color = i + 1 > nd ? 'var(--line)' : v ? 'var(--acc)' : 'var(--fill)';
   const opacity = i + 1 == nd && cur ? 1 : 0.85;
-  return `<i style="flex:1;border-radius:2px 2px 0 0;min-height:2px;height:${Math.max(2, (v / mx) * 100)}%;background:${color};opacity:${opacity}" data-tip="${i + 1} ${monthName} · ${esc(M(v))}"></i>`;
+  return [
+    `<i style="flex:1;border-radius:2px 2px 0 0;min-height:2px;height:${Math.max(2, (v / mx) * 100)}%;background:${color};opacity:${opacity}" data-tip="${i + 1} ${monthName} · ${esc(M(v))}">`,
+    `</i>`,
+  ].join('');
 }
 
 A.spDet = () => {
@@ -75,7 +86,12 @@ function spendSheetBody(x) {
     spendDailyRows(x.b, x.k, x.nd),
     spendCategoryCard(x.cats, x.tot),
     spendBiggestList(x.top),
-    `<button class="btn sec" style="margin-top:12px" data-act="goTab" data-t="txns" data-s="txns" data-p="{}">See all transactions</button><div style="height:6px"></div>`,
+    [
+      `<button class="btn sec" style="margin-top:12px" data-act="goTab" data-t="txns" data-s="txns"`,
+      ` data-p="{}">See all transactions</button>`,
+      `<div style="height:6px">`,
+      `</div>`,
+    ].join(''),
   ].join('\n ');
 }
 
@@ -91,7 +107,12 @@ function spendHeadCard(b, cur, usual, diff) {
     : 'No earlier months to compare with yet.';
   // The two lines are joined with a newline and a space, exactly as the old single template did.
   return [
-    `<div class="card" style="margin:0 0 12px"><div class="tiny sub">Spent ${cur ? 'so far' : 'in the month'}</div><div class="num" style="font-size:32px;font-weight:700;margin:2px 0">${M(b.exp)}</div>`,
+    [
+      `<div class="card" style="margin:0 0 12px">`,
+      `<div class="tiny sub">Spent ${cur ? 'so far' : 'in the month'}`,
+      `</div>`,
+      `<div class="num" style="font-size:32px;font-weight:700;margin:2px 0">${M(b.exp)}</div>`,
+    ].join(''),
     `<div class="small sub">${compare}</div>`,
   ].join('\n ');
 }
@@ -100,7 +121,12 @@ function spendHeadCard(b, cur, usual, diff) {
 function spendDailyRows(b, k, nd) {
   const count = S.txns.filter(t => t.type == 'expense' && mkOf(t.date) == k).length;
   return [
-    `<div class="row small" style="margin-top:8px"><span class="sub">Average per day</span><b class="num">${M(Math.round(b.exp / Math.max(1, nd)))}</b></div>`,
+    [
+      `<div class="row small" style="margin-top:8px">`,
+      `<span class="sub">Average per day</span>`,
+      `<b class="num">${M(Math.round(b.exp / Math.max(1, nd)))}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row small"><span class="sub">Transactions</span><b>${count}</b></div></div>`,
   ].join('');
 }
@@ -115,10 +141,31 @@ function spendCategoryCard(cats, tot) {
 /** One category: colour dot, name, amount, share of the month and a bar scaled to the biggest category. */
 function spendCategoryRow(n, v, tot, biggest) {
   return [
-    `<div style="padding:7px 0;cursor:pointer" data-act="catGo" data-c="${esc(n)}"><div class="flex" style="justify-content:space-between;font-size:14px">`,
-    `<span class="flex" style="gap:8px"><b style="width:9px;height:9px;border-radius:5px;background:${catCol(n)}"></b>${esc(n)}</span>`,
-    `<span><b class="num">${M(v)}</b> <span class="tiny sub">${Math.round((v / tot) * 100)}%</span></span></div>`,
-    `<div style="height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round((v / biggest) * 100)}%;background:${catCol(n)}"></i></div></div>`,
+    [
+      `<div style="padding:7px 0;cursor:pointer" data-act="catGo" data-c="${esc(n)}">`,
+      `<div class="flex" style="justify-content:space-between;font-size:14px">`,
+    ].join(''),
+    [
+      `<span class="flex" style="gap:8px">`,
+      `<b style="width:9px;height:9px;border-radius:5px;background:${catCol(n)}">`,
+      `</b>`,
+      esc(n),
+      `</span>`,
+    ].join(''),
+    [
+      `<span>`,
+      `<b class="num">${M(v)}</b> <span class="tiny sub">`,
+      `${Math.round((v / tot) * 100)}%</span>`,
+      `</span>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div style="height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden">`,
+      `<i style="display:block;height:100%;width:${Math.round((v / biggest) * 100)}%;background:${catCol(n)}">`,
+      `</i>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -155,13 +202,23 @@ function incomeSheetBody(x) {
     incomeChangeNote(x.b, x.pb, x.pk),
     incomeSpentSavedRows(x.b),
     incomeReceivedList(x.inc),
-    `<button class="btn sec" style="margin-top:12px" data-act="addSal">${ic('briefcase')} Add salary</button><div style="height:6px"></div>`,
+    [
+      `<button class="btn sec" style="margin-top:12px" data-act="addSal">`,
+      `${ic('briefcase')} Add salary</button>`,
+      `<div style="height:6px">`,
+      `</div>`,
+    ].join(''),
   ].join('\n ');
 }
 
 /** Opens the Income card with the amount received. */
 function incomeHeadCard(b, cur) {
-  return `<div class="card" style="margin:0 0 12px"><div class="tiny sub">Received ${cur ? 'so far' : 'in the month'}</div><div class="num" style="font-size:32px;font-weight:700;margin:2px 0">${M(b.inc)}</div>`;
+  return [
+    `<div class="card" style="margin:0 0 12px">`,
+    `<div class="tiny sub">Received ${cur ? 'so far' : 'in the month'}`,
+    `</div>`,
+    `<div class="num" style="font-size:32px;font-weight:700;margin:2px 0">${M(b.inc)}</div>`,
+  ].join('');
 }
 
 /** "₹x more / less than <last month>", when last month had income. */
@@ -178,8 +235,20 @@ function incomeChangeNote(b, pb, pk) {
 function incomeSpentSavedRows(b) {
   const rows = b.inc
     ? [
-        `<div class="row small" style="margin-top:8px"><span class="sub">Spent from it</span><b class="num">${M(b.exp)} · ${Math.round((b.exp / b.inc) * 100)}%</b></div>`,
-        `<div class="row small"><span class="sub">Saved</span><b class="num">${M(b.sav)} · ${Math.round((b.sav / b.inc) * 100)}%</b></div>`,
+        [
+          `<div class="row small" style="margin-top:8px">`,
+          `<span class="sub">Spent from it</span>`,
+          `<b class="num">`,
+          `${M(b.exp)} · ${Math.round((b.exp / b.inc) * 100)}%</b>`,
+          `</div>`,
+        ].join(''),
+        [
+          `<div class="row small">`,
+          `<span class="sub">Saved</span>`,
+          `<b class="num">`,
+          `${M(b.sav)} · ${Math.round((b.sav / b.inc) * 100)}%</b>`,
+          `</div>`,
+        ].join(''),
       ].join('')
     : '';
   return rows + '</div>';
@@ -229,19 +298,31 @@ function savedSheetBody(b, sv) {
     sv.length
       ? `<div class="sh">Money put aside</div><div class="list">${sv.map(t => txRow(t)).join('')}</div>`
       : '',
-    `<p class="hint" style="margin-top:10px">Saved = income − spending. Moving older savings between your own accounts or into a deposit is not new saving.</p>`,
+    [
+      `<p class="hint"`,
+      ` style="margin-top:10px">Saved = income − spending. Moving older savings between your own accounts or into a deposit is not new saving.</p>`,
+    ].join(''),
   ].join('\n ');
 }
 
 /** Opens the Saved card with the saved amount. */
 function savedHeadCard(b) {
-  return `<div class="card" style="margin:0 0 12px"><div class="tiny sub">Saved</div><div class="num" style="font-size:32px;font-weight:700;margin:2px 0">${M(b.sav)}</div>`;
+  return [
+    `<div class="card" style="margin:0 0 12px">`,
+    `<div class="tiny sub">Saved</div>`,
+    `<div class="num" style="font-size:32px;font-weight:700;margin:2px 0">${M(b.sav)}</div>`,
+  ].join('');
 }
 
 /** Income, minus spending, equals saved. */
 function savedSumRows(b) {
   return [
-    `<div class="row small" style="margin-top:6px"><span class="sub">Income</span><b class="num">${M(b.inc)}</b></div>`,
+    [
+      `<div class="row small" style="margin-top:6px">`,
+      `<span class="sub">Income</span>`,
+      `<b class="num">${M(b.inc)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row small"><span class="sub">− Spending</span><b class="num">${M(b.exp)}</b></div>`,
     `<div class="row small"><b>= Saved</b><b class="num">${M(b.sav)}</b></div>`,
   ].join('');
@@ -273,7 +354,17 @@ function savedWhereList(b) {
 
 /** One "where it went" line: colour dot, title, explanation and amount. */
 function savedWhereRow(col, t, sub, v) {
-  return `<div class="li noic"><span style="width:10px;height:10px;border-radius:5px;background:${col};flex:none;margin-right:2px"></span><div class="mid"><div class="t1">${t}</div><div class="t2">${sub}</div></div><b class="num">${M(v)}</b></div>`;
+  return [
+    `<div class="li noic">`,
+    `<span style="width:10px;height:10px;border-radius:5px;background:${col};flex:none;margin-right:2px">`,
+    `</span>`,
+    `<div class="mid">`,
+    `<div class="t1">${t}</div>`,
+    `<div class="t2">${sub}</div>`,
+    `</div>`,
+    `<b class="num">${M(v)}</b>`,
+    `</div>`,
+  ].join('');
 }
 
 A.evt = d => {
@@ -303,7 +394,10 @@ function evtHeadCard(e) {
       ? 'Due in ' + ddiff(TD, e.d) + ' days'
       : 'Overdue';
   return [
-    `<div class="card" style="text-align:center"><span class="ib" style="--c:var(--acc);margin:0 auto 8px;width:52px;height:52px;border-radius:14px">${ic(e.ic)}</span>`,
+    [
+      `<div class="card" style="text-align:center">`,
+      `<span class="ib" style="--c:var(--acc);margin:0 auto 8px;width:52px;height:52px;border-radius:14px">${ic(e.ic)}</span>`,
+    ].join(''),
     `<div style="font-weight:600;font-size:17px">${esc(e.name)}</div>`,
     `<div class="big num" style="margin:6px 0">${e.amt ? M(e.amt) : '—'}</div>`,
     `<div class="sub">${dlab(e.d)} · ${due}</div></div>`,

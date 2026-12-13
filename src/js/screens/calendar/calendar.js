@@ -4,7 +4,6 @@
  * Month view of bills, EMIs, SIPs and reminders.
  */
 
-// CALENDAR
 let CALM = CURM;
 let CALD = TD;
 
@@ -50,9 +49,14 @@ function calGridDays(off) {
 function calMonthCard(days, ev) {
   const nav = [
     `<div class="card"><div class="flex" style="justify-content:space-between;margin-bottom:6px">`,
-    `<button class="nbtn" data-act="calM" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
+    [
+      `<button class="nbtn" data-act="calM" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
+    ].join(''),
     `<b style="font-size:17px">${mlong(CALM)}</b>`,
-    `<button class="nbtn" data-act="calM" data-d="1" aria-label="Next month">${ic('chevron-right')}</button></div>`,
+    [
+      `<button class="nbtn" data-act="calM" data-d="1" aria-label="Next month">${ic('chevron-right')}</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
   // The grid starts on a new line with one space, exactly as the old single template did.
   return nav + '\n ' + calGrid(days, ev);
@@ -74,7 +78,12 @@ function calDayButton(d, ev) {
     .join('');
   const classes = `${mkOf(d) != CALM ? 'o' : ''} ${d == TD ? 'td' : ''} ${d == CALD ? 'sel' : ''}`;
   const label = `${dlab(d)}${e.length ? ', ' + e.length + ' events' : ''}`;
-  return `<button class="${classes}" data-act="calD" data-d="${d}" aria-label="${label}">${+d.slice(8)}<span class="dots">${dots}</span></button>`;
+  return [
+    `<button class="${classes}" data-act="calD" data-d="${d}" aria-label="${label}">`,
+    `${+d.slice(8)}`,
+    `<span class="dots">${dots}</span>`,
+    `</button>`,
+  ].join('');
 }
 
 /** Amount cell shared by the event rows: the rupee amount (green for inflows), or nothing. */

@@ -46,24 +46,48 @@ function anModeBody(c) {
 /** A summary tile that opens the matching transactions when tapped; `extra` goes under the value. */
 function anOpenStat(type, label, tone, value, extra) {
   return [
-    `<div class="stat" role="button" tabindex="0" style="cursor:pointer" data-act="anOpen" data-t="${type}">`,
-    `<div class="l">${label}</div><div class="v${tone ? ' ' + tone : ''}">${value}</div>${extra || ''}</div>`,
+    [
+      `<div class="stat" role="button" tabindex="0" style="cursor:pointer" data-act="anOpen" data-t="${type}">`,
+    ].join(''),
+    [
+      `<div class="l">${label}</div>`,
+      `<div class="v${tone ? ' ' + tone : ''}">`,
+      `${value}`,
+      `</div>`,
+      `${extra || ''}`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
 /** A plain summary tile: label and value (the value is coloured by `tone` when given). */
 function anStat(label, tone, value) {
-  return `<div class="stat"><div class="l">${label}</div><div class="v${tone ? ' ' + tone : ''}">${value}</div></div>`;
+  return [
+    `<div class="stat">`,
+    `<div class="l">${label}</div>`,
+    `<div class="v${tone ? ' ' + tone : ''}">`,
+    `${value}`,
+    `</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** "Put aside · Debt · In bank" under a Savings tile; amounts are formatted by `fmt` (M or MS). */
 function anSavingsSplit(s, fmt) {
-  return `<div class="tiny sub">Put aside ${fmt(s.sinv)} · Debt ${fmt(s.sdebt)} · In bank ${fmt(s.skept)}</div>`;
+  return [
+    `<div class="tiny sub">Put aside ${fmt(s.sinv)} · Debt ${fmt(s.sdebt)} · In bank ${fmt(s.skept)}`,
+    `</div>`,
+  ].join('');
 }
 
 /** The two sections that close every mode: spending by category and by payment method. */
 function anCategorySections(s, heading) {
-  return `<div class="sh">${heading}</div>${donutBlock(s.cats, s.exp)}<div class="sh">By payment method</div>${methBlock(s.meth)}`;
+  return [
+    `<div class="sh">${heading}</div>`,
+    donutBlock(s.cats, s.exp),
+    `<div class="sh">By payment method</div>`,
+    methBlock(s.meth),
+  ].join('');
 }
 
 /** Month mode: month switch, totals, highest expense, cumulative trend and the category splits. */
@@ -91,9 +115,16 @@ function anMonthBody() {
 function anMonthNav(k) {
   return [
     `<div class="card flex" style="justify-content:space-between;padding:8px 10px">`,
-    `<button class="nbtn" data-act="anK" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
+    [
+      `<button class="nbtn" data-act="anK" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
+    ].join(''),
     `<b style="font-size:16px">${mlong(k)}</b>`,
-    `<button class="nbtn" data-act="anK" data-d="1" aria-label="Next month" ${k >= CURM ? 'disabled style="opacity:.3"' : ''}>${ic('chevron-right')}</button></div>`,
+    [
+      `<button class="nbtn" data-act="anK" data-d="1" aria-label="Next month" ${k >= CURM ? 'disabled style="opacity:.3"' : ''}>`,
+      ic('chevron-right'),
+      `</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -304,7 +335,15 @@ function anYearOnYear(d) {
     : '<div class="sub small">No data for ' + py + '.</div>';
   const change = ps.exp ? PS(((s.exp - ps.exp) / ps.exp) * 100) : '';
   return [
-    `<div class="sh"><span>Year on year · ${py} vs ${y}</span><span class="${s.exp > ps.exp ? 'neg' : 'pos'}">${change}</span></div>`,
+    [
+      `<div class="sh">`,
+      `<span>Year on year · ${py} vs ${y}`,
+      `</span>`,
+      `<span class="${s.exp > ps.exp ? 'neg' : 'pos'}">`,
+      `${change}`,
+      `</span>`,
+      `</div>`,
+    ].join(''),
     `<div class="card">${chart}</div>`,
   ].join('');
 }
@@ -360,7 +399,11 @@ function anLifeSummaryCard(d) {
   return [
     `<div class="card"><div class="tiny sub">Since ${mlong(S.start)} · ${ks.length} months</div>`,
     `<div class="g2" style="margin-top:8px">${figures}</div>`,
-    `<div class="tiny sub" style="margin-top:8px">Savings rate = (income − expenses) ÷ income. This is cash saved, not net worth — net worth also includes market gains, EPF and loans.</div></div>`,
+    [
+      `<div class="tiny sub"`,
+      ` style="margin-top:8px">Savings rate = (income − expenses) ÷ income. This is cash saved, not net worth — net worth also includes market gains, EPF and loans.</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -407,8 +450,24 @@ function anLifeYearly(yr) {
   });
   return [
     `<div class="sh">Yearly comparison</div><div class="card">${chart}`,
-    `<table class="tb" style="margin-top:8px"><thead><tr><th>Year</th><th>Income</th><th>Spent</th><th>Avg/mo</th><th>Saved</th></tr></thead>`,
-    `<tbody>${yr.map(anLifeYearRow).join('')}</tbody></table><div class="tiny sub">* partial year</div></div>`,
+    [
+      `<table class="tb" style="margin-top:8px">`,
+      `<thead>`,
+      `<tr>`,
+      `<th>Year</th>`,
+      `<th>Income</th>`,
+      `<th>Spent</th>`,
+      `<th>Avg/mo</th>`,
+      `<th>Saved</th>`,
+      `</tr>`,
+      `</thead>`,
+    ].join(''),
+    [
+      `<tbody>${yr.map(anLifeYearRow).join('')}</tbody>`,
+      `</table>`,
+      `<div class="tiny sub">* partial year</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -459,7 +518,11 @@ function anLifeInvestments(h) {
   });
   return [
     `<div class="sh">Investment growth</div><div class="card">${chart}`,
-    `<div class="tiny sub">Mutual funds, gold, FDs, PPF, EPF, stocks and NPS at month end. NAVs and gold history are simulated.</div></div>`,
+    [
+      `<div`,
+      ` class="tiny sub">Mutual funds, gold, FDs, PPF, EPF, stocks and NPS at month end. NAVs and gold history are simulated.</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -513,8 +576,17 @@ function anRangeDateCard() {
     ([l, n]) => `<button class="chip" data-act="anRng" data-n="${n}">${l}</button>`
   ).join('');
   return [
-    `<div class="card"><div class="g2"><label class="small sub">From<input type="date" class="inp box" style="text-align:left" value="${AN.from}" data-ch="anFrom" max="${TD}"></label>`,
-    `<label class="small sub">To<input type="date" class="inp box" style="text-align:left" value="${AN.to}" data-ch="anTo" max="${TD}"></label></div>`,
+    [
+      `<div class="card">`,
+      `<div class="g2">`,
+      `<label class="small sub">From<input type="date" class="inp box" style="text-align:left" value="${AN.from}" data-ch="anFrom" max="${TD}">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label class="small sub">To<input type="date" class="inp box" style="text-align:left" value="${AN.to}" data-ch="anTo" max="${TD}">`,
+      `</label>`,
+      `</div>`,
+    ].join(''),
     `<div class="chips" style="margin-top:8px;margin-bottom:-6px">${chips}</div></div>`,
   ].join('');
 }
@@ -619,9 +691,12 @@ A.anCatPick = () =>
 
 /** The category filter sheet: one toggle chip per expense category. */
 function anCatPickBody() {
-  const chips = EXPCATS.map(
-    c =>
-      `<button class="chip ${AN.cats.includes(c) ? 'on' : ''}" data-pc="${c}">${ic(catIc(c)[0])}${c}</button>`
+  const chips = EXPCATS.map(c =>
+    [
+      `<button class="chip ${AN.cats.includes(c) ? 'on' : ''}" data-pc="${c}">`,
+      `${ic(catIc(c)[0])}${c}`,
+      `</button>`,
+    ].join('')
   ).join('');
   return `<div class="chips" style="flex-wrap:wrap;margin:0">${chips}</div>`;
 }

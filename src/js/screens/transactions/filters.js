@@ -67,9 +67,12 @@ A.txsortv = d => {
 /** Filter chips for a list of values; chips for values already in TXF[key] are switched on. */
 function txFilterChips(values, key) {
   return values
-    .map(
-      v =>
-        `<button class="chip ${TXF[key].includes(v) ? 'on' : ''}" data-fk="${key}" data-fv="${esc(v)}">${esc(key == 'accts' ? acctName(v) : v)}</button>`
+    .map(v =>
+      [
+        `<button class="chip ${TXF[key].includes(v) ? 'on' : ''}" data-fk="${key}" data-fv="${esc(v)}">`,
+        esc(key == 'accts' ? acctName(v) : v),
+        `</button>`,
+      ].join('')
     )
     .join('');
 }

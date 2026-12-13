@@ -4,7 +4,6 @@
  * List of bank and cash accounts with edit and delete.
  */
 
-// ACCOUNTS
 SC.accounts = () => {
   const grp = {};
   S.accounts.forEach(a => {
@@ -34,8 +33,22 @@ SC.accounts = () => {
 /** Two tiles: bank and cash total, and credit card dues. */
 function accountsTotals(tot, cc) {
   return [
-    `<div class="g2"><div class="stat"><div class="l">Bank and cash</div><div class="v">${M(tot)}</div></div>`,
-    `<div class="stat"><div class="l">Card dues</div><div class="v ${cc > 0 ? 'neg' : ''}">${M(cc)}</div></div></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Bank and cash</div>`,
+      `<div class="v">${M(tot)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Card dues</div>`,
+      `<div class="v ${cc > 0 ? 'neg' : ''}">`,
+      `${M(cc)}`,
+      `</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -44,7 +57,14 @@ function accountGroups(grp) {
   return Object.entries(grp)
     .map(([g, L]) => {
       const total = MS(sum(L, a => acctBal(a.id)));
-      return `<div class="sh"><span>${g}s</span><span class="num">${total}</span></div><div class="list">${L.map(accountRow).join('')}</div>`;
+      return [
+        `<div class="sh">`,
+        `<span>`,
+        `${g}s</span>`,
+        `<span class="num">${total}</span>`,
+        `</div>`,
+        `<div class="list">${L.map(accountRow).join('')}</div>`,
+      ].join('');
     })
     .join('');
 }
@@ -79,7 +99,13 @@ function cardAccountsList() {
         });
       })
       .join('') || empty('credit-card', 'No cards');
-  return `<div class="sh"><span>Credit cards</span><a data-act="addCard">Add</a></div><div class="list">${rows}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>Credit cards</span>`,
+    `<a data-act="addCard">Add</a>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+  ].join('');
 }
 
 /** Groww mutual funds, the demat account (when there are stocks), PPF and EPF. */
@@ -130,12 +156,36 @@ function accountEditBody(a, txCount) {
     ? `<p class="hint">${txCount} transactions use this account, so it can’t be deleted.</p>`
     : `<button class="btn danger" data-act="delAcct" data-id="${a.id}">Delete account</button>`;
   return [
-    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="ean" value="${esc(a.name)}"></label>`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Name</span>`,
+      `<input id="ean" value="${esc(a.name)}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Type</span><select id="eak">${types}</select></label>`,
     `<label><span>Bank or provider</span><input id="eapv" value="${esc(a.provider || '')}"></label>`,
-    `<label><span>Last 4 digits</span><input id="eal" maxlength="4" inputmode="numeric" value="${esc(a.last || '')}"></label>`,
-    `<label><span>Opening balance ₹</span><input id="eab" type="number" value="${Math.round(a.open || 0)}"></label></div></div>`,
-    `<p class="hint">Current balance ${M(acctBal(a.id), { show: true })}. Changing the opening balance moves the current balance by the same amount.</p>${footer}`,
+    [
+      `<label>`,
+      `<span>Last 4 digits</span>`,
+      `<input id="eal" maxlength="4" inputmode="numeric" value="${esc(a.last || '')}">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Opening balance ₹</span>`,
+      `<input id="eab" type="number" value="${Math.round(a.open || 0)}">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<p class="hint">Current balance ${M(acctBal(a.id), { show: true })}. Changing the opening balance moves the current balance by the same amount.</p>`,
+      `${footer}`,
+    ].join(''),
   ].join('');
 }
 

@@ -4,7 +4,6 @@
  * Searches transactions, accounts, funds and screens.
  */
 
-// Global search
 let GQ = '';
 
 function gsearch(q) {
@@ -159,7 +158,12 @@ function searchTry() {
 
 /** The search field, filled with the last query. */
 function searchBox() {
-  return `<div class="search">${ic('search')}<input placeholder="Search everything" value="${esc(GQ)}" data-in="gq" aria-label="Search everything" autofocus></div>`;
+  return [
+    `<div class="search">`,
+    ic('search'),
+    `<input placeholder="Search everything" value="${esc(GQ)}" data-in="gq" aria-label="Search everything" autofocus>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Shown before anything is typed: a "Try" heading with common merchants, or a short hint. */

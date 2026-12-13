@@ -4,7 +4,6 @@
  * Match statement rows to existing transactions (demo only).
  */
 
-// RECONCILIATION
 let RC = {};
 
 /** True when a statement row and a saved entry are the same: same fingerprint, or same amount, date and merchant. */
@@ -51,7 +50,14 @@ function reconcilePickers(acct, k) {
     .map(x => `<option value="${x}" ${x == k ? 'selected' : ''}>${mlong(x)}</option>`)
     .join('');
   return [
-    `<div class="form"><div class="fl"><label><span>Account</span><select data-ch="rcA">${accounts}</select></label>`,
+    [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Account</span>`,
+      `<select data-ch="rcA">${accounts}</select>`,
+      `</label>`,
+    ].join(''),
     `<label><span>Month</span><select data-ch="rcK">${months}</select></label></div></div>`,
   ].join('');
 }
@@ -59,10 +65,32 @@ function reconcilePickers(acct, k) {
 /** Four stat tiles: matched, unmatched and both closing balances. */
 function reconcileStats(c) {
   return [
-    `<div class="g2"><div class="stat"><div class="l">Matched</div><div class="v pos">${c.matched.length}</div></div>`,
-    `<div class="stat"><div class="l">Unmatched</div><div class="v warn">${c.missApp.length + c.missStmt.length}</div></div>`,
-    `<div class="stat"><div class="l">Statement closing</div><div class="v">${M(c.stClose)}</div></div>`,
-    `<div class="stat"><div class="l">Finora closing</div><div class="v">${M(c.appClose)}</div></div></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Matched</div>`,
+      `<div class="v pos">${c.matched.length}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Unmatched</div>`,
+      `<div class="v warn">${c.missApp.length + c.missStmt.length}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Statement closing</div>`,
+      `<div class="v">${M(c.stClose)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Finora closing</div>`,
+      `<div class="v">${M(c.appClose)}</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -80,7 +108,9 @@ function reconcileBalanceNote(c) {
 function reconcileMissingInApp(s, k, rv) {
   const add = rv[k + s.mer]
     ? '<span class="pill g">Added</span>'
-    : `<button class="btn sm sec" data-act="rcAdd" data-m="${esc(s.mer)}" data-a="${s.amt}" data-d="${s.date}" data-t="${s.eff < 0 ? 'expense' : 'income'}">Add</button>`;
+    : [
+        `<button class="btn sm sec" data-act="rcAdd" data-m="${esc(s.mer)}" data-a="${s.amt}" data-d="${s.date}" data-t="${s.eff < 0 ? 'expense' : 'income'}">Add</button>`,
+      ].join('');
   return li({
     icon: ibx('file-plus', '#a46400'),
     t1: esc(s.mer),

@@ -1,4 +1,5 @@
-// large.js — big synthetic dataset shaped like a real user's (28 months, ~2,600 expenses, salary, 4 banks,
+// large.js — big synthetic dataset shaped like a real user's (28 months, ~2,600 expenses, salary, 4
+// banks,
 // 3 cards, 5 custom funds, FDs, gold, a loan). Checks that every total reconciles. No real data.
 // Prints ALL LARGE-DATA CHECKS PASSED
 const { chromium } = require('playwright');

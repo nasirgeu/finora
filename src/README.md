@@ -38,6 +38,42 @@ src/
 - Money is integer rupees; display it with `M()` / `MS()`; escape every user string with `esc()`.
 - Add a file: create it, add its path to `manifest.json`, then `node scripts/build.js` and `node scripts/run-all-tests.js`.
 
+## Short names you will meet everywhere
+
+The code uses a few very short global names on purpose (they appear thousands of times). Everything else is spelled out.
+
+| Name | Meaning |
+|---|---|
+| `S` | The one state object holding all user data (CLAUDE.md §3). |
+| `SC`, `A`, `I` | Registries: screens (`SC.name`), click/tap actions (`A.name`), input handlers (`I.name`). |
+| `M(n)` / `MS(n)` | Format rupees in full (₹1,25,000) / short (₹1.25 L). Respect "hide balances". |
+| `P(n)` / `PS(n)` | Format percentages. |
+| `esc(s)` | HTML-escape any user text before putting it in a template. |
+| `ic(name)` | Inline icon. `ib(cat)`, `ibx(icon, colour)`, `ibd(icon, colour)` wrap icons in tinted chips. |
+| `li({...})`, `txRow(t)` | List row, transaction row. |
+| `sheet({...})`, `ask(...)`, `toast(...)` | The one modal, the confirm dialog, the snackbar with undo. |
+| `go(screen, params)`, `rr()` | Open a screen; re-render the current one. |
+| `TD`, `CURM`, `TODAY` | Today as `'YYYY-MM-DD'`, this month as `'YYYY-MM'`, today as a Date. |
+| `agg()` | Cached monthly totals (income, expense, savings by month and category). |
+| `nw()` | Net worth now (or at a past date). |
+
+## Where do I change...?
+
+| I want to... | Edit |
+|---|---|
+| change how a number is calculated | the matching file in `js/domain/` (never in a screen) |
+| change what a screen shows | `js/screens/<feature>/`; HTML is built from small fragments, read the `body` of the screen |
+| add or reword a Finora AI answer | write a `cfoXxx(ctx)` function and add a `[matches, answer]` pair to `CFO_INTENTS` in `screens/ai/finora-ai.js` (first match wins, so specific ones go above general ones) |
+| add an insight on Home | write an `insightXxx()` function returning an array of insights and add it to the list in `insights()` in `screens/home/insights.js` |
+| add a kind of upcoming event (bill, reminder...) | write an `upXxxEvents(k, within)` function and add it to the list in `upcoming()` in `domain/upcoming.js` |
+| add an export report | write a `reportXxx()` function and add it to `REPORT_BUILDERS` and `REPORTS` in `screens/reports/reports.js` |
+| change the add / edit transaction form | `screens/transactions/form.js`: layout in `txFormBody` (one `tx…Group` function per block), behaviour in the `txWire…` functions, saving in `submitTxForm` |
+| add a category | `data/categories.js` (see CLAUDE.md "Categories"); run `node scripts/cat.js` |
+| add a saved setting | read it with a default (`S.set.x ?? default`) and add a migration step if old data needs it |
+| change saved data shape | add a guarded step at the top of `migrate()` in `core/migrations.js` |
+| add a new screen | create `js/screens/<feature>/<file>.js` with `SC.name = ...`, list it in `manifest.json`, link it with `gp('name')` |
+| add a test | copy the top of a small suite in `scripts/` (for example `simple.js`) and list it in `scripts/run-all-tests.js` |
+
 ## Module map
 
 ### `js/core`
@@ -58,10 +94,11 @@ src/
 | File | What it does |
 |---|---|
 | `categories.js` | Category system. The 12 user-facing categories, engine tags, user-made categories and the helpers that map between them. |
-| `reference.js` | Reference lists. Fine-grained category lists, payment methods, sample funds, subcategories, account types and gold types. |
+| `reference.js` | Reference lists. Payment methods, sample funds, subcategories, account types and gold types. |
 | `tax.js` | Tax rules. Versioned income-tax rules (FY April–March) and slab calculators. Used by the capital gains page. |
 | `loan-math.js` | Loan maths. EMI formula and amortisation schedule. |
-| `demo-generator.js` | Demo data generator. Deterministic sample data. Only reachable from the #demo URL (see core/demo-mode.js). |
+| `demo-fixtures.js` | Demo fixtures. The fixed sample records (accounts, cards, loans, FDs, SIPs, budgets, goals ...) behind the #demo data. |
+| `demo-generator.js` | Demo data generator. Adds the generated transactions in a fixed order from one seeded random generator. Only reachable from the #demo URL (see core/demo-mode.js). |
 
 ### `js/domain`
 

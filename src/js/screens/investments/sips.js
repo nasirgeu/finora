@@ -26,11 +26,27 @@ function sipFormBody(s, isNew) {
   return [
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
     `<label><span>Fund</span><select id="sf">${funds}</select></label>`,
-    `<label><span>Amount ₹</span><input id="sa" type="number" inputmode="numeric" value="${s.amt}"></label>`,
+    [
+      `<label>`,
+      `<span>Amount ₹</span>`,
+      `<input id="sa" type="number" inputmode="numeric" value="${s.amt}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Frequency</span><select id="sq">${freqs}</select></label>`,
     `<label><span>SIP date</span><select id="sd">${days}</select></label>`,
     `<label><span>Debit from</span><select id="sac">${accounts}</select></label>`,
-    `<label><span>Active</span><span class="grow"></span><span class="tg"><input type="checkbox" id="son" ${s.on ? 'checked' : ''}><i></i></span></label>`,
+    [
+      `<label>`,
+      `<span>Active</span>`,
+      `<span class="grow">`,
+      `</span>`,
+      `<span class="tg">`,
+      `<input type="checkbox" id="son" ${s.on ? 'checked' : ''}>`,
+      `<i>`,
+      `</i>`,
+      `</span>`,
+      `</label>`,
+    ].join(''),
     `</div></div>${remove}`,
   ].join('');
 }

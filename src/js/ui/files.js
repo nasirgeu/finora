@@ -99,8 +99,13 @@ function showTextBody(title, data) {
   );
   return [
     hint,
-    `<button class="btn sec" data-x="copy" style="margin-bottom:10px">${ic('copy')} Copy to clipboard</button>`,
-    `<textarea class="inp box" style="height:340px;font:12px/1.4 ui-monospace,monospace;text-align:left;padding:10px" readonly>${esc(data)}</textarea>`,
+    [
+      `<button class="btn sec" data-x="copy" style="margin-bottom:10px">`,
+      `${ic('copy')} Copy to clipboard</button>`,
+    ].join(''),
+    [
+      `<textarea class="inp box" style="height:340px;font:12px/1.4 ui-monospace,monospace;text-align:left;padding:10px" readonly>${esc(data)}</textarea>`,
+    ].join(''),
   ].join('');
 }
 

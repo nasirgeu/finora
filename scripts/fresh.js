@@ -1,4 +1,5 @@
-// fresh.js — a first launch is empty and clean: no demo data, no sample names, no demo buttons. Prints ALL FRESH-START CHECKS PASSED
+// fresh.js — a first launch is empty and clean: no demo data, no sample names, no demo buttons.
+// Prints ALL FRESH-START CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {

@@ -16,29 +16,43 @@ function savedTile(b) {
   // The parts are joined with a newline and a space, exactly as the old single template did.
   return [
     savedTileHead(M(b.sav)),
-    `<div style="display:flex;height:5px;border-radius:3px;overflow:hidden;gap:2px;background:var(--line)">${svSegments(parts)}</div>`,
+    [
+      `<div style="display:flex;height:5px;border-radius:3px;overflow:hidden;gap:2px;background:var(--line)">${svSegments(parts)}</div>`,
+    ].join(''),
     `<div style="margin-top:8px;display:grid;gap:3px">${legend}</div></div>`,
   ].join('\n ');
 }
 
 /** The Saved tile when spending is ahead of income: zero saved and a warning. */
 function savedTileOverspent(b) {
-  const warning = `<div class="tiny" style="color:var(--neg);line-height:1.35">Spending is ${MS(b.exp - b.inc)} ahead of income this month</div></div>`;
+  const warning = [
+    `<div class="tiny" style="color:var(--neg);line-height:1.35">Spending is ${MS(b.exp - b.inc)} ahead of income this month</div>`,
+    `</div>`,
+  ].join('');
   return savedTileHead(M(0)) + warning;
 }
 
 /** Opens the Saved tile: chevron, label and the amount. */
 function savedTileHead(amount) {
   return [
-    `<div class="card tap" data-act="savDet" style="margin:0;padding:12px 14px;position:relative"><span class="exp">${ic('chevron-right')}</span>`,
-    `<div class="tiny sub">Saved</div><div class="num" style="font-size:18px;font-weight:600;margin:2px 0 8px">${amount}</div>`,
+    [
+      `<div class="card tap" data-act="savDet" style="margin:0;padding:12px 14px;position:relative">`,
+      `<span class="exp">${ic('chevron-right')}</span>`,
+    ].join(''),
+    [
+      `<div class="tiny sub">Saved</div>`,
+      `<div class="num" style="font-size:18px;font-weight:600;margin:2px 0 8px">${amount}</div>`,
+    ].join(''),
   ].join('');
 }
 
 /** One legend line of the Saved tile: colour dot, label and amount. */
 function savedTileLegendRow(s) {
   return [
-    `<div class="flex tiny sub" style="justify-content:space-between"><span class="flex" style="gap:5px;align-items:center">`,
+    [
+      `<div class="flex tiny sub" style="justify-content:space-between">`,
+      `<span class="flex" style="gap:5px;align-items:center">`,
+    ].join(''),
     `<b style="width:7px;height:7px;border-radius:50%;background:${s[2]};flex:none"></b>${s[0]}</span>`,
     `<span class="num">${MS(s[1])}</span></div>`,
   ].join('');
@@ -60,7 +74,10 @@ function trackLine() {
     c.keys.filter(k => k >= f),
     k => c.by[k].sav
   );
-  return `<div class="cap" style="margin-top:8px">Since ${mlong(f)} · saved <b style="color:#fff">${MS(saved)}</b></div>`;
+  return [
+    `<div class="cap" style="margin-top:8px">Since ${mlong(f)} · saved <b style="color:#fff">${MS(saved)}</b>`,
+    `</div>`,
+  ].join('');
 }
 
 /** The three figures under the headline: Bank & Cash / Investments / Other assets, or the progress parts. */
@@ -80,7 +97,16 @@ function svParts(w, v) {
 
 /** One figure under the headline: colour dot, label and amount. */
 function svColumn(label, amount, color) {
-  return `<div><div class="k"><i style="background:${color}"></i>${label}</div><b class="num">${MS(amount)}</b></div>`;
+  return [
+    `<div>`,
+    `<div class="k">`,
+    `<i style="background:${color}">`,
+    `</i>`,
+    `${label}`,
+    `</div>`,
+    `<b class="num">${MS(amount)}</b>`,
+    `</div>`,
+  ].join('');
 }
 
 function svPanel(w) {
@@ -91,15 +117,29 @@ function svPanel(w) {
   const caption = w == 'actual' ? 'Assets you hold today' : 'Tracking progress, not money you hold';
   const columns = parts.map(p => svColumn(p[0], p[1], p[2])).join('');
   const bars = tot > 0 ? `<div class="sbar" aria-hidden="true">${svSegments(parts)}</div>` : '';
-  return `<div class="amt num">${headline}</div><div class="cap">${caption}</div><div class="cols">${columns}</div>${w == 'progress' ? trackLine() : ''}${bars}`;
+  return [
+    `<div class="amt num">${headline}</div>`,
+    `<div class="cap">${caption}</div>`,
+    `<div class="cols">${columns}</div>`,
+    `${w == 'progress' ? trackLine() : ''}${bars}`,
+  ].join('');
 }
 
 function svBlock() {
   const w = S.set.svView == 'progress' ? 'progress' : 'actual';
   const tabs = [
-    `<div class="svt ${w == 'progress' ? 'p' : ''}" role="tablist" aria-label="Savings view"><i class="th"></i>`,
-    `<button role="tab" data-act="svView" data-v="actual" aria-selected="${w == 'actual'}">Actual Savings</button>`,
-    `<button role="tab" data-act="svView" data-v="progress" aria-selected="${w == 'progress'}">Overall Progress</button></div>`,
+    [
+      `<div class="svt ${w == 'progress' ? 'p' : ''}" role="tablist" aria-label="Savings view">`,
+      `<i class="th">`,
+      `</i>`,
+    ].join(''),
+    [
+      `<button role="tab" data-act="svView" data-v="actual" aria-selected="${w == 'actual'}">Actual Savings</button>`,
+    ].join(''),
+    [
+      `<button role="tab" data-act="svView" data-v="progress" aria-selected="${w == 'progress'}">Overall Progress</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
   return `${tabs}<div class="svp" aria-live="polite">${svPanel(w)}</div>`;
 }

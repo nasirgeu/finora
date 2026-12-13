@@ -5,7 +5,6 @@
  * relative labels.
  */
 
-// Dates & helpers
 const pad = n => String(n).padStart(2, '0');
 
 const NOW = new Date();

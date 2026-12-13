@@ -8,12 +8,22 @@
 
 /** Intro sentence at the top of the hub. */
 function updateIntro() {
-  return `<p class="hint" style="margin:0 0 12px">Enter things yourself, import a statement, or mix both. Everything goes into the same ledger and is checked against what you already have, so nothing is counted twice.</p>`;
+  return [
+    `<p class="hint"`,
+    ` style="margin:0 0 12px">Enter things yourself, import a statement, or mix both. Everything goes into the same ledger and is checked against what you already have, so nothing is counted twice.</p>`,
+  ].join('');
 }
 
 /** The two main buttons: add manually and import a statement. */
 function updateButtons() {
-  return `<div class="g2"><button class="btn" data-act="updAdd">${ic('plus')} Add manually</button><button class="btn sec" ${gp('import')}>${ic('file-up')} Import statement</button></div>`;
+  return [
+    `<div class="g2">`,
+    `<button class="btn" data-act="updAdd">`,
+    `${ic('plus')} Add manually</button>`,
+    `<button class="btn sec" ${gp('import')}>`,
+    `${ic('file-up')} Import statement</button>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Note on which statements can be imported. */
@@ -148,7 +158,12 @@ function updateCardSpendForm() {
 function updateBalanceSheet() {
   sheet({
     title: 'Update balance',
-    body: `<div class="list">${li({ icon: ibx('landmark'), t1: 'PPF balance', act: 'ppfBal', chev: 1 })}${li({ icon: ibx('building-2'), t1: 'EPF balance', act: 'epfBal', chev: 1 })}</div>`,
+    body: [
+      `<div class="list">`,
+      li({ icon: ibx('landmark'), t1: 'PPF balance', act: 'ppfBal', chev: 1 }),
+      li({ icon: ibx('building-2'), t1: 'EPF balance', act: 'epfBal', chev: 1 }),
+      `</div>`,
+    ].join(''),
   });
 }
 

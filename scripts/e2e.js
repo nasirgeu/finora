@@ -1,5 +1,7 @@
-// e2e.js — drives the real UI: transactions CRUD, duplicate guard, persistence, budgets, net worth, loan EMI,
-// CSV import (idempotent re-import), CSV export, backup/restore, search. Run: node scripts/e2e.js (needs playwright)
+// e2e.js — drives the real UI: transactions CRUD, duplicate guard, persistence, budgets, net worth,
+// loan EMI,
+// CSV import (idempotent re-import), CSV export, backup/restore, search. Run: node scripts/e2e.js
+// (needs playwright)
 const { chromium } = require('playwright');
 const fs = require('fs'),
   os = require('os'),

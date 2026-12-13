@@ -4,7 +4,6 @@
  * EMI formula and amortisation schedule.
  */
 
-// Loan maths
 const emiOf = (P, rate, n) => {
   const r = rate / 1200;
   return r ? Math.round((P * r * (1 + r) ** n) / ((1 + r) ** n - 1)) : Math.round(P / n);

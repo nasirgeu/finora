@@ -4,7 +4,6 @@
  * Cards with dues, statements and card payment.
  */
 
-// CREDIT CARDS
 SC.cards = () => ({
   title: 'Credit cards',
   sub: 'No credit score or bureau data is accessed.',
@@ -38,19 +37,44 @@ function cardPanel(c) {
 /** The coloured card graphic with the bank, outstanding amount, name and last four digits. */
 function cardFace(c, ci) {
   return [
-    `<div style="border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,${c.color},#0a0f1a);margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between">`,
+    [
+      `<div style="border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,${c.color},#0a0f1a);margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between">`,
+    ].join(''),
     `<div class="flex" style="justify-content:space-between"><b>${esc(c.bank)}</b>${ic('nfc')}</div>`,
-    `<div><div style="font-size:12px;opacity:.7">Outstanding</div><div class="big num" style="color:#fff">${M(ci.out)}</div></div>`,
-    `<div class="flex" style="justify-content:space-between;font-size:13px"><span>${esc(c.name)}</span><span>•••• ${c.last}</span></div></div>`,
+    [
+      `<div>`,
+      `<div style="font-size:12px;opacity:.7">Outstanding</div>`,
+      `<div class="big num" style="color:#fff">${M(ci.out)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="flex" style="justify-content:space-between;font-size:13px">`,
+      `<span>${esc(c.name)}</span>`,
+      `<span>•••• ${c.last}`,
+      `</span>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
 /** Opens the card's panel: how much of the limit is used, with a bar and a healthy-use hint. */
 function cardUsageHead(c, ci) {
   return [
-    `<div class="card"><div class="flex small" style="justify-content:space-between;margin-bottom:5px"><span>Credit used ${P(ci.util, 0)}</span><span class="sub">Limit ${MS(c.limit)}</span></div>`,
+    [
+      `<div class="card">`,
+      `<div class="flex small" style="justify-content:space-between;margin-bottom:5px">`,
+      `<span>Credit used ${P(ci.util, 0)}`,
+      `</span>`,
+      `<span class="sub">Limit ${MS(c.limit)}`,
+      `</span>`,
+      `</div>`,
+    ].join(''),
     `${bar(ci.util, ci.util > 30 ? 'var(--warn)' : 'var(--acc)')}`,
-    `<div class="tiny sub" style="margin-top:4px">Keeping use under 30% of the limit is generally considered healthy.</div>`,
+    [
+      `<div class="tiny sub"`,
+      ` style="margin-top:4px">Keeping use under 30% of the limit is generally considered healthy.</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -60,13 +84,28 @@ function cardStatementRows(c, ci) {
     c.bill == 1 ? '1st (statement closes month-end)' : c.bill + th(c.bill) + ' of each month';
   const due = ci.stm ? dlab(ci.due) + ' · ' + ddiff(TD, ci.due) + ' days' : 'Paid';
   return [
-    `<div class="row" style="margin-top:6px"><span>Available limit</span><b class="num pos">${M(ci.avail)}</b></div>`,
+    [
+      `<div class="row" style="margin-top:6px">`,
+      `<span>Available limit</span>`,
+      `<b class="num pos">${M(ci.avail)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><span>Billing date</span><b>${billing}</b></div>`,
     `<div class="row"><span>Statement balance</span><b class="num">${M(ci.stm)}</b></div>`,
-    `<div class="row"><span>Minimum due (estimate: 5%, min ₹200)</span><b class="num">${M(ci.min)}</b></div>`,
+    [
+      `<div class="row">`,
+      `<span>Minimum due (estimate: 5%, min ₹200)</span>`,
+      `<b class="num">${M(ci.min)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><span>Due date</span><b>${due}</b></div>`,
     `<div class="row"><span>Unbilled (next statement)</span><b class="num">${M(ci.unb)}</b></div>`,
-    `<div class="row"><span>Rewards earned, last 12 months</span><b class="num pos">${M(ci.rewards)}</b></div>`,
+    [
+      `<div class="row">`,
+      `<span>Rewards earned, last 12 months</span>`,
+      `<b class="num pos">${M(ci.rewards)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><span>Annual fee</span><b>${cardAnnualFee(c, ci)}</b></div>`,
   ].join('');
 }
@@ -97,9 +136,15 @@ function cardSpentThisMonth(c) {
 function cardPaymentHistory(pays) {
   const rows = pays.length
     ? pays
-        .map(
-          t =>
-            `<div class="row small"><span>${dlab(t.date)} · from ${esc(acctName(t.acct))}</span><b class="num">${M(t.amt)}</b></div>`
+        .map(t =>
+          [
+            `<div class="row small">`,
+            `<span>`,
+            `${dlab(t.date)} · from ${esc(acctName(t.acct))}`,
+            `</span>`,
+            `<b class="num">${M(t.amt)}</b>`,
+            `</div>`,
+          ].join('')
         )
         .join('')
     : '<div class="small sub">No payments yet</div>';
@@ -110,9 +155,17 @@ function cardPaymentHistory(pays) {
 function cardButtons(c, ci) {
   const pay =
     ci.stm > 0
-      ? `<button class="btn" data-act="payCard" data-id="${c.id}">Pay ${MS(ci.stm, { show: true })}</button>`
+      ? [
+          `<button class="btn" data-act="payCard" data-id="${c.id}">Pay ${MS(ci.stm, { show: true })}`,
+          `</button>`,
+        ].join('')
       : '<span></span>';
-  return `<div class="g2" style="margin-top:10px">${pay}<button class="btn sec" data-act="editCard" data-id="${c.id}">Edit card</button></div>`;
+  return [
+    `<div class="g2" style="margin-top:10px">`,
+    `${pay}`,
+    `<button class="btn sec" data-act="editCard" data-id="${c.id}">Edit card</button>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Bar chart of each card's spending over the last six months. */

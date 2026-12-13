@@ -4,7 +4,6 @@
  * Loan list, loan detail with schedule and prepayment simulator.
  */
 
-// LOANS
 SC.loans = () => {
   const L = S.loans.map(l => ({ ...l, ...loanInfo(l) }));
   return {
@@ -22,8 +21,24 @@ function loanTotals(L) {
     l => l.emi
   );
   return [
-    `<div class="g2"><div class="stat"><div class="l">Total outstanding</div><div class="v ${sum(L, l => l.out) > 0 ? 'neg' : ''}">${M(sum(L, l => l.out))}</div></div>`,
-    `<div class="stat"><div class="l">Monthly EMIs</div><div class="v">${M(monthly)}</div></div></div><div style="height:12px"></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Total outstanding</div>`,
+      `<div class="v ${sum(L, l => l.out) > 0 ? 'neg' : ''}">`,
+      `${M(sum(L, l => l.out))}`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Monthly EMIs</div>`,
+      `<div class="v">${M(monthly)}</div>`,
+      `</div>`,
+      `</div>`,
+      `<div style="height:12px">`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -49,10 +64,36 @@ function loanCard(l) {
       : 'Next EMI ' + dlab(l.next.date)
     : 'Closed';
   return [
-    `<div class="card tap" ${gp('loan', { id: l.id })}><div class="flex"><span class="ib" style="--c:var(--acc)">${ic(loanIcon(l))}</span>`,
-    `<div class="grow"><b>${esc(l.name)}</b><div class="small sub">${esc(l.lender)} · ${l.rate}% · EMI ${M(l.emi)}</div></div>${ic('chevron-right', 'chev')}</div>`,
-    `<div class="flex small" style="justify-content:space-between;margin:12px 0 5px"><span>${MS(l.out)} left</span><span class="sub">${l.paid}/${l.sc.length} EMIs paid</span></div>${bar(l.pct, '#8C6A3B')}`,
-    `<div class="tiny sub" style="margin-top:5px">${nextEmi} · ${l.left} months to go · ends ${mlab(mkOf(l.end))}</div></div>`,
+    [
+      `<div class="card tap" ${gp('loan', { id: l.id })}>`,
+      `<div class="flex">`,
+      `<span class="ib" style="--c:var(--acc)">${ic(loanIcon(l))}</span>`,
+    ].join(''),
+    [
+      `<div class="grow">`,
+      `<b>${esc(l.name)}</b>`,
+      `<div class="small sub">`,
+      `${esc(l.lender)} · ${l.rate}% · EMI ${M(l.emi)}`,
+      `</div>`,
+      `</div>`,
+      ic('chevron-right', 'chev'),
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="flex small" style="justify-content:space-between;margin:12px 0 5px">`,
+      `<span>`,
+      `${MS(l.out)} left</span>`,
+      `<span class="sub">`,
+      `${l.paid}/${l.sc.length} EMIs paid</span>`,
+      `</div>`,
+      bar(l.pct, '#8C6A3B'),
+    ].join(''),
+    [
+      `<div class="tiny sub" style="margin-top:5px">`,
+      `${nextEmi} · ${l.left} months to go · ends ${mlab(mkOf(l.end))}`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -63,7 +104,9 @@ SC.loan = p => {
   const li2 = loanInfo(l);
   return {
     title: l.name,
-    right: `<button class="lnk" style="font-size:17px;padding:8px" data-act="editLoan" data-id="${l.id}">Edit</button>`,
+    right: [
+      `<button class="lnk" style="font-size:17px;padding:8px" data-act="editLoan" data-id="${l.id}">Edit</button>`,
+    ].join(''),
     sub: esc(l.lender) + ' · ' + l.type,
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
@@ -71,7 +114,10 @@ SC.loan = p => {
       loanOverdueNote(l, li2),
       loanStats(l, li2),
       loanActionButtons(l, li2),
-      `<button class="btn sec" style="margin-top:8px" data-act="loanCharge" data-id="${l.id}">${ic('receipt')}Fees, stamp duty or GST</button>`,
+      [
+        `<button class="btn sec" style="margin-top:8px" data-act="loanCharge" data-id="${l.id}">`,
+        `${ic('receipt')}Fees, stamp duty or GST</button>`,
+      ].join(''),
       '<p class="hint" style="margin-top:8px">The outstanding balance comes from the EMIs and prepayments you record — each one reduces it, splitting interest and principal.</p>',
       loanInterestSplit(li2),
       loanBalanceChart(li2),
@@ -88,8 +134,18 @@ SC.loan = p => {
 /** Progress ring with the outstanding principal and EMIs left. */
 function loanSummaryCard(l, li2) {
   return [
-    `<div class="card flex" style="gap:14px">${ring(li2.pct, 84, '#8C6A3B', 9)}<div class="grow"><div class="tiny sub">Outstanding principal</div>`,
-    `<div class="mid2 num neg">${M(li2.out)}</div><div class="small sub">of ${M(l.P)} · ${li2.left} EMIs left</div></div></div>`,
+    [
+      `<div class="card flex" style="gap:14px">`,
+      ring(li2.pct, 84, '#8C6A3B', 9),
+      `<div class="grow">`,
+      `<div class="tiny sub">Outstanding principal</div>`,
+    ].join(''),
+    [
+      `<div class="mid2 num neg">${M(li2.out)}</div>`,
+      `<div class="small sub">of ${M(l.P)} · ${li2.left} EMIs left</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -109,12 +165,41 @@ function loanOverdueNote(l, li2) {
 function loanStats(l, li2) {
   const day = +l.first.slice(8);
   return [
-    `<div class="g2"><div class="stat"><div class="l">EMI · on the ${day}${th(day)}</div><div class="v">${M(l.emi)}</div></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">EMI · on the ${day}${th(day)}`,
+      `</div>`,
+      `<div class="v">${M(l.emi)}</div>`,
+      `</div>`,
+    ].join(''),
     `<div class="stat"><div class="l">Interest rate</div><div class="v">${l.rate}%</div></div>`,
-    `<div class="stat"><div class="l">Next EMI</div><div class="v">${li2.next ? dshort(li2.next.date) : '—'}</div></div>`,
-    `<div class="stat"><div class="l">Tenure</div><div class="v">${l.n} months · ${li2.left} left</div></div>`,
-    `<div class="stat"><div class="l">Started</div><div class="v">${dlab(l.disb || l.first)}</div></div>`,
-    `<div class="stat"><div class="l">Ends</div><div class="v">${mlab(mkOf(li2.end))}</div></div></div>`,
+    [
+      `<div class="stat">`,
+      `<div class="l">Next EMI</div>`,
+      `<div class="v">${li2.next ? dshort(li2.next.date) : '—'}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Tenure</div>`,
+      `<div class="v">`,
+      `${l.n} months · ${li2.left} left</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Started</div>`,
+      `<div class="v">${dlab(l.disb || l.first)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Ends</div>`,
+      `<div class="v">${mlab(mkOf(li2.end))}</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -122,8 +207,16 @@ function loanStats(l, li2) {
 function loanActionButtons(l, li2) {
   const off = li2.out <= 0 ? 'disabled style="opacity:.4"' : '';
   return [
-    `<div class="g2" style="margin-top:12px"><button class="btn" data-act="payEmi" data-id="${l.id}" ${off}>${ic('check')}Record EMI</button>`,
-    `<button class="btn sec" data-act="prepayRec" data-id="${l.id}" ${off}>${ic('hand-coins')}Prepayment</button></div>`,
+    [
+      `<div class="g2" style="margin-top:12px">`,
+      `<button class="btn" data-act="payEmi" data-id="${l.id}" ${off}>`,
+      `${ic('check')}Record EMI</button>`,
+    ].join(''),
+    [
+      `<button class="btn sec" data-act="prepayRec" data-id="${l.id}" ${off}>`,
+      `${ic('hand-coins')}Prepayment</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -136,8 +229,19 @@ function loanInterestSplit(li2) {
   ]);
   return [
     `<div class="sh">Principal vs interest paid</div><div class="card">${bars}`,
-    `<div class="row small" style="margin-top:8px"><span>Total interest over the loan</span><b class="num">${M(li2.totInt)}</b></div>`,
-    `<div class="row small"><span>Interest paid so far</span><b class="num">${M(li2.intPaid)}</b></div></div>`,
+    [
+      `<div class="row small" style="margin-top:8px">`,
+      `<span>Total interest over the loan</span>`,
+      `<b class="num">${M(li2.totInt)}</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row small">`,
+      `<span>Interest paid so far</span>`,
+      `<b class="num">${M(li2.intPaid)}</b>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -153,8 +257,20 @@ function loanBalanceChart(li2) {
 /** Amount box and mode picker; the result is filled in by I.prepay. */
 function loanPrepayCalculator() {
   return [
-    `<div class="sh">Early repayment calculator</div><div class="card"><div class="flex"><input class="inp box grow" id="pre" type="number" inputmode="numeric" value="50000" data-in="prepay" aria-label="Prepayment amount">`,
-    `<select class="inp box" id="prm" data-ch="prepay" style="width:140px;text-align:left"><option value="t">Reduce tenure</option><option value="e">Reduce EMI</option></select></div>`,
+    [
+      `<div class="sh">Early repayment calculator</div>`,
+      `<div class="card">`,
+      `<div class="flex">`,
+      `<input class="inp box grow" id="pre" type="number" inputmode="numeric" value="50000"`,
+      ` data-in="prepay" aria-label="Prepayment amount">`,
+    ].join(''),
+    [
+      `<select class="inp box" id="prm" data-ch="prepay" style="width:140px;text-align:left">`,
+      `<option value="t">Reduce tenure</option>`,
+      `<option value="e">Reduce EMI</option>`,
+      `</select>`,
+      `</div>`,
+    ].join(''),
     `<div id="preo" style="margin-top:10px"></div></div>`,
   ].join('');
 }
@@ -162,14 +278,38 @@ function loanPrepayCalculator() {
 /** Principal, interest and balance for each year of the loan; future years are greyed. */
 function loanYearlySchedule(li2) {
   const rows = Object.values(loanYearTotals(li2))
-    .map(
-      y =>
-        `<tr style="${y.past ? '' : 'color:var(--sub)'}"><td>${y.y}</td><td>${y.n}</td><td>${MS(y.prin)}</td><td>${MS(y.int)}</td><td>${MS(y.bal)}</td></tr>`
+    .map(y =>
+      [
+        `<tr style="${y.past ? '' : 'color:var(--sub)'}">`,
+        `<td>${y.y}</td>`,
+        `<td>${y.n}</td>`,
+        `<td>${MS(y.prin)}</td>`,
+        `<td>${MS(y.int)}</td>`,
+        `<td>${MS(y.bal)}</td>`,
+        `</tr>`,
+      ].join('')
     )
     .join('');
   return [
-    `<div class="sh">Amortization schedule · paid and projected</div><div class="card" style="padding:8px 12px"><table class="tb">`,
-    `<thead><tr><th>Year</th><th>EMIs</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+    [
+      `<div class="sh">Amortization schedule · paid and projected</div>`,
+      `<div class="card" style="padding:8px 12px">`,
+      `<table class="tb">`,
+    ].join(''),
+    [
+      `<thead>`,
+      `<tr>`,
+      `<th>Year</th>`,
+      `<th>EMIs</th>`,
+      `<th>Principal</th>`,
+      `<th>Interest</th>`,
+      `<th>Balance</th>`,
+      `</tr>`,
+      `</thead>`,
+      `<tbody>${rows}</tbody>`,
+      `</table>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -190,8 +330,19 @@ function loanYearTotals(li2) {
 /** Result rows when a prepayment shortens the tenure: months left, interest saved, closing month. */
 function prepayTenureResult(months, monthsLeft, interestSaved) {
   return [
-    `<div class="row"><span>New tenure</span><b>${months} months (${monthsLeft - months} fewer)</b></div>`,
-    `<div class="row"><span>Interest saved</span><b class="pos num">${M(interestSaved, { show: true })}</b></div>`,
+    [
+      `<div class="row">`,
+      `<span>New tenure</span>`,
+      `<b>`,
+      `${months} months (${monthsLeft - months} fewer)</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row">`,
+      `<span>Interest saved</span>`,
+      `<b class="pos num">${M(interestSaved, { show: true })}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><span>Loan closes</span><b>${mlong(addM(CURM, months))}</b></div>`,
   ].join('');
 }
@@ -199,8 +350,19 @@ function prepayTenureResult(months, monthsLeft, interestSaved) {
 /** Result rows when a prepayment lowers the EMI: new EMI and interest saved. */
 function prepayEmiResult(newEmi, oldEmi, interestSaved) {
   return [
-    `<div class="row"><span>New EMI</span><b class="num">${M(newEmi, { show: true })} (−${M(oldEmi - newEmi, { show: true })})</b></div>`,
-    `<div class="row"><span>Interest saved</span><b class="pos num">${M(interestSaved, { show: true })}</b></div>`,
+    [
+      `<div class="row">`,
+      `<span>New EMI</span>`,
+      `<b class="num">`,
+      `${M(newEmi, { show: true })} (−${M(oldEmi - newEmi, { show: true })})</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row">`,
+      `<span>Interest saved</span>`,
+      `<b class="pos num">${M(interestSaved, { show: true })}</b>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -234,18 +396,43 @@ I.prepay = () => {
     const it = e * li2.left - B;
     o.innerHTML = prepayEmiResult(e, l.emi, remInt - it);
   }
-  o.innerHTML += `<p class="tiny sub" style="margin:6px 0 0">Check your lender’s prepayment charges. Floating-rate loans to individuals usually have none.</p>`;
+  o.innerHTML += [
+    `<p class="tiny sub"`,
+    ` style="margin:6px 0 0">Check your lender’s prepayment charges. Floating-rate loans to individuals usually have none.</p>`,
+  ].join('');
 };
 
 /** Table of every EMI: number, date, principal, interest and balance; future EMIs are greyed. */
 function loanMonthsBody(sc) {
   const rows = sc
-    .map(
-      s =>
-        `<tr style="${s.date <= TD ? '' : 'color:var(--sub)'}"><td>${s.i}</td><td>${dshort(s.date)} ${s.date.slice(2, 4)}</td><td>${fmtN(s.prin)}</td><td>${fmtN(s.int)}</td><td>${fmtN(s.bal)}</td></tr>`
+    .map(s =>
+      [
+        `<tr style="${s.date <= TD ? '' : 'color:var(--sub)'}">`,
+        `<td>${s.i}</td>`,
+        `<td>`,
+        `${dshort(s.date)} ${s.date.slice(2, 4)}`,
+        `</td>`,
+        `<td>${fmtN(s.prin)}</td>`,
+        `<td>${fmtN(s.int)}</td>`,
+        `<td>${fmtN(s.bal)}</td>`,
+        `</tr>`,
+      ].join('')
     )
     .join('');
-  return `<table class="tb"><thead><tr><th>#</th><th>Date</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return [
+    `<table class="tb">`,
+    `<thead>`,
+    `<tr>`,
+    `<th>#</th>`,
+    `<th>Date</th>`,
+    `<th>Principal</th>`,
+    `<th>Interest</th>`,
+    `<th>Balance</th>`,
+    `</tr>`,
+    `</thead>`,
+    `<tbody>${rows}</tbody>`,
+    `</table>`,
+  ].join('');
 }
 
 A.loanMonths = d => {
@@ -279,10 +466,30 @@ function loanFormBody(x, isNew) {
     `<label><span>Name</span><input id="ln" value="${esc(x.name)}" placeholder="Bike loan"></label>`,
     `<label><span>Lender</span><input id="ll" value="${esc(x.lender)}"></label>`,
     `<label><span>Loan amount ₹</span><input id="lp" type="number" value="${x.P}"></label>`,
-    `<label><span>Rate % p.a.</span><input id="lr" type="number" step="0.05" value="${x.rate}"></label>`,
+    [
+      `<label>`,
+      `<span>Rate % p.a.</span>`,
+      `<input id="lr" type="number" step="0.05" value="${x.rate}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Tenure (months)</span><input id="lnn" type="number" value="${x.n}"></label>`,
-    `<label><span>Loan start</span><input id="ld" type="date" value="${x.disb || addM(mkOf(x.first), -1) + x.first.slice(7)}"></label>`,
-    `<label><span>First EMI</span><input id="lf" type="date" value="${x.first}"></label>${backfill}</div></div>`,
+    [
+      `<label>`,
+      `<span>Loan start</span>`,
+      `<input id="ld" type="date" value="`,
+      `${x.disb || addM(mkOf(x.first), -1) + x.first.slice(7)}`,
+      `">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>First EMI</span>`,
+      `<input id="lf" type="date" value="${x.first}">`,
+      `</label>`,
+      `${backfill}`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
     `<div class="card" id="lemi"></div>${footer}`,
   ].join('');
 }
@@ -295,7 +502,16 @@ function loanFormMount(sb) {
     const n = +fv(sb, '#lnn');
     sb.querySelector('#lemi').innerHTML =
       P > 0 && n > 0
-        ? `<div class="row"><span>EMI</span><b class="num">${M(emiOf(P, r, n), { show: true })}</b></div><div class="row"><span>Total interest</span><b class="num">${M(emiOf(P, r, n) * n - P, { show: true })}</b></div>`
+        ? [
+            `<div class="row">`,
+            `<span>EMI</span>`,
+            `<b class="num">${M(emiOf(P, r, n), { show: true })}</b>`,
+            `</div>`,
+            `<div class="row">`,
+            `<span>Total interest</span>`,
+            `<b class="num">${M(emiOf(P, r, n) * n - P, { show: true })}</b>`,
+            `</div>`,
+          ].join('')
         : '<span class="sub small">Enter amount and tenure to see the EMI.</span>';
   };
   sb.addEventListener('input', u);

@@ -4,7 +4,6 @@
  * Navigation items, layout mode (phone / framed / sidebar), theme and screen fitting.
  */
 
-// Shell
 const NAV = [
   ['Dashboard', 'house', 'home', 'home'],
   ['Transactions', 'list', 'txns', 'txns'],
@@ -65,25 +64,75 @@ function setLayout() {
 /** The page markup: sidebar (desktop layout), status bar, stage for screens, tab bar and tooltip. */
 function shellMarkup() {
   // The two parts are joined with a newline and a space, exactly as the old single template did.
-  return `<button class="vbtn" data-vw="auto">${ic('panel-left')} Sidebar view</button><div class="phone" id="ph">${shellSidebar()}<div class="phone-in">${shellStatusBar()}<div class="stage" id="stage"></div>\n ${shellTabBar()}<div class="tip" id="tip"></div></div></div>`;
+  return [
+    `<button class="vbtn" data-vw="auto">`,
+    `${ic('panel-left')} Sidebar view</button>`,
+    `<div class="phone" id="ph">`,
+    shellSidebar(),
+    `<div class="phone-in">`,
+    shellStatusBar(),
+    `<div class="stage" id="stage">`,
+    `</div>\n ${shellTabBar()}`,
+    `<div class="tip" id="tip">`,
+    `</div>`,
+    `</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Desktop sidebar: logo, Add transaction, the NAV items and the view / lock buttons. */
 function shellSidebar() {
-  const items = NAV.map(
-    ([l, i, t, s]) =>
-      `<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">${ic(i)}<span>${l}</span></button>`
+  const items = NAV.map(([l, i, t, s]) =>
+    [
+      `<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">`,
+      ic(i),
+      `<span>${l}</span>`,
+      `</button>`,
+    ].join('')
   ).join('');
   return [
-    `<aside class="side" aria-label="Sections"><div class="logo"><span class="lg">${ic('wallet')}</span><b>Finora</b><span class="demo" style="margin-left:auto">Demo</span></div>`,
-    `<button class="btn" data-act="add" style="margin:4px 0 10px">${ic('plus')} Add transaction</button><nav>${items}</nav>`,
-    `<div class="sfoot"><button class="sn" data-act="viewPhone">${ic('smartphone')}<span>iPhone view</span></button><button class="sn" data-act="lockNow">${ic('lock')}<span>Lock</span></button></div></aside>`,
+    [
+      `<aside class="side" aria-label="Sections">`,
+      `<div class="logo">`,
+      `<span class="lg">${ic('wallet')}</span>`,
+      `<b>Finora</b>`,
+      `<span class="demo" style="margin-left:auto">Demo</span>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<button class="btn" data-act="add" style="margin:4px 0 10px">`,
+      `${ic('plus')} Add transaction</button>`,
+      `<nav>${items}</nav>`,
+    ].join(''),
+    [
+      `<div class="sfoot">`,
+      `<button class="sn" data-act="viewPhone">`,
+      ic('smartphone'),
+      `<span>iPhone view</span>`,
+      `</button>`,
+      `<button class="sn" data-act="lockNow">`,
+      ic('lock'),
+      `<span>Lock</span>`,
+      `</button>`,
+      `</div>`,
+      `</aside>`,
+    ].join(''),
   ].join('');
 }
 
 /** The fake iPhone status bar shown in the framed layout: clock, island and signal icons. */
 function shellStatusBar() {
-  return `<div class="sbar" aria-hidden="true"><span id="clk"></span><span class="isl"></span><span class="r">${ic('signal')}${ic('wifi')}${ic('battery-full')}</span></div>`;
+  return [
+    `<div class="sbar" aria-hidden="true">`,
+    `<span id="clk">`,
+    `</span>`,
+    `<span class="isl">`,
+    `</span>`,
+    `<span class="r">`,
+    `${ic('signal')}${ic('wifi')}${ic('battery-full')}`,
+    `</span>`,
+    `</div>`,
+  ].join('');
 }
 
 function shellTab(t) {
@@ -94,7 +143,13 @@ function shellTab(t) {
 function shellTabBar() {
   const left = TABS.slice(0, 2).map(shellTab).join('');
   const right = TABS.slice(2).map(shellTab).join('');
-  return `<nav class="tabbar" aria-label="Main">${left}<button class="fab" data-act="add" aria-label="Add transaction">${ic('plus')}</button>${right}</nav>`;
+  return [
+    `<nav class="tabbar" aria-label="Main">`,
+    `${left}`,
+    `<button class="fab" data-act="add" aria-label="Add transaction">${ic('plus')}</button>`,
+    `${right}`,
+    `</nav>`,
+  ].join('');
 }
 
 /** Keeps the layout in step with window size, orientation and the safe-area insets. */

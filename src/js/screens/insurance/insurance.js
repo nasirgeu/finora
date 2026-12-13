@@ -4,7 +4,6 @@
  * Policies and premium reminders.
  */
 
-// INSURANCE
 let SHOWPOL = {};
 
 /** The next renewal date of a policy: this year's, or next year's if it has already passed. */
@@ -46,8 +45,20 @@ function insuranceTotals() {
     p => p.cover
   );
   return [
-    `<div class="g2"><div class="stat"><div class="l">Yearly premiums</div><div class="v">${M(sum(S.insurance, p => p.premium))}</div></div>`,
-    `<div class="stat"><div class="l">Life cover</div><div class="v">${MS(lifeCover)}</div></div></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Yearly premiums</div>`,
+      `<div class="v">${M(sum(S.insurance, p => p.premium))}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Life cover</div>`,
+      `<div class="v">${MS(lifeCover)}</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -101,14 +112,32 @@ function policyViewBody(p, paid, show) {
   // The two parts are joined with a newline and a space, exactly as the old single template did.
   return [
     [
-      `<div class="card"><b style="font-size:17px">${esc(p.name)}</b><div class="sub small">${esc(p.provider)}</div>`,
-      `<div class="row" style="margin-top:8px"><span>Policy number</span><span class="flex"><span class="num">${number}</span><button class="lnk" data-act="polShow" data-id="${p.id}">${show ? 'Hide' : 'Show'}</button></span></div>`,
+      [
+        `<div class="card">`,
+        `<b style="font-size:17px">${esc(p.name)}</b>`,
+        `<div class="sub small">${esc(p.provider)}</div>`,
+      ].join(''),
+      [
+        `<div class="row" style="margin-top:8px">`,
+        `<span>Policy number</span>`,
+        `<span class="flex">`,
+        `<span class="num">${number}</span>`,
+        `<button class="lnk" data-act="polShow" data-id="${p.id}">`,
+        show ? 'Hide' : 'Show',
+        `</button>`,
+        `</span>`,
+        `</div>`,
+      ].join(''),
       `<div class="row"><span>Cover</span><b class="num">${M(p.cover)}</b></div>`,
       `<div class="row"><span>Premium</span><b class="num">${M(p.premium)} a year</b></div>`,
       `<div class="row"><span>Renews</span><b>${p.day} ${MFULL[p.month - 1]}</b></div>`,
       `<div class="row"><span>Nominee</span><span>${esc(p.nominee)}</span></div></div>`,
     ].join(''),
-    `<div class="sh">Premium history</div><div class="list">${history}</div><button class="btn danger" data-act="delPol" data-id="${p.id}">Delete policy</button>`,
+    [
+      `<div class="sh">Premium history</div>`,
+      `<div class="list">${history}</div>`,
+      `<button class="btn danger" data-act="delPol" data-id="${p.id}">Delete policy</button>`,
+    ].join(''),
   ].join('\n ');
 }
 
@@ -149,11 +178,49 @@ function policyFormBody() {
     .map(t => `<option>${t}</option>`)
     .join('');
   return [
-    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Type</span><select id="pt">${types}</select></label>`,
-    `<label><span>Provider</span><input id="pp"></label><label><span>Plan name</span><input id="pn"></label>`,
-    `<label><span>Policy no.</span><input id="pno" autocomplete="off"></label><label><span>Cover ₹</span><input id="pc2" type="number"></label>`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Type</span>`,
+      `<select id="pt">${types}</select>`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Provider</span>`,
+      `<input id="pp">`,
+      `</label>`,
+      `<label>`,
+      `<span>Plan name</span>`,
+      `<input id="pn">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Policy no.</span>`,
+      `<input id="pno" autocomplete="off">`,
+      `</label>`,
+      `<label>`,
+      `<span>Cover ₹</span>`,
+      `<input id="pc2" type="number">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Premium ₹/yr</span><input id="ppr" type="number"></label>`,
-    `<label><span>Renewal date</span><input id="pd2" type="date" min="${TD}"></label><label><span>Nominee</span><input id="pnm"></label></div></div>`,
+    [
+      `<label>`,
+      `<span>Renewal date</span>`,
+      `<input id="pd2" type="date" min="${TD}">`,
+      `</label>`,
+      `<label>`,
+      `<span>Nominee</span>`,
+      `<input id="pnm">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 

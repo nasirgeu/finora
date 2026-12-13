@@ -4,7 +4,6 @@
  * One transaction: edit, duplicate, delete with undo, create a rule from it.
  */
 
-// Transaction detail
 const TXN_TYPE_NAMES = { expense: 'Expense', income: 'Income', transfer: 'Transfer' };
 
 const TXN_SOURCE_NAMES = {
@@ -27,9 +26,18 @@ function txnHero(t, icn, col) {
     year: 'numeric',
   });
   return [
-    `<div style="text-align:center;padding:14px 0 18px"><span class="ib" style="background:${col};width:60px;height:60px;border-radius:18px;margin:0 auto 10px">${ic(icn)}</span>`,
+    [
+      `<div style="text-align:center;padding:14px 0 18px">`,
+      `<span class="ib" style="background:${col};width:60px;height:60px;border-radius:18px;margin:0 auto 10px">`,
+      ic(icn),
+      `</span>`,
+    ].join(''),
     `<div style="font-weight:600;font-size:17px">${esc(t.mer)}</div>`,
-    `<div class="big num ${t.type == 'income' ? 'pos' : ''}" style="margin:4px 0">${sign}${M(t.amt)}</div>`,
+    [
+      `<div class="big num ${t.type == 'income' ? 'pos' : ''}" style="margin:4px 0">`,
+      `${sign}${M(t.amt)}`,
+      `</div>`,
+    ].join(''),
     `<div class="sub small">${when} · ${t.time}</div></div>`,
   ].join('');
 }
@@ -68,11 +76,21 @@ function txnDetailList(t) {
 function txnReceiptSection(t) {
   const remove = t.receipt ? `<a data-act="rcDel" data-id="${t.id}">Remove</a>` : '';
   const photo = t.receipt
-    ? `<div class="card" style="padding:8px"><img src="${t.receipt}" alt="Receipt" style="width:100%;border-radius:10px;display:block"></div>`
+    ? [
+        `<div class="card" style="padding:8px">`,
+        `<img src="${t.receipt}" alt="Receipt" style="width:100%;border-radius:10px;display:block">`,
+        `</div>`,
+      ].join('')
     : '';
   const attach = [
-    `<label class="btn sec" style="cursor:pointer;margin-bottom:12px">${ic('paperclip')} ${t.receipt ? 'Replace' : 'Attach'} receipt photo`,
-    `<input type="file" accept="image/*" data-ch="rcAtt" data-id="${t.id}" style="display:none"></label>`,
+    [
+      `<label class="btn sec" style="cursor:pointer;margin-bottom:12px">`,
+      `${ic('paperclip')} ${t.receipt ? 'Replace' : 'Attach'} receipt photo`,
+    ].join(''),
+    [
+      `<input type="file" accept="image/*" data-ch="rcAtt" data-id="${t.id}" style="display:none">`,
+      `</label>`,
+    ].join(''),
   ].join('');
   return `<div class="sh"><span>Receipt</span>${remove}</div>${photo}${attach}`;
 }
@@ -80,9 +98,17 @@ function txnReceiptSection(t) {
 /** Duplicate / Rule / Delete buttons. */
 function txnActionButtons(t) {
   return [
-    `<div class="g3" style="margin:4px 0 12px"><button class="btn sec" data-act="dupTx" data-id="${t.id}">${ic('copy')}Duplicate</button>`,
+    [
+      `<div class="g3" style="margin:4px 0 12px">`,
+      `<button class="btn sec" data-act="dupTx" data-id="${t.id}">`,
+      `${ic('copy')}Duplicate</button>`,
+    ].join(''),
     `<button class="btn sec" data-act="ruleFrom" data-id="${t.id}">${ic('wand-sparkles')}Rule</button>`,
-    `<button class="btn danger" data-act="delTx" data-id="${t.id}">${ic('trash-2')}Delete</button></div>`,
+    [
+      `<button class="btn danger" data-act="delTx" data-id="${t.id}">`,
+      `${ic('trash-2')}Delete</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -93,12 +119,22 @@ function txnSimilarList(t, sim) {
     .slice(0, 6)
     .map(x => txRow(x))
     .join('');
-  return `<div class="sh"><span>Other ${esc(t.mer)} transactions</span><span>${sim.length} · ${MS(sum(sim, x => x.amt))}</span></div><div class="list">${rows}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>Other ${esc(t.mer)} transactions</span>`,
+    `<span>`,
+    `${sim.length} · ${MS(sum(sim, x => x.amt))}`,
+    `</span>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+  ].join('');
 }
 
 /** Footnote explaining the fingerprint used to stop double imports. */
 function txnFingerprintHint(t) {
-  return `<p class="hint">Fingerprint ${esc(t.fp || '')} — used to stop the same transaction being imported twice.</p>`;
+  return [
+    `<p class="hint">Fingerprint ${esc(t.fp || '')} — used to stop the same transaction being imported twice.</p>`,
+  ].join('');
 }
 
 SC.txn = p => {
@@ -109,7 +145,9 @@ SC.txn = p => {
   return {
     title: 'Transaction',
     large: false,
-    right: `<button class="lnk" style="font-size:17px;padding:8px" data-act="edit" data-id="${t.id}">Edit</button>`,
+    right: [
+      `<button class="lnk" style="font-size:17px;padding:8px" data-act="edit" data-id="${t.id}">Edit</button>`,
+    ].join(''),
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
       txnHero(t, icn, col),

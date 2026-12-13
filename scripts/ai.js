@@ -1,4 +1,5 @@
-// ai.js — Finora AI must answer every core question from app data, with no NaN/undefined, also on empty data
+// ai.js — Finora AI must answer every core question from app data, with no NaN/undefined, also on
+// empty data
 const { chromium } = require('playwright');
 let fail = 0;
 const qs = [

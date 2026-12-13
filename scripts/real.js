@@ -1,6 +1,9 @@
-// real.js — real-data mode (not the #demo sample): nothing is invented. No sample funds, no random "refresh" buttons,
-// no fake SMS / statements / receipts, no fake notification toggles; manual NAV and price updates are exact;
-// the passcode lockout survives closing the app; overspending is shown honestly. Prints ALL REAL-DATA CHECKS PASSED
+// real.js — real-data mode (not the #demo sample): nothing is invented. No sample funds, no random
+// "refresh" buttons,
+// no fake SMS / statements / receipts, no fake notification toggles; manual NAV and price updates
+// are exact;
+// the passcode lockout survives closing the app; overspending is shown honestly. Prints ALL
+// REAL-DATA CHECKS PASSED
 const { chromium } = require('playwright');
 const fs = require('fs');
 let bad = 0;

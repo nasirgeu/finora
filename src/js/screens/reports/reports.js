@@ -4,8 +4,6 @@
  * CSV, Excel and JSON exports.
  */
 
-// REPORTS
-
 /** Monthly expense report: every transaction of last month. */
 function reportMonthly() {
   const k = addM(CURM, -1);
@@ -251,15 +249,27 @@ function reportListRow([k, n, i, s]) {
 
 SC.reports = () => ({
   title: 'Reports',
-  body: `<div class="list">${REPORTS.map(reportListRow).join('')}</div>${note('Open a report to view it, then export CSV or JSON.', 'info')}`,
+  body: [
+    `<div class="list">${REPORTS.map(reportListRow).join('')}</div>`,
+    note('Open a report to view it, then export CSV or JSON.', 'info'),
+  ].join(''),
 });
 
 /** Report title, a line saying what it covers, and the CSV / Excel / JSON export buttons. */
 function reportHeader(r, rows, k) {
   return [
     `<div style="padding:6px 2px 10px"><div style="font-weight:700;font-size:20px">${r[1]}</div>`,
-    `<div class="small sub">${esc(r[3]())} · ${rows.length - 1} rows · generated ${dlab(TD)}</div></div>`,
-    `<div class="g3" style="margin-bottom:12px"><button class="btn sec" data-act="expCSV" data-k="${k}">${ic('file-text')}CSV</button>`,
+    [
+      `<div class="small sub">`,
+      `${esc(r[3]())} · ${rows.length - 1} rows · generated ${dlab(TD)}`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="g3" style="margin-bottom:12px">`,
+      `<button class="btn sec" data-act="expCSV" data-k="${k}">`,
+      `${ic('file-text')}CSV</button>`,
+    ].join(''),
     `<button class="btn sec" data-act="expXLS" data-k="${k}">${ic('file-spreadsheet')}Excel</button>`,
     `<button class="btn sec" data-act="expJSON" data-k="${k}">${ic('file-json')}JSON</button></div>`,
   ].join('');
@@ -291,10 +301,18 @@ function reportTable(rows, numCols) {
     .join('');
   const more =
     rows.length > 61
-      ? `<div class="tiny sub" style="padding:6px 0">Showing 60 of ${rows.length - 1} rows — export for everything.</div>`
+      ? [
+          `<div class="tiny sub" style="padding:6px 0">Showing 60 of ${rows.length - 1} rows — export for everything.</div>`,
+        ].join('')
       : '';
   return [
-    `<div class="card" style="padding:6px 10px;overflow-x:auto"><table class="tb"><thead><tr>${head}</tr></thead>`,
+    [
+      `<div class="card" style="padding:6px 10px;overflow-x:auto">`,
+      `<table class="tb">`,
+      `<thead>`,
+      `<tr>${head}</tr>`,
+      `</thead>`,
+    ].join(''),
     `<tbody>${body}</tbody></table>${more}</div>`,
   ].join('');
 }

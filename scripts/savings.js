@@ -1,4 +1,5 @@
-// savings.js — Actual savings, Overall progress and Net worth stay separate. Prints ALL SAVINGS-VIEW CHECKS PASSED
+// savings.js — Actual savings, Overall progress and Net worth stay separate. Prints ALL
+// SAVINGS-VIEW CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {

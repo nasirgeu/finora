@@ -4,7 +4,6 @@
  * Per-category budgets, suggestions and alerts.
  */
 
-// BUDGETS
 const BUDGET_LEVEL_LABELS = ['', 'Warning · 75%', 'Alert · 90%', 'Exceeded'];
 const BUDGET_LEVEL_COLORS = ['var(--acc)', '#D9A100', '#E0673A', 'var(--neg)'];
 
@@ -33,8 +32,15 @@ function budgetSummaryCard(p, tl, ts) {
   const spentPct = Math.round((ts / tl) * 100);
   const periodPct = Math.round(((p.days - p.left + 1) / p.days) * 100);
   return [
-    `<div class="card flex" style="gap:16px">${ring(clamp((ts / tl) * 100, 0, 100), 86, ringColor, 9, spentPct + '%')}`,
-    `<div class="grow"><div class="tiny sub">Spent of total budget</div><div class="mid2 num">${M(ts)}</div>`,
+    [
+      `<div class="card flex" style="gap:16px">`,
+      ring(clamp((ts / tl) * 100, 0, 100), 86, ringColor, 9, spentPct + '%'),
+    ].join(''),
+    [
+      `<div class="grow">`,
+      `<div class="tiny sub">Spent of total budget</div>`,
+      `<div class="mid2 num">${M(ts)}</div>`,
+    ].join(''),
     `<div class="small sub">of ${M(tl)} · ${M(Math.max(0, tl - ts))} left</div>`,
     `<div class="small sub">Pace: ${periodPct}% of the period has passed</div></div></div>`,
   ].join('');
@@ -48,7 +54,10 @@ function budgetCategories(B) {
 
 function budgetEmptyState() {
   const action = budSuggest().length
-    ? `<button class="btn" data-act="budSuggest">${ic('wand-sparkles')} Suggest from my spending</button>`
+    ? [
+        `<button class="btn" data-act="budSuggest">`,
+        `${ic('wand-sparkles')} Suggest from my spending</button>`,
+      ].join('')
     : `<button class="btn" data-act="addBud">${ic('plus')} Add a budget</button>`;
   return (
     empty(
@@ -68,8 +77,23 @@ function budgetRow(b) {
     : '';
   return [
     `<div class="card tap" data-act="editBud" data-id="${b.id}"><div class="flex">${ib(b.cat)}`,
-    `<div class="grow"><b>${b.cat}</b><div class="small sub">${M(b.spent)} of ${M(b.lim)}${carried}</div></div>`,
-    `<div style="text-align:right"><b class="num ${b.left < 0 ? 'neg' : ''}">${leftText}</b>${levelPill}</div></div>`,
+    [
+      `<div class="grow">`,
+      `<b>${b.cat}</b>`,
+      `<div class="small sub">`,
+      `${M(b.spent)} of ${M(b.lim)}${carried}`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div style="text-align:right">`,
+      `<b class="num ${b.left < 0 ? 'neg' : ''}">`,
+      `${leftText}`,
+      `</b>`,
+      `${levelPill}`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
     `<div style="margin-top:10px">${bar(b.pct, BUDGET_LEVEL_COLORS[b.lvl])}</div></div>`,
   ].join('');
 }
@@ -113,7 +137,18 @@ function budgetComparisonTable(B) {
   const pastMonths = agg().keys.slice(-4, -1);
   const head = pastMonths.map(k => `<th>${MN[+k.slice(5) - 1]}</th>`).join('');
   const rows = B.map(b => budgetComparisonRow(b, pastMonths)).join('');
-  return `<table class="tb" style="margin-top:8px"><thead><tr><th>Category</th>${head}<th>Now</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return [
+    `<table class="tb" style="margin-top:8px">`,
+    `<thead>`,
+    `<tr>`,
+    `<th>Category</th>`,
+    `${head}`,
+    `<th>Now</th>`,
+    `</tr>`,
+    `</thead>`,
+    `<tbody>${rows}</tbody>`,
+    `</table>`,
+  ].join('');
 }
 
 function budgetComparisonRow(b, pastMonths) {
@@ -126,11 +161,21 @@ function budgetComparisonRow(b, pastMonths) {
       return `<td class="${v > b.limit ? 'neg' : ''}">${MS(v)}</td>`;
     })
     .join('');
-  return `<tr><td>${b.cat}</td>${cells}<td class="${b.spent > b.lim ? 'neg' : ''}"><b>${MS(b.spent)}</b></td></tr>`;
+  return [
+    `<tr>`,
+    `<td>${b.cat}</td>`,
+    `${cells}`,
+    `<td class="${b.spent > b.lim ? 'neg' : ''}">`,
+    `<b>${MS(b.spent)}</b>`,
+    `</td>`,
+    `</tr>`,
+  ].join('');
 }
 
 function budgetHint() {
-  return `<p class="hint">Warning at 75%, alert at 90%, and an alert when a budget is exceeded. Unused budget carries forward where you turn it on. The budget period starts on day ${S.set.budDay} of each month (change it in Settings).</p>`;
+  return [
+    `<p class="hint">Warning at 75%, alert at 90%, and an alert when a budget is exceeded. Unused budget carries forward where you turn it on. The budget period starts on day ${S.set.budDay} of each month (change it in Settings).</p>`,
+  ].join('');
 }
 
 function budSuggest() {
@@ -172,7 +217,10 @@ A.budSuggest = () => {
 
 /** Sheet body listing the suggested budgets, each with a tick box. */
 function budSuggestBody(L) {
-  const intro = `<p class="hint" style="margin-top:0">Based on your average spending in recent full months, rounded to the nearest ₹500. Untick any you don't want; you can change every limit later.</p>`;
+  const intro = [
+    `<p class="hint"`,
+    ` style="margin-top:0">Based on your average spending in recent full months, rounded to the nearest ₹500. Untick any you don't want; you can change every limit later.</p>`,
+  ].join('');
   return `${intro}<div class="list">${L.map(budSuggestRow).join('')}</div>`;
 }
 
@@ -194,10 +242,39 @@ function budFormBody(b, isNew, avg) {
     : `<button class="btn danger" data-act="delBud" data-id="${b.id}">Delete budget</button>`;
   return [
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
-    `<label><span>Category</span><select id="bc" ${isNew ? '' : 'disabled'}>${categories}</select></label>`,
-    `<label><span>Monthly limit ₹</span><input id="bl" type="number" inputmode="numeric" value="${b.limit}" autofocus></label>`,
-    `<label><span>Roll over unused</span><span class="grow"></span><span class="tg"><input type="checkbox" id="bcf" ${b.cf ? 'checked' : ''}><i></i></span></label>`,
-    `</div></div><p class="hint" id="bavg">Your average over the last 3 months: ${M(avg, { show: true })}</p>${remove}`,
+    [
+      `<label>`,
+      `<span>Category</span>`,
+      `<select id="bc" ${isNew ? '' : 'disabled'}>`,
+      `${categories}`,
+      `</select>`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Monthly limit ₹</span>`,
+      `<input id="bl" type="number" inputmode="numeric" value="${b.limit}" autofocus>`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Roll over unused</span>`,
+      `<span class="grow">`,
+      `</span>`,
+      `<span class="tg">`,
+      `<input type="checkbox" id="bcf" ${b.cf ? 'checked' : ''}>`,
+      `<i>`,
+      `</i>`,
+      `</span>`,
+      `</label>`,
+    ].join(''),
+    [
+      `</div>`,
+      `</div>`,
+      `<p class="hint" id="bavg">Your average over the last 3 months: ${M(avg, { show: true })}`,
+      `</p>`,
+      `${remove}`,
+    ].join(''),
   ].join('');
 }
 

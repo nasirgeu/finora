@@ -38,7 +38,11 @@ A.customize = () => {
 /** Fills the sheet with a row per section (move up, move down, on/off switch). */
 function customizeDraw(sb) {
   const rows = S.set.dash.order.map(customizeRow).join('');
-  sb.innerHTML = `<p class="hint" style="margin:0 0 10px;padding:0 4px">Turn sections on or off and change their order.</p><div class="list cz">${rows}</div>`;
+  sb.innerHTML = [
+    `<p class="hint"`,
+    ` style="margin:0 0 10px;padding:0 4px">Turn sections on or off and change their order.</p>`,
+    `<div class="list cz">${rows}</div>`,
+  ].join('');
   icons();
 }
 
@@ -48,9 +52,24 @@ function customizeRow(k, i) {
   const last = S.set.dash.order.length - 1;
   return [
     `<div class="li noic" data-key="${k}"><div class="mid"><div class="t1">${name}</div></div>`,
-    `<button class="mv" data-mv="${i}" data-d="-1" aria-label="Move ${name} up" ${i == 0 ? 'disabled' : ''}>${ic('arrow-up')}</button>`,
-    `<button class="mv" data-mv="${i}" data-d="1" aria-label="Move ${name} down" ${i == last ? 'disabled' : ''}>${ic('arrow-down')}</button>`,
-    `<span class="tg"><input type="checkbox" data-sw="${k}" ${S.set.dash.off.includes(k) ? '' : 'checked'} aria-label="Show ${name}"><i></i></span></div>`,
+    [
+      `<button class="mv" data-mv="${i}" data-d="-1" aria-label="Move ${name} up" ${i == 0 ? 'disabled' : ''}>`,
+      ic('arrow-up'),
+      `</button>`,
+    ].join(''),
+    [
+      `<button class="mv" data-mv="${i}" data-d="1" aria-label="Move ${name} down" ${i == last ? 'disabled' : ''}>`,
+      ic('arrow-down'),
+      `</button>`,
+    ].join(''),
+    [
+      `<span class="tg">`,
+      `<input type="checkbox" data-sw="${k}" ${S.set.dash.off.includes(k) ? '' : 'checked'} aria-label="Show ${name}">`,
+      `<i>`,
+      `</i>`,
+      `</span>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 

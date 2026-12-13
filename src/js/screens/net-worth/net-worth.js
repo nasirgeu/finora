@@ -4,7 +4,6 @@
  * Assets, liabilities and history chart.
  */
 
-// NET WORTH & ACCOUNTS
 let NWR = '24';
 
 /** Chip colours for the asset groups. */
@@ -86,14 +85,22 @@ function nwSummaryCard(N, h, hs, range) {
   return [
     nwHeadlineStats(N, h),
     `<div style="margin-top:12px">${seg('nwr', ranges, range)}${chart}</div>` +
-      `<div class="tiny sub">Month-end values reconstructed from your transactions, NAV history and loan schedules. Past gold values are estimated.</div></div>`,
+      [
+        `<div`,
+        ` class="tiny sub">Month-end values reconstructed from your transactions, NAV history and loan schedules. Past gold values are estimated.</div>`,
+        `</div>`,
+      ].join(''),
   ].join('\n ');
 }
 
 /** Opens the top card: the net worth figure and the assets / liabilities / change figures under it. */
 function nwHeadlineStats(N, h) {
   return [
-    `<div class="card"><div class="tiny sub">Assets − liabilities</div><div class="big num">${M(N.net)}</div>`,
+    [
+      `<div class="card">`,
+      `<div class="tiny sub">Assets − liabilities</div>`,
+      `<div class="big num">${M(N.net)}</div>`,
+    ].join(''),
     `<div class="g2 small" style="margin-top:6px"><span>Assets <b class="num">${MS(N.A)}</b></span>`,
     `<span>Liabilities <b class="num ${N.L > 0 ? 'neg' : ''}">${MS(N.L)}</b></span>`,
     `${nwMonthChange(N, h)}${nwYearChange(N, h)}</div>`,
@@ -123,7 +130,12 @@ function nwAllocationCard(gsum) {
     val: v,
     col: NW_GROUP_COLORS[g] || '#888',
   }));
-  return `<div class="card"><div class="small" style="font-weight:600;margin-bottom:8px">Asset allocation</div>${stackBar(items)}</div>`;
+  return [
+    `<div class="card">`,
+    `<div class="small" style="font-weight:600;margin-bottom:8px">Asset allocation</div>`,
+    stackBar(items),
+    `</div>`,
+  ].join('');
 }
 
 /** One asset group: its heading with the total, and a row per holding. Empty when the group has none. */
@@ -140,7 +152,13 @@ function nwAssetGroupSection(N, g) {
       })
     )
     .join('');
-  return `<div class="sh"><span>${g}</span><span class="num">${MS(sum(parts, p => p.val))}</span></div><div class="list">${rows}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>${g}</span>`,
+    `<span class="num">${MS(sum(parts, p => p.val))}</span>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+  ].join('');
 }
 
 /** The Liabilities section: heading with the total and a row per card, loan or other debt. */
@@ -157,7 +175,15 @@ function nwLiabilitiesSection(N) {
     )
     .join('');
   const tone = N.L > 0 ? 'neg' : '';
-  return `<div class="sh"><span>Liabilities</span><span class="num ${tone}">${MS(N.L)}</span></div><div class="list">${rows}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>Liabilities</span>`,
+    `<span class="num ${tone}">`,
+    MS(N.L),
+    `</span>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+  ].join('');
 }
 
 /** Stacked bar of the liabilities, each in its own colour. */
@@ -167,7 +193,12 @@ function nwLiabilityBreakdownCard(N) {
     val: p.val,
     col: NW_LIABILITY_COLORS[i % 5],
   }));
-  return `<div class="card"><div class="small" style="font-weight:600;margin-bottom:6px">Liability breakdown</div>${stackBar(items)}</div>`;
+  return [
+    `<div class="card">`,
+    `<div class="small" style="font-weight:600;margin-bottom:6px">Liability breakdown</div>`,
+    stackBar(items),
+    `</div>`,
+  ].join('');
 }
 
 /** Explains why investments and the car are not counted twice. */
@@ -192,10 +223,26 @@ A.addNW = () =>
 /** The "Add to net worth" menu: bank account, other asset, other debt or a loan. */
 function nwAddMenu() {
   return [
-    `<div class="list">${li({ icon: ibx('landmark', '#3A7BD5'), t1: 'Bank account or wallet', act: 'addAcct', chev: 1 })}`,
+    [
+      `<div class="list">`,
+      li({
+        icon: ibx('landmark', '#3A7BD5'),
+        t1: 'Bank account or wallet',
+        act: 'addAcct',
+        chev: 1,
+      }),
+    ].join(''),
     `${li({ icon: ibx('box', '#8A7F6E'), t1: 'Other asset (NPS, bonds, property…)', act: 'addOther', chev: 1 })}`,
     `${li({ icon: ibx('file-minus', '#c8352c'), t1: 'Other debt', act: 'addOL', chev: 1 })}`,
-    `${li({ icon: ibx('landmark', '#8C6A3B'), t1: 'Loan with EMI schedule', act: 'addLoan', chev: 1 })}</div>`,
+    [
+      li({
+        icon: ibx('landmark', '#8C6A3B'),
+        t1: 'Loan with EMI schedule',
+        act: 'addLoan',
+        chev: 1,
+      }),
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 

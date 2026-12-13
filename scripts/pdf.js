@@ -1,4 +1,5 @@
-// pdf.js test — builds realistic text PDFs with Chromium, imports them through the real UI (pdf.js bundled in the app)
+// pdf.js test — builds realistic text PDFs with Chromium, imports them through the real UI (pdf.js
+// bundled in the app)
 const { chromium } = require('playwright');
 const fs = require('fs'),
   os = require('os'),

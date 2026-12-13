@@ -1,4 +1,4 @@
-const C = 'finora-v1797138549';
+const C = 'finora-v1797139246';
 const F = [
   './',
   './index.html',

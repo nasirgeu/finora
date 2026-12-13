@@ -4,7 +4,6 @@
  * Detect, add and pay recurring items.
  */
 
-// RECURRING & SUBSCRIPTIONS
 function detectRecurring() {
   const by = {};
   S.txns
@@ -50,8 +49,20 @@ SC.recurring = () => {
 /** Two tiles: what recurs each month and what subscriptions cost over 12 months. */
 function recurringTotals(subs) {
   return [
-    `<div class="g2"><div class="stat"><div class="l">Each month</div><div class="v">${M(sum(S.recurring, r => r.amt))}</div></div>`,
-    `<div class="stat"><div class="l">Subscriptions, last 12 months</div><div class="v">${M(sum(subs, t => t.amt))}</div></div></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Each month</div>`,
+      `<div class="v">${M(sum(S.recurring, r => r.amt))}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Subscriptions, last 12 months</div>`,
+      `<div class="v">${M(sum(subs, t => t.amt))}</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -81,7 +92,11 @@ function recurringRow(r) {
     rt: `<span class="${inc ? 'pos' : ''}">${inc ? '+' : ''}${M(r.amt)}</span>`,
     rt2: paid
       ? `<span class="pill g">${inc ? 'Received' : 'Paid'}</span>`
-      : `<button class="btn sm sec" data-act="payRec" data-id="${r.id}" style="height:26px;font-size:12px">${inc ? 'Received' : 'Mark paid'}</button>`,
+      : [
+          `<button class="btn sm sec" data-act="payRec" data-id="${r.id}" style="height:26px;font-size:12px">`,
+          inc ? 'Received' : 'Mark paid',
+          `</button>`,
+        ].join(''),
     act: 'editRec',
     ds: `data-id="${r.id}"`,
   });
@@ -114,7 +129,13 @@ function recurringDetected(det) {
         )
         .join('')
     : empty('scan-search', 'No new patterns found');
-  return `<div class="sh"><span>Detected patterns</span><span>${det.length}</span></div><div class="list">${rows}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>Detected patterns</span>`,
+    `<span>${det.length}</span>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+  ].join('');
 }
 
 A.payRec = d => {
@@ -174,12 +195,38 @@ function recFormBody(r, ty, isNew) {
       ? `<button class="btn danger" data-act="delRec" data-id="${r.id}">Delete</button>`
       : '';
   return [
-    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="rn" value="${esc(r.name)}"></label>`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Name</span>`,
+      `<input id="rn" value="${esc(r.name)}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Amount ₹</span><input id="ra" type="number" value="${r.amt}"></label>`,
     `<label><span>Category</span><select id="rc">${catOpts(ty, r.cat)}</select></label>`,
-    `<label><span>Repeats</span><select id="rq">${freqs}</select></label><label><span>Day of month</span><select id="rd">${days}</select></label>`,
+    [
+      `<label>`,
+      `<span>Repeats</span>`,
+      `<select id="rq">${freqs}</select>`,
+      `</label>`,
+      `<label>`,
+      `<span>Day of month</span>`,
+      `<select id="rd">${days}</select>`,
+      `</label>`,
+    ].join(''),
     `<label><span>Paid with</span><select id="rm">${methods}</select></label>`,
-    `<label><span>Account</span><select id="rac">${acctOpts(r.acct)}</select></label></div></div>${remove}`,
+    [
+      `<label>`,
+      `<span>Account</span>`,
+      `<select id="rac">${acctOpts(r.acct)}</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+      `${remove}`,
+    ].join(''),
   ].join('');
 }
 

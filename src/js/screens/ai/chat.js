@@ -4,7 +4,6 @@
  * Chat screen and message handling.
  */
 
-// AI PERSONAL CFO
 let CHAT = [];
 let CFOBUSY = false;
 
@@ -36,7 +35,12 @@ SC.cfo = () => {
     right: `<button class="nbtn" data-act="cfoClr" aria-label="Clear chat">${ic('rotate-ccw')}</button>`,
     // The sections are joined with a newline and a space, exactly as the old single template did.
     body: [
-      `<div class="note" style="margin-top:8px">${ic('sparkles')}<div>Answers are worked out on this phone from your own data. Nothing is sent anywhere.</div></div>`,
+      [
+        `<div class="note" style="margin-top:8px">`,
+        ic('sparkles'),
+        `<div>Answers are worked out on this phone from your own data. Nothing is sent anywhere.</div>`,
+        `</div>`,
+      ].join(''),
       cfoInsightsPanel(),
       cfoChatLog(),
       `<div class="cfoc"><div class="chips">${CFO_SUGGESTIONS.map(cfoSuggestionChip).join('')}</div>`,
@@ -50,9 +54,17 @@ SC.cfo = () => {
 function cfoInsightsPanel() {
   if (!insights().length) return '';
   return [
-    `<details class="card" style="padding:10px 14px" ${CHAT.length <= 1 ? 'open' : ''}><summary style="cursor:pointer;font-weight:600">Insights for you · ${insights().length}</summary>`,
+    [
+      `<details class="card" style="padding:10px 14px" ${CHAT.length <= 1 ? 'open' : ''}>`,
+      `<summary style="cursor:pointer;font-weight:600">Insights for you · ${insights().length}`,
+      `</summary>`,
+    ].join(''),
     `<div class="list" style="margin:8px -4px 0;box-shadow:none">${insightList(8)}</div>`,
-    `<button class="btn sm sec" style="margin-top:6px" data-act="cfoAsk" data-q="Give me my monthly summary">Monthly summary</button></details>`,
+    [
+      `<button class="btn sm sec" style="margin-top:6px" data-act="cfoAsk"`,
+      ` data-q="Give me my monthly summary">Monthly summary</button>`,
+      `</details>`,
+    ].join(''),
   ].join('');
 }
 
@@ -74,7 +86,12 @@ function cfoSuggestionChip(x) {
 /** The question box with its send button; it closes the .cfoc wrapper opened with the chips. */
 function cfoComposer() {
   return [
-    `<form id="cfoF"><textarea id="cfoQ" rows="1" placeholder="Ask about your money" aria-label="Question" enterkeyhint="send" autocapitalize="sentences"></textarea>`,
+    [
+      `<form id="cfoF">`,
+      `<textarea id="cfoQ" rows="1" placeholder="Ask about your money" aria-label="Question"`,
+      ` enterkeyhint="send" autocapitalize="sentences">`,
+      `</textarea>`,
+    ].join(''),
     `<button class="snd" aria-label="Send" disabled>${ic('arrow-up')}</button></form></div>`,
   ].join('');
 }

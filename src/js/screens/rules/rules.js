@@ -4,7 +4,6 @@
  * If merchant contains X then categorise as Y.
  */
 
-// RULES & AUTOMATION
 /** True when transaction `t` matches rule `r` (by merchant or note: contains, starts with or equals). */
 function ruleMatch(r, t) {
   const v = String(r.field == 'note' ? t.note : t.mer).toLowerCase();
@@ -23,7 +22,10 @@ function ruleRow(r) {
   const pastMatches = S.txns.filter(t => ruleMatch({ op: 'contains', ...r }, t)).length;
   return [
     `<div class="li"><span class="ib soft">${ic('wand-sparkles')}</span>`,
-    `<div class="mid" data-act="editRule" data-id="${r.id}" style="cursor:pointer"><div class="t1">If ${r.field} ${ruleOpText(r.op)} “${esc(r.val)}”</div>`,
+    [
+      `<div class="mid" data-act="editRule" data-id="${r.id}" style="cursor:pointer">`,
+      `<div class="t1">If ${r.field} ${ruleOpText(r.op)} “${esc(r.val)}”</div>`,
+    ].join(''),
     `<div class="t2">→ ${esc(r.cat)}${tag} · ${pastMatches} past matches</div></div>`,
     `${toggle('ruleOn', r.on, `data-id="${r.id}"`)}</div>`,
   ].join('');
@@ -31,7 +33,16 @@ function ruleRow(r) {
 
 /** Row linking to the smart detections screen. */
 function rulesDetectionsLink() {
-  return `<div class="list">${li({ icon: ibx('scan-search', '#5F6BD8'), t1: 'Smart detections', t2: 'Recurring, subscriptions, refunds, anomalies and more', go: 'detect' })}</div>`;
+  return [
+    `<div class="list">`,
+    li({
+      icon: ibx('scan-search', '#5F6BD8'),
+      t1: 'Smart detections',
+      t2: 'Recurring, subscriptions, refunds, anomalies and more',
+      go: 'detect',
+    }),
+    `</div>`,
+  ].join('');
 }
 
 SC.rules = () => ({
@@ -69,12 +80,32 @@ function ruleFormFields(r) {
     .map(c => `<option ${c == r.cat ? 'selected' : ''}>${c}</option>`)
     .join('');
   return [
-    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>If</span><select id="rf">`,
-    `<option value="merchant" ${r.field == 'merchant' ? 'selected' : ''}>Merchant</option><option value="note" ${r.field == 'note' ? 'selected' : ''}>Note</option></select></label>`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>If</span>`,
+      `<select id="rf">`,
+    ].join(''),
+    [
+      `<option value="merchant" ${r.field == 'merchant' ? 'selected' : ''}>Merchant</option>`,
+      `<option value="note" ${r.field == 'note' ? 'selected' : ''}>Note</option>`,
+      `</select>`,
+      `</label>`,
+    ].join(''),
     `<label><span>Condition</span><select id="ro">${conditions}</select></label>`,
     `<label><span>Text</span><input id="rv" value="${esc(r.val)}" placeholder="Airtel"></label></div>`,
     `<div class="fl"><label><span>Category</span><select id="rcat">${categories}</select></label>`,
-    `<label><span>Add tag</span><input id="rtag" value="${esc(r.tag)}" placeholder="Optional"></label></div></div>`,
+    [
+      `<label>`,
+      `<span>Add tag</span>`,
+      `<input id="rtag" value="${esc(r.tag)}" placeholder="Optional">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -82,8 +113,16 @@ function ruleFormFields(r) {
 function ruleFormActions(r, isNew) {
   const remove = isNew
     ? ''
-    : `<button class="btn danger" data-act="delRule" data-id="${r.id}" style="margin-top:10px">Delete rule</button>`;
-  return `<button class="btn sec" data-x="test" style="margin-bottom:10px">${ic('flask-conical')} Test against history</button><div id="rtest"></div>${remove}`;
+    : [
+        `<button class="btn danger" data-act="delRule" data-id="${r.id}" style="margin-top:10px">Delete rule</button>`,
+      ].join('');
+  return [
+    `<button class="btn sec" data-x="test" style="margin-bottom:10px">`,
+    `${ic('flask-conical')} Test against history</button>`,
+    `<div id="rtest">`,
+    `</div>`,
+    `${remove}`,
+  ].join('');
 }
 
 /** Sheet body for adding or editing a rule. The two blocks are joined with a newline and a space, as the old template did. */
@@ -95,15 +134,29 @@ function ruleFormBody(r, isNew) {
 function ruleTestResult(x, m, ch) {
   const rows = m
     .slice(0, 4)
-    .map(
-      t =>
-        `<div class="row"><span>${esc(t.mer)} · ${dshort(t.date)}</span><span>${esc(t.cat)} → ${esc(x.cat)}</span></div>`
+    .map(t =>
+      [
+        `<div class="row">`,
+        `<span>`,
+        `${esc(t.mer)} · ${dshort(t.date)}`,
+        `</span>`,
+        `<span>`,
+        `${esc(t.cat)} → ${esc(x.cat)}`,
+        `</span>`,
+        `</div>`,
+      ].join('')
     )
     .join('');
   const apply = ch.length
-    ? `<button class="btn sm" style="margin-top:8px" data-x="apply">Apply to ${ch.length} past transactions</button>`
+    ? [
+        `<button class="btn sm" style="margin-top:8px" data-x="apply">Apply to ${ch.length} past transactions</button>`,
+      ].join('')
     : '';
-  return `<div class="card small"><b>${m.length}</b> past transactions match · <b>${ch.length}</b> would change category.${rows}${apply}</div>`;
+  return [
+    `<div class="card small">`,
+    `<b>${m.length}</b> past transactions match · <b>${ch.length}</b> would change category.${rows}${apply}`,
+    `</div>`,
+  ].join('');
 }
 
 /** After confirming, recategorises the past entries that match (and adds the tag if one is typed). */

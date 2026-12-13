@@ -4,7 +4,6 @@
  * Budget period boundaries, last salary, safe-to-spend and budget thresholds (75/90/100%).
  */
 
-// Budget period & safe to spend
 function period() {
   const b = S.set.budDay || 1;
   let s = dayK(CURM, b);

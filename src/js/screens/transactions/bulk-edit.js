@@ -65,7 +65,16 @@ function bulkApply(label, fn) {
 function bulkCatBody() {
   const options = [...EXPCATS, 'Income'].map(c => `<option>${c}</option>`).join('');
   return [
-    `<div class="form"><div class="fl"><label><span>Category</span><select id="bkc">${options}</select></label></div></div>`,
+    [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Category</span>`,
+      `<select id="bkc">${options}</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
     `<p class="hint">Applies to ${SEL.size} selected transactions. You can undo.</p>`,
   ].join('');
 }
@@ -91,7 +100,11 @@ A.bulkTag = () => {
   sheet({
     title: 'Add tag',
     ok: 'Apply',
-    body: `<div class="err" style="display:none"></div><input class="inp box" id="bkt" placeholder="trip-goa" autofocus>`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<input class="inp box" id="bkt" placeholder="trip-goa" autofocus>`,
+    ].join(''),
     onOk(sb) {
       const g = fv(sb, '#bkt').replace(/^#/, '');
       if (!g) return ferr(sb, 'Enter a tag.');
@@ -105,7 +118,16 @@ A.bulkTag = () => {
 /** Sheet body for "Change payment method": a picker of the payment methods. */
 function bulkMethodBody() {
   const options = METHODS.map(m => `<option>${m}</option>`).join('');
-  return `<div class="form"><div class="fl"><label><span>Paid with</span><select id="bkm">${options}</select></label></div></div>`;
+  return [
+    `<div class="form">`,
+    `<div class="fl">`,
+    `<label>`,
+    `<span>Paid with</span>`,
+    `<select id="bkm">${options}</select>`,
+    `</label>`,
+    `</div>`,
+    `</div>`,
+  ].join('');
 }
 
 A.bulkMeth = () => {

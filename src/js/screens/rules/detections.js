@@ -29,7 +29,13 @@ function detectDuplicateTxns() {
 
 /** A heading with a count, then the rows, or an "empty" line when there are none. */
 function detectBlock(title, count, items, emptyText) {
-  return `<div class="sh"><span>${title}</span><span>${count}</span></div><div class="list">${items || empty('check', emptyText)}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>${title}</span>`,
+    `<span>${count}</span>`,
+    `</div>`,
+    `<div class="list">${items || empty('check', emptyText)}</div>`,
+  ].join('');
 }
 
 /** A block of transaction rows, showing at most `limit` of them. */

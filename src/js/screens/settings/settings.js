@@ -6,7 +6,15 @@
 
 /** One settings row: title, the control on the right and an optional explanation underneath. */
 function settingRow(t, ctl, sub) {
-  return `<div class="li noic"><div class="mid"><div class="t1">${t}</div>${sub ? `<div class="t2">${sub}</div>` : ''}</div>${ctl}</div>`;
+  return [
+    `<div class="li noic">`,
+    `<div class="mid">`,
+    `<div class="t1">${t}</div>`,
+    sub ? `<div class="t2">${sub}</div>` : '',
+    `</div>`,
+    `${ctl}`,
+    `</div>`,
+  ].join('');
 }
 
 /** A drop-down for setting `k`: opts are [value, label] pairs and `v` is the current value. */
@@ -16,7 +24,11 @@ function settingSelect(k, opts, v) {
       ([a, b]) => `<option value="${a}" ${String(a) == String(v) ? 'selected' : ''}>${b}</option>`
     )
     .join('');
-  return `<select class="inp" style="width:auto;color:var(--acc);font-size:15px" data-ch="setSel" data-k="${k}">${options}</select>`;
+  return [
+    `<select class="inp" style="width:auto;color:var(--acc);font-size:15px" data-ch="setSel" data-k="${k}">`,
+    `${options}`,
+    `</select>`,
+  ].join('');
 }
 
 // Choices offered by the drop-downs, as [value, label] pairs.
@@ -82,7 +94,9 @@ function screenCheckText() {
 function settingsNameSection() {
   return [
     `<div class="sh">Your name</div><div class="list"><div class="li noic"><div class="mid">`,
-    `<input id="snm" data-in="setName" value="${esc(S.set.name || '')}" placeholder="Shown on your profile" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
+    [
+      `<input id="snm" data-in="setName" value="${esc(S.set.name || '')}" placeholder="Shown on your profile" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
+    ].join(''),
     `</div></div></div>`,
   ].join('');
 }
@@ -238,7 +252,16 @@ function settingsDataSection() {
 /** The screen-check line, version, privacy and what Finora does. */
 function settingsAboutSection(check) {
   return [
-    `<div class="sh">About</div><div class="list"><div class="li noic"><div class="mid"><div class="small sub" style="user-select:text">Screen check: ${check}</div></div></div>`,
+    [
+      `<div class="sh">About</div>`,
+      `<div class="list">`,
+      `<div class="li noic">`,
+      `<div class="mid">`,
+      `<div class="small sub" style="user-select:text">Screen check: ${check}`,
+      `</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
     settingRow(
       'Finora version',
       '<span class="sub">' + APPVER + '</span>',
@@ -260,7 +283,10 @@ function settingsAboutSection(check) {
 
 /** Footer line: number of transactions and since when. */
 function settingsFooter() {
-  return `<p class="tiny sub" style="text-align:center;margin-top:14px">Finora · ${S.txns.length.toLocaleString('en-IN')} transactions since ${mlong(S.start)}</p>`;
+  return [
+    `<p class="tiny sub" style="text-align:center;margin-top:14px">Finora · ${S.txns.length.toLocaleString('en-IN')} transactions since ${mlong(S.start)}`,
+    `</p>`,
+  ].join('');
 }
 
 SC.settings = () => {

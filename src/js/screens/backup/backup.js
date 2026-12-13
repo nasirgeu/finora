@@ -4,8 +4,6 @@
  * Export an encrypted or plain backup, choose a file to restore.
  */
 
-// BACKUP
-
 /** Tip about keeping backups in a Files folder (a web app cannot create the folder itself). */
 function backupFolderTip() {
   return note(
@@ -17,10 +15,35 @@ function backupFolderTip() {
 /** Card describing the full backup: what it holds, its size and when it was last made. */
 function backupSummaryCard() {
   return [
-    `<div class="card"><div class="flex" style="gap:12px">${ibx('database-backup', '#3E9B5B')}<div class="grow"><b>Full backup</b>`,
-    `<div class="small sub">Accounts, transactions, salary, investments, budgets, goals, loans, rules and settings</div></div></div>`,
-    `<div class="row small" style="margin-top:8px"><span class="sub">Size</span><span>${(JSON.stringify(S).length / 1024).toFixed(0)} KB · ${S.txns.length.toLocaleString('en-IN')} transactions</span></div>`,
-    `<div class="row small"><span class="sub">Last backup</span><span class="${bkNeeded() ? 'neg' : ''}">${S.lastBackup ? dlab(S.lastBackup) : 'Never'}</span></div></div>`,
+    [
+      `<div class="card">`,
+      `<div class="flex" style="gap:12px">`,
+      ibx('database-backup', '#3E9B5B'),
+      `<div class="grow">`,
+      `<b>Full backup</b>`,
+    ].join(''),
+    [
+      `<div`,
+      ` class="small sub">Accounts, transactions, salary, investments, budgets, goals, loans, rules and settings</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row small" style="margin-top:8px">`,
+      `<span class="sub">Size</span>`,
+      `<span>`,
+      `${(JSON.stringify(S).length / 1024).toFixed(0)} KB · ${S.txns.length.toLocaleString('en-IN')} transactions</span>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row small">`,
+      `<span class="sub">Last backup</span>`,
+      `<span class="${bkNeeded() ? 'neg' : ''}">`,
+      S.lastBackup ? dlab(S.lastBackup) : 'Never',
+      `</span>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -40,16 +63,39 @@ function backupIntro() {
 /** Optional password field for encrypting the backup, with what it does. */
 function backupPasswordField() {
   return [
-    `<div class="form"><div class="fl"><label><span>Encrypt with password</span><input type="password" id="bpw" placeholder="Optional" autocomplete="new-password" style="text-align:right"></label></div></div>`,
-    `<p class="hint">With a password the backup is encrypted with AES-256-GCM before export. Without it, anyone with the file can read your data.</p>`,
+    [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Encrypt with password</span>`,
+      `<input type="password" id="bpw" placeholder="Optional" autocomplete="new-password"`,
+      ` style="text-align:right">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<p`,
+      ` class="hint">With a password the backup is encrypted with AES-256-GCM before export. Without it, anyone with the file can read your data.</p>`,
+    ].join(''),
   ].join('');
 }
 
 /** Buttons that export the backup file and the Excel workbook. */
 function backupExportButtons() {
   return [
-    `<button class="btn" data-act="bkExp">${ic('download')} Export backup (.json)</button><div style="height:10px"></div>`,
-    `<button class="btn sec" data-act="expXLS" data-k="everything">${ic('file-spreadsheet')} Export everything to Excel</button><div style="height:10px"></div>`,
+    [
+      `<button class="btn" data-act="bkExp">`,
+      `${ic('download')} Export backup (.json)</button>`,
+      `<div style="height:10px">`,
+      `</div>`,
+    ].join(''),
+    [
+      `<button class="btn sec" data-act="expXLS" data-k="everything">`,
+      `${ic('file-spreadsheet')} Export everything to Excel</button>`,
+      `<div style="height:10px">`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -57,9 +103,17 @@ function backupExportButtons() {
 function backupRestoreButtons() {
   const prevAt = localStorage.getItem('finora.prevAt');
   const undo = prevAt
-    ? `<button class="btn sec" data-act="undoRestore" style="margin-bottom:10px">${ic('rotate-ccw')} Undo last restore (${dlab(prevAt)})</button>`
+    ? [
+        `<button class="btn sec" data-act="undoRestore" style="margin-bottom:10px">`,
+        `${ic('rotate-ccw')} Undo last restore (${dlab(prevAt)})</button>`,
+      ].join('')
     : '';
-  return `${undo}<label class="btn sec" style="cursor:pointer">${ic('upload')} Restore from file<input type="file" accept=".json,application/json" data-ch="bkFile" style="display:none"></label>`;
+  return [
+    `${undo}`,
+    `<label class="btn sec" style="cursor:pointer">`,
+    `${ic('upload')} Restore from file<input type="file" accept=".json,application/json" data-ch="bkFile" style="display:none">`,
+    `</label>`,
+  ].join('');
 }
 
 // The CSV exports offered under "Export pieces": report kind and row title.

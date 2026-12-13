@@ -119,7 +119,7 @@ Keep calculations here, separate from the UI.
 
 ### Reference data (`src/js/core/dates.js`, `src/js/data/`)
 
-Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`, `mdiff`, `ddiff`, `fyOf`), `CATS` (icon and colour), `EXPCATS`, `INCCATS`, `TRCATS`, `SUBS` (subcategories), `METHODS`, `ACCTYPES`, `FUNDDEF` (**currently 3 fixed sample funds**), `GOLDTYPES`, `TAXRULES` (+ `taxNew`/`taxOld`), `emiOf`, `sched`, and `gen()` (deterministic demo data generator, seeded RNG).
+Dates (`TD` = today `'YYYY-MM-DD'`, `CURM` = `'YYYY-MM'`, `addM`, `addD`, `dayK`, `mdiff`, `ddiff`, `fyOf`), `CATS` (icon and colour), `EXPCATS`, `INCCATS`, `TRCATS`, `SUBS` (subcategories), `METHODS`, `ACCTYPES`, `FUNDDEF` (**currently 3 fixed sample funds**), `GOLDTYPES`, `TAXRULES` (+ `taxNew`), `emiOf`, `sched`, and `gen()` (deterministic demo data generator, seeded RNG).
 
 ### UI framework (`src/js/ui/`)
 
@@ -223,7 +223,7 @@ Also run `node scripts/pdf.js` (PDF statements: bundled pdf.js lazy-loaded; bank
 
 Also run `node scripts/review.js` (import preview: every row can be edited or deleted before anything is saved; prints `ALL REVIEW CHECKS PASSED`).
 
-Also run `node scripts/ai.js` (Finora AI answers 13 core questions from app data, on demo and empty data, with no NaN/undefined or generic fallback; prints `ALL AI CHECKS PASSED`). New AI intents go at the top of `cfoLocal()` and must read from the engine, label projections, and handle empty data.
+Also run `node scripts/ai.js` (Finora AI answers 13 core questions from app data, on demo and empty data, with no NaN/undefined or generic fallback; prints `ALL AI CHECKS PASSED`). New AI intents are `[matches, answer]` entries in `CFO_INTENTS` (`src/js/screens/ai/finora-ai.js`, first match wins, so specific ones go above general ones) and must read from the engine, label projections, and handle empty data.
 
 Also run `node scripts/kb.js` (simulated iOS keyboard on four phone sizes: shell shrinks to `visualViewport`, composer/sheets/fields stay above it, tab bar and Create button hide, everything restores; prints `ALL KEYBOARD CHECKS PASSED`). The keyboard is handled in ONE place, `kbSync()` in `src/js/ui/keyboard.js`: it sets `body.kb`, `--vvh`, `--vvt`; never add other keyboard listeners or fixed offsets. New screens with a bottom composer use the sticky `.cfoc` pattern.
 

@@ -5,7 +5,6 @@
  * map between them.
  */
 
-// Reference data
 const CATS = {
   Rent: ['house', '#6E5BD6'],
   Food: ['utensils', '#E0673A'],

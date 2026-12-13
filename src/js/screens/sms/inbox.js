@@ -4,7 +4,6 @@
  * Review and approve bank SMS pasted by the owner.
  */
 
-// SMS INBOX
 /** Parses an inbox message and finds a saved transaction it duplicates, if any. */
 function inboxParsed(m) {
   const p = parseSMS(m.text);
@@ -36,14 +35,28 @@ function inboxStatus(m, p) {
 
 /** Top line of a message card: sender, when it arrived and its status label. */
 function inboxMessageHead(m, st) {
-  return `<div class="flex small"><b>${esc(m.from)}</b><span class="sub grow">${relDay(m.at.slice(0, 10))} ${m.at.slice(11)}</span>${inboxPill(st)}</div>`;
+  return [
+    `<div class="flex small">`,
+    `<b>${esc(m.from)}</b>`,
+    `<span class="sub grow">`,
+    `${relDay(m.at.slice(0, 10))} ${m.at.slice(11)}`,
+    `</span>`,
+    inboxPill(st),
+    `</div>`,
+  ].join('');
 }
 
 /** What Finora read from the message: amount, merchant, date, account, category and reference. */
 function inboxParsedFields(p) {
   if (!p.ok) return '';
   return [
-    `<dl class="kv"><dt>Amount</dt><dd class="${p.type == 'income' ? 'pos' : ''}">${p.type == 'income' ? '+' : '−'}${M(p.amt, { show: true })}</dd>`,
+    [
+      `<dl class="kv">`,
+      `<dt>Amount</dt>`,
+      `<dd class="${p.type == 'income' ? 'pos' : ''}">`,
+      `${p.type == 'income' ? '+' : '−'}${M(p.amt, { show: true })}`,
+      `</dd>`,
+    ].join(''),
     `<dt>Merchant</dt><dd>${esc(p.mer)}</dd><dt>Date</dt><dd>${dlab(p.date)}</dd>`,
     `<dt>Account</dt><dd>${esc(acctName(p.acct))} · ${p.method}</dd>`,
     `<dt>Category</dt><dd>${esc(p.cat)} <span class="sub">(${esc(p.by)})</span></dd>`,
@@ -55,17 +68,33 @@ function inboxParsedFields(p) {
 function inboxActions(m, p, st) {
   if (st == 'new') {
     return [
-      `<div class="g3" style="margin-top:10px"><button class="btn sm" style="width:100%" data-act="smsOk" data-id="${m.id}">Approve</button>`,
+      [
+        `<div class="g3" style="margin-top:10px">`,
+        `<button class="btn sm" style="width:100%" data-act="smsOk" data-id="${m.id}">Approve</button>`,
+      ].join(''),
       `<button class="btn sm sec" style="width:100%" data-act="smsEdit" data-id="${m.id}">Edit</button>`,
-      `<button class="btn sm plain" style="width:100%" data-act="smsNo" data-id="${m.id}">Ignore</button></div>`,
+      [
+        `<button class="btn sm plain" style="width:100%" data-act="smsNo" data-id="${m.id}">Ignore</button>`,
+        `</div>`,
+      ].join(''),
     ].join('');
   }
   if (st == 'dup') {
     const same = p.ref ? ' (same reference)' : '';
-    return `<div class="flex" style="margin-top:8px"><span class="tiny sub grow">Matches ${esc(p.dup.mer)} on ${dshort(p.dup.date)}${same}</span><button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button></div>`;
+    return [
+      `<div class="flex" style="margin-top:8px">`,
+      `<span class="tiny sub grow">Matches ${esc(p.dup.mer)} on ${dshort(p.dup.date)}${same}`,
+      `</span>`,
+      `<button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button>`,
+      `</div>`,
+    ].join('');
   }
   if (st == 'bad') {
-    return `<div class="flex" style="margin-top:8px"><button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button></div>`;
+    return [
+      `<div class="flex" style="margin-top:8px">`,
+      `<button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button>`,
+      `</div>`,
+    ].join('');
   }
   return '';
 }
@@ -77,7 +106,11 @@ function inboxMessage(m) {
   // The parts are joined with a newline and two spaces, exactly as the old single template did.
   return (
     [
-      `<div class="msg" style="${m.st != 'new' ? 'opacity:.6' : ''}">${inboxMessageHead(m, st)}<div class="sms">${esc(m.text)}</div>`,
+      [
+        `<div class="msg" style="${m.st != 'new' ? 'opacity:.6' : ''}">`,
+        inboxMessageHead(m, st),
+        `<div class="sms">${esc(m.text)}</div>`,
+      ].join(''),
       inboxParsedFields(p),
       inboxActions(m, p, st),
     ].join('\n  ') + '</div>'
@@ -87,7 +120,10 @@ function inboxMessage(m) {
 /** "Approve all N new" button, only when at least one new message can be approved. */
 function inboxApproveAll(newOk) {
   if (!newOk.length) return '';
-  return `<button class="btn" data-act="smsAll" style="margin-bottom:12px">${ic('check-check')} Approve all ${newOk.length} new</button>`;
+  return [
+    `<button class="btn" data-act="smsAll" style="margin-bottom:12px">`,
+    `${ic('check-check')} Approve all ${newOk.length} new</button>`,
+  ].join('');
 }
 
 /** Demo-only button that adds a made-up bank SMS. */
@@ -105,7 +141,9 @@ function inboxHowItWorks() {
   return [
     `<div class="sh">How this works</div><div class="card small" style="line-height:1.55">`,
     `iOS does not let apps read your messages. Copy a bank SMS, tap the clipboard button above and paste it here. `,
-    `Finora reads the amount, debit or credit, merchant, date and reference, checks for duplicates, and saves nothing until you approve it.</div>`,
+    [
+      `Finora reads the amount, debit or credit, merchant, date and reference, checks for duplicates, and saves nothing until you approve it.</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -126,7 +164,9 @@ SC.inbox = () => {
     sub:
       (isDemo() ? '<span class="demo">Simulated messages</span> ' : '') +
       'Nothing is saved until you approve it.',
-    right: `<button class="nbtn" data-act="smsPaste" aria-label="Paste an SMS">${ic('clipboard-paste')}</button>`,
+    right: [
+      `<button class="nbtn" data-act="smsPaste" aria-label="Paste an SMS">${ic('clipboard-paste')}</button>`,
+    ].join(''),
     // The parts are joined with a newline and a space, exactly as the old single template did.
     body: [inboxApproveAll(newOk), messages, inboxSimulateButton(), inboxHowItWorks()].join('\n '),
   };
@@ -264,8 +304,17 @@ A.smsSim = () => {
 /** Sheet body for pasting an SMS: a text box and the supported formats. */
 function smsPasteBody() {
   return [
-    `<div class="err" style="display:none"></div><textarea class="inp box" id="smst" style="height:140px;text-align:left;padding:10px" placeholder="Paste a bank or UPI message"></textarea>`,
-    `<p class="hint" style="margin-top:8px">Supports HDFC, SBI, ICICI and Paytm formats. It goes to the inbox for review.</p>`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<textarea class="inp box" id="smst" style="height:140px;text-align:left;padding:10px"`,
+      ` placeholder="Paste a bank or UPI message">`,
+      `</textarea>`,
+    ].join(''),
+    [
+      `<p class="hint"`,
+      ` style="margin-top:8px">Supports HDFC, SBI, ICICI and Paytm formats. It goes to the inbox for review.</p>`,
+    ].join(''),
   ].join('');
 }
 

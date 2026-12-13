@@ -4,8 +4,6 @@
  * Holdings with manually entered prices.
  */
 
-// Stocks / other
-
 /** Says when the prices were last updated, or that they have not been entered yet. */
 function stocksPriceStatus() {
   if (isDemo()) return 'Prices updated ' + esc(S.stockAt || '—') + ' · simulated, not live';
@@ -17,8 +15,16 @@ function stocksPriceStatus() {
 function stocksSummaryCard(val, inv) {
   return [
     `<div class="card"><div class="tiny sub">Market value</div><div class="big num">${M(val)}</div>`,
-    `<div class="small ${val >= inv ? 'pos' : 'neg'}">${MS(val - inv, { plus: true })} (${PS(((val - inv) / inv) * 100)}) on ${MS(inv)} invested</div>`,
-    `<div class="tiny sub" style="margin-top:6px">${ic('clock', '')} ${stocksPriceStatus()}</div></div>`,
+    [
+      `<div class="small ${val >= inv ? 'pos' : 'neg'}">`,
+      `${MS(val - inv, { plus: true })} (${PS(((val - inv) / inv) * 100)}) on ${MS(inv)} invested</div>`,
+    ].join(''),
+    [
+      `<div class="tiny sub" style="margin-top:6px">`,
+      `${ic('clock', '')} ${stocksPriceStatus()}`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -62,8 +68,14 @@ function stocksEmptyState() {
 /** Header buttons: update prices (a refresh in demo mode) and add a holding. */
 function stocksHeaderButtons() {
   return [
-    `<button class="nbtn" data-act="${isDemo() ? 'stkRefresh' : 'stkUpdate'}" aria-label="Update prices">${ic(isDemo() ? 'refresh-cw' : 'pencil')}</button>`,
-    `<button class="nbtn" data-act="addStock" aria-label="Add" style="margin-left:6px">${ic('plus')}</button>`,
+    [
+      `<button class="nbtn" data-act="${isDemo() ? 'stkRefresh' : 'stkUpdate'}" aria-label="Update prices">`,
+      ic(isDemo() ? 'refresh-cw' : 'pencil'),
+      `</button>`,
+    ].join(''),
+    [
+      `<button class="nbtn" data-act="addStock" aria-label="Add" style="margin-left:6px">${ic('plus')}</button>`,
+    ].join(''),
   ].join('');
 }
 
@@ -82,14 +94,27 @@ SC.stocks = () => {
 /** Sheet body for entering prices: one number field per holding. */
 function stockPricesBody() {
   const fields = S.stocks
-    .map(
-      s =>
-        `<label><span>${esc(s.name)}</span><input data-sp="${s.id}" type="number" step="0.01" inputmode="decimal" value="${s.price}"></label>`
+    .map(s =>
+      [
+        `<label>`,
+        `<span>${esc(s.name)}</span>`,
+        `<input data-sp="${s.id}" type="number" step="0.01" inputmode="decimal" value="${s.price}">`,
+        `</label>`,
+      ].join('')
     )
     .join('');
   return [
-    `<div class="err" style="display:none"></div><div class="form"><div class="fl">${fields}</div></div>`,
-    `<p class="hint">Enter each holding’s latest price. Finora uses exactly what you enter and never fetches prices.</p>`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">${fields}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<p`,
+      ` class="hint">Enter each holding’s latest price. Finora uses exactly what you enter and never fetches prices.</p>`,
+    ].join(''),
   ].join('');
 }
 
@@ -144,7 +169,12 @@ function stockFormBody(x, isNew) {
     `<label><span>Quantity</span><input id="sq2" type="number" value="${x.qty}"></label>`,
     `<label><span>Avg price ₹</span><input id="sav" type="number" value="${x.avg}"></label>`,
     `<label><span>Current price ₹</span><input id="spr" type="number" value="${x.price}"></label>`,
-    `<label><span>Bought on</span><input id="sdt" type="date" value="${x.date || TD}" max="${TD}"></label>`,
+    [
+      `<label>`,
+      `<span>Bought on</span>`,
+      `<input id="sdt" type="date" value="${x.date || TD}" max="${TD}">`,
+      `</label>`,
+    ].join(''),
     `</div></div>${remove}`,
   ].join('');
 }

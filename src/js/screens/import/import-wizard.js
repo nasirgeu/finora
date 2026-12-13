@@ -4,7 +4,6 @@
  * Pick file, map columns, review and edit every row, then save (idempotent re-import).
  */
 
-// STATEMENT IMPORT
 let IMP = { step: 1 };
 
 /** Date as "05 Feb 2026", the style of Paytm and card statements. */
@@ -154,8 +153,11 @@ const IMP_STEP_NAMES = [
 function importProgress(s) {
   const dots = IMP_STEP_NAMES.map((_, i) => `<i class="${i < s ? 'on' : ''}"></i>`).join('');
   return (
-    `<div class="steps">${dots}</div><div class="small sub" style="margin:-6px 0 12px">Step ${s} of 7 · ${IMP_STEP_NAMES[s - 1]}</div>` +
-    (IMP.info && s < 7 ? note(IMP.info, 'file-text') : '')
+    [
+      `<div class="steps">${dots}</div>`,
+      `<div class="small sub" style="margin:-6px 0 12px">Step ${s} of 7 · ${IMP_STEP_NAMES[s - 1]}`,
+      `</div>`,
+    ].join('') + (IMP.info && s < 7 ? note(IMP.info, 'file-text') : '')
   );
 }
 
@@ -185,9 +187,17 @@ function importSampleRow(f, i) {
 /** Drop zone for choosing the owner's own file. */
 function importUploadZone() {
   return [
-    `<label class="drop" style="display:block">${ic('upload')}<div style="font-weight:600;color:var(--ink);margin-top:6px">Upload your own file</div>`,
+    [
+      `<label class="drop" style="display:block">`,
+      ic('upload'),
+      `<div style="font-weight:600;color:var(--ink);margin-top:6px">Upload your own file</div>`,
+    ].join(''),
     `<div class="small">Excel (.xlsx, .xls) or CSV from your bank, card or UPI app</div>`,
-    `<input type="file" accept=".csv,text/csv,.txt,.xlsx,.xls,.pdf" data-ch="impFile" style="display:none"></label>`,
+    [
+      `<input type="file" accept=".csv,text/csv,.txt,.xlsx,.xls,.pdf" data-ch="impFile"`,
+      ` style="display:none">`,
+      `</label>`,
+    ].join(''),
   ].join('');
 }
 
@@ -216,7 +226,13 @@ function importHistory() {
         )
         .join('')
     : empty('file', 'No imports yet');
-  return `<div class="sh"><span>Import history</span><span>${S.files.length}</span></div><div class="list">${rows}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>Import history</span>`,
+    `<span>${S.files.length}</span>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+  ].join('');
 }
 
 /** Step 1: sample files (demo only), upload zone, privacy note and history. */
@@ -234,9 +250,18 @@ function importStepSelect() {
 /** Step 2: the file name, how many rows were found and a warning if it was imported before. */
 function importFileCard(r) {
   const seen = IMP.seen
-    ? ` · <span class="warn">This file was imported on ${dlab(IMP.seen.at)}. Re-importing won’t add duplicates.</span>`
+    ? [
+        ` · <span class="warn">This file was imported on ${dlab(IMP.seen.at)}. Re-importing won’t add duplicates.</span>`,
+      ].join('')
     : '';
-  return `<div class="card"><b>${esc(IMP.file.name)}</b><div class="small sub">${r.length - 1} rows found${seen}</div></div>`;
+  return [
+    `<div class="card">`,
+    `<b>${esc(IMP.file.name)}</b>`,
+    `<div class="small sub">`,
+    `${r.length - 1} rows found${seen}`,
+    `</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Step 2: table of the header and the first 8 rows. */
@@ -244,22 +269,43 @@ function importPreviewTable(r) {
   const head = r[0].map(h => `<th style="text-align:left">${esc(h)}</th>`).join('');
   const body = r
     .slice(1, 9)
-    .map(
-      x =>
-        `<tr>${x.map(c => `<td style="text-align:left;max-width:140px;overflow:hidden;text-overflow:ellipsis">${esc(c)}</td>`).join('')}</tr>`
+    .map(x =>
+      [
+        `<tr>`,
+        x
+          .map(
+            c =>
+              `<td style="text-align:left;max-width:140px;overflow:hidden;text-overflow:ellipsis">${esc(c)}</td>`
+          )
+          .join(''),
+        `</tr>`,
+      ].join('')
     )
     .join('');
   const more =
     r.length > 9
       ? `<div class="tiny sub" style="padding:6px 0">…and ${r.length - 9} more</div>`
       : '';
-  return `<div class="card" style="padding:6px 10px;overflow-x:auto"><table class="tb" style="font-size:11.5px"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${more}</div>`;
+  return [
+    `<div class="card" style="padding:6px 10px;overflow-x:auto">`,
+    `<table class="tb" style="font-size:11.5px">`,
+    `<thead>`,
+    `<tr>${head}</tr>`,
+    `</thead>`,
+    `<tbody>${body}</tbody>`,
+    `</table>`,
+    `${more}`,
+    `</div>`,
+  ].join('');
 }
 
 /** Step 2: preview of the file. */
 function importStepPreview() {
   const r = IMP.rows;
-  return `${importFileCard(r)}${importPreviewTable(r)}<button class="btn" data-act="impNext">Continue</button>`;
+  return [
+    `${importFileCard(r)}${importPreviewTable(r)}`,
+    `<button class="btn" data-act="impNext">Continue</button>`,
+  ].join('');
 }
 
 /** One column picker of the mapping step; `optional` adds a "Not used" choice instead of "Choose". */
@@ -267,7 +313,15 @@ function importMapSelect(h, mp, k, l, optional) {
   const options = h
     .map((x, i) => `<option value="${i}" ${mp[k] == i ? 'selected' : ''}>${esc(x)}</option>`)
     .join('');
-  return `<label><span>${l}</span><select data-ch="impMap" data-k="${k}"><option value="-1">${optional ? 'Not used' : 'Choose'}</option>${options}</select></label>`;
+  return [
+    `<label>`,
+    `<span>${l}</span>`,
+    `<select data-ch="impMap" data-k="${k}">`,
+    `<option value="-1">${optional ? 'Not used' : 'Choose'}</option>`,
+    `${options}`,
+    `</select>`,
+    `</label>`,
+  ].join('');
 }
 
 /** Step 3: choose the account and map the date, description, reference and amount columns. */
@@ -276,11 +330,35 @@ function importStepMap() {
   const mp = IMP.map;
   const sel = (k, l, optional) => importMapSelect(h, mp, k, l, optional);
   return [
-    `<div class="form"><div class="fl"><label><span>Account</span><select data-ch="impAcct">${acctOpts(IMP.acct)}</select></label></div>`,
-    `<div class="fl">${sel('date', 'Date')}${sel('desc', 'Description')}${sel('ref', 'Reference', 1)}</div>`,
-    `<div class="fl">${sel('amt', 'Amount (±)', 1)}${sel('wd', 'Withdrawal', 1)}${sel('dep', 'Deposit', 1)}</div></div>`,
-    `<p class="hint">Use either one signed Amount column, or separate Withdrawal and Deposit columns. Columns were matched automatically; check them.</p>`,
-    `<div class="err" style="display:none"></div><button class="btn" data-act="impNext">Continue</button>`,
+    [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Account</span>`,
+      `<select data-ch="impAcct">${acctOpts(IMP.acct)}</select>`,
+      `</label>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="fl">`,
+      `${sel('date', 'Date')}${sel('desc', 'Description')}${sel('ref', 'Reference', 1)}`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="fl">`,
+      `${sel('amt', 'Amount (±)', 1)}${sel('wd', 'Withdrawal', 1)}${sel('dep', 'Deposit', 1)}`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<p`,
+      ` class="hint">Use either one signed Amount column, or separate Withdrawal and Deposit columns. Columns were matched automatically; check them.</p>`,
+    ].join(''),
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<button class="btn" data-act="impNext">Continue</button>`,
+    ].join(''),
   ].join('');
 }
 
@@ -294,12 +372,20 @@ function impCatOptions(r) {
 /** Step 4: one row to review, with Edit, Delete and a category picker. */
 function importReviewRow(r) {
   const sign = r.type == 'income' ? '+' : '−';
-  const links = `<a data-act="impEdit" data-i="${r.i}" style="color:var(--acc);font-weight:600">Edit</a><a data-act="impDel" data-i="${r.i}" style="color:var(--neg);font-weight:600">Delete</a>`;
+  const links = [
+    `<a data-act="impEdit" data-i="${r.i}" style="color:var(--acc);font-weight:600">Edit</a>`,
+    `<a data-act="impDel" data-i="${r.i}" style="color:var(--neg);font-weight:600">Delete</a>`,
+  ].join('');
   return [
     `<div class="li"><span>${ib(r.cat)}</span><div class="mid"><div class="t1">${esc(r.mer)}</div>`,
     `<div class="t2">${dshort(r.date)} · ${sign}${M(r.amt, { show: true })} · ${esc(r.by)}</div>`,
     `<div class="t2" style="margin-top:4px;display:flex;gap:16px">${links}</div></div>`,
-    `<select class="inp" style="width:130px;font-size:14px;color:${r.review ? 'var(--warn)' : 'var(--acc)'};direction:rtl" data-ch="impCat" data-i="${r.i}" aria-label="Category">${impCatOptions(r)}</select></div>`,
+    [
+      `<select class="inp" style="width:130px;font-size:14px;color:${r.review ? 'var(--warn)' : 'var(--acc)'};direction:rtl" data-ch="impCat" data-i="${r.i}" aria-label="Category">`,
+      impCatOptions(r),
+      `</select>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -309,7 +395,11 @@ function importStepReview() {
   const rv = P.filter(r => r.review).length;
   const needCat = rv ? note(rv + ' rows need a category — they’re marked below. ', 'tag') : '';
   const none = P.length ? '' : empty('inbox', 'Nothing left to import', 'You removed every row.');
-  return `${needCat}${none}<div class="list">${P.map(importReviewRow).join('')}</div><button class="btn" data-act="impNext">Check for duplicates</button>`;
+  return [
+    `${needCat}${none}`,
+    `<div class="list">${P.map(importReviewRow).join('')}</div>`,
+    `<button class="btn" data-act="impNext">Check for duplicates</button>`,
+  ].join('');
 }
 
 const IMP_DUP_GROUP_TITLES = {
@@ -325,9 +415,25 @@ function importDupRow(r, k) {
   const detail = `${r.date ? dshort(r.date) : '?'}${match}${r.err ? ' · ' + r.err : ''}${r.ref ? ' · ref ' + r.ref : ''}`;
   const anyway =
     k == 'maybe'
-      ? `<span class="tg"><input type="checkbox" data-act="impInc" data-i="${r.i}" ${r.inc ? 'checked' : ''} aria-label="Import anyway"><i></i></span>`
+      ? [
+          `<span class="tg">`,
+          `<input type="checkbox" data-act="impInc" data-i="${r.i}" ${r.inc ? 'checked' : ''} aria-label="Import anyway">`,
+          `<i>`,
+          `</i>`,
+          `</span>`,
+        ].join('')
       : '';
-  return `<div class="li noic"><div class="mid"><div class="t1">${esc(r.mer || '(blank)')} · ${amount}</div><div class="t2">${detail}</div></div>${anyway}</div>`;
+  return [
+    `<div class="li noic">`,
+    `<div class="mid">`,
+    `<div class="t1">`,
+    `${esc(r.mer || '(blank)')} · ${amount}`,
+    `</div>`,
+    `<div class="t2">${detail}</div>`,
+    `</div>`,
+    `${anyway}`,
+    `</div>`,
+  ].join('');
 }
 
 /** Step 5: a heading and list for the rows with status `k`, or nothing when there are none. */
@@ -346,7 +452,12 @@ function importDupStats(P) {
   return [
     `<div class="g2"><div class="stat"><div class="l">New</div><div class="v pos">${c.new}</div></div>`,
     `<div class="stat"><div class="l">Already in Finora</div><div class="v">${c.dup}</div></div>`,
-    `<div class="stat"><div class="l">Possible duplicates</div><div class="v warn">${c.maybe}</div></div>`,
+    [
+      `<div class="stat">`,
+      `<div class="l">Possible duplicates</div>`,
+      `<div class="v warn">${c.maybe}</div>`,
+      `</div>`,
+    ].join(''),
     `<div class="stat"><div class="l">Can’t import</div><div class="v neg">${c.fail}</div></div></div>`,
   ].join('');
 }
@@ -358,7 +469,10 @@ function importStepDuplicates() {
   // The parts are joined with a newline and two spaces, exactly as the old single template did.
   return [
     importDupStats(P),
-    `<p class="hint" style="margin-top:10px">Matched by UPI/bank reference first, then by a fingerprint of account, date, amount, type and merchant. Exact matches are always skipped, so importing the same file twice never changes your totals.</p>`,
+    [
+      `<p class="hint"`,
+      ` style="margin-top:10px">Matched by UPI/bank reference first, then by a fingerprint of account, date, amount, type and merchant. Exact matches are always skipped, so importing the same file twice never changes your totals.</p>`,
+    ].join(''),
     `${groups}<button class="btn" data-act="impNext">Continue</button>`,
   ].join('\n  ');
 }
@@ -376,7 +490,13 @@ function importStepConfirm() {
     r => r.amt
   );
   return [
-    `<div class="card"><div class="row"><span>File</span><b style="text-align:right">${esc(IMP.file.name)}</b></div>`,
+    [
+      `<div class="card">`,
+      `<div class="row">`,
+      `<span>File</span>`,
+      `<b style="text-align:right">${esc(IMP.file.name)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><span>Into account</span><b>${esc(acctName(IMP.acct))}</b></div>`,
     `<div class="row"><span>Transactions to add</span><b>${go.length}</b></div>`,
     `<div class="row"><span>Money out</span><b class="num">${M(out, { show: true })}</b></div>`,
@@ -399,9 +519,19 @@ function importStepSummary() {
     .map(([a, v]) => li({ t1: a, rt: '<b>' + v + '</b>', cls: 'noic' }))
     .join('');
   return [
-    `<div style="text-align:center;padding:10px 0 16px"><span class="ib" style="background:var(--pos);width:64px;height:64px;border-radius:32px;margin:0 auto 10px">${ic('check')}</span><div class="mid2">Import complete</div></div>`,
+    [
+      `<div style="text-align:center;padding:10px 0 16px">`,
+      `<span class="ib" style="background:var(--pos);width:64px;height:64px;border-radius:32px;margin:0 auto 10px">${ic('check')}</span>`,
+      `<div class="mid2">Import complete</div>`,
+      `</div>`,
+    ].join(''),
     `<div class="list plain">${rows}</div>`,
-    `<div class="g2"><button class="btn sec" data-act="impReview">Review imported</button><button class="btn" data-act="impDone">Done</button></div>`,
+    [
+      `<div class="g2">`,
+      `<button class="btn sec" data-act="impReview">Review imported</button>`,
+      `<button class="btn" data-act="impDone">Done</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -552,13 +682,49 @@ A.impDel = d => {
 
 /** Sheet body for editing one import row: caption, amount, date, type and category. */
 function impEditBody(r) {
-  const typeOptions = `<option value="expense" ${r.type == 'expense' ? 'selected' : ''}>Money out</option><option value="income" ${r.type == 'income' ? 'selected' : ''}>Money in</option>`;
+  const typeOptions = [
+    `<option value="expense" ${r.type == 'expense' ? 'selected' : ''}>Money out</option>`,
+    `<option value="income" ${r.type == 'income' ? 'selected' : ''}>Money in</option>`,
+  ].join('');
   return [
-    `<div class="err" style="display:none"></div><div class="form"><label><span>Caption</span><input class="inp" id="ie_m" value="${esc(r.mer)}" maxlength="120"></label>`,
-    `<div class="fl"><label><span>Amount (₹)</span><input class="inp" id="ie_a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amt}"></label>`,
-    `<label><span>Date</span><input class="inp" id="ie_d" type="date" value="${r.date}" max="${addD(TD, 365)}"></label></div>`,
-    `<div class="fl"><label><span>Type</span><select class="inp" id="ie_t">${typeOptions}</select></label>`,
-    `<label><span>Category</span><select class="inp" id="ie_c">${impCatOptions(r)}</select></label></div></div>`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<label>`,
+      `<span>Caption</span>`,
+      `<input class="inp" id="ie_m" value="${esc(r.mer)}" maxlength="120">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Amount (₹)</span>`,
+      `<input class="inp" id="ie_a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amt}">`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Date</span>`,
+      `<input class="inp" id="ie_d" type="date" value="${r.date}" max="${addD(TD, 365)}">`,
+      `</label>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Type</span>`,
+      `<select class="inp" id="ie_t">${typeOptions}</select>`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Category</span>`,
+      `<select class="inp" id="ie_c">${impCatOptions(r)}</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
     `<p class="hint">The original statement text is kept: ${esc(r.cap || '')}</p>`,
   ].join('');
 }

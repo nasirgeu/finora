@@ -100,7 +100,9 @@ function homeContext() {
 function homeHeaderButtons() {
   return [
     `<button class="nbtn" ${gp('search')} aria-label="Search">${ic('search')}</button>`,
-    `<button class="nbtn" data-act="customize" aria-label="Customize dashboard" style="margin-left:6px">${ic('sliders-horizontal')}</button>`,
+    [
+      `<button class="nbtn" data-act="customize" aria-label="Customize dashboard" style="margin-left:6px">${ic('sliders-horizontal')}</button>`,
+    ].join(''),
   ].join('');
 }
 
@@ -113,7 +115,10 @@ function homeSubtitle(hr) {
 
 /** The whole Home body: quick chips, first-run steps, backup nudge, the ordered sections and the privacy line. */
 function homeBody(order, ctx, fresh) {
-  const privacy = `<div class="tiny sub" style="text-align:center;margin-top:16px">All data stays on this device. <a class="lnk" ${gp('privacy')}>Privacy</a></div>`;
+  const privacy = [
+    `<div class="tiny sub" style="text-align:center;margin-top:16px">All data stays on this device. <a class="lnk" ${gp('privacy')}>Privacy</a>`,
+    `</div>`,
+  ].join('');
   // The parts are joined with a newline and two spaces, exactly as the old single template did.
   return [
     homeQuickChips(),
@@ -180,9 +185,21 @@ function homeBackupCard() {
   if (!bkNeeded()) return '';
   const last = bkDays() == null ? 'No backup yet' : 'Last backup ' + bkDays() + ' days ago';
   return [
-    `<div class="card tap flex" style="gap:12px;border:1px solid color-mix(in srgb,var(--neg) 35%,transparent)" data-act="bkNow">`,
+    [
+      `<div class="card tap flex"`,
+      ` style="gap:12px;border:1px solid color-mix(in srgb,var(--neg) 35%,transparent)"`,
+      ` data-act="bkNow">`,
+    ].join(''),
     `<span class="ib" style="background:#c8352c">${ic('database-backup')}</span>`,
-    `<div class="grow"><b>Back up your data</b><div class="small sub">${last} · removing the app deletes its data</div></div>${ic('chevron-right', 'chev')}</div>`,
+    [
+      `<div class="grow">`,
+      `<b>Back up your data</b>`,
+      `<div class="small sub">`,
+      `${last} · removing the app deletes its data</div>`,
+      `</div>`,
+      ic('chevron-right', 'chev'),
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -209,17 +226,32 @@ function homeSpentSection() {
 /** Opens the section with the previous / next month buttons around the month name. */
 function homeMonthSwitch(k, cur) {
   return [
-    `<div class="span"><div class="flex" style="justify-content:space-between;align-items:center;padding:0 4px 8px"><div class="flex" style="gap:4px;align-items:center">`,
-    `<button class="nbtn" data-act="hmk" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
+    [
+      `<div class="span">`,
+      `<div class="flex" style="justify-content:space-between;align-items:center;padding:0 4px 8px">`,
+      `<div class="flex" style="gap:4px;align-items:center">`,
+    ].join(''),
+    [
+      `<button class="nbtn" data-act="hmk" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
+    ].join(''),
     `<b style="font-size:16px">${mlong(k)}</b>`,
-    `<button class="nbtn" data-act="hmk" data-d="1" aria-label="Next month" ${cur ? 'disabled style="opacity:.3"' : ''}>${ic('chevron-right')}</button></div></div>`,
+    [
+      `<button class="nbtn" data-act="hmk" data-d="1" aria-label="Next month" ${cur ? 'disabled style="opacity:.3"' : ''}>`,
+      ic('chevron-right'),
+      `</button>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
 /** Opens the Spent card with its label and the amount spent. */
 function homeSpentHead(b, cur) {
   return [
-    `<div class="card tap" data-act="spDet" style="margin:0 0 10px;position:relative"><span class="exp">${ic('chevron-right')}</span>`,
+    [
+      `<div class="card tap" data-act="spDet" style="margin:0 0 10px;position:relative">`,
+      `<span class="exp">${ic('chevron-right')}</span>`,
+    ].join(''),
     `<div class="tiny sub">Spent ${cur ? 'this month' : 'in the month'}</div>`,
     `<div class="num" style="font-size:30px;font-weight:700;margin:2px 0">${M(b.exp)}</div>`,
   ].join('');
@@ -227,7 +259,13 @@ function homeSpentHead(b, cur) {
 
 /** The thin bar showing the month's spending against a usual month. */
 function homeSpentBar(pct) {
-  return `<div style="height:6px;margin:8px 0 6px;background:var(--line);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--acc)"></i></div>`;
+  return [
+    `<div`,
+    ` style="height:6px;margin:8px 0 6px;background:var(--line);border-radius:3px;overflow:hidden">`,
+    `<i style="display:block;height:100%;width:${pct}%;background:var(--acc)">`,
+    `</i>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Closes the Spent card: days in, the usual month and the transaction count. */
@@ -235,19 +273,37 @@ function homeSpentCaption(cur, nd, usual, cnt) {
   const days = cur ? nd + ' days in · ' : '';
   const compare = usual ? 'usual month ' + MS(usual) : 'no earlier months yet';
   const plural = cnt == 1 ? '' : 's';
-  return `<div class="flex tiny sub" style="justify-content:space-between"><span>${days}${compare}</span><span>${cnt} transaction${plural}</span></div></div>`;
+  return [
+    `<div class="flex tiny sub" style="justify-content:space-between">`,
+    `<span>`,
+    `${days}${compare}`,
+    `</span>`,
+    `<span>`,
+    `${cnt} transaction${plural}`,
+    `</span>`,
+    `</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** The Income and Saved tiles side by side; closes the section. */
 function homeIncomeSavedTiles(c, b, k) {
-  return `<div class="g2" style="gap:10px;margin-bottom:10px">${homeIncomeTile(c, b, k)}${savedTile(b)}</div></div>`;
+  return [
+    `<div class="g2" style="gap:10px;margin-bottom:10px">`,
+    `${homeIncomeTile(c, b, k)}${savedTile(b)}`,
+    `</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** The Income tile: amount received, saving rate and the change from last month. */
 function homeIncomeTile(c, b, k) {
   const rate = b.inc ? 'Saving rate ' + P((b.sav / b.inc) * 100, 0) : 'none received yet';
   return [
-    `<div class="card tap" data-act="incDet" style="margin:0;padding:12px 14px;position:relative"><span class="exp">${ic('chevron-right')}</span>`,
+    [
+      `<div class="card tap" data-act="incDet" style="margin:0;padding:12px 14px;position:relative">`,
+      `<span class="exp">${ic('chevron-right')}</span>`,
+    ].join(''),
     `<div class="tiny sub">Income</div>`,
     `<div class="num" style="font-size:18px;font-weight:600;margin-top:2px">${M(b.inc)}</div>`,
     `<div class="tiny sub">${rate}</div>${homeIncomeChange(c, b, k)}</div>`,
@@ -260,7 +316,11 @@ function homeIncomeChange(c, b, k) {
   if (!pb || !pb.inc || !b.inc) return '';
   const d = b.inc - pb.inc;
   const lastMonth = esc(mlong(addM(k, -1)).split(' ')[0]);
-  return `<div class="tiny" style="margin-top:6px;color:var(--${d >= 0 ? 'pos' : 'neg'})">${d >= 0 ? '▲' : '▼'} ${MS(Math.abs(d))} vs ${lastMonth}</div>`;
+  return [
+    `<div class="tiny" style="margin-top:6px;color:var(--${d >= 0 ? 'pos' : 'neg'})">`,
+    `${d >= 0 ? '▲' : '▼'} ${MS(Math.abs(d))} vs ${lastMonth}`,
+    `</div>`,
+  ].join('');
 }
 
 /** "Where it went": the month's three biggest categories with bars. */
@@ -274,14 +334,34 @@ function homeTopSection() {
   const rows = it.length
     ? it.map(([n, v]) => homeTopRow(n, v, mx)).join('')
     : '<div class="tiny sub">No spending recorded yet.</div>';
-  return `<div><div class="sh"><span>Where it went</span><a data-act="spDet">All categories</a></div><div class="card">${rows}</div></div>`;
+  return [
+    `<div>`,
+    `<div class="sh">`,
+    `<span>Where it went</span>`,
+    `<a data-act="spDet">All categories</a>`,
+    `</div>`,
+    `<div class="card">${rows}</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** One category line with its amount and a bar scaled to the biggest category. */
 function homeTopRow(n, v, mx) {
   return [
-    `<div style="padding:5px 0;cursor:pointer" data-act="catGo" data-c="${esc(n)}"><div class="flex" style="justify-content:space-between;font-size:14px"><span>${esc(n)}</span><b class="num">${M(v)}</b></div>`,
-    `<div style="height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round((v / mx) * 100)}%;background:var(--acc)"></i></div></div>`,
+    [
+      `<div style="padding:5px 0;cursor:pointer" data-act="catGo" data-c="${esc(n)}">`,
+      `<div class="flex" style="justify-content:space-between;font-size:14px">`,
+      `<span>${esc(n)}</span>`,
+      `<b class="num">${M(v)}</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div style="height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden">`,
+      `<i style="display:block;height:100%;width:${Math.round((v / mx) * 100)}%;background:var(--acc)">`,
+      `</i>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -299,7 +379,12 @@ function homeNetWorthSection(ctx) {
 function homeNetWorthHead(N) {
   const hidden = S.set.hide;
   return [
-    `<div class="hero tap span" ${gp('networth')}><button class="eye" data-act="hide" aria-label="${hidden ? 'Show' : 'Hide'} amounts">${ic(hidden ? 'eye-off' : 'eye')}</button>`,
+    [
+      `<div class="hero tap span" ${gp('networth')}>`,
+      `<button class="eye" data-act="hide" aria-label="${hidden ? 'Show' : 'Hide'} amounts">`,
+      ic(hidden ? 'eye-off' : 'eye'),
+      `</button>`,
+    ].join(''),
     `<div class="l">Net worth</div><div class="big" style="margin:4px 0 2px">${M(N.net)}</div>`,
   ].join('');
 }
@@ -309,7 +394,11 @@ function homeNetWorthChange(chg, prev) {
   if (S.set.hide) return '';
   const pct = prev ? '(' + PS(Math.abs((chg / Math.abs(prev)) * 100)) + ') ' : '';
   return [
-    `<div class="nwchg" style="color:${chg >= 0 ? '#8CF2B4' : '#FFB4AE'}"><span>${chg >= 0 ? '▲' : '▼'}</span><b>${MS(Math.abs(chg))}</b>`,
+    [
+      `<div class="nwchg" style="color:${chg >= 0 ? '#8CF2B4' : '#FFB4AE'}">`,
+      `<span>${chg >= 0 ? '▲' : '▼'}</span>`,
+      `<b>${MS(Math.abs(chg))}</b>`,
+    ].join(''),
     `<span style="color:#E0E7FF">${pct}this month</span></div>`,
   ].join('');
 }
@@ -317,8 +406,21 @@ function homeNetWorthChange(chg, prev) {
 /** Closes the hero card with the assets and liabilities totals. */
 function homeNetWorthFooter(N) {
   return [
-    `<div class="svf"><div><div class="k">Assets</div><div class="num" style="font-weight:600">${MS(N.A)}</div></div>`,
-    `<div><div class="k">Liabilities</div><div class="num" style="font-weight:600">${MS(N.L)}</div></div></div></div>`,
+    [
+      `<div class="svf">`,
+      `<div>`,
+      `<div class="k">Assets</div>`,
+      `<div class="num" style="font-weight:600">${MS(N.A)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div>`,
+      `<div class="k">Liabilities</div>`,
+      `<div class="num" style="font-weight:600">${MS(N.L)}</div>`,
+      `</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -341,16 +443,45 @@ function homeOverviewSection(ctx) {
 
 /** Opens the Overview section: heading, the period switch and the start of the card. */
 function homeOverviewHead(hl) {
-  return `<div class="span"><div class="sh"><span>Overview · ${esc(hl)}</span><a ${gp('an')}>Analytics</a></div>${seg('hp', HOME_PERIODS, HP)}<div class="card">`;
+  return [
+    `<div class="span">`,
+    `<div class="sh">`,
+    `<span>Overview · ${esc(hl)}`,
+    `</span>`,
+    `<a ${gp('an')}>Analytics</a>`,
+    `</div>`,
+    seg('hp', HOME_PERIODS, HP),
+    `<div class="card">`,
+  ].join('');
 }
 
 /** Income, expenses and savings (with where the savings went) for the period. */
 function homeOverviewTotals(ps) {
   return [
-    `<div class="g3"><div><div class="tiny sub">Income</div><div class="num pos" style="font-weight:600">${MS(ps.inc)}</div></div>`,
-    `<div><div class="tiny sub">Expenses</div><div class="num" style="font-weight:600">${MS(ps.exp)}</div></div>`,
-    `<div><div class="tiny sub">Savings</div><div class="num" style="font-weight:600">${MS(ps.sav)}</div>`,
-    `<div class="tiny sub">Put aside ${MS(ps.inv || 0)} · Debt ${MS(ps.debt || 0)} · In bank ${MS(ps.kept || 0)}</div></div></div>`,
+    [
+      `<div class="g3">`,
+      `<div>`,
+      `<div class="tiny sub">Income</div>`,
+      `<div class="num pos" style="font-weight:600">${MS(ps.inc)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div>`,
+      `<div class="tiny sub">Expenses</div>`,
+      `<div class="num" style="font-weight:600">${MS(ps.exp)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div>`,
+      `<div class="tiny sub">Savings</div>`,
+      `<div class="num" style="font-weight:600">${MS(ps.sav)}</div>`,
+    ].join(''),
+    [
+      `<div class="tiny sub">Put aside ${MS(ps.inv || 0)} · Debt ${MS(ps.debt || 0)} · In bank ${MS(ps.kept || 0)}`,
+      `</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -360,7 +491,13 @@ function homeOverviewRates(ps, hn, bud) {
   const avg = hn > 1 ? `<span>Avg expenses <b>${MS(ps.exp / hn)}</b>/mo</span>` : '';
   const left = bud != null ? `<span>Budget left <b>${MS(bud)}</b></span>` : '';
   return [
-    `<div class="flex small sub" style="justify-content:space-between;flex-wrap:wrap;gap:4px"><span>Savings rate <b class="${tone}">${ps.inc ? P(ps.rate, 0) : '—'}</b></span>`,
+    [
+      `<div class="flex small sub" style="justify-content:space-between;flex-wrap:wrap;gap:4px">`,
+      `<span>Savings rate <b class="${tone}">`,
+      ps.inc ? P(ps.rate, 0) : '—',
+      `</b>`,
+      `</span>`,
+    ].join(''),
     `${avg}${left}</div></div></div>`,
   ].join('');
 }
@@ -372,7 +509,12 @@ function homeSafeSection() {
   return [
     homeSafeHead(s),
     homeSafeRows(s),
-    `<div class="tiny sub" style="margin-top:6px">A planning estimate, not your available bank balance.</div></div></div>`,
+    [
+      `<div class="tiny sub"`,
+      ` style="margin-top:6px">A planning estimate, not your available bank balance.</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('\n  ');
 }
 
@@ -383,7 +525,11 @@ function homeSafeHead(s) {
   return [
     `<div><div class="sh"><span>Safe to spend</span><a data-act="safeInfo">How it works</a></div>`,
     `<div class="card"><div class="flex" style="gap:14px">${ring(used, 74, ringColor, 8, '')}`,
-    `<div class="grow"><div class="tiny sub">Left for today</div><div class="big num" style="font-size:28px">${M(s.safeToday)}</div>`,
+    [
+      `<div class="grow">`,
+      `<div class="tiny sub">Left for today</div>`,
+      `<div class="big num" style="font-size:28px">${M(s.safeToday)}</div>`,
+    ].join(''),
     `<div class="small sub">Daily limit ${M(s.daily)} · spent today ${M(s.today)}</div></div></div>`,
   ].join('');
 }
@@ -391,8 +537,18 @@ function homeSafeHead(s) {
 /** Left for the period, bills and EMIs still due, and days left. */
 function homeSafeRows(s) {
   return [
-    `<div class="row small" style="margin-top:8px"><span class="sub">Left for this period</span><b class="num">${M(Math.max(0, s.remaining))}</b></div>`,
-    `<div class="row small"><span class="sub">Bills and EMIs still due</span><b class="num">${M(s.commit)}</b></div>`,
+    [
+      `<div class="row small" style="margin-top:8px">`,
+      `<span class="sub">Left for this period</span>`,
+      `<b class="num">${M(Math.max(0, s.remaining))}</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row small">`,
+      `<span class="sub">Bills and EMIs still due</span>`,
+      `<b class="num">${M(s.commit)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row small"><span class="sub">Days left</span><b>${s.p.left} of ${s.p.days}</b></div>`,
   ].join('');
 }
@@ -416,7 +572,14 @@ function homeEmergencyFundCard(liq, efT, efP, hs2) {
     : 'Add expenses to measure coverage';
   return [
     `<div><div class="sh"><span>At a glance</span></div><div class="card tap" ${gp('goals')}>`,
-    `<div class="flex small" style="justify-content:space-between"><b>Emergency fund</b><span class="sub">${MS(liq)} of ${MS(efT)}</span></div>`,
+    [
+      `<div class="flex small" style="justify-content:space-between">`,
+      `<b>Emergency fund</b>`,
+      `<span class="sub">`,
+      `${MS(liq)} of ${MS(efT)}`,
+      `</span>`,
+      `</div>`,
+    ].join(''),
     `<div style="margin:7px 0 3px">${bar(efP, efP >= 100 ? 'var(--pos)' : '#3A7BD5')}</div>`,
     `<div class="tiny sub">${months}</div></div>`,
   ].join('');
@@ -427,10 +590,27 @@ function homeGlanceTiles(h, m, hs2) {
   const invested = h.length ? h[h.length - 1].inv : 0;
   const tone = hs2.score >= 70 ? 'pos' : hs2.score >= 50 ? 'warn' : 'neg';
   return [
-    `<div class="g2"><div class="stat tap" ${gp('inv')} style="cursor:pointer"><div class="l">Investments</div><div class="v">${MS(invested)}</div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat tap" ${gp('inv')} style="cursor:pointer">`,
+      `<div class="l">Investments</div>`,
+      `<div class="v">${MS(invested)}</div>`,
+    ].join(''),
     `<div class="tiny ${m.gain >= 0 ? 'pos' : 'neg'}">MF ${PS(m.ret)} · XIRR ${P(m.xirr)}</div></div>`,
-    `<div class="stat" ${gp('health')} style="cursor:pointer"><div class="l">Health score</div><div class="v ${tone}">${hs2.score}/100</div>`,
-    `<div class="tiny sub">${hs2.score >= 70 ? 'Good shape' : 'Room to improve'}</div></div></div></div>`,
+    [
+      `<div class="stat" ${gp('health')} style="cursor:pointer">`,
+      `<div class="l">Health score</div>`,
+      `<div class="v ${tone}">`,
+      `${hs2.score}/100</div>`,
+    ].join(''),
+    [
+      `<div class="tiny sub">`,
+      hs2.score >= 70 ? 'Good shape' : 'Room to improve',
+      `</div>`,
+      `</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -452,7 +632,17 @@ function homeIncomeVsExpensesSection() {
     h: 150,
     maxLabels: n > 24 ? 8 : 12,
   });
-  return `<div><div class="sh"><span>Income vs expenses</span><a ${gp('an')}>Analytics</a></div><div class="card">${seg('ive', HOME_IVE_RANGES, IVE)}${chart}</div></div>`;
+  return [
+    `<div>`,
+    `<div class="sh">`,
+    `<span>Income vs expenses</span>`,
+    `<a ${gp('an')}>Analytics</a>`,
+    `</div>`,
+    `<div class="card">`,
+    `${seg('ive', HOME_IVE_RANGES, IVE)}${chart}`,
+    `</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Line chart of the last 12 months of savings with the monthly average. */
@@ -468,7 +658,17 @@ function homeSavingsTrendSection() {
     zero: true,
   });
   const average = M(sum(ks, k => c.by[k].sav) / (ks.length || 1));
-  return `<div><div class="sh"><span>Monthly savings · 12 months</span></div><div class="card">${chart}<div class="tiny sub">Average ${average} a month</div></div></div>`;
+  return [
+    `<div>`,
+    `<div class="sh">`,
+    `<span>Monthly savings · 12 months</span>`,
+    `</div>`,
+    `<div class="card">`,
+    `${chart}`,
+    `<div class="tiny sub">Average ${average} a month</div>`,
+    `</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Where money went in the chosen period: a donut of the top six categories plus "Other". */
@@ -488,7 +688,15 @@ function homeCategoriesSection(ctx) {
   const body = top.length
     ? homeCategoryDonut(top, ps)
     : empty('chart-pie', 'No expenses in this period');
-  return `<div><div class="sh"><span>Where money went · ${esc(hl)}</span></div><div class="card">${body}</div></div>`;
+  return [
+    `<div>`,
+    `<div class="sh">`,
+    `<span>Where money went · ${esc(hl)}`,
+    `</span>`,
+    `</div>`,
+    `<div class="card">${body}</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** The donut with a legend of the categories and their share of spending. */
@@ -503,8 +711,15 @@ function homeCategoryLegendRow(i, ps) {
   const link = i.label != 'Other' ? `data-act="catGo" data-c="${esc(i.label)}"` : '';
   return [
     `<div class="flex" style="justify-content:space-between;padding:2px 0;cursor:pointer" ${link}>`,
-    `<span class="flex" style="gap:6px;overflow:hidden"><b style="width:9px;height:9px;border-radius:3px;background:${i.col};flex:none"></b>`,
-    `<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.label)}</span></span>`,
+    [
+      `<span class="flex" style="gap:6px;overflow:hidden">`,
+      `<b style="width:9px;height:9px;border-radius:3px;background:${i.col};flex:none">`,
+      `</b>`,
+    ].join(''),
+    [
+      `<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.label)}</span>`,
+      `</span>`,
+    ].join(''),
     `<span class="sub">${Math.round((i.val / ps.exp) * 100)}%</span></div>`,
   ].join('');
 }
@@ -515,22 +730,43 @@ function homeAllocationSection() {
   const body = cl.length
     ? stackBar(cl.map(c => ({ label: c.name, val: c.val, col: c.col })))
     : empty('chart-pie', 'No investments yet');
-  return `<div><div class="sh"><span>Investment allocation</span><a ${gp('inv')}>Portfolio</a></div><div class="card">${body}</div></div>`;
+  return [
+    `<div>`,
+    `<div class="sh">`,
+    `<span>Investment allocation</span>`,
+    `<a ${gp('inv')}>Portfolio</a>`,
+    `</div>`,
+    `<div class="card">${body}</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Up to four goals as progress rings. */
 function homeGoalsSection() {
   const G = S.goals.map(goalInfo);
   const body = G.length
-    ? `<div class="flex" style="justify-content:space-around;gap:8px;flex-wrap:wrap">${G.slice(0, 4).map(homeGoalRing).join('')}</div>`
+    ? [
+        `<div class="flex" style="justify-content:space-around;gap:8px;flex-wrap:wrap">${G.slice(0, 4).map(homeGoalRing).join('')}</div>`,
+      ].join('')
     : empty('target', 'No goals yet');
-  return `<div><div class="sh"><span>Goals</span><a ${gp('goals')}>All goals</a></div><div class="card">${body}</div></div>`;
+  return [
+    `<div>`,
+    `<div class="sh">`,
+    `<span>Goals</span>`,
+    `<a ${gp('goals')}>All goals</a>`,
+    `</div>`,
+    `<div class="card">${body}</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** One goal: progress ring, name and estimated completion. */
 function homeGoalRing(g) {
   return [
-    `<div style="text-align:center;cursor:pointer;width:88px" ${gp('goals')}>${ring(g.pct, 64, g.pct >= 100 ? 'var(--pos)' : 'var(--acc)', 7)}`,
+    [
+      `<div style="text-align:center;cursor:pointer;width:88px" ${gp('goals')}>`,
+      ring(g.pct, 64, g.pct >= 100 ? 'var(--pos)' : 'var(--acc)', 7),
+    ].join(''),
     `<div class="tiny" style="margin-top:4px;font-weight:500">${esc(g.name)}</div>`,
     `<div class="tiny sub">${g.est ? 'Est. ' + mlab(g.est) : '—'}</div></div>`,
   ].join('');
@@ -543,7 +779,15 @@ function homeRecentSection() {
       .slice(0, 5)
       .map(t => txRow(t))
       .join('') || empty('list', 'No transactions yet');
-  return `<div><div class="sh"><span>Recent transactions</span><a data-act="goTab" data-t="txns" data-s="txns" data-p="{}">View all</a></div><div class="list">${rows}</div></div>`;
+  return [
+    `<div>`,
+    `<div class="sh">`,
+    `<span>Recent transactions</span>`,
+    `<a data-act="goTab" data-t="txns" data-s="txns" data-p="{}">View all</a>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Bills, EMIs, SIPs and reminders due in the next 30 days (up to six). */
@@ -554,7 +798,15 @@ function homeUpcomingSection() {
   const rows = ev.length
     ? ev.map(homeUpcomingRow).join('')
     : empty('calendar-check', 'Nothing due in 30 days');
-  return `<div><div class="sh"><span>Upcoming</span><a ${gp('reminders')}>Reminders</a></div><div class="list">${rows}</div></div>`;
+  return [
+    `<div>`,
+    `<div class="sh">`,
+    `<span>Upcoming</span>`,
+    `<a ${gp('reminders')}>Reminders</a>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** Icon colour for an upcoming event: green for inflows, then a colour per kind. */
@@ -584,7 +836,15 @@ function homeUpcomingRow(e) {
 
 /** The Finora AI insights list (top five). */
 function homeInsightsSection() {
-  return `<div class="span"><div class="sh"><span>Finora AI insights</span><a ${gp('cfo')}>Ask Finora AI</a></div><div class="list">${insightList(5)}</div></div>`;
+  return [
+    `<div class="span">`,
+    `<div class="sh">`,
+    `<span>Finora AI insights</span>`,
+    `<a ${gp('cfo')}>Ask Finora AI</a>`,
+    `</div>`,
+    `<div class="list">${insightList(5)}</div>`,
+    `</div>`,
+  ].join('');
 }
 
 /** The health score card with the weakest area. */
@@ -596,8 +856,20 @@ function homeHealthSection() {
     .k.toLowerCase();
   const verdict = hs.score >= 70 ? 'Good shape' : 'Room to improve';
   return [
-    `<div class="card tap flex" style="gap:14px" ${gp('health')}>${ring(hs.score, 64, healthScoreColor(hs.score), 7, hs.score)}`,
-    `<div class="grow"><div style="font-weight:600">Financial health score</div><div class="small sub">${verdict} · weakest area: ${weakest}</div></div>${ic('chevron-right', 'chev')}</div>`,
+    [
+      `<div class="card tap flex" style="gap:14px" ${gp('health')}>`,
+      ring(hs.score, 64, healthScoreColor(hs.score), 7, hs.score),
+    ].join(''),
+    [
+      `<div class="grow">`,
+      `<div style="font-weight:600">Financial health score</div>`,
+      `<div class="small sub">`,
+      `${verdict} · weakest area: ${weakest}`,
+      `</div>`,
+      `</div>`,
+      ic('chevron-right', 'chev'),
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -641,13 +913,36 @@ function homeSafeInfoBody(s) {
 function homeSafeBreakdown(s) {
   const target = Math.max(0, s.inc - s.spent - s.commit - s.sips - s.remaining);
   return [
-    `<div class="card"><div class="row"><span>Income this period</span><b class="num">${M(s.inc)}</b></div>`,
+    [
+      `<div class="card">`,
+      `<div class="row">`,
+      `<span>Income this period</span>`,
+      `<b class="num">${M(s.inc)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><span>− Already spent</span><b class="num">${M(s.spent)}</b></div>`,
-    `<div class="row"><span>− Bills, EMIs and premiums still due</span><b class="num">${M(s.commit)}</b></div>`,
+    [
+      `<div class="row">`,
+      `<span>− Bills, EMIs and premiums still due</span>`,
+      `<b class="num">${M(s.commit)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><span>− SIPs still due</span><b class="num">${M(s.sips)}</b></div>`,
-    `<div class="row"><span>− Savings target (${S.set.saveRate}% of income, net of SIPs)</span><b class="num">${M(target)}</b></div>`,
+    [
+      `<div class="row">`,
+      `<span>− Savings target (${S.set.saveRate}% of income, net of SIPs)</span>`,
+      `<b class="num">${M(target)}</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><b>= Left for the period</b><b class="num">${M(s.remaining)}</b></div>`,
-    `<div class="row"><span>÷ ${s.p.left} days left (to ${dshort(s.p.e)})</span><b class="num">${M(s.daily)}/day</b></div></div>`,
+    [
+      `<div class="row">`,
+      `<span>÷ ${s.p.left} days left (to ${dshort(s.p.e)})</span>`,
+      `<b class="num">`,
+      `${M(s.daily)}/day</b>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 

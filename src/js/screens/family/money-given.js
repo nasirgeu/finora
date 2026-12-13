@@ -58,9 +58,18 @@ SC.given = () => {
 /** Two tiles (saved with family, spent on family) and a hint about how each counts. */
 function givenTotals(sv, ex) {
   return [
-    `<div class="g2"><div class="stat"><div class="l">Saved with family</div><div class="v pos">${M(sv)}</div></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Saved with family</div>`,
+      `<div class="v pos">${M(sv)}</div>`,
+      `</div>`,
+    ].join(''),
     `<div class="stat"><div class="l">Spent on family</div><div class="v">${M(ex)}</div></div></div>`,
-    `<p class="hint" style="margin:8px 2px">Money you give and expect to keep counts as savings. Money spent on family, like a suit or household costs, counts as an expense.</p>`,
+    [
+      `<p class="hint"`,
+      ` style="margin:8px 2px">Money you give and expect to keep counts as savings. Money spent on family, like a suit or household costs, counts as an expense.</p>`,
+    ].join(''),
   ].join('');
 }
 
@@ -135,13 +144,50 @@ function givenFormBody(g, isNew) {
     ? ''
     : `<button class="btn danger" data-act="delGiven" data-id="${g.id}">Delete entry</button>`;
   return [
-    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Given to</span><input id="gw" list="gwl" value="${esc(g.who)}" placeholder="Father">`,
+    [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Given to</span>`,
+      `<input id="gw" list="gwl" value="${esc(g.who)}" placeholder="Father">`,
+    ].join(''),
     `<datalist id="gwl">${people.map(p => `<option value="${esc(p)}">`).join('')}</datalist></label>`,
-    `<label><span>Counts as</span><select id="gk"><option value="saving" ${!isFamExp(g) ? 'selected' : ''}>Saving</option><option value="expense" ${isFamExp(g) ? 'selected' : ''}>Expense</option></select></label>`,
-    `<label><span>Amount ₹</span><input id="ga" type="number" inputmode="numeric" value="${g.amt}"></label>`,
+    [
+      `<label>`,
+      `<span>Counts as</span>`,
+      `<select id="gk">`,
+      `<option value="saving" ${!isFamExp(g) ? 'selected' : ''}>Saving</option>`,
+      `<option value="expense" ${isFamExp(g) ? 'selected' : ''}>Expense</option>`,
+      `</select>`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Amount ₹</span>`,
+      `<input id="ga" type="number" inputmode="numeric" value="${g.amt}">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Date</span><input id="gd" type="date" value="${g.date}"></label>`,
-    `<label><span>Taken from</span><select id="gc"><option value="">Not from a tracked account</option>${accounts}</select></label>`,
-    `<label><span>Note</span><input id="gn" value="${esc(g.note || '')}" placeholder="Suit, household, savings"></label></div></div>${remove}`,
+    [
+      `<label>`,
+      `<span>Taken from</span>`,
+      `<select id="gc">`,
+      `<option value="">Not from a tracked account</option>`,
+      `${accounts}`,
+      `</select>`,
+      `</label>`,
+    ].join(''),
+    [
+      `<label>`,
+      `<span>Note</span>`,
+      `<input id="gn" value="${esc(g.note || '')}" placeholder="Suit, household, savings">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+      `${remove}`,
+    ].join(''),
   ].join('');
 }
 

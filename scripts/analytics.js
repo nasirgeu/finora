@@ -1,4 +1,5 @@
-// analytics.js — every Analytics number must equal an independent calculation from the transactions.
+// analytics.js — every Analytics number must equal an independent calculation from the
+// transactions.
 // Prints ALL ANALYTICS CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;

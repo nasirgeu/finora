@@ -7,7 +7,10 @@
 /** One legend row beside the donut: colour dot, asset type and its share of the total. */
 function allocationLegendRow(i, t) {
   return [
-    `<div class="flex" style="justify-content:space-between;padding:3px 0"><span class="flex" style="gap:6px">`,
+    [
+      `<div class="flex" style="justify-content:space-between;padding:3px 0">`,
+      `<span class="flex" style="gap:6px">`,
+    ].join(''),
     `<b style="width:9px;height:9px;border-radius:3px;background:${i.col}"></b>${esc(i.label)}</span>`,
     `<b>${Math.round((i.val / t) * 100)}%</b></div>`,
   ].join('');

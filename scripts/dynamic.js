@@ -1,4 +1,5 @@
-// dynamic.js — nothing may depend on a particular account name or sample data. Uses accounts called Alpha/Beta (no "hdfc").
+// dynamic.js — nothing may depend on a particular account name or sample data. Uses accounts called
+// Alpha/Beta (no "hdfc").
 // Prints ALL DYNAMIC CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;

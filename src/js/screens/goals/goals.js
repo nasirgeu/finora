@@ -4,7 +4,6 @@
  * Savings goals linked to funds or accounts.
  */
 
-// GOALS
 SC.goals = () => ({
   title: 'Goals',
   right: `<button class="nbtn" data-act="addGoal" aria-label="Add goal">${ic('plus')}</button>`,
@@ -24,7 +23,10 @@ function goalsEmptyState() {
 
 function goalsHint() {
   if (!S.goals.length) return '';
-  return `<p class="hint">Goal amounts are not adjusted for inflation unless you set the target that way.</p>`;
+  return [
+    `<p`,
+    ` class="hint">Goal amounts are not adjusted for inflation unless you set the target that way.</p>`,
+  ].join('');
 }
 
 /** Label and pill colour for how a goal is pacing against its target date. */
@@ -66,21 +68,48 @@ function goalCardRows(g, x) {
   const late = x.est && x.est > mkOf(g.date);
   const completion = x.left <= 0 ? 'Reached' : x.est ? mlong(x.est) : 'Set a monthly contribution';
   return [
-    `<div class="row small" style="margin-top:8px"><span class="sub">Remaining</span><b class="num">${M(x.left)}</b></div>`,
-    `<div class="row small"><span class="sub">Needed per month</span><b class="num">${M(x.need)} for ${x.mo} months</b></div>`,
-    `<div class="row small"><span class="sub">Your monthly contribution</span><b class="num">${x.rate ? M(x.rate) : 'Not set'}</b></div>`,
-    `<div class="row small"><span class="sub">Estimated completion</span><b class="${late ? 'warn' : 'pos'}">${completion}</b></div>`,
+    [
+      `<div class="row small" style="margin-top:8px">`,
+      `<span class="sub">Remaining</span>`,
+      `<b class="num">${M(x.left)}</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row small">`,
+      `<span class="sub">Needed per month</span>`,
+      `<b class="num">`,
+      `${M(x.need)} for ${x.mo} months</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row small">`,
+      `<span class="sub">Your monthly contribution</span>`,
+      `<b class="num">${x.rate ? M(x.rate) : 'Not set'}</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row small">`,
+      `<span class="sub">Estimated completion</span>`,
+      `<b class="${late ? 'warn' : 'pos'}">`,
+      `${completion}`,
+      `</b>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
 /** A hint about how much more to add (when behind) or how early the goal will finish (when ahead). */
 function goalPaceNote(g, x) {
   if (x.left > 0 && x.rate && x.rate < x.need) {
-    return `<div class="tiny warn" style="margin-top:4px">Add ${M(x.need - x.rate)} a month to finish by ${mlab(mkOf(g.date))}.</div>`;
+    return [
+      `<div class="tiny warn" style="margin-top:4px">Add ${M(x.need - x.rate)} a month to finish by ${mlab(mkOf(g.date))}.</div>`,
+    ].join('');
   }
   if (x.left > 0 && x.rate >= x.need) {
     const monthsEarly = Math.max(0, mdiff(x.est, mkOf(g.date)));
-    return `<div class="tiny pos" style="margin-top:4px">At this rate you’ll finish about ${monthsEarly} months early.</div>`;
+    return [
+      `<div class="tiny pos" style="margin-top:4px">At this rate you’ll finish about ${monthsEarly} months early.</div>`,
+    ].join('');
   }
   return '';
 }
@@ -99,8 +128,15 @@ function goalTracksRow(g) {
 
 function goalCardButtons(g) {
   return [
-    `<div class="g2" style="margin-top:10px"><button class="btn sm sec" style="width:100%" data-act="contrib" data-id="${g.id}">${ic('plus')}Add money</button>`,
-    `<button class="btn sm plain" style="width:100%" data-act="editGoal" data-id="${g.id}">Edit</button></div>`,
+    [
+      `<div class="g2" style="margin-top:10px">`,
+      `<button class="btn sm sec" style="width:100%" data-act="contrib" data-id="${g.id}">`,
+      `${ic('plus')}Add money</button>`,
+    ].join(''),
+    [
+      `<button class="btn sm plain" style="width:100%" data-act="editGoal" data-id="${g.id}">Edit</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -109,7 +145,15 @@ A.contrib = d => {
   sheet({
     title: 'Add to ' + g.name,
     ok: 'Add',
-    body: `<div class="err" style="display:none"></div><div style="text-align:center"><input class="amtin" id="ca" type="number" inputmode="numeric" placeholder="₹0" autofocus aria-label="Amount"></div><p class="hint" style="text-align:center">Records money set aside for this goal.</p>`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div style="text-align:center">`,
+      `<input class="amtin" id="ca" type="number" inputmode="numeric" placeholder="₹0" autofocus`,
+      ` aria-label="Amount">`,
+      `</div>`,
+      `<p class="hint" style="text-align:center">Records money set aside for this goal.</p>`,
+    ].join(''),
     onOk(sb) {
       const a = +fv(sb, '#ca');
       if (!(a > 0)) return ferr(sb, 'Enter an amount.');
@@ -140,9 +184,11 @@ function goalFormBody(g, isNew) {
     ([v, l]) => `<option value="${v}" ${v == g.ic ? 'selected' : ''}>${l}</option>`
   ).join('');
   const accounts = S.accounts
-    .map(
-      a =>
-        `<option value="acct:${a.id}" ${g.link == 'acct:' + a.id ? 'selected' : ''}>${esc(a.name)} balance</option>`
+    .map(a =>
+      [
+        `<option value="acct:${a.id}" ${g.link == 'acct:' + a.id ? 'selected' : ''}>`,
+        `${esc(a.name)} balance</option>`,
+      ].join('')
     )
     .join('');
   const remove = isNew
@@ -153,9 +199,23 @@ function goalFormBody(g, isNew) {
     `<label><span>Name</span><input id="gn2" value="${esc(g.name)}" placeholder="New car"></label>`,
     `<label><span>Target ₹</span><input id="gt2" type="number" value="${g.target}"></label>`,
     `<label><span>Target date</span><input id="gd2" type="date" value="${g.date}" min="${TD}"></label>`,
-    `<label><span>Monthly contribution ₹</span><input id="gm2" type="number" value="${g.monthly || ''}" placeholder="Optional"></label>`,
+    [
+      `<label>`,
+      `<span>Monthly contribution ₹</span>`,
+      `<input id="gm2" type="number" value="${g.monthly || ''}" placeholder="Optional">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Icon</span><select id="gi2">${icons}</select></label>`,
-    `<label><span>Track</span><select id="gl2"><option value="">Contributions only</option><option value="mf" ${g.link == 'mf' ? 'selected' : ''}>Mutual fund value</option>${accounts}</select></label>`,
+    [
+      `<label>`,
+      `<span>Track</span>`,
+      `<select id="gl2">`,
+      `<option value="">Contributions only</option>`,
+      `<option value="mf" ${g.link == 'mf' ? 'selected' : ''}>Mutual fund value</option>`,
+      `${accounts}`,
+      `</select>`,
+      `</label>`,
+    ].join(''),
     `</div></div>${remove}`,
   ].join('');
 }

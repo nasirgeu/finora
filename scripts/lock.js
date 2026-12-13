@@ -1,4 +1,5 @@
-// lock.js — "Midnight" passcode screen: layout, wrong/right code, fade-out, matching strip colour. Prints ALL LOCK CHECKS PASSED
+// lock.js — "Midnight" passcode screen: layout, wrong/right code, fade-out, matching strip colour.
+// Prints ALL LOCK CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {

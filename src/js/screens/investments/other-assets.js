@@ -12,7 +12,12 @@ A.addOther = () => {
 /** Cost and "since" fields, shown for assets only (a debt has just an outstanding amount). */
 function otherAssetFields(x) {
   return [
-    `<label><span>Cost ₹</span><input id="oc" type="number" value="${x.cost || ''}" placeholder="Optional"></label>`,
+    [
+      `<label>`,
+      `<span>Cost ₹</span>`,
+      `<input id="oc" type="number" value="${x.cost || ''}" placeholder="Optional">`,
+      `</label>`,
+    ].join(''),
     `<label><span>Since</span><input id="odt" type="date" value="${x.date || TD}" max="${TD}"></label>`,
   ].join('');
 }
@@ -40,7 +45,14 @@ function otherFormBody(kind, x, isNew, types) {
     `<div class="err" style="display:none"></div><div class="form"><div class="fl">`,
     `<label><span>Type</span><select id="ot">${typeOptions}</select></label>`,
     `<label><span>Name</span><input id="on" value="${esc(x.name)}"></label>`,
-    `<label><span>${kind == 'asset' ? 'Current value' : 'Outstanding'} ₹</span><input id="ov" type="number" value="${x.val}"></label>`,
+    [
+      `<label>`,
+      `<span>`,
+      kind == 'asset' ? 'Current value' : 'Outstanding',
+      ` ₹</span>`,
+      `<input id="ov" type="number" value="${x.val}">`,
+      `</label>`,
+    ].join(''),
     `${assetFields}</div></div>${otherDoubleCountNote(kind)}${remove}`,
   ].join('');
 }

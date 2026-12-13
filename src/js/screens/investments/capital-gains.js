@@ -21,19 +21,55 @@ function capgainsLots() {
 /** Two tiles: unrealised long-term and short-term gains. */
 function capgainsTiles(lt, st) {
   return [
-    `<div class="g2"><div class="stat"><div class="l">Long-term (held > 1 yr)</div><div class="v pos">${M(lt)}</div></div>`,
-    `<div class="stat"><div class="l">Short-term</div><div class="v ${st >= 0 ? 'pos' : 'neg'}">${M(st)}</div></div></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Long-term (held > 1 yr)</div>`,
+      `<div class="v pos">${M(lt)}</div>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="stat">`,
+      `<div class="l">Short-term</div>`,
+      `<div class="v ${st >= 0 ? 'pos' : 'neg'}">`,
+      `${M(st)}`,
+      `</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
 /** Card with the unrealised gains, the LTCG exemption and the tax if everything were sold. */
 function capgainsCard(lt, st, ex) {
   return [
-    `<div class="card" style="margin-top:12px"><div class="row"><span>Realised gains this year</span><b>₹0</b></div>`,
+    [
+      `<div class="card" style="margin-top:12px">`,
+      `<div class="row">`,
+      `<span>Realised gains this year</span>`,
+      `<b>₹0</b>`,
+      `</div>`,
+    ].join(''),
     `<div class="row"><span>Unrealised LTCG</span><b class="num">${M(lt)}</b></div>`,
-    `<div class="row"><span>LTCG exemption available</span><b class="num">${M(TAXRULES.ltcgEx)}</b></div>`,
-    `<div class="row"><span>Tax if all LTCG sold (12.5%)</span><b class="num">${M(Math.max(0, lt - ex) * TAXRULES.ltcg * 1.04)}</b></div>`,
-    `<div class="row"><span>Tax if all STCG sold (20%)</span><b class="num">${M(Math.max(0, st) * TAXRULES.stcg * 1.04)}</b></div></div>`,
+    [
+      `<div class="row">`,
+      `<span>LTCG exemption available</span>`,
+      `<b class="num">${M(TAXRULES.ltcgEx)}</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row">`,
+      `<span>Tax if all LTCG sold (12.5%)</span>`,
+      `<b class="num">${M(Math.max(0, lt - ex) * TAXRULES.ltcg * 1.04)}</b>`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="row">`,
+      `<span>Tax if all STCG sold (20%)</span>`,
+      `<b class="num">${M(Math.max(0, st) * TAXRULES.stcg * 1.04)}</b>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -70,7 +106,12 @@ function capgainsFundRow(f, out) {
 
 /** The "By fund" heading and list. */
 function capgainsByFund(out) {
-  return `<div class="sh">By fund</div><div class="list">${FUNDDEF.map(f => capgainsFundRow(f, out)).join('')}</div>`;
+  return [
+    `<div class="sh">By fund</div>`,
+    `<div class="list">`,
+    FUNDDEF.map(f => capgainsFundRow(f, out)).join(''),
+    `</div>`,
+  ].join('');
 }
 
 SC.capgains = () => {

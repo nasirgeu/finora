@@ -4,7 +4,6 @@
  * Income built from salary transactions, payslips and recurring income.
  */
 
-// SALARY & INCOME
 /** Income screen for someone with no payslips: everything is worked out from salary transactions. */
 function salaryFromTx() {
   const cr = S.txns.filter(isSalTx);
@@ -48,16 +47,33 @@ function salaryFromTx() {
 /** Card with the latest month's salary credit and a prompt to add payslip details. */
 function salaryLatestCredit(count, month, amount) {
   return [
-    `<div class="card"><div class="tiny sub">Latest salary credit · ${mlong(month)}</div><div class="big num pos">${M(amount)}</div>`,
-    `<div class="small sub" style="margin-top:4px">Worked out from your ${count} salary transaction${count == 1 ? '' : 's'}. Add a payslip if you also want gross pay, deductions and CTC here.</div>`,
-    `<button class="btn sm sec" style="margin-top:10px" data-act="addSal">${ic('plus')} Add payslip details</button></div>`,
+    [
+      `<div class="card">`,
+      `<div class="tiny sub">Latest salary credit · ${mlong(month)}`,
+      `</div>`,
+      `<div class="big num pos">${M(amount)}</div>`,
+    ].join(''),
+    [
+      `<div class="small sub" style="margin-top:4px">Worked out from your ${count} salary transaction${count == 1 ? '' : 's'}. Add a payslip if you also want gross pay, deductions and CTC here.</div>`,
+    ].join(''),
+    [
+      `<button class="btn sm sec" style="margin-top:10px" data-act="addSal">`,
+      `${ic('plus')} Add payslip details</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
 /** Two tiles: lifetime income and how many salary months there are. */
 function incomeStatTiles(life, monthsLabel, months) {
   return [
-    `<div class="g2"><div class="stat"><div class="l">Lifetime income</div><div class="v">${MS(life)}</div></div>`,
+    [
+      `<div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Lifetime income</div>`,
+      `<div class="v">${MS(life)}</div>`,
+      `</div>`,
+    ].join(''),
     `<div class="stat"><div class="l">${monthsLabel}</div><div class="v">${months}</div></div></div>`,
   ].join('');
 }
@@ -96,7 +112,13 @@ function recurringIncomeList() {
       'No recurring income besides salary',
       'Add rent received, variable pay or interest payouts.'
     );
-  return `<div class="sh"><span>Recurring income</span><a data-act="addRecInc">Add</a></div><div class="list">${rows}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>Recurring income</span>`,
+    `<a data-act="addRecInc">Add</a>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+  ].join('');
 }
 
 /** Lifetime income by category (not salary); `whenEmpty` is shown if there is none. */
@@ -108,7 +130,13 @@ function otherIncomeList(other, whenEmpty) {
         li({ icon: ib(k), t1: k, rt: M(v), act: 'catGo', ds: `data-c="${k}"`, chev: 1 })
       )
       .join('') || whenEmpty;
-  return `<div class="sh"><span>Other income · lifetime</span><a data-act="addIncome">Add income</a></div><div class="list">${rows}</div>`;
+  return [
+    `<div class="sh">`,
+    `<span>Other income · lifetime</span>`,
+    `<a data-act="addIncome">Add income</a>`,
+    `</div>`,
+    `<div class="list">${rows}</div>`,
+  ].join('');
 }
 
 /** The last 24 months of salary credits, each linking to its transaction. */
@@ -177,8 +205,19 @@ function salaryBody(s) {
 /** Opens the payslip card: net salary for the latest month and an Edit button. */
 function salaryPayslipHead(s) {
   return [
-    `<div class="card"><div class="flex" style="justify-content:space-between"><div><div class="tiny sub">Net salary · ${mlong(s.m)}</div>`,
-    `<div class="big num pos">${M(salNet(s))}</div></div><button class="btn sm sec" data-act="editSal" data-id="${s.id}">Edit</button></div>`,
+    [
+      `<div class="card">`,
+      `<div class="flex" style="justify-content:space-between">`,
+      `<div>`,
+      `<div class="tiny sub">Net salary · ${mlong(s.m)}`,
+      `</div>`,
+    ].join(''),
+    [
+      `<div class="big num pos">${M(salNet(s))}</div>`,
+      `</div>`,
+      `<button class="btn sm sec" data-act="editSal" data-id="${s.id}">Edit</button>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -206,9 +245,24 @@ function salaryPayslipRows(s) {
     )
     .join('');
   return [
-    `<div style="margin-top:10px">${earnings}<div class="row small"><b>Gross salary</b><b class="num">${M(salGross(s))}</b></div>${deductions}`,
+    [
+      `<div style="margin-top:10px">`,
+      `${earnings}`,
+      `<div class="row small">`,
+      `<b>Gross salary</b>`,
+      `<b class="num">${M(salGross(s))}</b>`,
+      `</div>`,
+      `${deductions}`,
+    ].join(''),
     `<div class="row small"><b>Net salary</b><b class="num pos">${M(salNet(s))}</b></div>`,
-    `<div class="row small"><span class="sub">CTC (annual)</span><span class="num">${M(s.ctc)}</span></div></div></div>`,
+    [
+      `<div class="row small">`,
+      `<span class="sub">CTC (annual)</span>`,
+      `<span class="num">${M(s.ctc)}</span>`,
+      `</div>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -248,14 +302,34 @@ function salaryAnnualTable() {
   });
   const rows = Object.entries(yrs)
     .reverse()
-    .map(
-      ([fy, y]) =>
-        `<tr><td>${fyLab(+fy).replace('FY ', '')}</td><td>${y.n}</td><td>${MS(y.gross)}</td><td>${MS(y.tds)}</td><td>${MS(y.net)}</td></tr>`
+    .map(([fy, y]) =>
+      [
+        `<tr>`,
+        `<td>${fyLab(+fy).replace('FY ', '')}</td>`,
+        `<td>${y.n}</td>`,
+        `<td>${MS(y.gross)}</td>`,
+        `<td>${MS(y.tds)}</td>`,
+        `<td>${MS(y.net)}</td>`,
+        `</tr>`,
+      ].join('')
     )
     .join('');
   return [
     `<div class="sh">Annual salary</div><div class="card" style="padding:8px 12px"><table class="tb">`,
-    `<thead><tr><th>Year</th><th>Months</th><th>Gross</th><th>TDS</th><th>Net</th></tr></thead><tbody>${rows}</tbody></table></div>`,
+    [
+      `<thead>`,
+      `<tr>`,
+      `<th>Year</th>`,
+      `<th>Months</th>`,
+      `<th>Gross</th>`,
+      `<th>TDS</th>`,
+      `<th>Net</th>`,
+      `</tr>`,
+      `</thead>`,
+      `<tbody>${rows}</tbody>`,
+      `</table>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -328,7 +402,12 @@ const SALARY_FIELDS = [
 ];
 
 function salaryField([k, l], x) {
-  return `<label><span>${l}</span><input data-f="${k}" type="number" inputmode="numeric" value="${x[k] || 0}"></label>`;
+  return [
+    `<label>`,
+    `<span>${l}</span>`,
+    `<input data-f="${k}" type="number" inputmode="numeric" value="${x[k] || 0}">`,
+    `</label>`,
+  ].join('');
 }
 
 /** Sheet body for a payslip: month, earnings, deductions, CTC, a live total and (new) the credit option. */
@@ -342,11 +421,35 @@ function salFormBody(x, isNew) {
   // The two halves are joined with a newline and a space, exactly as the old single template did.
   return [
     [
-      `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Month</span><input id="sm" type="month" value="${x.m}" ${isNew ? '' : 'disabled'}></label></div>`,
+      [
+        `<div class="err" style="display:none">`,
+        `</div>`,
+        `<div class="form">`,
+        `<div class="fl">`,
+        `<label>`,
+        `<span>Month</span>`,
+        `<input id="sm" type="month" value="${x.m}" ${isNew ? '' : 'disabled'}>`,
+        `</label>`,
+        `</div>`,
+      ].join(''),
       `<div class="fl">${earnings}</div><div class="fl">${deductions}</div>`,
-      `<div class="fl"><label><span>CTC (annual)</span><input data-f="ctc" type="number" value="${x.ctc || 0}"></label></div></div>`,
+      [
+        `<div class="fl">`,
+        `<label>`,
+        `<span>CTC (annual)</span>`,
+        `<input data-f="ctc" type="number" value="${x.ctc || 0}">`,
+        `</label>`,
+        `</div>`,
+        `</div>`,
+      ].join(''),
     ].join(''),
-    `<div class="card" id="sumc"></div>${isNew ? salaryCreditOption() : `<button class="btn danger" data-act="delSal" data-id="${x.id}">Delete this month</button>`}`,
+    [
+      `<div class="card" id="sumc">`,
+      `</div>`,
+      isNew
+        ? salaryCreditOption()
+        : `<button class="btn danger" data-act="delSal" data-id="${x.id}">Delete this month</button>`,
+    ].join(''),
   ].join('\n ');
 }
 
@@ -360,9 +463,25 @@ function salaryCreditOption() {
     )
     .join('');
   return [
-    `<div class="list"><div class="li noic"><div class="mid"><div class="t1">Also add salary credit</div><div class="t2">Income transaction on the 1st</div></div>`,
+    [
+      `<div class="list">`,
+      `<div class="li noic">`,
+      `<div class="mid">`,
+      `<div class="t1">Also add salary credit</div>`,
+      `<div class="t2">Income transaction on the 1st</div>`,
+      `</div>`,
+    ].join(''),
     `<span class="tg"><input type="checkbox" id="scr" checked><i></i></span></div></div>`,
-    `<div class="form"><div class="fl"><label><span>Credit to account</span><select id="sac">${accounts}</select></label></div></div>`,
+    [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Credit to account</span>`,
+      `<select id="sac">${accounts}</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -373,7 +492,12 @@ function salFormMount(sb) {
     sb.querySelectorAll('[data-f]').forEach(i => (v[i.dataset.f] = +i.value || 0));
     sb.querySelector('#sumc').innerHTML = [
       `<div class="row"><span>Gross</span><b class="num">${M(salGross(v), { show: true })}</b></div>`,
-      `<div class="row"><span>Deductions</span><b class="num neg">${M(v.pf + v.tds + v.pt + v.od, { show: true })}</b></div>`,
+      [
+        `<div class="row">`,
+        `<span>Deductions</span>`,
+        `<b class="num neg">${M(v.pf + v.tds + v.pt + v.od, { show: true })}</b>`,
+        `</div>`,
+      ].join(''),
       `<div class="row"><b>Net salary</b><b class="num pos">${M(salNet(v), { show: true })}</b></div>`,
     ].join('');
   };

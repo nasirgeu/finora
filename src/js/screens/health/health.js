@@ -4,7 +4,6 @@
  * Explains each component of the health score.
  */
 
-// HEALTH SCORE
 SC.health = () => {
   const h = health();
   const ks = agg().keys.slice(-7, -1);
@@ -41,7 +40,10 @@ function healthScoreWord(score) {
 /** The big ring with the overall score and its one-word verdict. */
 function healthScoreCard(h) {
   return [
-    `<div class="card" style="text-align:center">${ring(h.score, 130, healthScoreColor(h.score), 12, h.score)}`,
+    [
+      `<div class="card" style="text-align:center">`,
+      ring(h.score, 130, healthScoreColor(h.score), 12, h.score),
+    ].join(''),
     `<div style="font-weight:600;font-size:17px;margin-top:6px">${healthScoreWord(h.score)}</div>`,
     `<div class="small sub">Out of 100 · weighted average of seven measures</div></div>`,
   ].join('');
@@ -56,7 +58,11 @@ function healthTrendSection(hist) {
   });
   return [
     `<div class="sh">Trend · last 6 months</div><div class="card">${chart}`,
-    `<div class="tiny sub">Past scores use balances and spending as they were at each month end.</div></div>`,
+    [
+      `<div`,
+      ` class="tiny sub">Past scores use balances and spending as they were at each month end.</div>`,
+      `</div>`,
+    ].join(''),
   ].join('');
 }
 
@@ -67,15 +73,28 @@ function healthComponentTone(s) {
 
 /** The "How it's calculated" list: one row per scored component. */
 function healthBreakdownSection(h) {
-  return `<div class="sh">How it’s calculated</div><div class="list">${h.comp.map(healthComponentRow).join('')}</div>`;
+  return [
+    `<div class="sh">How it’s calculated</div>`,
+    `<div class="list">${h.comp.map(healthComponentRow).join('')}</div>`,
+  ].join('');
 }
 
 /** One component: name, weight and score, its value text, a bar and the reason it is scored this way. */
 function healthComponentRow(c) {
   const tone = healthComponentTone(c.s);
   return [
-    `<div class="li noic" style="display:block"><div class="flex" style="justify-content:space-between">`,
-    `<b>${c.k}</b><span class="small sub">weight ${c.w}% · <b class="${tone}">${Math.round(c.s)}</b></span></div>`,
+    [
+      `<div class="li noic" style="display:block">`,
+      `<div class="flex" style="justify-content:space-between">`,
+    ].join(''),
+    [
+      `<b>${c.k}</b>`,
+      `<span class="small sub">weight ${c.w}% · <b class="${tone}">`,
+      `${Math.round(c.s)}`,
+      `</b>`,
+      `</span>`,
+      `</div>`,
+    ].join(''),
     `<div class="small" style="margin:4px 0 6px">${esc(c.v)}</div>`,
     bar(c.s, c.s >= 70 ? 'var(--pos)' : c.s >= 40 ? 'var(--warn)' : 'var(--neg)'),
     `<div class="tiny sub" style="margin-top:6px">${c.why}</div></div>`,
