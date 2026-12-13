@@ -65,7 +65,19 @@ A.bulkCat = () => {
   sheet({
     title: 'Change category',
     ok: 'Apply',
-    body: `<div class="form"><div class="fl"><label><span>Category</span><select id="bkc">${[...EXPCATS, 'Income'].map(c => `<option>${c}</option>`).join('')}</select></label></div></div><p class="hint">Applies to ${SEL.size} selected transactions. You can undo.</p>`,
+    body: [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Category</span>`,
+      `<select id="bkc">`,
+      [...EXPCATS, 'Income'].map(c => `<option>${c}</option>`).join(''),
+      `</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+      `<p class="hint">Applies to ${SEL.size} selected transactions. You can undo.</p>`,
+    ].join(''),
     onOk(sb) {
       const c = fv(sb, '#bkc');
       bulkApply('Category → ' + c, t => {
@@ -84,7 +96,11 @@ A.bulkTag = () => {
   sheet({
     title: 'Add tag',
     ok: 'Apply',
-    body: `<div class="err" style="display:none"></div><input class="inp box" id="bkt" placeholder="trip-goa" autofocus>`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<input class="inp box" id="bkt" placeholder="trip-goa" autofocus>`,
+    ].join(''),
     onOk(sb) {
       const g = fv(sb, '#bkt').replace(/^#/, '');
       if (!g) return ferr(sb, 'Enter a tag.');
@@ -103,7 +119,18 @@ A.bulkMeth = () => {
   sheet({
     title: 'Change payment method',
     ok: 'Apply',
-    body: `<div class="form"><div class="fl"><label><span>Paid with</span><select id="bkm">${METHODS.map(m => `<option>${m}</option>`).join('')}</select></label></div></div>`,
+    body: [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Paid with</span>`,
+      `<select id="bkm">`,
+      METHODS.map(m => `<option>${m}</option>`).join(''),
+      `</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+    ].join(''),
     onOk(sb) {
       const m = fv(sb, '#bkm');
       bulkApply('Method → ' + m, t => {

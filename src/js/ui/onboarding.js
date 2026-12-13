@@ -28,7 +28,18 @@ function onboard() {
   PH.appendChild(d);
   const draw = () => {
     const p = pages[i];
-    d.innerHTML = `<div class="art"><div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:#fff">${ic(p[0], '')}</div></div><h1 class="lt" style="text-align:center">${p[1]}</h1><p class="sub" style="text-align:center;font-size:16px;line-height:1.5;margin:0 0 28px">${p[2]}</p><div class="steps" style="width:80px;margin:0 auto 22px">${pages.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div><button class="btn" id="obn">${i < 2 ? 'Continue' : 'Start using Finora'}</button><button class="btn plain" id="obs" style="margin-top:8px;background:none">${i < 2 ? 'Skip' : ''}</button>`;
+    d.innerHTML = [
+      `<div class="art">`,
+      `<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:#fff">${ic(p[0], '')}</div>`,
+      `</div>`,
+      `<h1 class="lt" style="text-align:center">${p[1]}</h1>`,
+      `<p class="sub" style="text-align:center;font-size:16px;line-height:1.5;margin:0 0 28px">${p[2]}</p>`,
+      `<div class="steps" style="width:80px;margin:0 auto 22px">`,
+      pages.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join(''),
+      `</div>`,
+      `<button class="btn" id="obn">${i < 2 ? 'Continue' : 'Start using Finora'}</button>`,
+      `<button class="btn plain" id="obs" style="margin-top:8px;background:none">${i < 2 ? 'Skip' : ''}</button>`,
+    ].join('');
     icons();
     d.querySelector('.art svg') &&
       (d.querySelector('.art svg').style.cssText = 'width:56px;height:56px;stroke-width:1.6');

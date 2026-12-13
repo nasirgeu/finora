@@ -4,7 +4,6 @@
  * Chat screen and message handling.
  */
 
-// AI PERSONAL CFO
 let CHAT = [];
 let CFOBUSY = false;
 
@@ -33,11 +32,45 @@ SC.cfo = () => {
     title: 'Finora AI',
     large: false,
     right: `<button class="nbtn" data-act="cfoClr" aria-label="Clear chat">${ic('rotate-ccw')}</button>`,
-    body: `<div class="note" style="margin-top:8px">${ic('sparkles')}<div>Answers are worked out on this phone from your own data. Nothing is sent anywhere.</div></div>
- ${insights().length ? `<details class="card" style="padding:10px 14px" ${CHAT.length <= 1 ? 'open' : ''}><summary style="cursor:pointer;font-weight:600">Insights for you · ${insights().length}</summary><div class="list" style="margin:8px -4px 0;box-shadow:none">${insightList(8)}</div><button class="btn sm sec" style="margin-top:6px" data-act="cfoAsk" data-q="Give me my monthly summary">Monthly summary</button></details>` : ''}
- <div class="chat" id="chat">${CHAT.map(m => `<div class="bub ${m.r == 'me' ? 'me' : 'ai'}">${esc(m.t)}${m.by ? `<div class="tiny sub" style="margin-top:6px">${esc(m.by)}</div>` : ''}</div>`).join('')}${CFOBUSY ? '<div class="bub ai" id="typing">Thinking…</div>' : ''}</div>
- <div class="cfoc"><div class="chips">${sug.map(x => `<button class="chip" data-act="cfoAsk" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
- <form id="cfoF"><textarea id="cfoQ" rows="1" placeholder="Ask about your money" aria-label="Question" enterkeyhint="send" autocapitalize="sentences"></textarea><button class="snd" aria-label="Send" disabled>${ic('arrow-up')}</button></form></div>`,
+    body: [
+      `<div class="note" style="margin-top:8px">`,
+      ic('sparkles'),
+      `<div>Answers are worked out on this phone from your own data. Nothing is sent anywhere.</div>`,
+      `</div>\n `,
+      insights().length
+        ? [
+            `<details class="card" style="padding:10px 14px" ${CHAT.length <= 1 ? 'open' : ''}>`,
+            `<summary style="cursor:pointer;font-weight:600">Insights for you · ${insights().length}`,
+            `</summary>`,
+            `<div class="list" style="margin:8px -4px 0;box-shadow:none">${insightList(8)}</div>`,
+            `<button class="btn sm sec" style="margin-top:6px" data-act="cfoAsk"`,
+            ` data-q="Give me my monthly summary">Monthly summary</button>`,
+            `</details>`,
+          ].join('')
+        : '',
+      `\n <div class="chat" id="chat">`,
+      CHAT.map(m =>
+        [
+          `<div class="bub ${m.r == 'me' ? 'me' : 'ai'}">`,
+          esc(m.t),
+          m.by ? `<div class="tiny sub" style="margin-top:6px">${esc(m.by)}</div>` : '',
+          `</div>`,
+        ].join('')
+      ).join(''),
+      CFOBUSY ? '<div class="bub ai" id="typing">Thinking…</div>' : '',
+      `</div>\n <div class="cfoc">`,
+      `<div class="chips">`,
+      sug
+        .map(x => `<button class="chip" data-act="cfoAsk" data-q="${esc(x)}">${esc(x)}</button>`)
+        .join(''),
+      `</div>\n <form id="cfoF">`,
+      `<textarea id="cfoQ" rows="1" placeholder="Ask about your money" aria-label="Question"`,
+      ` enterkeyhint="send" autocapitalize="sentences">`,
+      `</textarea>`,
+      `<button class="snd" aria-label="Send" disabled>${ic('arrow-up')}</button>`,
+      `</form>`,
+      `</div>`,
+    ].join(''),
     mount(el) {
       const f = el.querySelector('#cfoF');
       const ta = el.querySelector('#cfoQ');

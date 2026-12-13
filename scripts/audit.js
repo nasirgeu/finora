@@ -1,5 +1,6 @@
 // audit.js — tester sweep over every screen in three data states and two phone widths:
-// no NaN/undefined/Infinity text, no sideways scrolling, every icon button has a name, tap targets are big enough, no JS errors.
+// no NaN/undefined/Infinity text, no sideways scrolling, every icon button has a name, tap targets
+// are big enough, no JS errors.
 // Prints ALL AUDIT CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;

@@ -4,7 +4,6 @@
  * Balances, deposits and manual balance override.
  */
 
-// PPF / EPF
 SC.ppf = () => {
   const c = ppfCalc();
   const bal = ppfBal();
@@ -13,20 +12,78 @@ SC.ppf = () => {
   return {
     title: 'PPF',
     sub: 'Public Provident Fund · ' + S.ppf.rate + '% (rate set quarterly by the government)',
-    body: `<div class="card"><div class="tiny sub">${S.ppf.manual ? 'Balance (entered ' + dlab(S.ppf.manual.d) + ')' : 'Calculated balance'}</div><div class="big num">${M(bal)}</div><div class="small sub">+ ${M(c.accr)} interest accrued this year, credited on 31 March</div>
- <div style="margin:12px 0 4px" class="flex small"><span class="grow">${fyLab(fy)} contribution</span><b class="num">${M(c.fyc)} / ₹1,50,000</b></div>${bar(c.fyc / 1500)}<div class="tiny sub" style="margin-top:4px">${c.fyc >= 150000 ? 'Yearly limit reached' : M(150000 - c.fyc) + ' more allowed this year · deposit by the 5th to earn that month’s interest'}</div></div>
- <div class="g2"><div class="stat"><div class="l">Opened</div><div class="v">${dlab(S.ppf.opened)}</div></div><div class="stat"><div class="l">Matures</div><div class="v">${dlab(S.ppf.maturity)}</div><div class="tiny sub">${yrsLeft.toFixed(1)} years left</div></div></div>
- <div class="sh">Contribution history</div><div class="card" style="padding:8px 12px"><table class="tb"><thead><tr><th>Year</th><th>Opening</th><th>Deposit</th><th>Interest</th><th>Closing</th></tr></thead><tbody>${c.hist
-   .slice()
-   .reverse()
-   .map(
-     h =>
-       `<tr><td>${fyLab(h.fy).replace('FY ', '')}</td><td>${MS(h.open)}</td><td>${MS(h.contrib)}</td><td>${MS(h.int)}${h.accr ? '*' : ''}</td><td>${MS(h.close)}</td></tr>`
-   )
-   .join(
-     ''
-   )}</tbody></table><div class="tiny sub" style="padding:6px 0">* accrued, not yet credited</div></div>
- <div class="g2"><button class="btn sec" data-act="ppfAdd">${ic('plus')}Add deposit</button><button class="btn sec" data-act="ppfBal">${ic('pencil')}Update balance</button></div><p class="hint" style="margin-top:12px">There is no official API for PPF balances. Update from your bank or post office passbook; Finora adds deposits recorded after that date.</p>`,
+    body: [
+      `<div class="card">`,
+      `<div class="tiny sub">`,
+      S.ppf.manual ? 'Balance (entered ' + dlab(S.ppf.manual.d) + ')' : 'Calculated balance',
+      `</div>`,
+      `<div class="big num">${M(bal)}</div>`,
+      `<div class="small sub">+ ${M(c.accr)} interest accrued this year, credited on 31 March</div>\n <div style="margin:12px 0 4px" class="flex small">`,
+      `<span class="grow">`,
+      `${fyLab(fy)} contribution</span>`,
+      `<b class="num">`,
+      `${M(c.fyc)} / ₹1,50,000</b>`,
+      `</div>`,
+      bar(c.fyc / 1500),
+      `<div class="tiny sub" style="margin-top:4px">`,
+      c.fyc >= 150000
+        ? 'Yearly limit reached'
+        : M(150000 - c.fyc) +
+          ' more allowed this year · deposit by the 5th to earn that month’s interest',
+      `</div>`,
+      `</div>\n <div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Opened</div>`,
+      `<div class="v">${dlab(S.ppf.opened)}</div>`,
+      `</div>`,
+      `<div class="stat">`,
+      `<div class="l">Matures</div>`,
+      `<div class="v">${dlab(S.ppf.maturity)}</div>`,
+      `<div class="tiny sub">`,
+      `${yrsLeft.toFixed(1)} years left</div>`,
+      `</div>`,
+      `</div>\n <div class="sh">Contribution history</div>`,
+      `<div class="card" style="padding:8px 12px">`,
+      `<table class="tb">`,
+      `<thead>`,
+      `<tr>`,
+      `<th>Year</th>`,
+      `<th>Opening</th>`,
+      `<th>Deposit</th>`,
+      `<th>Interest</th>`,
+      `<th>Closing</th>`,
+      `</tr>`,
+      `</thead>`,
+      `<tbody>`,
+      c.hist
+        .slice()
+        .reverse()
+        .map(h =>
+          [
+            `<tr>`,
+            `<td>${fyLab(h.fy).replace('FY ', '')}</td>`,
+            `<td>${MS(h.open)}</td>`,
+            `<td>${MS(h.contrib)}</td>`,
+            `<td>`,
+            `${MS(h.int)}${h.accr ? '*' : ''}`,
+            `</td>`,
+            `<td>${MS(h.close)}</td>`,
+            `</tr>`,
+          ].join('')
+        )
+        .join(''),
+      `</tbody>`,
+      `</table>`,
+      `<div class="tiny sub" style="padding:6px 0">* accrued, not yet credited</div>`,
+      `</div>\n <div class="g2">`,
+      `<button class="btn sec" data-act="ppfAdd">`,
+      `${ic('plus')}Add deposit</button>`,
+      `<button class="btn sec" data-act="ppfBal">`,
+      `${ic('pencil')}Update balance</button>`,
+      `</div>`,
+      `<p class="hint"`,
+      ` style="margin-top:12px">There is no official API for PPF balances. Update from your bank or post office passbook; Finora adds deposits recorded after that date.</p>`,
+    ].join(''),
   };
 };
 
@@ -56,7 +113,25 @@ function manualBal(n, obj) {
   sheet({
     title: 'Update ' + n + ' balance',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Balance ₹</span><input id="mb" type="number" value="${Math.round(n == 'PPF' ? ppfBal() : epfBal())}"></label><label><span>As of</span><input id="md" type="date" value="${TD}" max="${TD}"></label></div></div>${obj.manual ? `<button class="btn plain" data-act="clrMan" data-n="${n}">Use calculated balance instead</button>` : ''}`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Balance ₹</span>`,
+      `<input id="mb" type="number" value="${Math.round(n == 'PPF' ? ppfBal() : epfBal())}">`,
+      `</label>`,
+      `<label>`,
+      `<span>As of</span>`,
+      `<input id="md" type="date" value="${TD}" max="${TD}">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+      obj.manual
+        ? `<button class="btn plain" data-act="clrMan" data-n="${n}">Use calculated balance instead</button>`
+        : '',
+    ].join(''),
     onOk(sb) {
       const b = +fv(sb, '#mb');
       if (!(b >= 0)) return ferr(sb, 'Enter a balance.');
@@ -83,17 +158,74 @@ SC.epf = () => {
   return {
     title: 'EPF',
     sub: 'Employees’ Provident Fund · ' + S.epf.rate + '% · UAN ' + esc(S.epf.uan),
-    body: `<div class="card"><div class="tiny sub">${S.epf.manual ? 'Balance (entered ' + dlab(S.epf.manual.d) + ')' : 'Calculated from your payslips'}</div><div class="big num">${M(bal)}</div><div class="small sub">${esc(S.epf.employer)}</div></div>
- <div class="sh">Monthly contribution</div><div class="g3"><div class="stat"><div class="l">You (12%)</div><div class="v">${M(c.monthly.emp)}</div></div><div class="stat"><div class="l">Employer to EPF</div><div class="v">${M(c.monthly.er)}</div></div><div class="stat"><div class="l">Employer to EPS</div><div class="v">${M(c.monthly.eps)}</div></div></div><p class="hint" style="margin-top:8px">Your employer’s 12% splits into 3.67% to EPF and 8.33% to the pension scheme (EPS, capped). Only EPF counts in this balance.</p>
- <div class="sh">Yearly history</div><div class="card" style="padding:8px 12px"><table class="tb"><thead><tr><th>Year</th><th>You</th><th>Employer</th><th>Interest</th><th>Closing</th></tr></thead><tbody>${c.hist
-   .slice()
-   .reverse()
-   .map(
-     h =>
-       `<tr><td>${fyLab(h.fy).replace('FY ', '')}</td><td>${MS(h.emp)}</td><td>${MS(h.er)}</td><td>${h.accr ? '—' : MS(h.int)}</td><td>${MS(h.close)}</td></tr>`
-   )
-   .join('')}</tbody></table></div>
- <div class="card">${cLine({ labels: c.hist.map(h => fyLab(h.fy).replace('FY ', '')), series: [{ name: 'EPF balance', col: '#D14D86', vals: c.hist.map(h => h.close), area: true }], h: 120 })}</div>
- <button class="btn sec" data-act="epfBal">${ic('pencil')}Update balance from passbook</button><p class="hint" style="margin-top:12px">Finora has no EPFO connection. Download your passbook from the EPFO member portal and enter the balance here.</p>`,
+    body: [
+      `<div class="card">`,
+      `<div class="tiny sub">`,
+      S.epf.manual
+        ? 'Balance (entered ' + dlab(S.epf.manual.d) + ')'
+        : 'Calculated from your payslips',
+      `</div>`,
+      `<div class="big num">${M(bal)}</div>`,
+      `<div class="small sub">${esc(S.epf.employer)}</div>`,
+      `</div>\n <div class="sh">Monthly contribution</div>`,
+      `<div class="g3">`,
+      `<div class="stat">`,
+      `<div class="l">You (12%)</div>`,
+      `<div class="v">${M(c.monthly.emp)}</div>`,
+      `</div>`,
+      `<div class="stat">`,
+      `<div class="l">Employer to EPF</div>`,
+      `<div class="v">${M(c.monthly.er)}</div>`,
+      `</div>`,
+      `<div class="stat">`,
+      `<div class="l">Employer to EPS</div>`,
+      `<div class="v">${M(c.monthly.eps)}</div>`,
+      `</div>`,
+      `</div>`,
+      `<p class="hint"`,
+      ` style="margin-top:8px">Your employer’s 12% splits into 3.67% to EPF and 8.33% to the pension scheme (EPS, capped). Only EPF counts in this balance.</p>\n <div`,
+      ` class="sh">Yearly history</div>`,
+      `<div class="card" style="padding:8px 12px">`,
+      `<table class="tb">`,
+      `<thead>`,
+      `<tr>`,
+      `<th>Year</th>`,
+      `<th>You</th>`,
+      `<th>Employer</th>`,
+      `<th>Interest</th>`,
+      `<th>Closing</th>`,
+      `</tr>`,
+      `</thead>`,
+      `<tbody>`,
+      c.hist
+        .slice()
+        .reverse()
+        .map(h =>
+          [
+            `<tr>`,
+            `<td>${fyLab(h.fy).replace('FY ', '')}</td>`,
+            `<td>${MS(h.emp)}</td>`,
+            `<td>${MS(h.er)}</td>`,
+            `<td>${h.accr ? '—' : MS(h.int)}</td>`,
+            `<td>${MS(h.close)}</td>`,
+            `</tr>`,
+          ].join('')
+        )
+        .join(''),
+      `</tbody>`,
+      `</table>`,
+      `</div>\n <div class="card">`,
+      cLine({
+        labels: c.hist.map(h => fyLab(h.fy).replace('FY ', '')),
+        series: [
+          { name: 'EPF balance', col: '#D14D86', vals: c.hist.map(h => h.close), area: true },
+        ],
+        h: 120,
+      }),
+      `</div>\n <button class="btn sec" data-act="epfBal">`,
+      `${ic('pencil')}Update balance from passbook</button>`,
+      `<p class="hint"`,
+      ` style="margin-top:12px">Finora has no EPFO connection. Download your passbook from the EPFO member portal and enter the balance here.</p>`,
+    ].join(''),
   };
 };

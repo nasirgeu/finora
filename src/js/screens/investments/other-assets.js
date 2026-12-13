@@ -26,7 +26,51 @@ function otherForm(kind, x) {
   sheet({
     title: (isNew ? 'Add ' : 'Edit ') + (kind == 'asset' ? 'asset' : 'debt'),
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Type</span><select id="ot">${types.map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label><span>Name</span><input id="on" value="${esc(x.name)}"></label><label><span>${kind == 'asset' ? 'Current value' : 'Outstanding'} ₹</span><input id="ov" type="number" value="${x.val}"></label>${kind == 'asset' ? `<label><span>Cost ₹</span><input id="oc" type="number" value="${x.cost || ''}" placeholder="Optional"></label><label><span>Since</span><input id="odt" type="date" value="${x.date || TD}" max="${TD}"></label>` : ''}</div></div>${note(kind == 'asset' ? 'Don’t add a bank account or fund that Finora already tracks — it would be counted twice.' : 'Don’t add loans or cards already tracked in Loans or Credit cards.', 'copy-x')}${isNew ? '' : `<button class="btn danger" data-act="delOther" data-k="${kind}" data-id="${x.id}">Delete</button>`}`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Type</span>`,
+      `<select id="ot">`,
+      types.map(t => `<option ${t == x.type ? 'selected' : ''}>${t}</option>`).join(''),
+      `</select>`,
+      `</label>`,
+      `<label>`,
+      `<span>Name</span>`,
+      `<input id="on" value="${esc(x.name)}">`,
+      `</label>`,
+      `<label>`,
+      `<span>`,
+      kind == 'asset' ? 'Current value' : 'Outstanding',
+      ` ₹</span>`,
+      `<input id="ov" type="number" value="${x.val}">`,
+      `</label>`,
+      kind == 'asset'
+        ? [
+            `<label>`,
+            `<span>Cost ₹</span>`,
+            `<input id="oc" type="number" value="${x.cost || ''}" placeholder="Optional">`,
+            `</label>`,
+            `<label>`,
+            `<span>Since</span>`,
+            `<input id="odt" type="date" value="${x.date || TD}" max="${TD}">`,
+            `</label>`,
+          ].join('')
+        : '',
+      `</div>`,
+      `</div>`,
+      note(
+        kind == 'asset'
+          ? 'Don’t add a bank account or fund that Finora already tracks — it would be counted twice.'
+          : 'Don’t add loans or cards already tracked in Loans or Credit cards.',
+        'copy-x'
+      ),
+      isNew
+        ? ''
+        : `<button class="btn danger" data-act="delOther" data-k="${kind}" data-id="${x.id}">Delete</button>`,
+    ].join(''),
     onOk(sb) {
       const o = {
         type: fv(sb, '#ot'),

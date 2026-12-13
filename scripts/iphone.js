@@ -1,4 +1,5 @@
-// iphone.js — iPhone 15 Home Screen layout: onboarding fits (Continue and Skip fully visible above the bottom edge), shell fills the screen, no horizontal scroll. Prints ALL IPHONE CHECKS PASSED
+// iphone.js — iPhone 15 Home Screen layout: onboarding fits (Continue and Skip fully visible above
+// the bottom edge), shell fills the screen, no horizontal scroll. Prints ALL IPHONE CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {

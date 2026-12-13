@@ -4,7 +4,6 @@
  * Empty state and the wipe flow (also clears the IndexedDB copy).
  */
 
-// EMPTY STATE / DELETE ALL
 // Keep lock/Face ID/PIN/appearance when the money data is wiped or replaced (the passkey lives on the phone; losing its id would silently turn Face ID off)
 function keepSec(n) {
   const o = (S && S.set) || {};

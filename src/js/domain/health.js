@@ -4,7 +4,6 @@
  * Seven weighted, explained components.
  */
 
-// Health score
 function health(atK) {
   const c = agg();
   const k = atK || CURM;

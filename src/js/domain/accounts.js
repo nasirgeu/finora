@@ -5,7 +5,6 @@
  * day.
  */
 
-// Balances
 function givenList() {
   return Array.isArray(S.given) ? S.given : [];
 }

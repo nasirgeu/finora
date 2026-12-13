@@ -1,4 +1,5 @@
-// details.js — tap-to-expand Home cards, swipe-to-delete rows, drag-to-dismiss sheets. Prints ALL DETAIL CHECKS PASSED
+// details.js — tap-to-expand Home cards, swipe-to-delete rows, drag-to-dismiss sheets. Prints ALL
+// DETAIL CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {

@@ -4,7 +4,6 @@
  * Searches transactions, accounts, funds and screens.
  */
 
-// Global search
 let GQ = '';
 
 function gsearch(q) {
@@ -136,13 +135,26 @@ function searchTry() {
 
 SC.search = () => ({
   title: 'Search',
-  body: `<div class="search">${ic('search')}<input placeholder="Search everything" value="${esc(GQ)}" data-in="gq" aria-label="Search everything" autofocus></div><div id="gres">${
+  body: [
+    `<div class="search">`,
+    ic('search'),
+    `<input placeholder="Search everything" value="${esc(GQ)}" data-in="gq" aria-label="Search everything" autofocus>`,
+    `</div>`,
+    `<div id="gres">`,
     GQ
       ? gsearch(GQ)
-      : `${searchTry().length ? '<div class="sh">Try</div>' : '<p class="hint">Search merchants, categories, notes, amounts and accounts.</p>'}<div class="chips" style="flex-wrap:wrap">${searchTry()
-          .map(x => `<button class="chip" data-act="gqs" data-v="${esc(x)}">${esc(x)}</button>`)
-          .join('')}</div>`
-  }</div>`,
+      : [
+          searchTry().length
+            ? '<div class="sh">Try</div>'
+            : '<p class="hint">Search merchants, categories, notes, amounts and accounts.</p>',
+          `<div class="chips" style="flex-wrap:wrap">`,
+          searchTry()
+            .map(x => `<button class="chip" data-act="gqs" data-v="${esc(x)}">${esc(x)}</button>`)
+            .join(''),
+          `</div>`,
+        ].join(''),
+    `</div>`,
+  ].join(''),
   mount(el) {
     const i = el.querySelector('[data-in=gq]');
     setTimeout(() => i.focus(), 380);

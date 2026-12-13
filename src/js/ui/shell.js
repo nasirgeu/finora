@@ -4,7 +4,6 @@
  * Navigation items, layout mode (phone / framed / sidebar), theme and screen fitting.
  */
 
-// Shell
 const NAV = [
   ['Dashboard', 'house', 'home', 'home'],
   ['Transactions', 'list', 'txns', 'txns'],
@@ -63,22 +62,70 @@ function setLayout() {
 }
 
 function shell() {
-  document.body.innerHTML = `<button class="vbtn" data-vw="auto">${ic('panel-left')} Sidebar view</button><div class="phone" id="ph"><aside class="side" aria-label="Sections"><div class="logo"><span class="lg">${ic('wallet')}</span><b>Finora</b><span class="demo" style="margin-left:auto">Demo</span></div><button class="btn" data-act="add" style="margin:4px 0 10px">${ic('plus')} Add transaction</button><nav>${NAV.map(([l, i, t, s]) => `<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">${ic(i)}<span>${l}</span></button>`).join('')}</nav><div class="sfoot"><button class="sn" data-act="viewPhone">${ic('smartphone')}<span>iPhone view</span></button><button class="sn" data-act="lockNow">${ic('lock')}<span>Lock</span></button></div></aside><div class="phone-in"><div class="sbar" aria-hidden="true"><span id="clk"></span><span class="isl"></span><span class="r">${ic('signal')}${ic('wifi')}${ic('battery-full')}</span></div><div class="stage" id="stage"></div>
- <nav class="tabbar" aria-label="Main">${TABS.slice(0, 2)
-   .map(
-     t =>
-       `<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`
-   )
-   .join(
-     ''
-   )}<button class="fab" data-act="add" aria-label="Add transaction">${ic('plus')}</button>${TABS.slice(
-   2
- )
-   .map(
-     t =>
-       `<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`
-   )
-   .join('')}</nav><div class="tip" id="tip"></div></div></div>`;
+  document.body.innerHTML = [
+    `<button class="vbtn" data-vw="auto">`,
+    `${ic('panel-left')} Sidebar view</button>`,
+    `<div class="phone" id="ph">`,
+    `<aside class="side" aria-label="Sections">`,
+    `<div class="logo">`,
+    `<span class="lg">${ic('wallet')}</span>`,
+    `<b>Finora</b>`,
+    `<span class="demo" style="margin-left:auto">Demo</span>`,
+    `</div>`,
+    `<button class="btn" data-act="add" style="margin:4px 0 10px">`,
+    `${ic('plus')} Add transaction</button>`,
+    `<nav>`,
+    NAV.map(([l, i, t, s]) =>
+      [
+        `<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">`,
+        ic(i),
+        `<span>${l}</span>`,
+        `</button>`,
+      ].join('')
+    ).join(''),
+    `</nav>`,
+    `<div class="sfoot">`,
+    `<button class="sn" data-act="viewPhone">`,
+    ic('smartphone'),
+    `<span>iPhone view</span>`,
+    `</button>`,
+    `<button class="sn" data-act="lockNow">`,
+    ic('lock'),
+    `<span>Lock</span>`,
+    `</button>`,
+    `</div>`,
+    `</aside>`,
+    `<div class="phone-in">`,
+    `<div class="sbar" aria-hidden="true">`,
+    `<span id="clk">`,
+    `</span>`,
+    `<span class="isl">`,
+    `</span>`,
+    `<span class="r">`,
+    `${ic('signal')}${ic('wifi')}${ic('battery-full')}`,
+    `</span>`,
+    `</div>`,
+    `<div class="stage" id="stage">`,
+    `</div>\n <nav class="tabbar" aria-label="Main">`,
+    TABS.slice(0, 2)
+      .map(
+        t =>
+          `<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`
+      )
+      .join(''),
+    `<button class="fab" data-act="add" aria-label="Add transaction">${ic('plus')}</button>`,
+    TABS.slice(2)
+      .map(
+        t =>
+          `<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`
+      )
+      .join(''),
+    `</nav>`,
+    `<div class="tip" id="tip">`,
+    `</div>`,
+    `</div>`,
+    `</div>`,
+  ].join('');
   PH = document.getElementById('ph');
   STAGE = document.getElementById('stage');
   setLayout();

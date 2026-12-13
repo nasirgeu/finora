@@ -4,7 +4,6 @@
  * Totals, category donut, method split and category chips.
  */
 
-// ANALYTICS
 let AN = {
   mode: 'month',
   k: addM(CURM, 0),
@@ -91,17 +90,60 @@ function donutBlock(cats, total) {
   const rest = sum(items.slice(7), x => x[1]);
   const di = top.map(([k, v]) => ({ label: k, val: v, col: catIc(k)[1] }));
   if (rest) di.push({ label: 'Other', val: rest, col: '#b9b9be' });
-  return `<div class="card"><div class="flex" style="gap:14px;align-items:center">${cDonut({ items: di, size: 150, c1: MS(total), c2: 'spent', act: 'anCat' })}<div class="grow small">${di.map(i => `<div class="flex" style="justify-content:space-between;padding:3px 0;cursor:pointer" ${i.label != 'Other' ? `data-act="anCat" data-v="${esc(i.label)}"` : ''}><span class="flex" style="gap:6px;overflow:hidden"><b style="width:9px;height:9px;border-radius:3px;background:${i.col};flex:none"></b><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.label)}</span></span><span class="sub num">${total ? Math.round((i.val / total) * 100) : 0}%</span></div>`).join('')}</div></div><div class="tiny sub" style="margin-top:6px">Tap a category to filter. Investments and transfers are not counted as spending.</div></div>`;
+  return [
+    `<div class="card">`,
+    `<div class="flex" style="gap:14px;align-items:center">`,
+    cDonut({ items: di, size: 150, c1: MS(total), c2: 'spent', act: 'anCat' }),
+    `<div class="grow small">`,
+    di
+      .map(i =>
+        [
+          `<div class="flex" style="justify-content:space-between;padding:3px 0;cursor:pointer" `,
+          i.label != 'Other' ? `data-act="anCat" data-v="${esc(i.label)}"` : '',
+          `>`,
+          `<span class="flex" style="gap:6px;overflow:hidden">`,
+          `<b style="width:9px;height:9px;border-radius:3px;background:${i.col};flex:none">`,
+          `</b>`,
+          `<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.label)}</span>`,
+          `</span>`,
+          `<span class="sub num">`,
+          `${total ? Math.round((i.val / total) * 100) : 0}%</span>`,
+          `</div>`,
+        ].join('')
+      )
+      .join(''),
+    `</div>`,
+    `</div>`,
+    `<div class="tiny sub"`,
+    ` style="margin-top:6px">Tap a category to filter. Investments and transfers are not counted as spending.</div>`,
+    `</div>`,
+  ].join('');
 }
 
 function methBlock(meth) {
-  return `<div class="card">${hbars(
-    Object.entries(meth)
-      .sort((a, b) => b[1] - a[1])
-      .map(([k, v], i) => ({ label: k, val: v, col: PAL[i], dot: 1 }))
-  )}</div>`;
+  return [
+    `<div class="card">`,
+    hbars(
+      Object.entries(meth)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, v], i) => ({ label: k, val: v, col: PAL[i], dot: 1 }))
+    ),
+    `</div>`,
+  ].join('');
 }
 
 function catChips() {
-  return `<div class="chips"><button class="chip ${AN.cats.length ? '' : 'on'}" data-act="anCatClr">All categories</button>${AN.cats.map(c => `<button class="chip on" data-act="anCat" data-v="${esc(c)}">${esc(c)} ${ic('x')}</button>`).join('')}<button class="chip" data-act="anCatPick">${ic('plus')}Category</button></div>`;
+  return [
+    `<div class="chips">`,
+    `<button class="chip ${AN.cats.length ? '' : 'on'}" data-act="anCatClr">All categories</button>`,
+    AN.cats
+      .map(
+        c =>
+          `<button class="chip on" data-act="anCat" data-v="${esc(c)}">${esc(c)} ${ic('x')}</button>`
+      )
+      .join(''),
+    `<button class="chip" data-act="anCatPick">`,
+    `${ic('plus')}Category</button>`,
+    `</div>`,
+  ].join('');
 }

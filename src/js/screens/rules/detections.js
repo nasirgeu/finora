@@ -29,7 +29,13 @@ SC.detect = () => {
   S.txns.forEach(t => (fpC[t.fp] = (fpC[t.fp] || 0) + 1));
   const dups = S.txns.filter(t => fpC[t.fp] > 1);
   const blk = (t, n, items, emp) =>
-    `<div class="sh"><span>${t}</span><span>${n}</span></div><div class="list">${items || empty('check', emp)}</div>`;
+    [
+      `<div class="sh">`,
+      `<span>${t}</span>`,
+      `<span>${n}</span>`,
+      `</div>`,
+      `<div class="list">${items || empty('check', emp)}</div>`,
+    ].join('');
   return {
     title: 'Smart detections',
     body: `${blk('Salary detected', sal.length, sal.map(t => txRow(t)).join(''), 'None')}${blk(

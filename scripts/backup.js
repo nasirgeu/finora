@@ -1,4 +1,5 @@
-// backup.js — merge restore (duplicate-safe, idempotent), replace restore with undo, and corrupt-file rejection
+// backup.js — merge restore (duplicate-safe, idempotent), replace restore with undo, and
+// corrupt-file rejection
 const { chromium } = require('playwright');
 let fail = 0;
 const ok = (c, m) => {

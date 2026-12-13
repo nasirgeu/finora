@@ -1,4 +1,5 @@
-// splash.js — launch screen: shown immediately, stays ~1.5 s with animation, then fades into the app. Prints ALL SPLASH CHECKS PASSED
+// splash.js — launch screen: shown immediately, stays ~1.5 s with animation, then fades into the
+// app. Prints ALL SPLASH CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {

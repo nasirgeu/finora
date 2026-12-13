@@ -4,7 +4,6 @@
  * List and timeline views with filters and pagination.
  */
 
-// TRANSACTIONS
 let TXF = {
   q: '',
   type: 'all',
@@ -68,7 +67,15 @@ function txListHTML() {
           r.filter(x => x.date == t.date && x.type == 'expense'),
           x => x.amt
         );
-        html += `<div class="sh"><span>${t.date == TD ? 'Today' : t.date == addD(TD, -1) ? 'Yesterday' : pd(t.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: t.date.slice(0, 4) == TD.slice(0, 4) ? undefined : 'numeric' })}</span><span class="num">${day ? '−' + M(day) : ''}</span></div><div class="list">`;
+        html += [
+          `<div class="sh">`,
+          `<span>`,
+          `${t.date == TD ? 'Today' : t.date == addD(TD, -1) ? 'Yesterday' : pd(t.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: t.date.slice(0, 4) == TD.slice(0, 4) ? undefined : 'numeric' })}`,
+          `</span>`,
+          `<span class="num">${day ? '−' + M(day) : ''}</span>`,
+          `</div>`,
+          `<div class="list">`,
+        ].join('');
         last = t.date;
       }
       html += txRow(t, { date: false });
@@ -77,7 +84,20 @@ function txListHTML() {
   if (TXF.sort == 'new' || TXF.sort == 'old') {
     if (last) html += '</div>';
   } else html = `<div class="list">${html}</div>`;
-  return `<div class="flex small sub" style="justify-content:space-between;margin:2px 4px 6px"><span>${r.length.toLocaleString('en-IN')} transactions</span><span>In <b class="pos">${MS(s.inc)}</b> · Out <b>${MS(s.exp)}</b></span></div>${r.length ? html : empty('search-x', 'No matching transactions', 'Try a different search or clear the filters.')}${r.length > TXF.lim ? `<button class="btn plain" data-act="more" style="margin-top:6px">Show ${Math.min(60, r.length - TXF.lim)} more</button>` : ''}`;
+  return [
+    `<div class="flex small sub" style="justify-content:space-between;margin:2px 4px 6px">`,
+    `<span>`,
+    `${r.length.toLocaleString('en-IN')} transactions</span>`,
+    `<span>In <b class="pos">${MS(s.inc)}</b> · Out <b>${MS(s.exp)}</b>`,
+    `</span>`,
+    `</div>`,
+    `${r.length ? html : empty('search-x', 'No matching transactions', 'Try a different search or clear the filters.')}`,
+    r.length > TXF.lim
+      ? [
+          `<button class="btn plain" data-act="more" style="margin-top:6px">Show ${Math.min(60, r.length - TXF.lim)} more</button>`,
+        ].join('')
+      : '',
+  ].join('');
 }
 
 let TXV = 'list';
@@ -108,21 +128,57 @@ function timelineHTML() {
     run += de[i];
     cum[d] = run;
   });
-  return `<div class="card flex" style="justify-content:space-between;padding:8px 10px"><button class="nbtn" data-act="tlm" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button><b>${mlong(TLM)}</b><button class="nbtn" data-act="tlm" data-d="1" aria-label="Next month" ${TLM >= CURM ? 'disabled style="opacity:.3"' : ''}>${ic('chevron-right')}</button></div>
- <div class="card">${cBars({ labels: days.map(d => String(+d.slice(8))), series: [{ name: 'Spent', col: 'var(--acc)', vals: de }], h: 120, maxLabels: 8 })}<div class="flex small sub" style="justify-content:space-between"><span>Spent <b>${M(sum(de))}</b></span><span>Avg/day <b>${M(sum(de) / n)}</b></span><span>Peak <b>${M(Math.max(0, ...de))}</b></span></div></div>
- <div class="tl">${
-   rows
-     .map(d => {
-       const L = tx.filter(t => t.date == d);
-       return `<div style="position:relative;margin-bottom:10px"><span class="dot" style="top:4px"></span><div class="flex small" style="justify-content:space-between;margin:0 4px 6px"><b>${pd(d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</b><span class="sub">Day ${M(
-         sum(
-           L.filter(t => t.type == 'expense'),
-           t => t.amt
-         )
-       )} · month so far ${M(cum[d])}</span></div><div class="list">${L.map(t => txRow(t, { date: false })).join('')}</div></div>`;
-     })
-     .join('') || empty('calendar', 'No spending this month')
- }</div>`;
+  return [
+    `<div class="card flex" style="justify-content:space-between;padding:8px 10px">`,
+    `<button class="nbtn" data-act="tlm" data-d="-1" aria-label="Previous month">${ic('chevron-left')}</button>`,
+    `<b>${mlong(TLM)}</b>`,
+    `<button class="nbtn" data-act="tlm" data-d="1" aria-label="Next month" ${TLM >= CURM ? 'disabled style="opacity:.3"' : ''}>`,
+    ic('chevron-right'),
+    `</button>`,
+    `</div>\n <div class="card">`,
+    cBars({
+      labels: days.map(d => String(+d.slice(8))),
+      series: [{ name: 'Spent', col: 'var(--acc)', vals: de }],
+      h: 120,
+      maxLabels: 8,
+    }),
+    `<div class="flex small sub" style="justify-content:space-between">`,
+    `<span>Spent <b>${M(sum(de))}</b>`,
+    `</span>`,
+    `<span>Avg/day <b>${M(sum(de) / n)}</b>`,
+    `</span>`,
+    `<span>Peak <b>${M(Math.max(0, ...de))}</b>`,
+    `</span>`,
+    `</div>`,
+    `</div>\n <div class="tl">`,
+    rows
+      .map(d => {
+        const L = tx.filter(t => t.date == d);
+        return [
+          `<div style="position:relative;margin-bottom:10px">`,
+          `<span class="dot" style="top:4px">`,
+          `</span>`,
+          `<div class="flex small" style="justify-content:space-between;margin:0 4px 6px">`,
+          `<b>`,
+          `${pd(d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}`,
+          `</b>`,
+          `<span class="sub">Day `,
+          `${M(
+            sum(
+              L.filter(t => t.type == 'expense'),
+              t => t.amt
+            )
+          )}`,
+          ` · month so far ${M(cum[d])}`,
+          `</span>`,
+          `</div>`,
+          `<div class="list">${L.map(t => txRow(t, { date: false })).join('')}</div>`,
+          `</div>`,
+        ].join('');
+      })
+      .join('') || empty('calendar', 'No spending this month'),
+    `</div>`,
+  ].join('');
 }
 
 SC.txns = () => {
@@ -130,7 +186,17 @@ SC.txns = () => {
   const nm = S.inbox.filter(m => m.st == 'new').length;
   return {
     title: 'Transactions',
-    right: `<button class="nbtn" data-act="selMode" aria-label="${SELM ? 'Done selecting' : 'Select transactions'}">${ic(SELM ? 'x' : 'list-checks')}</button><button class="nbtn" ${gp('inbox')} aria-label="SMS inbox" style="margin-left:6px">${ic('inbox')}${nm ? `<span class="dot">${nm}</span>` : ''}</button><button class="nbtn" ${gp('import')} aria-label="Import statement" style="margin-left:6px">${ic('file-up')}</button>`,
+    right: [
+      `<button class="nbtn" data-act="selMode" aria-label="${SELM ? 'Done selecting' : 'Select transactions'}">`,
+      ic(SELM ? 'x' : 'list-checks'),
+      `</button>`,
+      `<button class="nbtn" ${gp('inbox')} aria-label="SMS inbox" style="margin-left:6px">`,
+      `${ic('inbox')}${nm ? `<span class="dot">${nm}</span>` : ''}`,
+      `</button>`,
+      `<button class="nbtn" ${gp('import')} aria-label="Import statement" style="margin-left:6px">`,
+      ic('file-up'),
+      `</button>`,
+    ].join(''),
     body: `${seg(
       'txv',
       [
@@ -141,22 +207,63 @@ SC.txns = () => {
     )}${
       TXV == 'timeline'
         ? timelineHTML()
-        : `<div class="search">${ic('search')}<input placeholder="Search merchant, category, amount, tag" value="${esc(TXF.q)}" data-in="txq" aria-label="Search transactions">${TXF.q ? `<button class="lnk" data-act="txclr" aria-label="Clear">${ic('x')}</button>` : ''}</div>
- <div class="chips">${[
-   ['all', 'All'],
-   ['expense', 'Expenses'],
-   ['income', 'Income'],
-   ['transfer', 'Transfers'],
- ]
-   .map(
-     ([v, l]) =>
-       `<button class="chip ${TXF.type == v ? 'on' : ''}" data-act="txtype" data-v="${v}">${l}</button>`
-   )
-   .join(
-     ''
-   )}<button class="chip ${nf ? 'on' : ''}" data-act="txfilt">${ic('filter')}Filters${nf ? ' · ' + nf : ''}</button><button class="chip" data-act="txsort">${ic('arrow-down-up')}${{ new: 'Newest', old: 'Oldest', hi: 'Highest', lo: 'Lowest' }[TXF.sort]}</button></div>
- ${SELM ? `<div class="flex small" style="justify-content:space-between;margin:0 4px 6px"><span><b>${SEL.size}</b> selected</span><span><button class="lnk" data-act="selAll">Select all shown</button> · <button class="lnk" data-act="selNone">Clear</button></span></div>` : ''}
- <div id="txl">${txListHTML()}</div>${SELM ? `<div class="bulk" id="bulk"><b class="small" style="margin-right:auto">${SEL.size} selected</b><button class="btn sm sec" data-act="bulkCat">${ic('tag')}Category</button><button class="btn sm sec" data-act="bulkTag">${ic('hash')}Tag</button><button class="btn sm sec" data-act="bulkMeth">${ic('credit-card')}Method</button><button class="btn sm danger" data-act="bulkDel">${ic('trash-2')}Delete</button></div>` : ''}`
+        : [
+            `<div class="search">`,
+            ic('search'),
+            `<input placeholder="Search merchant, category, amount, tag" value="${esc(TXF.q)}" data-in="txq" aria-label="Search transactions">`,
+            TXF.q
+              ? `<button class="lnk" data-act="txclr" aria-label="Clear">${ic('x')}</button>`
+              : '',
+            `</div>\n <div class="chips">`,
+            [
+              ['all', 'All'],
+              ['expense', 'Expenses'],
+              ['income', 'Income'],
+              ['transfer', 'Transfers'],
+            ]
+              .map(
+                ([v, l]) =>
+                  `<button class="chip ${TXF.type == v ? 'on' : ''}" data-act="txtype" data-v="${v}">${l}</button>`
+              )
+              .join(''),
+            `<button class="chip ${nf ? 'on' : ''}" data-act="txfilt">`,
+            `${ic('filter')}Filters${nf ? ' · ' + nf : ''}`,
+            `</button>`,
+            `<button class="chip" data-act="txsort">`,
+            ic('arrow-down-up'),
+            `${{ new: 'Newest', old: 'Oldest', hi: 'Highest', lo: 'Lowest' }[TXF.sort]}`,
+            `</button>`,
+            `</div>\n `,
+            SELM
+              ? [
+                  `<div class="flex small" style="justify-content:space-between;margin:0 4px 6px">`,
+                  `<span>`,
+                  `<b>${SEL.size}</b> selected</span>`,
+                  `<span>`,
+                  `<button class="lnk" data-act="selAll">Select all shown</button> · <button class="lnk"`,
+                  ` data-act="selNone">Clear</button>`,
+                  `</span>`,
+                  `</div>`,
+                ].join('')
+              : '',
+            `\n <div id="txl">${txListHTML()}</div>`,
+            SELM
+              ? [
+                  `<div class="bulk" id="bulk">`,
+                  `<b class="small" style="margin-right:auto">`,
+                  `${SEL.size} selected</b>`,
+                  `<button class="btn sm sec" data-act="bulkCat">`,
+                  `${ic('tag')}Category</button>`,
+                  `<button class="btn sm sec" data-act="bulkTag">`,
+                  `${ic('hash')}Tag</button>`,
+                  `<button class="btn sm sec" data-act="bulkMeth">`,
+                  `${ic('credit-card')}Method</button>`,
+                  `<button class="btn sm danger" data-act="bulkDel">`,
+                  `${ic('trash-2')}Delete</button>`,
+                  `</div>`,
+                ].join('')
+              : '',
+          ].join('')
     }`,
   };
 };

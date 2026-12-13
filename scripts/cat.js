@@ -1,4 +1,5 @@
-// cat.js — the simple 12-category system: mapping, caption preservation, pickers, budgets, totals unchanged
+// cat.js — the simple 12-category system: mapping, caption preservation, pickers, budgets, totals
+// unchanged
 const { chromium } = require('playwright');
 let fail = 0;
 const ok = (c, m) => {

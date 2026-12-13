@@ -4,7 +4,6 @@
  * Locks the app, shows the passcode screen and unlocks.
  */
 
-// Lock & onboarding
 const APPVER = '2.2';
 
 let LOCKED = false;

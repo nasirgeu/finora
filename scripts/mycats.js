@@ -1,4 +1,5 @@
-// mycats.js — user-made categories: create while adding a transaction, shows everywhere, rename, delete, duplicates refused, survives reload and backup. Prints ALL CATEGORY-CREATE CHECKS PASSED
+// mycats.js — user-made categories: create while adding a transaction, shows everywhere, rename,
+// delete, duplicates refused, survives reload and backup. Prints ALL CATEGORY-CREATE CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {

@@ -13,10 +13,36 @@ SC.update = () => {
     .slice(0, 10);
   return {
     title: 'Update finances',
-    body: `<p class="hint" style="margin:0 0 12px">Enter things yourself, import a statement, or mix both. Everything goes into the same ledger and is checked against what you already have, so nothing is counted twice.</p>
- <div class="g2"><button class="btn" data-act="updAdd">${ic('plus')} Add manually</button><button class="btn sec" ${gp('import')}>${ic('file-up')} Import statement</button></div>
- ${note('<b>Statements:</b> CSV, Excel and text PDFs (bank, Paytm, credit card) can be imported. Always check the preview. Scanned PDFs and fund or broker statements aren’t supported yet.', 'info')}
- <div class="sh">Recent updates</div><div class="list">${hist.map(a => li({ icon: ibx('history', '#8E8E93'), t1: esc(a.a), t2: esc(a.d) + ' · ' + esc(a.at) })).join('') || empty('history', 'No updates yet', 'Add a transaction or import a statement to see it here.')}</div>${S.audit.length ? `<button class="btn sec" style="margin-top:6px" ${gp('audit')}>Full history</button>` : ''}`,
+    body: [
+      `<p class="hint"`,
+      ` style="margin:0 0 12px">Enter things yourself, import a statement, or mix both. Everything goes into the same ledger and is checked against what you already have, so nothing is counted twice.</p>\n <div`,
+      ` class="g2">`,
+      `<button class="btn" data-act="updAdd">`,
+      `${ic('plus')} Add manually</button>`,
+      `<button class="btn sec" ${gp('import')}>`,
+      `${ic('file-up')} Import statement</button>`,
+      `</div>\n `,
+      note(
+        '<b>Statements:</b> CSV, Excel and text PDFs (bank, Paytm, credit card) can be imported. Always check the preview. Scanned PDFs and fund or broker statements aren’t supported yet.',
+        'info'
+      ),
+      `\n <div class="sh">Recent updates</div>`,
+      `<div class="list">`,
+      hist
+        .map(a =>
+          li({ icon: ibx('history', '#8E8E93'), t1: esc(a.a), t2: esc(a.d) + ' · ' + esc(a.at) })
+        )
+        .join('') ||
+        empty(
+          'history',
+          'No updates yet',
+          'Add a transaction or import a statement to see it here.'
+        ),
+      `</div>`,
+      S.audit.length
+        ? `<button class="btn sec" style="margin-top:6px" ${gp('audit')}>Full history</button>`
+        : '',
+    ].join(''),
   };
 };
 
@@ -56,9 +82,17 @@ const UPD = [
 A.updAdd = () =>
   sheet({
     title: 'Add manually',
-    body: UPD.map(
-      ([g, it]) =>
-        `<div class="sh" style="margin-left:4px">${g}</div><div class="list">${it.map(([k, t, i]) => li({ icon: ibx(i), t1: t, act: 'updGo', ds: 'data-k="' + k + '"', chev: 1 })).join('')}</div>`
+    body: UPD.map(([g, it]) =>
+      [
+        `<div class="sh" style="margin-left:4px">${g}</div>`,
+        `<div class="list">`,
+        it
+          .map(([k, t, i]) =>
+            li({ icon: ibx(i), t1: t, act: 'updGo', ds: 'data-k="' + k + '"', chev: 1 })
+          )
+          .join(''),
+        `</div>`,
+      ].join('')
     ).join(''),
   });
 
@@ -95,7 +129,12 @@ A.updGo = d => {
     bal: () =>
       sheet({
         title: 'Update balance',
-        body: `<div class="list">${li({ icon: ibx('landmark'), t1: 'PPF balance', act: 'ppfBal', chev: 1 })}${li({ icon: ibx('building-2'), t1: 'EPF balance', act: 'epfBal', chev: 1 })}</div>`,
+        body: [
+          `<div class="list">`,
+          li({ icon: ibx('landmark'), t1: 'PPF balance', act: 'ppfBal', chev: 1 }),
+          li({ icon: ibx('building-2'), t1: 'EPF balance', act: 'epfBal', chev: 1 }),
+          `</div>`,
+        ].join(''),
       }),
     emi: () => go('loans'),
     cc: () =>

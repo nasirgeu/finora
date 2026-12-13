@@ -2,134 +2,196 @@
  * Home insights
  *
  * Short, factual insights shown on Home.
+ *
+ * insights() builds a small context (months, averages) and asks each generator below for its
+ * insights, in order. To add an insight, write `(ctx, soFar) => insight[]` and list it in
+ * INSIGHT_GENERATORS. An insight is { ic, col, t, go?, p? }: icon, colour, text, and an
+ * optional screen to open.
  */
 
+const UNUSUAL_SPEND_MAX_INSIGHTS = 14;
+const UNUSUAL_SPEND_WINDOW_DAYS = 30;
+const UNUSUAL_SPEND_HISTORY_DAYS = 400;
+const DISCRETIONARY_CATS = ['Food', 'Shopping', 'Entertainment'];
+
 function insights() {
-  const c = agg();
+  const ctx = insightContext();
   const out = [];
-  const by = c.by;
+  for (const generate of INSIGHT_GENERATORS) out.push(...generate(ctx, out));
+  return out;
+}
+
+function insightContext() {
+  const c = agg();
   const k = CURM;
-  const pk = addM(k, -1);
-  const dn = TODAY.getDate();
   const l12 = c.keys.filter(x => x < k).slice(-12);
-  const avgE = l12.length ? sum(l12, x => by[x].exp) / l12.length : 0;
-  const mtd = sum(
-    periodTx(k + '-01', TD, t => t.type == 'expense'),
+  return {
+    c,
+    by: c.by,
+    k,
+    pk: addM(k, -1),
+    dn: TODAY.getDate(),
+    l12,
+    avgE: l12.length ? sum(l12, x => c.by[x].exp) / l12.length : 0,
+  };
+}
+
+const expensesOf = (from, to, keep = () => true) =>
+  sum(
+    periodTx(from, to, t => t.type == 'expense' && keep(t)),
     t => t.amt
   );
-  const pmtd = sum(
-    periodTx(pk + '-01', dayK(pk, dn), t => t.type == 'expense'),
-    t => t.amt
-  );
-  if (pmtd) {
-    const ch = ((mtd - pmtd) / pmtd) * 100;
-    out.push({
+
+function expensesVsLastMonth({ k, pk, dn }) {
+  const mtd = expensesOf(k + '-01', TD);
+  const pmtd = expensesOf(pk + '-01', dayK(pk, dn));
+  if (!pmtd) return [];
+  const ch = ((mtd - pmtd) / pmtd) * 100;
+  return [
+    {
       ic: ch > 0 ? 'trending-up' : 'trending-down',
       col: ch > 0 ? 'var(--neg)' : 'var(--pos)',
       t: `Your expenses are ${Math.abs(ch).toFixed(0)}% ${ch > 0 ? 'higher' : 'lower'} than at this point last month (${MS(mtd)} vs ${MS(pmtd)}).`,
-    });
-  }
-  const food = sum(
-    periodTx(k + '-01', TD, t => t.type == 'expense' && mainOf(t.cat) == 'Food & Dining'),
-    t => t.amt
-  );
+    },
+  ];
+}
+
+function foodAheadOfAverage({ k, dn, by, l12 }) {
+  const food = expensesOf(k + '-01', TD, t => mainOf(t.cat) == 'Food & Dining');
   const foodAvg = l12.length ? sum(l12, x => by[x].cats.Food || 0) / l12.length : 0;
-  if (foodAvg && food > ((foodAvg * dn) / dimk(k)) * 1.1)
-    out.push({
+  if (!(foodAvg && food > ((foodAvg * dn) / dimk(k)) * 1.1)) return [];
+  return [
+    {
       ic: 'utensils',
       col: '#E0673A',
       t: `You’ve spent ${MS(food)} on food so far — ahead of your monthly average of ${MS(foodAvg)} for this point in the month.`,
       go: 'an',
-    });
+    },
+  ];
+}
+
+function netWorthChange() {
   const N = nw();
   const h = nwHist();
-  if (h.length > 1) {
-    const d = N.net - h[h.length - 2].v;
-    out.push({
+  if (h.length <= 1) return [];
+  const d = N.net - h[h.length - 2].v;
+  return [
+    {
       ic: d >= 0 ? 'arrow-up-right' : 'arrow-down-right',
       col: d >= 0 ? 'var(--pos)' : 'var(--neg)',
       t: `Your net worth ${d >= 0 ? 'increased' : 'decreased'} by ${MS(Math.abs(d))} this month.`,
       go: 'networth',
-    });
-  }
+    },
+  ];
+}
+
+function emergencyFund({ avgE }) {
+  if (!avgE) return [];
   const liq = sum(S.accounts, a => acctBal(a.id)) + fdAll().val;
-  if (avgE)
-    out.push({
+  return [
+    {
       ic: 'umbrella',
       col: '#3A7BD5',
       t: `Your emergency fund (bank balances and FDs) covers ${(liq / avgE).toFixed(1)} months of expenses${liq / avgE < 6 ? ' — aim for 6' : ''}.`,
-    });
+    },
+  ];
+}
+
+function safeAmountToInvest({ avgE }) {
   const ls = lastSal();
   const sips = sum(
     S.sips.filter(x => x.on),
     x => x.amt
   );
   const inv = Math.max(0, Math.floor(((ls - avgE - sips) * 0.8) / 500) * 500);
-  if (ls && avgE)
-    out.push({
+  if (!ls || !avgE) return [];
+  return [
+    {
       ic: 'piggy-bank',
       col: 'var(--pos)',
       t:
         inv > 0
           ? `You can safely invest about ${M(inv)} more this month after expenses, your SIPs and a 20% cushion.`
           : `After expenses and SIPs there’s little room to invest more this month.`,
-    });
+    },
+  ];
+}
+
+function lastMonthSavingsRate({ by, pk }) {
   const L = by[pk];
-  if (L && L.inc) {
-    const tgt = S.set.saveRate || 0;
-    out.push({
+  if (!L || !L.inc) return [];
+  const tgt = S.set.saveRate || 0;
+  return [
+    {
       ic: 'percent',
       col: L.rate < tgt ? 'var(--warn)' : 'var(--pos)',
       t:
         L.rate < tgt
           ? `Last month’s savings rate was ${P(L.rate, 0)}, below your ${tgt}% target.`
           : `You saved ${MS(L.sav)} in ${mlong(pk)} — a ${P(L.rate, 0)} savings rate, above your ${tgt}% target.`,
-    });
-  }
+    },
+  ];
+}
+
+// How many months an extra ₹10,000 a month would take off the first expensive loan (rate >= 9%).
+function loanPrepaymentSaving() {
   const car = S.loans.find(l => loanInfo(l).out > 0 && l.rate >= 9);
-  if (car) {
-    const li = loanInfo(car);
-    const r = car.rate / 1200;
-    let b = li.out;
-    let n = 0;
-    let it = 0;
-    while (b > 0.5 && n < 600) {
-      const x = b * r;
-      it += x;
-      b -= Math.min(b, car.emi + 10000 - x);
-      n++;
-    }
-    const save = sum(li.proj, x => x.int) - it;
-    if (li.left - n > 0)
-      out.push({
-        ic: 'hand-coins',
-        col: '#8C6A3B',
-        t: `Paying ₹10,000 extra a month could close your ${car.name.toLowerCase()} ${li.left - n} months earlier and save about ${MS(save)} in interest.`,
-        go: 'loan',
-        p: { id: car.id },
-      });
+  if (!car) return [];
+  const li = loanInfo(car);
+  const r = car.rate / 1200;
+  let b = li.out;
+  let n = 0;
+  let it = 0;
+  while (b > 0.5 && n < 600) {
+    const x = b * r;
+    it += x;
+    b -= Math.min(b, car.emi + 10000 - x);
+    n++;
   }
-  S.goals
+  const save = sum(li.proj, x => x.int) - it;
+  if (!(li.left - n > 0)) return [];
+  return [
+    {
+      ic: 'hand-coins',
+      col: '#8C6A3B',
+      t: `Paying ₹10,000 extra a month could close your ${car.name.toLowerCase()} ${li.left - n} months earlier and save about ${MS(save)} in interest.`,
+      go: 'loan',
+      p: { id: car.id },
+    },
+  ];
+}
+
+function goalBehindSchedule() {
+  return S.goals
     .map(goalInfo)
     .filter(g => g.onTrack < 0.9 && g.left > 0)
     .slice(0, 1)
-    .forEach(g =>
-      out.push({
-        ic: 'target',
-        col: '#A25BD0',
-        t: `${g.name} is behind: ${MS(g.left)} to go — about ${MS(g.need)} a month would reach it by ${mlab(mkOf(g.date))}.`,
-        go: 'goals',
-      })
-    );
-  const disc = ['Food', 'Shopping', 'Entertainment'];
-  const l3 = c.keys.filter(x => x < k).slice(-3);
-  const avgD = l3.length ? sum(l3, x => sum(disc, d => by[x].cats[d] || 0)) / l3.length : 0;
-  if (avgD)
-    out.push({
+    .map(g => ({
+      ic: 'target',
+      col: '#A25BD0',
+      t: `${g.name} is behind: ${MS(g.left)} to go — about ${MS(g.need)} a month would reach it by ${mlab(mkOf(g.date))}.`,
+      go: 'goals',
+    }));
+}
+
+function discretionaryCut({ c, k, by }) {
+  const last3 = c.keys.filter(x => x < k).slice(-3);
+  const avg = last3.length
+    ? sum(last3, x => sum(DISCRETIONARY_CATS, d => by[x].cats[d] || 0)) / last3.length
+    : 0;
+  if (!avg) return [];
+  return [
+    {
       ic: 'lightbulb',
       col: 'var(--warn)',
-      t: `Cutting food delivery, shopping and entertainment by 20% would save about ${MS(avgD * 0.2)} a month (${MS(avgD * 0.2 * 12)} a year).`,
-    });
+      t: `Cutting food delivery, shopping and entertainment by 20% would save about ${MS(avg * 0.2)} a month (${MS(avg * 0.2 * 12)} a year).`,
+    },
+  ];
+}
+
+// Budgets nearly used up, and budgets that are always over (or well under) for three months.
+function budgetInsights({ k }) {
+  const out = [];
   S.budgets.forEach(b => {
     const bi = budInfo(b);
     if (bi.lvl >= 2 && b.cat != 'Housing')
@@ -162,20 +224,27 @@ function insights() {
         go: 'budgets',
       });
   });
-  const recent = periodTx(addD(TD, -30), TD, t => t.type == 'expense');
-  recent.forEach(t => {
+  return out;
+}
+
+// Recent expenses much larger than the usual amount in the same category.
+function unusualSpends(ctx, soFar) {
+  const out = [];
+  const windowStart = addD(TD, -UNUSUAL_SPEND_WINDOW_DAYS);
+  periodTx(windowStart, TD, t => t.type == 'expense').forEach(t => {
     const hist = S.txns
       .filter(
         x =>
           mainOfTx(x) == mainOfTx(t) &&
           x.type == 'expense' &&
-          x.date < addD(TD, -30) &&
-          x.date > addD(TD, -400)
+          x.date < windowStart &&
+          x.date > addD(TD, -UNUSUAL_SPEND_HISTORY_DAYS)
       )
       .map(x => x.amt)
       .sort((a, b) => a - b);
     const med = hist[Math.floor(hist.length / 2)];
-    if (hist.length > 8 && t.amt > med * 3.5 && t.amt > 2000 && out.length < 14)
+    const room = soFar.length + out.length < UNUSUAL_SPEND_MAX_INSIGHTS;
+    if (hist.length > 8 && t.amt > med * 3.5 && t.amt > 2000 && room)
       out.push({
         ic: 'triangle-alert',
         col: 'var(--warn)',
@@ -184,19 +253,40 @@ function insights() {
         p: { id: t.id },
       });
   });
+  return out;
+}
+
+function subscriptionCost({ pk }) {
   const subs = sum(
     S.txns.filter(t => t.cat == 'Subscriptions' && mkOf(t.date) == pk),
     t => t.amt
   );
-  if (subs)
-    out.push({
+  if (!subs) return [];
+  return [
+    {
       ic: 'repeat',
       col: '#7A62C9',
       t: `Subscriptions cost you ${M(subs)} last month, ${MS(subs * 12)} a year.`,
       go: 'recurring',
-    });
-  return out;
+    },
+  ];
 }
+
+// The order here is the order insights appear on Home.
+const INSIGHT_GENERATORS = [
+  expensesVsLastMonth,
+  foodAheadOfAverage,
+  netWorthChange,
+  emergencyFund,
+  safeAmountToInvest,
+  lastMonthSavingsRate,
+  loanPrepaymentSaving,
+  goalBehindSchedule,
+  discretionaryCut,
+  budgetInsights,
+  unusualSpends,
+  subscriptionCost,
+];
 
 function insightList(n) {
   const L = insights();

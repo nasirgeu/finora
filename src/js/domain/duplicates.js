@@ -49,4 +49,3 @@ function findDup(c, ignoreId) {
   }
   return best;
 }
-

@@ -22,9 +22,20 @@ function backupNudge(force) {
   sheet({
     title: 'Back up your data',
     cancel: 'Later',
-    body: `<div style="text-align:center;margin:6px 0 14px"><span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:#c8352c">${ic('triangle-alert')}</span><div class="mid2">${d == null ? 'You haven’t backed up yet' : 'Last backup was ' + d + ' days ago'}</div></div>
- <div class="card small" style="line-height:1.55"><b>Your data lives only inside this app on this iPhone.</b><br>If you remove Finora from the Home Screen, change phones, or clear Safari data, everything in it is deleted for good. iPhone doesn’t give apps a warning before removal, so back up regularly.</div>
- <button class="btn" data-x="bk" style="margin-top:4px">${ic('download')} Back up now</button><p class="hint" style="margin-top:10px;text-align:center">Save the file to iCloud Drive or Files. You can restore it any time.</p>`,
+    body: [
+      `<div style="text-align:center;margin:6px 0 14px">`,
+      `<span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:#c8352c">${ic('triangle-alert')}</span>`,
+      `<div class="mid2">`,
+      d == null ? 'You haven’t backed up yet' : 'Last backup was ' + d + ' days ago',
+      `</div>`,
+      `</div>\n <div class="card small" style="line-height:1.55">`,
+      `<b>Your data lives only inside this app on this iPhone.</b>`,
+      `<br>If you remove Finora from the Home Screen, change phones, or clear Safari data, everything in it is deleted for good. iPhone doesn’t give apps a warning before removal, so back up regularly.</div>\n <button`,
+      ` class="btn" data-x="bk" style="margin-top:4px">`,
+      `${ic('download')} Back up now</button>`,
+      `<p class="hint"`,
+      ` style="margin-top:10px;text-align:center">Save the file to iCloud Drive or Files. You can restore it any time.</p>`,
+    ].join(''),
     mount(sb, ov) {
       sb.querySelector('[data-x=bk]').onclick = () => {
         closeSheet(ov);

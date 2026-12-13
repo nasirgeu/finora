@@ -4,7 +4,6 @@
  * Match statement rows to existing transactions (demo only).
  */
 
-// RECONCILIATION
 let RC = {};
 
 SC.reconcile = p => {
@@ -44,20 +43,101 @@ SC.reconcile = p => {
   return {
     title: 'Reconcile',
     sub: '<span class="demo">Sample bank statement</span> Finora never changes records without your tap.',
-    body: `<div class="form"><div class="fl"><label><span>Account</span><select data-ch="rcA">${S.accounts
-      .filter(a => a.kind == 'Bank')
-      .map(a => `<option value="${a.id}" ${a.id == acct ? 'selected' : ''}>${esc(a.name)}</option>`)
-      .join('')}</select></label><label><span>Month</span><select data-ch="rcK">${agg()
-      .keys.slice(-12, -1)
-      .reverse()
-      .map(x => `<option value="${x}" ${x == k ? 'selected' : ''}>${mlong(x)}</option>`)
-      .join('')}</select></label></div></div>
- <div class="g2"><div class="stat"><div class="l">Matched</div><div class="v pos">${matched.length}</div></div><div class="stat"><div class="l">Unmatched</div><div class="v warn">${missApp.length + missStmt.length}</div></div><div class="stat"><div class="l">Statement closing</div><div class="v">${M(stClose)}</div></div><div class="stat"><div class="l">Finora closing</div><div class="v">${M(appClose)}</div></div></div>
- ${Math.round(stClose - appClose) ? note(`Balance difference of ${M(stClose - appClose, { show: true })} — explained by the unmatched items below.`, 'scale') : note('Balances match.', 'circle-check')}
- <div class="sh">On statement, missing in Finora</div><div class="list">${missApp.length ? missApp.map((s, i) => li({ icon: ibx('file-plus', '#a46400'), t1: esc(s.mer), t2: dshort(s.date) + ' · ' + (s.eff < 0 ? '−' : '+') + M(s.amt, { show: true }), rt: rv[k + s.mer] ? '<span class="pill g">Added</span>' : `<button class="btn sm sec" data-act="rcAdd" data-m="${esc(s.mer)}" data-a="${s.amt}" data-d="${s.date}" data-t="${s.eff < 0 ? 'expense' : 'income'}">Add</button>` })).join('') : empty('check', 'None')}</div>
- <div class="sh">In Finora, not on statement</div><div class="list">${missStmt.length ? missStmt.map(t => li({ icon: ib(t.cat), t1: esc(t.mer), t2: dshort(t.date) + ' · ' + M(t.amt, { show: true }) + ' · check the date or whether it went through', rt: rv[t.id] ? '<span class="pill">Reviewed</span>' : `<button class="btn sm plain" data-act="rcOk" data-id="${t.id}">Keep</button>`, go: 'txn', p: { id: t.id } })).join('') : empty('check', 'None')}</div>
- <div class="sh">Possible duplicates in Finora</div><div class="list">${dups.length ? dups.map(t => txRow(t)).join('') : empty('copy-check', 'No duplicates found')}</div>
- <button class="btn sec" data-act="rcReport">${ic('file-text')} Reconciliation report</button>`,
+    body: [
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Account</span>`,
+      `<select data-ch="rcA">`,
+      S.accounts
+        .filter(a => a.kind == 'Bank')
+        .map(
+          a => `<option value="${a.id}" ${a.id == acct ? 'selected' : ''}>${esc(a.name)}</option>`
+        )
+        .join(''),
+      `</select>`,
+      `</label>`,
+      `<label>`,
+      `<span>Month</span>`,
+      `<select data-ch="rcK">`,
+      agg()
+        .keys.slice(-12, -1)
+        .reverse()
+        .map(x => `<option value="${x}" ${x == k ? 'selected' : ''}>${mlong(x)}</option>`)
+        .join(''),
+      `</select>`,
+      `</label>`,
+      `</div>`,
+      `</div>\n <div class="g2">`,
+      `<div class="stat">`,
+      `<div class="l">Matched</div>`,
+      `<div class="v pos">${matched.length}</div>`,
+      `</div>`,
+      `<div class="stat">`,
+      `<div class="l">Unmatched</div>`,
+      `<div class="v warn">${missApp.length + missStmt.length}</div>`,
+      `</div>`,
+      `<div class="stat">`,
+      `<div class="l">Statement closing</div>`,
+      `<div class="v">${M(stClose)}</div>`,
+      `</div>`,
+      `<div class="stat">`,
+      `<div class="l">Finora closing</div>`,
+      `<div class="v">${M(appClose)}</div>`,
+      `</div>`,
+      `</div>\n `,
+      Math.round(stClose - appClose)
+        ? note(
+            `Balance difference of ${M(stClose - appClose, { show: true })} — explained by the unmatched items below.`,
+            'scale'
+          )
+        : note('Balances match.', 'circle-check'),
+      `\n <div class="sh">On statement, missing in Finora</div>`,
+      `<div class="list">`,
+      missApp.length
+        ? missApp
+            .map((s, i) =>
+              li({
+                icon: ibx('file-plus', '#a46400'),
+                t1: esc(s.mer),
+                t2: dshort(s.date) + ' · ' + (s.eff < 0 ? '−' : '+') + M(s.amt, { show: true }),
+                rt: rv[k + s.mer]
+                  ? '<span class="pill g">Added</span>'
+                  : [
+                      `<button class="btn sm sec" data-act="rcAdd" data-m="${esc(s.mer)}" data-a="${s.amt}" data-d="${s.date}" data-t="${s.eff < 0 ? 'expense' : 'income'}">Add</button>`,
+                    ].join(''),
+              })
+            )
+            .join('')
+        : empty('check', 'None'),
+      `</div>\n <div class="sh">In Finora, not on statement</div>`,
+      `<div class="list">`,
+      missStmt.length
+        ? missStmt
+            .map(t =>
+              li({
+                icon: ib(t.cat),
+                t1: esc(t.mer),
+                t2:
+                  dshort(t.date) +
+                  ' · ' +
+                  M(t.amt, { show: true }) +
+                  ' · check the date or whether it went through',
+                rt: rv[t.id]
+                  ? '<span class="pill">Reviewed</span>'
+                  : `<button class="btn sm plain" data-act="rcOk" data-id="${t.id}">Keep</button>`,
+                go: 'txn',
+                p: { id: t.id },
+              })
+            )
+            .join('')
+        : empty('check', 'None'),
+      `</div>\n <div class="sh">Possible duplicates in Finora</div>`,
+      `<div class="list">`,
+      dups.length ? dups.map(t => txRow(t)).join('') : empty('copy-check', 'No duplicates found'),
+      `</div>\n <button class="btn sec" data-act="rcReport">`,
+      `${ic('file-text')} Reconciliation report</button>`,
+    ].join(''),
   };
 };
 

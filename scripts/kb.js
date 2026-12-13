@@ -1,4 +1,5 @@
-// kb.js — simulates the iOS keyboard (visualViewport shrinks, window.innerHeight does not) and checks layout
+// kb.js — simulates the iOS keyboard (visualViewport shrinks, window.innerHeight does not) and
+// checks layout
 const { chromium } = require('playwright');
 let fail = 0;
 const ok = (c, m) => {

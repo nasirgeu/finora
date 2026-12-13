@@ -45,7 +45,12 @@ function cBars(o) {
   let g = '';
   for (let i = 0; i <= 3; i++) {
     const v = mn + ((mx - mn) * i) / 3;
-    g += `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${S.set.hide ? '' : axisFmt(v)}</text>`;
+    g += [
+      `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`,
+      `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">`,
+      `${S.set.hide ? '' : axisFmt(v)}`,
+      `</text>`,
+    ].join('');
   }
   const step = Math.ceil(n / (o.maxLabels || 8));
   o.labels.forEach((lb, i) => {
@@ -55,12 +60,25 @@ function cBars(o) {
       const y0 = y(Math.max(0, v));
       const h = Math.abs(y(v) - y(0));
       const sel = o.sel == i;
-      g += `<rect x="${x0 + j * sw + 0.5}" y="${y0}" width="${Math.max(1, sw - 1)}" height="${Math.max(v ? 1 : 0, h)}" rx="${Math.min(3, sw / 3)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${o.sel != null && !sel ? 0.45 : 1}" data-tip="${esc(lb)} · ${esc(s.name || '')} ${esc(M(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`;
+      g += [
+        `<rect x="${x0 + j * sw + 0.5}" y="${y0}" width="${Math.max(1, sw - 1)}" height="${Math.max(v ? 1 : 0, h)}" rx="${Math.min(3, sw / 3)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${o.sel != null && !sel ? 0.45 : 1}" data-tip="${esc(lb)} · ${esc(s.name || '')} ${esc(M(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`,
+      ].join('');
     });
     if (i % step == 0 || (i == n - 1 && n <= 14))
       g += `<text x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle">${esc(lb)}</text>`;
   });
-  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Bar chart')}">${g}</svg>${ser.length > 1 || o.legend ? `<div class="legend">${ser.map(s => `<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join('')}</div>` : ''}`;
+  return [
+    `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Bar chart')}">`,
+    `${g}`,
+    `</svg>`,
+    ser.length > 1 || o.legend
+      ? [
+          `<div class="legend">`,
+          ser.map(s => `<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join(''),
+          `</div>`,
+        ].join('')
+      : '',
+  ].join('');
 }
 
 function cLine(o) {
@@ -90,25 +108,40 @@ function cLine(o) {
   if (!o.noAxis)
     for (let i = 0; i <= 3; i++) {
       const v = mn + ((mx - mn) * i) / 3;
-      g += `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${S.set.hide ? '' : axisFmt(v)}</text>`;
+      g += [
+        `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`,
+        `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">`,
+        `${S.set.hide ? '' : axisFmt(v)}`,
+        `</text>`,
+      ].join('');
     }
   if (o.zero && mn < 0)
-    g += `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--sub)" stroke-width=".8" stroke-dasharray="3 3"/>`;
+    g += [
+      `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--sub)" stroke-width=".8" stroke-dasharray="3 3"/>`,
+    ].join('');
   if (o.band && o.band[1] > mn) {
     const t0 = y(Math.min(o.band[1], mx));
     const b0 = y(Math.max(o.band[0], mn));
-    g += `<rect x="${L}" y="${t0}" width="${W - L}" height="${Math.max(0, b0 - t0)}" fill="var(--neg)" opacity=".1"/>`;
+    g += [
+      `<rect x="${L}" y="${t0}" width="${W - L}" height="${Math.max(0, b0 - t0)}" fill="var(--neg)" opacity=".1"/>`,
+    ].join('');
   }
   ser.forEach(s => {
     const pts = s.vals.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
     if (!pts.length) return;
     const d = 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
     if (s.area)
-      g += `<path d="${d}L${pts[pts.length - 1][0]},${y(Math.max(mn, 0))}L${pts[0][0]},${y(Math.max(mn, 0))}Z" fill="${s.col}" opacity=".12"/>`;
-    g += `<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w || 2.2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''}/>`;
+      g += [
+        `<path d="${d}L${pts[pts.length - 1][0]},${y(Math.max(mn, 0))}L${pts[0][0]},${y(Math.max(mn, 0))}Z" fill="${s.col}" opacity=".12"/>`,
+      ].join('');
+    g += [
+      `<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w || 2.2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''}/>`,
+    ].join('');
     s.vals.forEach((v, i) => {
       if (v != null)
-        g += `<circle cx="${x(i)}" cy="${y(v)}" r="${n > 40 ? 6 : 9}" fill="transparent" data-tip="${esc(o.labels[i])} · ${esc(s.name || '')} ${esc(M(v))}"/>`;
+        g += [
+          `<circle cx="${x(i)}" cy="${y(v)}" r="${n > 40 ? 6 : 9}" fill="transparent" data-tip="${esc(o.labels[i])} · ${esc(s.name || '')} ${esc(M(v))}"/>`,
+        ].join('');
     });
     const lp = pts[pts.length - 1];
     g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="3.5" fill="${s.col}"/>`;
@@ -126,7 +159,18 @@ function cLine(o) {
       g += `<text x="${cx}" y="${H - 4}" text-anchor="${i == 0 ? 'start' : 'middle'}">${esc(lb)}</text>`;
     });
   }
-  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Line chart')}">${g}</svg>${ser.length > 1 ? `<div class="legend">${ser.map(s => `<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join('')}</div>` : ''}`;
+  return [
+    `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Line chart')}">`,
+    `${g}`,
+    `</svg>`,
+    ser.length > 1
+      ? [
+          `<div class="legend">`,
+          ser.map(s => `<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join(''),
+          `</div>`,
+        ].join('')
+      : '',
+  ].join('');
 }
 
 function cDonut(o) {
@@ -138,24 +182,61 @@ function cDonut(o) {
   let g = '';
   o.items.forEach((it, i) => {
     const f = it.val / t;
-    g += `<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${it.col}" stroke-width="${o.sel == i ? 24 : 18}" stroke-dasharray="${Math.max(0, f * C - 1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz / 2} ${sz / 2})" data-tip="${esc(it.label)} ${esc(M(it.val))} · ${(f * 100).toFixed(1)}%" ${o.act ? `data-act="${o.act}" data-v="${esc(it.label)}"` : ''} style="cursor:pointer"/>`;
+    g += [
+      `<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${it.col}" stroke-width="${o.sel == i ? 24 : 18}" stroke-dasharray="${Math.max(0, f * C - 1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz / 2} ${sz / 2})" data-tip="${esc(it.label)} ${esc(M(it.val))} · ${(f * 100).toFixed(1)}%" `,
+      o.act ? `data-act="${o.act}" data-v="${esc(it.label)}"` : '',
+      ` style="cursor:pointer"/>`,
+    ].join('');
     off += f * C;
   });
-  return `<svg class="ch" viewBox="0 0 ${sz} ${sz}" style="width:${sz}px;height:${sz}px;flex:none">${g}<text x="${sz / 2}" y="${sz / 2 - 2}" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--ink)">${esc(o.c1 || '')}</text><text x="${sz / 2}" y="${sz / 2 + 14}" text-anchor="middle" style="font-size:10px">${esc(o.c2 || '')}</text></svg>`;
+  return [
+    `<svg class="ch" viewBox="0 0 ${sz} ${sz}" style="width:${sz}px;height:${sz}px;flex:none">`,
+    `${g}`,
+    `<text x="${sz / 2}" y="${sz / 2 - 2}" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--ink)">`,
+    esc(o.c1 || ''),
+    `</text>`,
+    `<text x="${sz / 2}" y="${sz / 2 + 14}" text-anchor="middle" style="font-size:10px">`,
+    esc(o.c2 || ''),
+    `</text>`,
+    `</svg>`,
+  ].join('');
 }
 
 function ring(pct, sz = 64, col = 'var(--acc)', w = 7, lab) {
   const r = sz / 2 - w / 2 - 1;
   const C = 2 * Math.PI * r;
-  return `<svg class="ring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="var(--fill)" stroke-width="${w}"/><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C * clamp(pct, 0, 100)) / 100} ${C}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/><text x="50%" y="50%" dy="4" text-anchor="middle" style="font-size:${sz / 4.6}px;font-weight:700;fill:var(--ink);font-family:inherit">${lab !== undefined ? lab : Math.round(pct) + '%'}</text></svg>`;
+  return [
+    `<svg class="ring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">`,
+    `<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="var(--fill)" stroke-width="${w}"/>`,
+    `<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C * clamp(pct, 0, 100)) / 100} ${C}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/>`,
+    `<text x="50%" y="50%" dy="4" text-anchor="middle" style="font-size:${sz / 4.6}px;font-weight:700;fill:var(--ink);font-family:inherit">`,
+    `${lab !== undefined ? lab : Math.round(pct) + '%'}`,
+    `</text>`,
+    `</svg>`,
+  ].join('');
 }
 
 function hbars(items, o = {}) {
   const mx = Math.max(...items.map(i => i.val), 1);
   return items
-    .map(
-      i =>
-        `<div style="padding:7px 0" ${i.act || ''}><div class="flex" style="justify-content:space-between;font-size:13.5px;margin-bottom:5px"><span class="flex" style="gap:6px">${i.dot ? `<b style="width:9px;height:9px;border-radius:3px;background:${i.col};display:inline-block"></b>` : ''}${esc(i.label)}</span><span class="num">${o.fmt ? o.fmt(i) : M(i.val)}${i.extra ? ` <span class="sub small">${i.extra}</span>` : ''}</span></div>${bar((i.val / mx) * 100, i.col)}</div>`
+    .map(i =>
+      [
+        `<div style="padding:7px 0" ${i.act || ''}>`,
+        `<div class="flex" style="justify-content:space-between;font-size:13.5px;margin-bottom:5px">`,
+        `<span class="flex" style="gap:6px">`,
+        i.dot
+          ? `<b style="width:9px;height:9px;border-radius:3px;background:${i.col};display:inline-block"></b>`
+          : '',
+        esc(i.label),
+        `</span>`,
+        `<span class="num">`,
+        `${o.fmt ? o.fmt(i) : M(i.val)}`,
+        i.extra ? ` <span class="sub small">${i.extra}</span>` : '',
+        `</span>`,
+        `</div>`,
+        bar((i.val / mx) * 100, i.col),
+        `</div>`,
+      ].join('')
     )
     .join('');
 }

@@ -4,8 +4,6 @@
  * Create, rename and delete user-made categories.
  */
 
-// SETTINGS
-
 // My categories: user-made expense categories (S.catsX) shown in every category list
 const CATICONS = [
   'tag',
@@ -85,7 +83,40 @@ function catForm(c, done) {
   sheet({
     title: isNew ? 'New category' : 'Edit category',
     ok: isNew ? 'Add category' : 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="cn" maxlength="20" placeholder="Pets, Gifts, Trips" value="${esc(c.name)}"></label></div></div><div class="sh">Icon</div><div class="chips" id="cic" style="flex-wrap:wrap;margin:0 0 6px">${CATICONS.map(n => `<button type="button" class="chip ${n == c.icon ? 'on' : ''}" data-i="${n}" aria-label="${n}" style="padding:9px 11px">${ic(n)}</button>`).join('')}</div><div class="sh">Colour</div><div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATCOLS.map(x => `<button type="button" class="chip ${x == c.color ? 'on' : ''}" data-c="${x}" aria-label="Colour" style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};border:3px solid ${x == c.color ? 'var(--ink)' : 'transparent'}"></button>`).join('')}</div>${isNew ? '' : '<button type="button" class="btn plain" data-x="del" style="color:var(--neg);margin-top:14px">Delete this category</button>'}`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Name</span>`,
+      `<input id="cn" maxlength="20" placeholder="Pets, Gifts, Trips" value="${esc(c.name)}">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+      `<div class="sh">Icon</div>`,
+      `<div class="chips" id="cic" style="flex-wrap:wrap;margin:0 0 6px">`,
+      CATICONS.map(n =>
+        [
+          `<button type="button" class="chip ${n == c.icon ? 'on' : ''}" data-i="${n}" aria-label="${n}" style="padding:9px 11px">`,
+          ic(n),
+          `</button>`,
+        ].join('')
+      ).join(''),
+      `</div>`,
+      `<div class="sh">Colour</div>`,
+      `<div class="chips" id="cco" style="flex-wrap:wrap;margin:0">`,
+      CATCOLS.map(x =>
+        [
+          `<button type="button" class="chip ${x == c.color ? 'on' : ''}" data-c="${x}" aria-label="Colour" style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};border:3px solid ${x == c.color ? 'var(--ink)' : 'transparent'}">`,
+          `</button>`,
+        ].join('')
+      ).join(''),
+      `</div>`,
+      isNew
+        ? ''
+        : '<button type="button" class="btn plain" data-x="del" style="color:var(--neg);margin-top:14px">Delete this category</button>',
+    ].join(''),
     mount(sb) {
       const pick = (sel, key) =>
         sb.querySelector(sel).addEventListener('click', e => {
@@ -188,7 +219,34 @@ const newCatSheet = cb => catForm(null, cb);
 SC.cats = () => ({
   title: 'My categories',
   sub: 'Your own spending categories. They appear everywhere: add transaction, filters, budgets and analytics.',
-  body: `<div class="list">${(S.catsX || []).map(c => `<div class="li tap" data-act="catEdit" data-n="${esc(c.name)}"><span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">${ic(c.icon)}</span><div class="mid"><div class="t1">${esc(c.name)}</div><div class="t2">${S.txns.filter(t => t.cat == c.name).length} transactions</div></div>${ic('chevron-right', 'chev')}</div>`).join('') || empty('tag', 'No categories of your own yet', 'Add one here, or choose “New category” when you add a transaction.')}</div><button class="btn" data-act="catAdd" style="margin-top:14px">${ic('plus')} New category</button>`,
+  body: [
+    `<div class="list">`,
+    (S.catsX || [])
+      .map(c =>
+        [
+          `<div class="li tap" data-act="catEdit" data-n="${esc(c.name)}">`,
+          `<span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">`,
+          ic(c.icon),
+          `</span>`,
+          `<div class="mid">`,
+          `<div class="t1">${esc(c.name)}</div>`,
+          `<div class="t2">`,
+          `${S.txns.filter(t => t.cat == c.name).length} transactions</div>`,
+          `</div>`,
+          ic('chevron-right', 'chev'),
+          `</div>`,
+        ].join('')
+      )
+      .join('') ||
+      empty(
+        'tag',
+        'No categories of your own yet',
+        'Add one here, or choose “New category” when you add a transaction.'
+      ),
+    `</div>`,
+    `<button class="btn" data-act="catAdd" style="margin-top:14px">`,
+    `${ic('plus')} New category</button>`,
+  ].join(''),
 });
 
 A.catAdd = () => catForm(null, () => rr());

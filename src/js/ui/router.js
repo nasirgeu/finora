@@ -4,7 +4,6 @@
  * Five tab stacks, push / pop / re-render, and screen transitions.
  */
 
-// Router
 function topOf(t = CUR) {
   const s = STK[t];
   return s[s.length - 1];
@@ -31,7 +30,32 @@ function render(dir) {
   const el = document.createElement('div');
   el.className = 'scr' + (dir ? ' ' + dir : '');
   const hd = st.length == 1 && r.large !== false; // top-level screens: title and actions share one header row
-  el.innerHTML = `<div class="nb ${hd ? 'hd' : r.large === false ? 'small' : ''}">${hd ? `<h1 class="lt">${esc(r.title)}</h1>` : `${st.length > 1 ? `<button class="bk" data-act="back" aria-label="Back">${ic('chevron-left')}<span>${esc(prev || 'Back')}</span></button>` : ''}<div class="t">${esc(r.title)}</div>`}<div class="sp"></div>${r.right || ''}</div><div class="body"><div class="wrap ${r.wide ? 'wide' : ''}">${r.large === false || hd ? '' : `<h1 class="lt">${esc(r.title)}</h1>`}${r.sub ? `<p class="ltsub">${r.sub}</p>` : ''}${r.body}</div></div>`;
+  el.innerHTML = [
+    `<div class="nb ${hd ? 'hd' : r.large === false ? 'small' : ''}">`,
+    hd
+      ? `<h1 class="lt">${esc(r.title)}</h1>`
+      : [
+          st.length > 1
+            ? [
+                `<button class="bk" data-act="back" aria-label="Back">`,
+                ic('chevron-left'),
+                `<span>${esc(prev || 'Back')}</span>`,
+                `</button>`,
+              ].join('')
+            : '',
+          `<div class="t">${esc(r.title)}</div>`,
+        ].join(''),
+    `<div class="sp">`,
+    `</div>`,
+    `${r.right || ''}`,
+    `</div>`,
+    `<div class="body">`,
+    `<div class="wrap ${r.wide ? 'wide' : ''}">`,
+    r.large === false || hd ? '' : `<h1 class="lt">${esc(r.title)}</h1>`,
+    `${r.sub ? `<p class="ltsub">${r.sub}</p>` : ''}${r.body}`,
+    `</div>`,
+    `</div>`,
+  ].join('');
   const old = [...STAGE.children];
   STAGE.appendChild(el);
   if (dir == 'in' || dir == 'back') {

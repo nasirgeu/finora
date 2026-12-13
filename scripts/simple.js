@@ -1,4 +1,5 @@
-// simple.js — the simplified menu: only what matters is shown; hidden screens still exist and load. Prints ALL SIMPLE CHECKS PASSED
+// simple.js — the simplified menu: only what matters is shown; hidden screens still exist and load.
+// Prints ALL SIMPLE CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {

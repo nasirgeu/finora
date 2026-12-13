@@ -12,7 +12,50 @@ function passPad(o) {
   let code = '';
   let busy = false;
   const len = o.len || 6;
-  d.innerHTML = `<div class="pkh">${o.cancel ? '<button class="lnk" data-k="cancel">Cancel</button>' : ''}</div><div class="pkl">${ic('lock')}</div><div class="pkt" id="pkt">${esc(o.title)}</div><div class="pks" id="pks">${esc(o.sub || '')}</div><div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div><div class="pke" id="pke" role="alert"></div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}"><b>${n}</b><small>${['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'][n - 1]}</small></button>`).join('')}<button data-k="${o.bio ? 'bio' : 'x'}" class="${o.bio ? '' : 'ghost'}" ${o.bio ? 'aria-label="Use Face ID"' : 'tabindex="-1" aria-hidden="true"'}>${o.bio ? ic('scan-face') : ''}</button><button data-k="0"><b>0</b><small></small></button><button data-k="del" class="ghost" aria-label="Delete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg></button></div>${o.forgot ? '<button class="fg" data-k="forgot">Forgot passcode?</button>' : ''}`;
+  d.innerHTML = [
+    `<div class="pkh">`,
+    o.cancel ? '<button class="lnk" data-k="cancel">Cancel</button>' : '',
+    `</div>`,
+    `<div class="pkl">${ic('lock')}</div>`,
+    `<div class="pkt" id="pkt">${esc(o.title)}</div>`,
+    `<div class="pks" id="pks">${esc(o.sub || '')}</div>`,
+    `<div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div>`,
+    `<div class="pke" id="pke" role="alert">`,
+    `</div>`,
+    `<div class="keys">`,
+    [1, 2, 3, 4, 5, 6, 7, 8, 9]
+      .map(n =>
+        [
+          `<button data-k="${n}">`,
+          `<b>${n}</b>`,
+          `<small>`,
+          `${['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'][n - 1]}`,
+          `</small>`,
+          `</button>`,
+        ].join('')
+      )
+      .join(''),
+    `<button data-k="${o.bio ? 'bio' : 'x'}" class="${o.bio ? '' : 'ghost'}" `,
+    o.bio ? 'aria-label="Use Face ID"' : 'tabindex="-1" aria-hidden="true"',
+    `>`,
+    o.bio ? ic('scan-face') : '',
+    `</button>`,
+    `<button data-k="0">`,
+    `<b>0</b>`,
+    `<small>`,
+    `</small>`,
+    `</button>`,
+    `<button data-k="del" class="ghost" aria-label="Delete">`,
+    `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"`,
+    ` stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
+    `<path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/>`,
+    `<path d="m18 9-6 6"/>`,
+    `<path d="m12 9 6 6"/>`,
+    `</svg>`,
+    `</button>`,
+    `</div>`,
+    o.forgot ? '<button class="fg" data-k="forgot">Forgot passcode?</button>' : '',
+  ].join('');
   const dots = () =>
     d.querySelectorAll('#pkd i').forEach((e, i) => e.classList.toggle('on', i < code.length));
   const api = {

@@ -98,75 +98,91 @@ const pdNum = s => {
   return neg ? -v : v;
 };
 
+// Statements Finora cannot read as transactions: scans (no text), fund statements, broker notes.
+function unsupportedPdfKind(blob, low) {
+  if (blob.replace(/\s/g, '').length < 40) return 'scan';
+  if (/consolidated account statement|\bfolio\b/.test(low) && /\b(units?|nav)\b/.test(low))
+    return 'mf';
+  if (/contract note|\bisin\b|demat|holding statement/.test(low) && !/withdrawal|debit/.test(low))
+    return 'broker';
+  return null;
+}
+
+// Turns the text lines of a PDF into statement rows: { kind: 'bank' | 'paytm', rows, info }, or
+// { kind: 'scan' | 'mf' | 'broker' } when the file is not a readable bank-style statement.
 function pdfToRows(lines) {
   const blob = lines.map(l => l.text).join('\n');
   const low = blob.toLowerCase();
-  if (blob.replace(/\s/g, '').length < 40) return { kind: 'scan' };
-  if (/consolidated account statement|\bfolio\b/.test(low) && /\b(units?|nav)\b/.test(low))
-    return { kind: 'mf' };
-  if (/contract note|\bisin\b|demat|holding statement/.test(low) && !/withdrawal|debit/.test(low))
-    return { kind: 'broker' };
+  const unsupported = unsupportedPdfKind(blob, low);
+  if (unsupported) return { kind: unsupported };
   const ym = blob.match(/\b(20\d{2})\b/);
   const yr = ym ? ym[1] : String(new Date().getFullYear());
   const isPaytm =
     /paytm/.test(low) &&
     /(rs\.?|₹)\s*[\d,]+/i.test(blob) &&
     !/withdrawal|closing balance/.test(low);
+  return isPaytm ? paytmStatementRows(lines, yr) : bankStatementRows(lines, yr);
+}
+
+function paytmStatementRows(lines, yr) {
   const rows = [];
   const info = {};
-  if (isPaytm) {
-    let cur = null;
-    const AMT = /([+\-−–])\s*(?:Rs\.?|₹)\s*([\d,]+(?:\.\d{1,2})?)/;
-    const flush = () => {
-      if (!cur) return;
-      const t = cur.l.join(' ');
-      const am = t.match(AMT);
-      if (am) {
-        const v = parseFloat(am[2].replace(/,/g, ''));
-        const cr = am[1] == '+';
-        const ref =
-          (t.match(
-            /(?:UPI\s*Ref(?:erence)?\s*(?:No\.?|ID)?|UTR|Ref\.?\s*No\.?|Order\s*ID)\s*[:\-]?\s*([A-Za-z0-9]{8,})/i
-          ) || [])[1] || '';
-        const desc =
-          cur.l
-            .map(x =>
-              x
-                .replace(AMT, '')
-                .replace(/\b[A-Za-z]+ Bank\s*-\s*\d{3,4}/i, '')
-                .replace(/Paytm (Wallet|Balance|Postpaid)/i, '')
-                .trim()
-            )
-            .filter(
-              x =>
-                x &&
-                !/^\d{1,2}:\d{2}(\s?[AP]M)?$/i.test(x) &&
-                !/(UPI\s*Ref|UTR|Order\s*ID|Tag:)/i.test(x) &&
-                !/^(Debit|Credit)$/i.test(x)
-            )
-            .join(' ')
-            .replace(/^\d{1,2}\s+[A-Za-z]{3}[a-z]*(\s+\d{4})?\s*/, '')
-            .replace(/\s+\d{1,2}:\d{2}(\s?[AP]M)?\s*/i, ' ')
-            .trim() || 'Paytm transaction';
-        rows.push([cur.d, desc, cr ? '' : v, cr ? v : '', '', ref]);
-      }
-      cur = null;
-    };
-    for (const L of lines) {
-      const startsDate =
-        /^\d{1,2}\s+[A-Za-z]{3}/.test(L.text) ||
-        /^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/.test(L.text);
-      const d = startsDate ? pdDate(L.text, yr) : '';
-      if (d) {
-        flush();
-        cur = { d, l: [L.text] };
-      } else if (cur) cur.l.push(...L.cells);
+  let cur = null;
+  const AMT = /([+\-−–])\s*(?:Rs\.?|₹)\s*([\d,]+(?:\.\d{1,2})?)/;
+  const flush = () => {
+    if (!cur) return;
+    const t = cur.l.join(' ');
+    const am = t.match(AMT);
+    if (am) {
+      const v = parseFloat(am[2].replace(/,/g, ''));
+      const cr = am[1] == '+';
+      const ref =
+        (t.match(
+          /(?:UPI\s*Ref(?:erence)?\s*(?:No\.?|ID)?|UTR|Ref\.?\s*No\.?|Order\s*ID)\s*[:\-]?\s*([A-Za-z0-9]{8,})/i
+        ) || [])[1] || '';
+      const desc =
+        cur.l
+          .map(x =>
+            x
+              .replace(AMT, '')
+              .replace(/\b[A-Za-z]+ Bank\s*-\s*\d{3,4}/i, '')
+              .replace(/Paytm (Wallet|Balance|Postpaid)/i, '')
+              .trim()
+          )
+          .filter(
+            x =>
+              x &&
+              !/^\d{1,2}:\d{2}(\s?[AP]M)?$/i.test(x) &&
+              !/(UPI\s*Ref|UTR|Order\s*ID|Tag:)/i.test(x) &&
+              !/^(Debit|Credit)$/i.test(x)
+          )
+          .join(' ')
+          .replace(/^\d{1,2}\s+[A-Za-z]{3}[a-z]*(\s+\d{4})?\s*/, '')
+          .replace(/\s+\d{1,2}:\d{2}(\s?[AP]M)?\s*/i, ' ')
+          .trim() || 'Paytm transaction';
+      rows.push([cur.d, desc, cr ? '' : v, cr ? v : '', '', ref]);
     }
-    flush();
-    info.msg =
-      'Paytm statement: read ' + rows.length + ' transaction' + (rows.length == 1 ? '' : 's') + '.';
-    return { kind: 'paytm', rows, info };
+    cur = null;
+  };
+  for (const L of lines) {
+    const startsDate =
+      /^\d{1,2}\s+[A-Za-z]{3}/.test(L.text) || /^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/.test(L.text);
+    const d = startsDate ? pdDate(L.text, yr) : '';
+    if (d) {
+      flush();
+      cur = { d, l: [L.text] };
+    } else if (cur) cur.l.push(...L.cells);
   }
+  flush();
+  info.msg =
+    'Paytm statement: read ' + rows.length + ' transaction' + (rows.length == 1 ? '' : 's') + '.';
+  return { kind: 'paytm', rows, info };
+}
+
+// Bank and credit-card statements: rows are [date, caption, debit, credit, balance, reference].
+function bankStatementRows(lines, yr) {
+  const rows = [];
+  const info = {};
   let prev = null;
   let open = null;
   let close = null;
@@ -251,38 +267,39 @@ function pdfToRows(lines) {
     }
   }
   push();
-  const dr = rows.reduce((a, r) => a + (+r[2] || 0), 0);
-  const cr = rows.reduce((a, r) => a + (+r[3] || 0), 0);
-  let chk = '';
-  if (open != null && close != null) {
-    const exp = open + cr - dr;
-    chk =
-      Math.abs(exp - close) < 1
-        ? ' Statement check passed: opening ' +
-          M(open, { show: true }) +
-          ' + credits ' +
-          M(cr, { show: true }) +
-          ' − debits ' +
-          M(dr, { show: true }) +
-          ' = closing ' +
-          M(close, { show: true }) +
-          '.'
-        : ' <b>Statement check failed:</b> opening + credits − debits = ' +
-          M(exp, { show: true }) +
-          ' but the statement closes at ' +
-          M(close, { show: true }) +
-          ' (difference ' +
-          M(Math.abs(exp - close), { show: true }) +
-          '). Some rows may be missing or misread — review carefully. Nothing was adjusted.';
-  }
   info.msg =
     'PDF statement: read ' +
     rows.length +
     ' transaction' +
     (rows.length == 1 ? '' : 's') +
     '.' +
-    chk;
+    statementCheckNote(rows, open, close);
   return { kind: 'bank', rows, info };
+}
+
+// Compares opening + credits - debits with the closing balance, when the statement shows both.
+function statementCheckNote(rows, open, close) {
+  const dr = rows.reduce((a, r) => a + (+r[2] || 0), 0);
+  const cr = rows.reduce((a, r) => a + (+r[3] || 0), 0);
+  if (open == null || close == null) return '';
+  const exp = open + cr - dr;
+  return Math.abs(exp - close) < 1
+    ? ' Statement check passed: opening ' +
+        M(open, { show: true }) +
+        ' + credits ' +
+        M(cr, { show: true }) +
+        ' − debits ' +
+        M(dr, { show: true }) +
+        ' = closing ' +
+        M(close, { show: true }) +
+        '.'
+    : ' <b>Statement check failed:</b> opening + credits − debits = ' +
+        M(exp, { show: true }) +
+        ' but the statement closes at ' +
+        M(close, { show: true }) +
+        ' (difference ' +
+        M(Math.abs(exp - close), { show: true }) +
+        '). Some rows may be missing or misread — review carefully. Nothing was adjusted.';
 }
 
 async function impPdf(f, pw) {

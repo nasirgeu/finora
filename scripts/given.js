@@ -1,4 +1,5 @@
-// given.js — Money given: kept out of spending, counted in overall progress (not net worth), lowers the chosen bank balance, survives reload.
+// given.js — Money given: kept out of spending, counted in overall progress (not net worth), lowers
+// the chosen bank balance, survives reload.
 // Prints ALL MONEY-GIVEN CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;

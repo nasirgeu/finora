@@ -5,7 +5,6 @@
  * switch.
  */
 
-// Formatting
 function fmtN(n) {
   n = Math.round(n);
   return Math.abs(n).toLocaleString(S && S.set.fmt == 'intl' ? 'en-US' : 'en-IN');

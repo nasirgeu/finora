@@ -23,7 +23,36 @@ A.customize = () => {
     health: 'Health score',
   };
   const draw = sb => {
-    sb.innerHTML = `<p class="hint" style="margin:0 0 10px;padding:0 4px">Turn sections on or off and change their order.</p><div class="list cz">${S.set.dash.order.map((k, i) => `<div class="li noic" data-key="${k}"><div class="mid"><div class="t1">${names[k]}</div></div><button class="mv" data-mv="${i}" data-d="-1" aria-label="Move ${names[k]} up" ${i == 0 ? 'disabled' : ''}>${ic('arrow-up')}</button><button class="mv" data-mv="${i}" data-d="1" aria-label="Move ${names[k]} down" ${i == S.set.dash.order.length - 1 ? 'disabled' : ''}>${ic('arrow-down')}</button><span class="tg"><input type="checkbox" data-sw="${k}" ${S.set.dash.off.includes(k) ? '' : 'checked'} aria-label="Show ${names[k]}"><i></i></span></div>`).join('')}</div>`;
+    sb.innerHTML = [
+      `<p class="hint"`,
+      ` style="margin:0 0 10px;padding:0 4px">Turn sections on or off and change their order.</p>`,
+      `<div class="list cz">`,
+      S.set.dash.order
+        .map((k, i) =>
+          [
+            `<div class="li noic" data-key="${k}">`,
+            `<div class="mid">`,
+            `<div class="t1">${names[k]}</div>`,
+            `</div>`,
+            `<button class="mv" data-mv="${i}" data-d="-1" aria-label="Move ${names[k]} up" ${i == 0 ? 'disabled' : ''}>`,
+            ic('arrow-up'),
+            `</button>`,
+            `<button class="mv" data-mv="${i}" data-d="1" aria-label="Move ${names[k]} down" `,
+            i == S.set.dash.order.length - 1 ? 'disabled' : '',
+            `>`,
+            ic('arrow-down'),
+            `</button>`,
+            `<span class="tg">`,
+            `<input type="checkbox" data-sw="${k}" ${S.set.dash.off.includes(k) ? '' : 'checked'} aria-label="Show ${names[k]}">`,
+            `<i>`,
+            `</i>`,
+            `</span>`,
+            `</div>`,
+          ].join('')
+        )
+        .join(''),
+      `</div>`,
+    ].join('');
     icons();
   };
   sheet({

@@ -12,7 +12,10 @@ function cover(on) {
     c = document.createElement('div');
     c.id = 'cover';
     c.className = 'lock';
-    c.innerHTML = `<div class="pkl" style="width:84px;height:84px;border-radius:24px">${ic('wallet')}</div><div class="pkt">Finora</div>`;
+    c.innerHTML = [
+      `<div class="pkl" style="width:84px;height:84px;border-radius:24px">${ic('wallet')}</div>`,
+      `<div class="pkt">Finora</div>`,
+    ].join('');
     PH.appendChild(c);
     icons();
   } else if (c) c.remove();

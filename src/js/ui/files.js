@@ -92,7 +92,17 @@ function loadXLSX() {
 function showText(title, data) {
   sheet({
     title,
-    body: `${note('Downloads aren’t available in this view, so the file is shown here. Copy it and save it as ' + esc(title) + '.', 'file-text')}<button class="btn sec" data-x="copy" style="margin-bottom:10px">${ic('copy')} Copy to clipboard</button><textarea class="inp box" style="height:340px;font:12px/1.4 ui-monospace,monospace;text-align:left;padding:10px" readonly>${esc(data)}</textarea>`,
+    body: [
+      note(
+        'Downloads aren’t available in this view, so the file is shown here. Copy it and save it as ' +
+          esc(title) +
+          '.',
+        'file-text'
+      ),
+      `<button class="btn sec" data-x="copy" style="margin-bottom:10px">`,
+      `${ic('copy')} Copy to clipboard</button>`,
+      `<textarea class="inp box" style="height:340px;font:12px/1.4 ui-monospace,monospace;text-align:left;padding:10px" readonly>${esc(data)}</textarea>`,
+    ].join(''),
     mount(sb) {
       sb.querySelector('[data-x=copy]').onclick = async () => {
         try {

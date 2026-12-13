@@ -4,14 +4,15 @@
  * In-app reminders (a web app cannot alert while closed).
  */
 
-// REMINDERS
 SC.reminders = () => {
   const ev = upcoming(TD, addD(TD, 45)).filter(e => !e.paid && e.kind != 'Salary');
   return {
     title: 'Reminders',
     sub: 'Shown here, on Home and in the Calendar. A web app on iPhone can’t alert you while Finora is closed.',
     right: `<button class="nbtn" data-act="addRem" aria-label="Add reminder">${ic('plus')}</button>`,
-    body: `<div class="sh">Next 45 days</div><div class="list">${
+    body: [
+      `<div class="sh">Next 45 days</div>`,
+      `<div class="list">`,
       ev.length
         ? ev
             .slice(0, 14)
@@ -29,11 +30,35 @@ SC.reminders = () => {
               })
             )
             .join('')
-        : empty('bell', 'Nothing due')
-    }</div>
- <div class="sh"><span>Your reminders</span><a data-act="addRem">Add</a></div><div class="list">${(S.reminders || []).map(x => li({ icon: ibx('bell', '#D9A100'), t1: esc(x.name), t2: (x.repeat == 'Once' ? dlab(x.date) : x.repeat + ' from ' + dlab(x.date)) + (x.amt ? ' · ' + M(x.amt) : ''), rt: toggle('remOn', x.on !== false, `data-id="${x.id}"`), act: 'editRem', ds: `data-id="${x.id}"` })).join('') || empty('bell-plus', 'No custom reminders', 'Add one for a PUC renewal, a tax deadline or anything else.')}</div>
-
- <div class="list">${li({ icon: ibx('calendar', '#c8352c'), t1: 'Open financial calendar', go: 'calendar' })}</div>`,
+        : empty('bell', 'Nothing due'),
+      `</div>\n <div class="sh">`,
+      `<span>Your reminders</span>`,
+      `<a data-act="addRem">Add</a>`,
+      `</div>`,
+      `<div class="list">`,
+      (S.reminders || [])
+        .map(x =>
+          li({
+            icon: ibx('bell', '#D9A100'),
+            t1: esc(x.name),
+            t2:
+              (x.repeat == 'Once' ? dlab(x.date) : x.repeat + ' from ' + dlab(x.date)) +
+              (x.amt ? ' · ' + M(x.amt) : ''),
+            rt: toggle('remOn', x.on !== false, `data-id="${x.id}"`),
+            act: 'editRem',
+            ds: `data-id="${x.id}"`,
+          })
+        )
+        .join('') ||
+        empty(
+          'bell-plus',
+          'No custom reminders',
+          'Add one for a PUC renewal, a tax deadline or anything else.'
+        ),
+      `</div>\n\n <div class="list">`,
+      li({ icon: ibx('calendar', '#c8352c'), t1: 'Open financial calendar', go: 'calendar' }),
+      `</div>`,
+    ].join(''),
   };
 };
 
@@ -51,7 +76,37 @@ function remForm(x) {
   sheet({
     title: isNew ? 'New reminder' : 'Edit reminder',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Title</span><input id="rmn" value="${esc(x.name)}" placeholder="Pay society maintenance" autofocus></label><label><span>Date</span><input id="rmd" type="date" value="${x.date}"></label><label><span>Repeats</span><select id="rmr">${['Once', 'Monthly', 'Yearly'].map(r => `<option ${r == x.repeat ? 'selected' : ''}>${r}</option>`).join('')}</select></label><label><span>Amount ₹</span><input id="rma" type="number" value="${x.amt || ''}" placeholder="Optional"></label></div></div>${isNew ? '' : `<button class="btn danger" data-act="delRem" data-id="${x.id}">Delete reminder</button>`}`,
+    body: [
+      `<div class="err" style="display:none">`,
+      `</div>`,
+      `<div class="form">`,
+      `<div class="fl">`,
+      `<label>`,
+      `<span>Title</span>`,
+      `<input id="rmn" value="${esc(x.name)}" placeholder="Pay society maintenance" autofocus>`,
+      `</label>`,
+      `<label>`,
+      `<span>Date</span>`,
+      `<input id="rmd" type="date" value="${x.date}">`,
+      `</label>`,
+      `<label>`,
+      `<span>Repeats</span>`,
+      `<select id="rmr">`,
+      ['Once', 'Monthly', 'Yearly']
+        .map(r => `<option ${r == x.repeat ? 'selected' : ''}>${r}</option>`)
+        .join(''),
+      `</select>`,
+      `</label>`,
+      `<label>`,
+      `<span>Amount ₹</span>`,
+      `<input id="rma" type="number" value="${x.amt || ''}" placeholder="Optional">`,
+      `</label>`,
+      `</div>`,
+      `</div>`,
+      isNew
+        ? ''
+        : `<button class="btn danger" data-act="delRem" data-id="${x.id}">Delete reminder</button>`,
+    ].join(''),
     onOk(sb) {
       const o = {
         name: fv(sb, '#rmn'),

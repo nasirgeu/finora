@@ -5,7 +5,6 @@
  * copy, debounced saving.
  */
 
-// State & persistence
 let S = null;
 let CACHE = null;
 

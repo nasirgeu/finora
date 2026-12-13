@@ -5,13 +5,27 @@
  * errors.
  */
 
-// Sheets / dialogs / toasts
 let SHEETS = [];
 
 function sheet(o) {
   const ov = document.createElement('div');
   ov.className = 'ov';
-  ov.innerHTML = `<div class="sheet ${o.full ? 'full' : ''}" role="dialog" aria-label="${esc(o.title)}"><div class="grab"></div><div class="sh2"><button class="lnk" data-x="cancel" ${o.nocancel ? 'style="visibility:hidden"' : ''}>${o.cancel || 'Cancel'}</button><span>${esc(o.title)}</span><button class="lnk b" data-x="ok" ${o.ok ? '' : 'style="visibility:hidden"'}>${o.ok || 'Done'}</button></div><div class="sb">${o.body}</div></div>`;
+  ov.innerHTML = [
+    `<div class="sheet ${o.full ? 'full' : ''}" role="dialog" aria-label="${esc(o.title)}">`,
+    `<div class="grab">`,
+    `</div>`,
+    `<div class="sh2">`,
+    `<button class="lnk" data-x="cancel" ${o.nocancel ? 'style="visibility:hidden"' : ''}>`,
+    `${o.cancel || 'Cancel'}`,
+    `</button>`,
+    `<span>${esc(o.title)}</span>`,
+    `<button class="lnk b" data-x="ok" ${o.ok ? '' : 'style="visibility:hidden"'}>`,
+    `${o.ok || 'Done'}`,
+    `</button>`,
+    `</div>`,
+    `<div class="sb">${o.body}</div>`,
+    `</div>`,
+  ].join('');
   PH.appendChild(ov);
   SHEETS.push(ov);
   const sb = ov.querySelector('.sb');
@@ -62,7 +76,18 @@ function ask(title, msg, ok = 'OK', danger, cancel = 'Cancel') {
   return new Promise(res => {
     const d = document.createElement('div');
     d.className = 'dlg';
-    d.innerHTML = `<div role="alertdialog"><h3>${esc(title)}</h3><p>${msg}</p><div class="bt">${cancel ? `<button data-r="0">${esc(cancel)}</button>` : ''}<button data-r="1" class="${danger ? 'd' : ''}">${esc(ok)}</button></div></div>`;
+    d.innerHTML = [
+      `<div role="alertdialog">`,
+      `<h3>${esc(title)}</h3>`,
+      `<p>${msg}</p>`,
+      `<div class="bt">`,
+      cancel ? `<button data-r="0">${esc(cancel)}</button>` : '',
+      `<button data-r="1" class="${danger ? 'd' : ''}">`,
+      esc(ok),
+      `</button>`,
+      `</div>`,
+      `</div>`,
+    ].join('');
     PH.appendChild(d);
     d.addEventListener('click', e => {
       const b = e.target.closest('[data-r]');

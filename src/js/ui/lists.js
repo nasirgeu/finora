@@ -5,7 +5,21 @@
  */
 
 function li(o) {
-  return `<div class="li ${o.act || o.go ? 'tap' : ''} ${o.cls || ''}" ${o.go ? gp(o.go, o.p) : o.act ? `data-act="${o.act}" ${o.ds || ''}` : ''}>${o.icon || ''}<div class="mid"><div class="t1">${o.t1}</div>${o.t2 ? `<div class="t2">${o.t2}</div>` : ''}</div>${o.rt !== undefined ? `<div class="rt">${o.rt}${o.rt2 ? `<div class="t2">${o.rt2}</div>` : ''}</div>` : ''}${o.go || o.chev ? ic('chevron-right', 'chev') : ''}</div>`;
+  return [
+    `<div class="li ${o.act || o.go ? 'tap' : ''} ${o.cls || ''}" `,
+    o.go ? gp(o.go, o.p) : o.act ? `data-act="${o.act}" ${o.ds || ''}` : '',
+    `>`,
+    `${o.icon || ''}`,
+    `<div class="mid">`,
+    `<div class="t1">${o.t1}</div>`,
+    o.t2 ? `<div class="t2">${o.t2}</div>` : '',
+    `</div>`,
+    o.rt !== undefined
+      ? `<div class="rt">${o.rt}${o.rt2 ? `<div class="t2">${o.rt2}</div>` : ''}</div>`
+      : '',
+    o.go || o.chev ? ic('chevron-right', 'chev') : '',
+    `</div>`,
+  ].join('');
 }
 
 function acctName(id) {
