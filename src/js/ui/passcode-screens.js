@@ -4,17 +4,40 @@
  * Keypad screen plus create, verify, change and forgot-passcode flows.
  */
 
+const PASS_LETTERS = ['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'];
+
+/** One digit key (1-9) with its phone letters. */
+function passDigitKey(n) {
+  return `<button data-k="${n}"><b>${n}</b><small>${PASS_LETTERS[n - 1]}</small></button>`;
+}
+
+/** The bottom-left key: a Face ID button when a handler is given, otherwise an invisible spacer. */
+function passBioKey(o) {
+  return `<button data-k="${o.bio ? 'bio' : 'x'}" class="${o.bio ? '' : 'ghost'}" ${o.bio ? 'aria-label="Use Face ID"' : 'tabindex="-1" aria-hidden="true"'}>${o.bio ? ic('scan-face') : ''}</button>`;
+}
+
+function passDeleteKey() {
+  return [
+    `<button data-k="del" class="ghost" aria-label="Delete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`,
+    `<path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg></button>`,
+  ].join('');
+}
+
+/** The whole keypad screen: title, dots for the code length, error line, keys and the optional "Forgot" link. */
+function passPadMarkup(o, len) {
+  const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(passDigitKey).join('');
+  return [
+    `<div class="pkh">${o.cancel ? '<button class="lnk" data-k="cancel">Cancel</button>' : ''}</div><div class="pkl">${ic('lock')}</div>`,
+    `<div class="pkt" id="pkt">${esc(o.title)}</div><div class="pks" id="pks">${esc(o.sub || '')}</div>`,
+    `<div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div><div class="pke" id="pke" role="alert"></div>`,
+    `<div class="keys">${digits}${passBioKey(o)}<button data-k="0"><b>0</b><small></small></button>${passDeleteKey()}</div>`,
+    `${o.forgot ? '<button class="fg" data-k="forgot">Forgot passcode?</button>' : ''}`,
+  ].join('');
+}
+
 // Generic keypad screen. onDone(code,api) returns true (done), {next:true} (clear silently), or a string (error: shake + message)
-function passPad(o) {
-  const d = document.createElement('div');
-  d.className = 'lock pk';
-  d.id = o.id || 'lock';
-  let code = '';
-  let busy = false;
-  const len = o.len || 6;
-  d.innerHTML = `<div class="pkh">${o.cancel ? '<button class="lnk" data-k="cancel">Cancel</button>' : ''}</div><div class="pkl">${ic('lock')}</div><div class="pkt" id="pkt">${esc(o.title)}</div><div class="pks" id="pks">${esc(o.sub || '')}</div><div class="dots" id="pkd">${'<i></i>'.repeat(len)}</div><div class="pke" id="pke" role="alert"></div><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}"><b>${n}</b><small>${['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'][n - 1]}</small></button>`).join('')}<button data-k="${o.bio ? 'bio' : 'x'}" class="${o.bio ? '' : 'ghost'}" ${o.bio ? 'aria-label="Use Face ID"' : 'tabindex="-1" aria-hidden="true"'}>${o.bio ? ic('scan-face') : ''}</button><button data-k="0"><b>0</b><small></small></button><button data-k="del" class="ghost" aria-label="Delete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg></button></div>${o.forgot ? '<button class="fg" data-k="forgot">Forgot passcode?</button>' : ''}`;
-  const dots = () =>
-    d.querySelectorAll('#pkd i').forEach((e, i) => e.classList.toggle('on', i < code.length));
+/** What the code that opened a keypad can do with it: set texts, show an error, close it. */
+function passPadApi(d, stopKeyboard) {
   const api = {
     el: d,
     err: t => {
@@ -30,16 +53,41 @@ function passPad(o) {
       api.msg(s);
     },
     close: () => {
-      document.removeEventListener('keydown', kd);
+      stopKeyboard();
       d.remove();
     },
   };
-  const shake = () => {
-    const k = d.querySelector('#pkd');
-    k.classList.remove('shake');
-    void k.offsetWidth;
-    k.classList.add('shake');
-  };
+  return api;
+}
+
+/** Restarts the shake animation on the dots. */
+function passPadShake(d) {
+  const k = d.querySelector('#pkd');
+  k.classList.remove('shake');
+  void k.offsetWidth;
+  k.classList.add('shake');
+}
+
+/** A wrong code: red dots for 0.7 s, a shake and the message under them. */
+function passPadWrong(d, api, message) {
+  const k = d.querySelector('#pkd');
+  k.classList.add('bad');
+  passPadShake(d);
+  api.err(message);
+  setTimeout(() => k.classList.remove('bad'), 700);
+}
+
+function passPad(o) {
+  const d = document.createElement('div');
+  d.className = 'lock pk';
+  d.id = o.id || 'lock';
+  let code = '';
+  let busy = false;
+  const len = o.len || 6;
+  d.innerHTML = passPadMarkup(o, len);
+  const dots = () =>
+    d.querySelectorAll('#pkd i').forEach((e, i) => e.classList.toggle('on', i < code.length));
+  const api = passPadApi(d, () => document.removeEventListener('keydown', kd));
   const push = async n => {
     if (busy || code.length >= len) return;
     if (!code.length) {
@@ -54,13 +102,7 @@ function passPad(o) {
     if (r === true) return;
     code = '';
     dots();
-    if (typeof r == 'string') {
-      const k = d.querySelector('#pkd');
-      k.classList.add('bad');
-      shake();
-      api.err(r);
-      setTimeout(() => k.classList.remove('bad'), 700);
-    }
+    if (typeof r == 'string') passPadWrong(d, api, r);
     busy = false;
   };
   const key = k => {

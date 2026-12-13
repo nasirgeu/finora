@@ -26,6 +26,11 @@ function axisFmt(v) {
 
 const CW = () => (document.body.classList.contains('desk') ? 560 : 340);
 
+/** Colour key under a chart: one dot and name per series. */
+function chartLegend(ser) {
+  return `<div class="legend">${ser.map(s => `<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join('')}</div>`;
+}
+
 function cBars(o) {
   const W = CW();
   const H = o.h || 160;
@@ -60,7 +65,7 @@ function cBars(o) {
     if (i % step == 0 || (i == n - 1 && n <= 14))
       g += `<text x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle">${esc(lb)}</text>`;
   });
-  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Bar chart')}">${g}</svg>${ser.length > 1 || o.legend ? `<div class="legend">${ser.map(s => `<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join('')}</div>` : ''}`;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Bar chart')}">${g}</svg>${ser.length > 1 || o.legend ? chartLegend(ser) : ''}`;
 }
 
 function cLine(o) {
@@ -126,7 +131,7 @@ function cLine(o) {
       g += `<text x="${cx}" y="${H - 4}" text-anchor="${i == 0 ? 'start' : 'middle'}">${esc(lb)}</text>`;
     });
   }
-  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Line chart')}">${g}</svg>${ser.length > 1 ? `<div class="legend">${ser.map(s => `<span><b style="background:${s.col}"></b>${esc(s.name)}</span>`).join('')}</div>` : ''}`;
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || 'Line chart')}">${g}</svg>${ser.length > 1 ? chartLegend(ser) : ''}`;
 }
 
 function cDonut(o) {

@@ -62,26 +62,43 @@ function setLayout() {
   if (STAGE && was != desk) rr();
 }
 
-function shell() {
-  document.body.innerHTML = `<button class="vbtn" data-vw="auto">${ic('panel-left')} Sidebar view</button><div class="phone" id="ph"><aside class="side" aria-label="Sections"><div class="logo"><span class="lg">${ic('wallet')}</span><b>Finora</b><span class="demo" style="margin-left:auto">Demo</span></div><button class="btn" data-act="add" style="margin:4px 0 10px">${ic('plus')} Add transaction</button><nav>${NAV.map(([l, i, t, s]) => `<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">${ic(i)}<span>${l}</span></button>`).join('')}</nav><div class="sfoot"><button class="sn" data-act="viewPhone">${ic('smartphone')}<span>iPhone view</span></button><button class="sn" data-act="lockNow">${ic('lock')}<span>Lock</span></button></div></aside><div class="phone-in"><div class="sbar" aria-hidden="true"><span id="clk"></span><span class="isl"></span><span class="r">${ic('signal')}${ic('wifi')}${ic('battery-full')}</span></div><div class="stage" id="stage"></div>
- <nav class="tabbar" aria-label="Main">${TABS.slice(0, 2)
-   .map(
-     t =>
-       `<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`
-   )
-   .join(
-     ''
-   )}<button class="fab" data-act="add" aria-label="Add transaction">${ic('plus')}</button>${TABS.slice(
-   2
- )
-   .map(
-     t =>
-       `<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`
-   )
-   .join('')}</nav><div class="tip" id="tip"></div></div></div>`;
-  PH = document.getElementById('ph');
-  STAGE = document.getElementById('stage');
-  setLayout();
+/** The page markup: sidebar (desktop layout), status bar, stage for screens, tab bar and tooltip. */
+function shellMarkup() {
+  // The two parts are joined with a newline and a space, exactly as the old single template did.
+  return `<button class="vbtn" data-vw="auto">${ic('panel-left')} Sidebar view</button><div class="phone" id="ph">${shellSidebar()}<div class="phone-in">${shellStatusBar()}<div class="stage" id="stage"></div>\n ${shellTabBar()}<div class="tip" id="tip"></div></div></div>`;
+}
+
+/** Desktop sidebar: logo, Add transaction, the NAV items and the view / lock buttons. */
+function shellSidebar() {
+  const items = NAV.map(
+    ([l, i, t, s]) =>
+      `<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">${ic(i)}<span>${l}</span></button>`
+  ).join('');
+  return [
+    `<aside class="side" aria-label="Sections"><div class="logo"><span class="lg">${ic('wallet')}</span><b>Finora</b><span class="demo" style="margin-left:auto">Demo</span></div>`,
+    `<button class="btn" data-act="add" style="margin:4px 0 10px">${ic('plus')} Add transaction</button><nav>${items}</nav>`,
+    `<div class="sfoot"><button class="sn" data-act="viewPhone">${ic('smartphone')}<span>iPhone view</span></button><button class="sn" data-act="lockNow">${ic('lock')}<span>Lock</span></button></div></aside>`,
+  ].join('');
+}
+
+/** The fake iPhone status bar shown in the framed layout: clock, island and signal icons. */
+function shellStatusBar() {
+  return `<div class="sbar" aria-hidden="true"><span id="clk"></span><span class="isl"></span><span class="r">${ic('signal')}${ic('wifi')}${ic('battery-full')}</span></div>`;
+}
+
+function shellTab(t) {
+  return `<button class="tab" data-t="${t[0]}" data-act="tab">${ic(t[2])}<span>${t[1]}</span></button>`;
+}
+
+/** Bottom tab bar: two tabs, the round add button, then the rest. */
+function shellTabBar() {
+  const left = TABS.slice(0, 2).map(shellTab).join('');
+  const right = TABS.slice(2).map(shellTab).join('');
+  return `<nav class="tabbar" aria-label="Main">${left}<button class="fab" data-act="add" aria-label="Add transaction">${ic('plus')}</button>${right}</nav>`;
+}
+
+/** Keeps the layout in step with window size, orientation and the safe-area insets. */
+function wireLayoutListeners() {
   window.addEventListener('pageshow', () => {
     try {
       setLayout();
@@ -97,12 +114,20 @@ function shell() {
     save();
     setLayout();
   };
+}
+
+/** Shows the time in the fake status bar and refreshes it every 20 seconds. */
+function startStatusClock() {
   const clk = () => {
     const d = new Date();
     document.getElementById('clk').textContent = d.getHours() + ':' + pad(d.getMinutes());
   };
   clk();
   setInterval(clk, 20000);
+}
+
+/** One click, input and change listener for the whole app: runs A.<name> / I.<name> from data attributes. */
+function wireDelegatedEvents() {
   PH.addEventListener('click', e => {
     const a = e.target.closest('[data-act]');
     if (!a || !PH.contains(a)) return;
@@ -121,6 +146,10 @@ function shell() {
     const a = e.target.closest('[data-ch]');
     if (a && I[a.dataset.ch]) I[a.dataset.ch](a, e);
   });
+}
+
+/** Chart tooltips: shows the data-tip text above the touched element and hides it again. */
+function wireTooltip() {
   const tip = document.getElementById('tip');
   const showTip = e => {
     const el = e.target.closest && e.target.closest('[data-tip]');
@@ -144,6 +173,17 @@ function shell() {
       tip.style.display = 'none';
   });
   PH.addEventListener('scroll', () => (tip.style.display = 'none'), true);
+}
+
+function shell() {
+  document.body.innerHTML = shellMarkup();
+  PH = document.getElementById('ph');
+  STAGE = document.getElementById('stage');
+  setLayout();
+  wireLayoutListeners();
+  startStatusClock();
+  wireDelegatedEvents();
+  wireTooltip();
   document.addEventListener('keydown', e => {
     if (e.key == 'Escape') {
       const d = PH.querySelector('.dlg');

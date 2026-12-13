@@ -8,10 +8,20 @@
 // Sheets / dialogs / toasts
 let SHEETS = [];
 
+/** The sheet itself: grab handle, header with Cancel / title / OK, and the body. */
+function sheetMarkup(o) {
+  return [
+    `<div class="sheet ${o.full ? 'full' : ''}" role="dialog" aria-label="${esc(o.title)}"><div class="grab"></div>`,
+    `<div class="sh2"><button class="lnk" data-x="cancel" ${o.nocancel ? 'style="visibility:hidden"' : ''}>${o.cancel || 'Cancel'}</button>`,
+    `<span>${esc(o.title)}</span><button class="lnk b" data-x="ok" ${o.ok ? '' : 'style="visibility:hidden"'}>${o.ok || 'Done'}</button></div>`,
+    `<div class="sb">${o.body}</div></div>`,
+  ].join('');
+}
+
 function sheet(o) {
   const ov = document.createElement('div');
   ov.className = 'ov';
-  ov.innerHTML = `<div class="sheet ${o.full ? 'full' : ''}" role="dialog" aria-label="${esc(o.title)}"><div class="grab"></div><div class="sh2"><button class="lnk" data-x="cancel" ${o.nocancel ? 'style="visibility:hidden"' : ''}>${o.cancel || 'Cancel'}</button><span>${esc(o.title)}</span><button class="lnk b" data-x="ok" ${o.ok ? '' : 'style="visibility:hidden"'}>${o.ok || 'Done'}</button></div><div class="sb">${o.body}</div></div>`;
+  ov.innerHTML = sheetMarkup(o);
   PH.appendChild(ov);
   SHEETS.push(ov);
   const sb = ov.querySelector('.sb');

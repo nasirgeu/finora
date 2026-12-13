@@ -10,6 +10,23 @@ function topOf(t = CUR) {
   return s[s.length - 1];
 }
 
+/** Navigation bar (title row, or back button and small title) and the scrolling body of one screen. */
+function screenMarkup(r, hd, hasBack, prev) {
+  const barClass = hd ? 'hd' : r.large === false ? 'small' : '';
+  const back = hasBack
+    ? `<button class="bk" data-act="back" aria-label="Back">${ic('chevron-left')}<span>${esc(prev || 'Back')}</span></button>`
+    : '';
+  const title = hd
+    ? `<h1 class="lt">${esc(r.title)}</h1>`
+    : `${back}<div class="t">${esc(r.title)}</div>`;
+  const bigTitle = r.large === false || hd ? '' : `<h1 class="lt">${esc(r.title)}</h1>`;
+  const sub = r.sub ? `<p class="ltsub">${r.sub}</p>` : '';
+  return [
+    `<div class="nb ${barClass}">${title}<div class="sp"></div>${r.right || ''}</div>`,
+    `<div class="body"><div class="wrap ${r.wide ? 'wide' : ''}">${bigTitle}${sub}${r.body}</div></div>`,
+  ].join('');
+}
+
 function render(dir) {
   const st = STK[CUR];
   const top = st[st.length - 1];
@@ -31,7 +48,7 @@ function render(dir) {
   const el = document.createElement('div');
   el.className = 'scr' + (dir ? ' ' + dir : '');
   const hd = st.length == 1 && r.large !== false; // top-level screens: title and actions share one header row
-  el.innerHTML = `<div class="nb ${hd ? 'hd' : r.large === false ? 'small' : ''}">${hd ? `<h1 class="lt">${esc(r.title)}</h1>` : `${st.length > 1 ? `<button class="bk" data-act="back" aria-label="Back">${ic('chevron-left')}<span>${esc(prev || 'Back')}</span></button>` : ''}<div class="t">${esc(r.title)}</div>`}<div class="sp"></div>${r.right || ''}</div><div class="body"><div class="wrap ${r.wide ? 'wide' : ''}">${r.large === false || hd ? '' : `<h1 class="lt">${esc(r.title)}</h1>`}${r.sub ? `<p class="ltsub">${r.sub}</p>` : ''}${r.body}</div></div>`;
+  el.innerHTML = screenMarkup(r, hd, st.length > 1, prev);
   const old = [...STAGE.children];
   STAGE.appendChild(el);
   if (dir == 'in' || dir == 'back') {

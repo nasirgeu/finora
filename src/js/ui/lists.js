@@ -4,8 +4,19 @@
  * Generic list row and the transaction row.
  */
 
+/** A list row: icon, title and subtitle, a right-hand value and a chevron; it is tappable with `go` or `act`. */
 function li(o) {
-  return `<div class="li ${o.act || o.go ? 'tap' : ''} ${o.cls || ''}" ${o.go ? gp(o.go, o.p) : o.act ? `data-act="${o.act}" ${o.ds || ''}` : ''}>${o.icon || ''}<div class="mid"><div class="t1">${o.t1}</div>${o.t2 ? `<div class="t2">${o.t2}</div>` : ''}</div>${o.rt !== undefined ? `<div class="rt">${o.rt}${o.rt2 ? `<div class="t2">${o.rt2}</div>` : ''}</div>` : ''}${o.go || o.chev ? ic('chevron-right', 'chev') : ''}</div>`;
+  const attrs = o.go ? gp(o.go, o.p) : o.act ? `data-act="${o.act}" ${o.ds || ''}` : '';
+  const sub = o.t2 ? `<div class="t2">${o.t2}</div>` : '';
+  const right =
+    o.rt !== undefined
+      ? `<div class="rt">${o.rt}${o.rt2 ? `<div class="t2">${o.rt2}</div>` : ''}</div>`
+      : '';
+  const chevron = o.go || o.chev ? ic('chevron-right', 'chev') : '';
+  return [
+    `<div class="li ${o.act || o.go ? 'tap' : ''} ${o.cls || ''}" ${attrs}>${o.icon || ''}`,
+    `<div class="mid"><div class="t1">${o.t1}</div>${sub}</div>${right}${chevron}</div>`,
+  ].join('');
 }
 
 function acctName(id) {
