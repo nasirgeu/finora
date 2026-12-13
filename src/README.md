@@ -32,6 +32,8 @@ src/
 
 - One concern per file, named after what it does. Start each file with the header comment used here (title, then one or two sentences).
 - One statement per line; a function does one thing and has a name that says what. Prefer small helpers to long functions.
+- A screen or sheet is assembled from small named render functions, one per card, section or row (for example `budgetSummaryCard(totals)` and `budgetRow(b)` in `screens/budgets/budgets.js`). The screen function gathers the data, calls them and joins the pieces; it does not hold a giant template string. A long calculation is split into named steps with a one-line comment each (for example `loanHistory` and `loanProjection` behind `loanInfo`).
+- Whitespace inside an HTML string reaches the DOM, so when you split a template, keep the text between tags exactly as it was. Where sections were once separated by a newline and a space in one big template, the new code joins them with `.join('\n ')` and says so in a comment; do not "tidy" those separators unless you also compare the rendered output.
 - Format with Prettier (`npm run format`, config in `.prettierrc.json`). Do not hand-format.
 - Money is integer rupees; display it with `M()` / `MS()`; escape every user string with `esc()`.
 - Add a file: create it, add its path to `manifest.json`, then `node scripts/build.js` and `node scripts/run-all-tests.js`.
@@ -101,7 +103,7 @@ src/
 | `files.js` | Files and CSV. Save / share files, lazy-load SheetJS, show text when downloads are unavailable, CSV helpers. |
 | `shell.js` | App shell. Navigation items, layout mode (phone / framed / sidebar), theme and screen fitting. |
 | `keyboard.js` | On-screen keyboard. The ONLY place that handles the iOS keyboard: sizes the shell to the visual viewport. |
-| `native-feel.js` | Native feel. Haptics, press feedback, pull to refresh and edge-swipe back. |
+| `native-feel.js` | Native feel. Haptics, press feedback, sheet drag, row swipe, pull to refresh and edge-swipe back. One touch handler per phase (`onTouchStart` / `onTouchMove` / `onTouchEnd`), each delegating to one named function per gesture. |
 | `lock-screen.js` | Lock screen. Locks the app, shows the passcode screen and unlocks. |
 | `biometrics.js` | Face ID. WebAuthn passkeys for unlocking in the Home Screen app. |
 | `passcode.js` | Passcode storage. Salted passcode hash, failed-attempt counter and lockout that survives closing the app. |

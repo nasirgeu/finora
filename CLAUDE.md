@@ -53,7 +53,7 @@ The build needs only Node (no Python). `src/manifest.json` lists every styleshee
 
 To add a file: create it under `src/js/...` (or `src/styles/...`), add its path to `src/manifest.json`, then build. A module may use a *value* from another module at load time only if that module is listed above it; calling functions at run time works in any order.
 
-Formatting: `npm run format` (Prettier, config in `.prettierrc.json`). One statement per line; keep functions small and named for what they do.
+Formatting: `npm run format` (Prettier, config in `.prettierrc.json`). One statement per line; keep functions small and named for what they do. Screens and sheets are built from small named render functions (one per card, section or row) rather than one giant template string; whitespace inside HTML strings reaches the DOM, so keep it exactly as it was when you split one (see `src/README.md`, "Conventions for new code").
 
 ### Publish
 
