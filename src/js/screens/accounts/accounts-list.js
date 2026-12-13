@@ -17,31 +17,127 @@ SC.accounts = () => {
   return {
     title: 'Accounts',
     right: `<button class="nbtn" data-act="addAcct" aria-label="Add account">${ic('plus')}</button>`,
-    body: `<div class="g2"><div class="stat"><div class="l">Bank and cash</div><div class="v">${M(tot)}</div></div><div class="stat"><div class="l">Card dues</div><div class="v ${cc > 0 ? 'neg' : ''}">${M(cc)}</div></div></div>
- ${Object.entries(grp)
-   .map(
-     ([g, L]) =>
-       `<div class="sh"><span>${g}s</span><span class="num">${MS(sum(L, a => acctBal(a.id)))}</span></div><div class="list">${L.map(a => li({ icon: ibx(a.kind == 'Cash' ? 'wallet' : 'landmark', a.kind == 'Cash' ? '#8E8E93' : '#3A7BD5'), t1: esc(a.name), t2: esc((a.provider || a.type || '') + (a.last ? ' · ••' + a.last : '')) + ' · ' + S.txns.filter(t => t.acct == a.id || t.to == a.id).length + ' transactions', rt: `<span class="num ${acctBal(a.id) < 0 ? 'neg' : ''}">${M(acctBal(a.id))}</span>`, go: 'account', p: { id: a.id } })).join('')}</div>`
-   )
-   .join('')}
- <div class="sh"><span>Credit cards</span><a data-act="addCard">Add</a></div><div class="list">${
-   S.cards
-     .map(c => {
-       const ci = cardInfo(c);
-       return li({
-         icon: ibx('credit-card', c.color || '#1b3a6b'),
-         t1: esc(c.name),
-         t2: esc(c.bank) + ' ••' + c.last + ' · available ' + MS(ci.avail),
-         rt: `<span class="num neg">${M(ci.out)}</span>`,
-         go: 'cards',
-       });
-     })
-     .join('') || empty('credit-card', 'No cards')
- }</div>
- <div class="sh">Investment accounts</div><div class="list">${li({ icon: ibx('chart-line', '#635BFF'), t1: 'Groww', t2: 'Mutual funds · ' + m.fs.length + ' funds', rt: M(m.val), go: 'mf' })}${S.stocks.length ? li({ icon: ibx('trending-up', '#3A7BD5'), t1: 'Demat · stocks and ETFs', t2: S.stocks.length + ' holdings', rt: M(sum(S.stocks, s => s.qty * s.price)), go: 'stocks' }) : ''}${li({ icon: ibx('shield-check', '#5F6BD8'), t1: 'PPF', t2: 'Linked to ' + acctName(S.ppf.acct), rt: M(ppfBal()), go: 'ppf' })}${li({ icon: ibx('building-2', '#D14D86'), t1: 'EPF', t2: 'UAN ' + esc(S.epf.uan), rt: M(epfBal()), go: 'epf' })}</div>
- ${note('Every transaction belongs to an account. Balances are the opening balance plus all transactions — edit the opening balance if a balance looks off, or use Reconcile.', 'link')}`,
+    // The sections are joined with a newline and a space, exactly as the old single template did.
+    body: [
+      accountsTotals(tot, cc),
+      accountGroups(grp),
+      cardAccountsList(),
+      investmentAccountsList(m),
+      note(
+        'Every transaction belongs to an account. Balances are the opening balance plus all transactions — edit the opening balance if a balance looks off, or use Reconcile.',
+        'link'
+      ),
+    ].join('\n '),
   };
 };
+
+/** Two tiles: bank and cash total, and credit card dues. */
+function accountsTotals(tot, cc) {
+  return [
+    `<div class="g2"><div class="stat"><div class="l">Bank and cash</div><div class="v">${M(tot)}</div></div>`,
+    `<div class="stat"><div class="l">Card dues</div><div class="v ${cc > 0 ? 'neg' : ''}">${M(cc)}</div></div></div>`,
+  ].join('');
+}
+
+/** One heading and list per account type, with the group's total balance. */
+function accountGroups(grp) {
+  return Object.entries(grp)
+    .map(([g, L]) => {
+      const total = MS(sum(L, a => acctBal(a.id)));
+      return `<div class="sh"><span>${g}s</span><span class="num">${total}</span></div><div class="list">${L.map(accountRow).join('')}</div>`;
+    })
+    .join('');
+}
+
+function accountRow(a) {
+  return li({
+    icon: ibx(a.kind == 'Cash' ? 'wallet' : 'landmark', a.kind == 'Cash' ? '#8E8E93' : '#3A7BD5'),
+    t1: esc(a.name),
+    t2:
+      esc((a.provider || a.type || '') + (a.last ? ' · ••' + a.last : '')) +
+      ' · ' +
+      S.txns.filter(t => t.acct == a.id || t.to == a.id).length +
+      ' transactions',
+    rt: `<span class="num ${acctBal(a.id) < 0 ? 'neg' : ''}">${M(acctBal(a.id))}</span>`,
+    go: 'account',
+    p: { id: a.id },
+  });
+}
+
+/** Credit cards with what is outstanding on each. */
+function cardAccountsList() {
+  const rows =
+    S.cards
+      .map(c => {
+        const ci = cardInfo(c);
+        return li({
+          icon: ibx('credit-card', c.color || '#1b3a6b'),
+          t1: esc(c.name),
+          t2: esc(c.bank) + ' ••' + c.last + ' · available ' + MS(ci.avail),
+          rt: `<span class="num neg">${M(ci.out)}</span>`,
+          go: 'cards',
+        });
+      })
+      .join('') || empty('credit-card', 'No cards');
+  return `<div class="sh"><span>Credit cards</span><a data-act="addCard">Add</a></div><div class="list">${rows}</div>`;
+}
+
+/** Groww mutual funds, the demat account (when there are stocks), PPF and EPF. */
+function investmentAccountsList(m) {
+  const demat = S.stocks.length
+    ? li({
+        icon: ibx('trending-up', '#3A7BD5'),
+        t1: 'Demat · stocks and ETFs',
+        t2: S.stocks.length + ' holdings',
+        rt: M(sum(S.stocks, s => s.qty * s.price)),
+        go: 'stocks',
+      })
+    : '';
+  return [
+    `<div class="sh">Investment accounts</div><div class="list">`,
+    li({
+      icon: ibx('chart-line', '#635BFF'),
+      t1: 'Groww',
+      t2: 'Mutual funds · ' + m.fs.length + ' funds',
+      rt: M(m.val),
+      go: 'mf',
+    }),
+    demat,
+    li({
+      icon: ibx('shield-check', '#5F6BD8'),
+      t1: 'PPF',
+      t2: 'Linked to ' + acctName(S.ppf.acct),
+      rt: M(ppfBal()),
+      go: 'ppf',
+    }),
+    li({
+      icon: ibx('building-2', '#D14D86'),
+      t1: 'EPF',
+      t2: 'UAN ' + esc(S.epf.uan),
+      rt: M(epfBal()),
+      go: 'epf',
+    }),
+    '</div>',
+  ].join('');
+}
+
+/** Sheet body for editing an account: fields, current balance note and a delete button or reason. */
+function accountEditBody(a, txCount) {
+  const types = ACCTYPES.map(t => `<option ${t == a.type ? 'selected' : ''}>${t}</option>`).join(
+    ''
+  );
+  const footer = txCount
+    ? `<p class="hint">${txCount} transactions use this account, so it can’t be deleted.</p>`
+    : `<button class="btn danger" data-act="delAcct" data-id="${a.id}">Delete account</button>`;
+  return [
+    `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="ean" value="${esc(a.name)}"></label>`,
+    `<label><span>Type</span><select id="eak">${types}</select></label>`,
+    `<label><span>Bank or provider</span><input id="eapv" value="${esc(a.provider || '')}"></label>`,
+    `<label><span>Last 4 digits</span><input id="eal" maxlength="4" inputmode="numeric" value="${esc(a.last || '')}"></label>`,
+    `<label><span>Opening balance ₹</span><input id="eab" type="number" value="${Math.round(a.open || 0)}"></label></div></div>`,
+    `<p class="hint">Current balance ${M(acctBal(a.id), { show: true })}. Changing the opening balance moves the current balance by the same amount.</p>${footer}`,
+  ].join('');
+}
 
 A.editAcct = d => {
   const a = byId(S.accounts, d.id);
@@ -49,7 +145,7 @@ A.editAcct = d => {
   sheet({
     title: 'Edit account',
     ok: 'Save',
-    body: `<div class="err" style="display:none"></div><div class="form"><div class="fl"><label><span>Name</span><input id="ean" value="${esc(a.name)}"></label><label><span>Type</span><select id="eak">${ACCTYPES.map(t => `<option ${t == a.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label><span>Bank or provider</span><input id="eapv" value="${esc(a.provider || '')}"></label><label><span>Last 4 digits</span><input id="eal" maxlength="4" inputmode="numeric" value="${esc(a.last || '')}"></label><label><span>Opening balance ₹</span><input id="eab" type="number" value="${Math.round(a.open || 0)}"></label></div></div><p class="hint">Current balance ${M(acctBal(a.id), { show: true })}. Changing the opening balance moves the current balance by the same amount.</p>${n ? `<p class="hint">${n} transactions use this account, so it can’t be deleted.</p>` : `<button class="btn danger" data-act="delAcct" data-id="${a.id}">Delete account</button>`}`,
+    body: accountEditBody(a, n),
     onOk(sb) {
       const nm = fv(sb, '#ean');
       if (!nm) return ferr(sb, 'Enter a name.');
