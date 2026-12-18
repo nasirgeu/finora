@@ -188,6 +188,10 @@ function wireLayoutListeners() {
 	document.addEventListener('visibilitychange', () => {
 		if (document.visibilityState === 'visible') setLayout();
 	});
+	/* With the theme set to System, the status bar follows the phone when its Light / Dark setting changes */
+	matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+		if (appState && appState.set.theme === 'system') syncThemeColor('system');
+	});
 	document.querySelector('.vbtn').onclick = () => {
 		appState.set.view = 'auto';
 		saveState();
@@ -294,15 +298,22 @@ function applyTheme() {
 }
 
 /**
- * Colour of the browser toolbar / status strip. The page offers one colour per phone setting (light / dark);
- * when the app's own theme is set, both are set to it, so a Light app on a dark phone is not framed in navy.
+ * Colour of the Home Screen status bar (and the browser toolbar): navy for a dark app, light grey for a light one,
+ * whatever the phone's own setting is when the app's theme is set. iOS does not notice a change to the content of
+ * a tag it already has (the bar kept its old colour until the app was reopened), so the tags are replaced by one
+ * new tag each time, which iOS does pick up while the app is open.
  */
 function syncThemeColor(theme) {
-	document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-		const forDark = meta.getAttribute('media') === '(prefers-color-scheme: dark)';
-		const dark = theme === 'system' ? forDark : theme === 'dark';
-		meta.setAttribute('content', dark ? '#0B1220' : '#F2F2F7');
-	});
+	const dark =
+		theme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : theme === 'dark';
+	const colour = dark ? '#0B1220' : '#F2F2F7';
+	const tags = document.querySelectorAll('meta[name="theme-color"]');
+	if (tags.length === 1 && !tags[0].media && tags[0].content === colour) return;
+	tags.forEach((tag) => tag.remove());
+	const tag = document.createElement('meta');
+	tag.name = 'theme-color';
+	tag.content = colour;
+	document.head.appendChild(tag);
 }
 
 actions.tab = (dataset) => switchTab(dataset.t);
