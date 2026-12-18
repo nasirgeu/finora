@@ -153,15 +153,15 @@ function calendarLegend() {
     return `<div class="legend">${items}</div>`;
 }
 
-actions.calM = (d) => {
-    calendarMonth = addMonths(calendarMonth, +d.d);
+actions.calM = (dataset) => {
+    calendarMonth = addMonths(calendarMonth, +dataset.d);
     calendarDay = calendarMonth == CURRENT_MONTH_KEY ? TODAY_KEY : calendarMonth + '-01';
     rerender();
 };
 
-actions.calD = (d) => {
-    calendarDay = d.d;
-    if (monthKeyOf(d.d) != calendarMonth) calendarMonth = monthKeyOf(d.d);
+actions.calD = (dataset) => {
+    calendarDay = dataset.d;
+    if (monthKeyOf(dataset.d) != calendarMonth) calendarMonth = monthKeyOf(dataset.d);
     rerender();
 };
 

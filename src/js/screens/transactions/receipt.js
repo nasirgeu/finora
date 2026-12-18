@@ -10,8 +10,9 @@
 
 const RECEIPT_KEY_PREFIX = 'rc:';
 
-const isInlineReceipt = (value) => typeof value == 'string' && value.startsWith('data:');
-const isStoredReceipt = (value) => typeof value == 'string' && value.startsWith(RECEIPT_KEY_PREFIX);
+const isInlineReceipt = (value) => typeof value === 'string' && value.startsWith('data:');
+const isStoredReceipt = (value) =>
+    typeof value === 'string' && value.startsWith(RECEIPT_KEY_PREFIX);
 
 // RECEIPT PHOTO (attach only)
 function shrinkImage(dataUrl) {
@@ -108,8 +109,8 @@ async function stateWithReceiptPhotos() {
     return copy;
 }
 
-fieldHandlers.rcAtt = (el) => {
-    const f = el.files[0];
+fieldHandlers.rcAtt = (element) => {
+    const f = element.files[0];
     if (!f) return;
     const rd = new FileReader();
     rd.onload = async () => {
@@ -118,7 +119,7 @@ fieldHandlers.rcAtt = (el) => {
             toast('Couldn’t read that image', null, 'x');
             return;
         }
-        const transaction = findById(appState.txns, el.dataset.id);
+        const transaction = findById(appState.txns, element.dataset.id);
         const previous = transaction.receipt;
         const key = generateId(RECEIPT_KEY_PREFIX);
         // If the phone's database is unavailable the photo stays inside the transaction, as before.
@@ -132,9 +133,9 @@ fieldHandlers.rcAtt = (el) => {
     rd.readAsDataURL(f);
 };
 
-actions.rcDel = async (d) => {
+actions.rcDel = async (dataset) => {
     if (!(await confirmDialog('Remove receipt?', '', 'Remove', true))) return;
-    const transaction = findById(appState.txns, d.id);
+    const transaction = findById(appState.txns, dataset.id);
     const key = transaction.receipt;
     delete transaction.receipt;
     releaseReceipt(key);

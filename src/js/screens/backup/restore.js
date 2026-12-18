@@ -6,7 +6,7 @@
 
 /** The state object inside a backup file, or null when the file is not a Finora backup. */
 function backupState(o) {
-    return o && o.finora == 'backup' ? o.state : null;
+    return o && o.finora === 'backup' ? o.state : null;
 }
 
 /** True when the backup has the version, lists and settings Finora needs, and every transaction has an id, date and amount. */
@@ -104,8 +104,8 @@ function askRestoreMode(o, st) {
             title: 'Restore backup',
             ok: 'Continue',
             body: restoreModeBody(o, st),
-            onOk(sb) {
-                fin(sb.querySelector('input[name=rmode]:checked').value);
+            onOk(sheetBody) {
+                fin(sheetBody.querySelector('input[name=rmode]:checked').value);
             },
         });
         const mo = new MutationObserver(() => {
@@ -162,7 +162,7 @@ async function restore(o) {
     if (refuseBadBackup(st)) return;
     const mode = await askRestoreMode(o, st);
     if (!mode) return;
-    const plan = mode == 'replace' ? planReplace(st) : planMerge(st);
+    const plan = mode === 'replace' ? planReplace(st) : planMerge(st);
     if (plan.nothing) {
         confirmDialog(
             'Nothing to merge',
@@ -175,10 +175,10 @@ async function restore(o) {
     }
     if (
         !(await confirmDialog(
-            mode == 'replace' ? 'Replace all data?' : 'Merge backup?',
+            mode === 'replace' ? 'Replace all data?' : 'Merge backup?',
             plan.msg,
-            mode == 'replace' ? 'Replace' : 'Merge',
-            mode == 'replace',
+            mode === 'replace' ? 'Replace' : 'Merge',
+            mode === 'replace',
         ))
     )
         return;
@@ -187,10 +187,10 @@ async function restore(o) {
     localStorage.setItem('finora.prevAt', TODAY_KEY);
     adoptState(
         plan.next,
-        mode == 'replace' ? 'Restored backup (replace)' : 'Restored backup (merge)',
+        mode === 'replace' ? 'Restored backup (replace)' : 'Restored backup (merge)',
         o.at,
     );
-    toast(mode == 'replace' ? 'Backup restored' : 'Backup merged', () => undoRestore(prev));
+    toast(mode === 'replace' ? 'Backup restored' : 'Backup merged', () => undoRestore(prev));
 }
 
 function undoRestore(prev) {
@@ -256,7 +256,7 @@ function mergeRecordLists(out, B, add, skip) {
         out[k] = out[k] || [];
         const have = new Set(out[k].map(mergeKeyOf));
         const names =
-            k == 'accounts' || k == 'cards'
+            k === 'accounts' || k === 'cards'
                 ? new Set(out[k].map((x) => normaliseMerchant(x.name)))
                 : null;
         B[k].forEach((x) => {
@@ -294,22 +294,36 @@ function mergeTransactions(out, B, add, skip) {
         out.txns.map((t) => (t.ref && t.acct ? t.acct + '|' + t.ref : '')).filter(Boolean),
     );
     const loose = new Set(
-        out.txns.map((t) => [t.acct, t.date, t.amt, t.type, normaliseMerchant(t.mer)].join('|')),
+        out.txns.map((transaction) =>
+            [
+                transaction.acct,
+                transaction.date,
+                transaction.amt,
+                transaction.type,
+                normaliseMerchant(transaction.mer),
+            ].join('|'),
+        ),
     );
-    B.txns.forEach((t) => {
-        const lk = [t.acct, t.date, t.amt, t.type, normaliseMerchant(t.mer)].join('|');
+    B.txns.forEach((transaction) => {
+        const lk = [
+            transaction.acct,
+            transaction.date,
+            transaction.amt,
+            transaction.type,
+            normaliseMerchant(transaction.mer),
+        ].join('|');
         if (
-            ids.has(t.id) ||
-            (t.fp && fps.has(t.fp)) ||
-            (t.ref && refs.has(t.acct + '|' + t.ref)) ||
+            ids.has(transaction.id) ||
+            (transaction.fp && fps.has(transaction.fp)) ||
+            (transaction.ref && refs.has(transaction.acct + '|' + transaction.ref)) ||
             loose.has(lk)
         ) {
             skip.txns++;
             return;
         }
-        out.txns.push(t);
-        ids.add(t.id);
-        if (t.fp) fps.add(t.fp);
+        out.txns.push(transaction);
+        ids.add(transaction.id);
+        if (transaction.fp) fps.add(transaction.fp);
         loose.add(lk);
         add.txns++;
     });

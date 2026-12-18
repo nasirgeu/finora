@@ -171,7 +171,7 @@ function manualBalBody(n, obj) {
         [
             `<label>`,
             `<span>Balance ₹</span>`,
-            `<input id="mb" type="number" value="${Math.round(n == 'PPF' ? ppfBalance() : epfBalance())}">`,
+            `<input id="mb" type="number" value="${Math.round(n === 'PPF' ? ppfBalance() : epfBalance())}">`,
             `</label>`,
         ].join(''),
         [
@@ -191,10 +191,10 @@ function manualBal(n, obj) {
         title: 'Update ' + n + ' balance',
         ok: 'Save',
         body: manualBalBody(n, obj),
-        onOk(sb) {
-            const b = +fieldValue(sb, '#mb');
-            if (!(b >= 0)) return showFormError(sb, 'Enter a balance.');
-            obj.manual = { bal: b, d: fieldValue(sb, '#md') || TODAY_KEY };
+        onOk(sheetBody) {
+            const b = +fieldValue(sheetBody, '#mb');
+            if (!(b >= 0)) return showFormError(sheetBody, 'Enter a balance.');
+            obj.manual = { bal: b, d: fieldValue(sheetBody, '#md') || TODAY_KEY };
             logAudit('Updated ' + n + ' balance', String(b));
             saveState();
             rerender();
@@ -203,8 +203,8 @@ function manualBal(n, obj) {
     });
 }
 
-actions.clrMan = (d) => {
-    (d.n == 'PPF' ? appState.ppf : appState.epf).manual = null;
+actions.clrMan = (dataset) => {
+    (dataset.n === 'PPF' ? appState.ppf : appState.epf).manual = null;
     saveState();
     closeSheet();
     rerender();

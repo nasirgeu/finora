@@ -9,13 +9,18 @@ function detectRecurring() {
     appState.txns
         .filter(
             (transaction) =>
-                transaction.type == 'expense' && daysBetween(transaction.date, TODAY_KEY) <= 200,
+                transaction.type === 'expense' && daysBetween(transaction.date, TODAY_KEY) <= 200,
         )
-        .forEach((t) => {
-            const k = normaliseMerchant(t.mer);
-            by[k] = by[k] || { mer: t.mer, cat: t.cat, ms: new Set(), amts: [] };
-            by[k].ms.add(monthKeyOf(t.date));
-            by[k].amts.push(t.amt);
+        .forEach((transaction) => {
+            const k = normaliseMerchant(transaction.mer);
+            by[k] = by[k] || {
+                mer: transaction.mer,
+                cat: transaction.cat,
+                ms: new Set(),
+                amts: [],
+            };
+            by[k].ms.add(monthKeyOf(transaction.date));
+            by[k].amts.push(transaction.amt);
         });
     return Object.values(by)
         .filter((x) => x.ms.size >= 4)
@@ -40,7 +45,7 @@ screens.recurring = () => {
     );
     const subs = appState.txns.filter(
         (transaction) =>
-            transaction.cat == 'Subscriptions' && daysBetween(transaction.date, TODAY_KEY) <= 365,
+            transaction.cat === 'Subscriptions' && daysBetween(transaction.date, TODAY_KEY) <= 365,
     );
     const sb = {};
     subs.forEach((t) => (sb[t.mer] = (sb[t.mer] || 0) + t.amt));
@@ -86,7 +91,7 @@ function recurringScheduled() {
 
 function recurringRow(r) {
     const paid = isRecPaid(r, CURRENT_MONTH_KEY);
-    const inc = r.type == 'income';
+    const inc = r.type === 'income';
     return listItem({
         icon: categoryChip(r.cat),
         t1: escapeHtml(r.name),
@@ -117,9 +122,9 @@ function recurringRow(r) {
 }
 
 /** Horizontal bars of subscription cost per merchant over 12 months. */
-function recurringSubscriptionsChart(sb) {
+function recurringSubscriptionsChart(sheetBody) {
     const bars = horizontalBars(
-        Object.entries(sb)
+        Object.entries(sheetBody)
             .sort((a, b) => b[1] - a[1])
             .map(([k, v]) => ({ label: k, val: v, col: '#7A62C9' })),
     );
@@ -152,15 +157,15 @@ function recurringDetected(det) {
     ].join('');
 }
 
-actions.payRec = (d) => {
-    const recurringItem = findById(appState.recurring, d.id);
+actions.payRec = (dataset) => {
+    const recurringItem = findById(appState.recurring, dataset.id);
     if (isRecPaid(recurringItem, CURRENT_MONTH_KEY)) {
         toast('Already paid this month');
         return;
     }
     const t = {
         id: generateId('t'),
-        type: recurringItem.type == 'income' ? 'income' : 'expense',
+        type: recurringItem.type === 'income' ? 'income' : 'expense',
         amt: recurringItem.amt,
         mer: recurringItem.name,
         cat: recurringItem.cat,
@@ -189,9 +194,16 @@ actions.payRec = (d) => {
     });
 };
 
-actions.trackDet = (d) =>
+actions.trackDet = (dataset) =>
     recForm(
-        { name: d.m, cat: d.c, amt: +d.a, day: 5, method: 'UPI', acct: defaultAccountId() },
+        {
+            name: dataset.m,
+            cat: dataset.c,
+            amt: +dataset.a,
+            day: 5,
+            method: 'UPI',
+            acct: defaultAccountId(),
+        },
         true,
     );
 
@@ -262,25 +274,25 @@ function recForm(r, isNew) {
     const ty = r.type || 'expense';
     sheet({
         title: isNew
-            ? ty == 'income'
+            ? ty === 'income'
                 ? 'New recurring income'
                 : 'New recurring payment'
-            : 'Edit recurring ' + (ty == 'income' ? 'income' : 'payment'),
+            : 'Edit recurring ' + (ty === 'income' ? 'income' : 'payment'),
         ok: 'Save',
         body: recFormBody(r, ty, isNew),
-        onOk(sb) {
+        onOk(sheetBody) {
             const o = {
-                name: fieldValue(sb, '#rn'),
-                amt: +fieldValue(sb, '#ra'),
-                cat: fieldValue(sb, '#rc'),
-                day: +fieldValue(sb, '#rd'),
-                method: fieldValue(sb, '#rm'),
-                acct: fieldValue(sb, '#rac'),
-                freq: fieldValue(sb, '#rq'),
+                name: fieldValue(sheetBody, '#rn'),
+                amt: +fieldValue(sheetBody, '#ra'),
+                cat: fieldValue(sheetBody, '#rc'),
+                day: +fieldValue(sheetBody, '#rd'),
+                method: fieldValue(sheetBody, '#rm'),
+                acct: fieldValue(sheetBody, '#rac'),
+                freq: fieldValue(sheetBody, '#rq'),
                 type: ty,
             };
-            if (!o.name) return showFormError(sb, 'Enter a name.');
-            if (!(o.amt > 0)) return showFormError(sb, 'Enter the amount.');
+            if (!o.name) return showFormError(sheetBody, 'Enter a name.');
+            if (!(o.amt > 0)) return showFormError(sheetBody, 'Enter the amount.');
             if (isNew)
                 appState.recurring.push({
                     id: generateId('r'),
@@ -298,9 +310,9 @@ function recForm(r, isNew) {
 
 actions.addRec = () => recForm();
 
-actions.editRec = (d) => recForm(findById(appState.recurring, d.id));
+actions.editRec = (dataset) => recForm(findById(appState.recurring, dataset.id));
 
-actions.delRec = async (d) => {
+actions.delRec = async (dataset) => {
     if (
         !(await confirmDialog(
             'Delete recurring payment?',
@@ -310,7 +322,9 @@ actions.delRec = async (d) => {
         ))
     )
         return;
-    appState.recurring = appState.recurring.filter((recurringItem) => recurringItem.id != d.id);
+    appState.recurring = appState.recurring.filter(
+        (recurringItem) => recurringItem.id != dataset.id,
+    );
     saveState();
     closeSheet();
     rerender();

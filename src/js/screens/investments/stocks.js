@@ -36,7 +36,7 @@ function stockRow(holding) {
         ? ' · CAGR ' + formatPercent(cagr(holding.inv, holding.val, holding.date))
         : '';
     return listItem({
-        icon: actionChip('trending-up', holding.type == 'ETF' ? '#0FA3B1' : '#3A7BD5'),
+        icon: actionChip('trending-up', holding.type === 'ETF' ? '#0FA3B1' : '#3A7BD5'),
         t1: escapeHtml(holding.name) + ' <span class="pill">' + holding.type + '</span>',
         t2:
             holding.qty +
@@ -142,10 +142,10 @@ actions.stkUpdate = () => {
         title: 'Update prices',
         ok: 'Save',
         body: stockPricesBody(),
-        onOk(sb) {
-            const ins = [...sb.querySelectorAll('[data-sp]')];
+        onOk(sheetBody) {
+            const ins = [...sheetBody.querySelectorAll('[data-sp]')];
             if (ins.some((i) => !(+i.value > 0)))
-                return showFormError(sb, 'A price must be a number above 0.');
+                return showFormError(sheetBody, 'A price must be a number above 0.');
             ins.forEach((i) => {
                 findById(appState.stocks, i.dataset.sp).price = +i.value;
             });
@@ -205,17 +205,17 @@ function stockForm(x) {
         title: isNew ? 'Add holding' : 'Edit holding',
         ok: 'Save',
         body: stockFormBody(x, isNew),
-        onOk(sb) {
+        onOk(sheetBody) {
             const holding = {
-                type: fieldValue(sb, '#st'),
-                name: fieldValue(sb, '#sn'),
-                qty: +fieldValue(sb, '#sq2'),
-                avg: +fieldValue(sb, '#sav'),
-                price: +fieldValue(sb, '#spr'),
-                date: fieldValue(sb, '#sdt') || TODAY_KEY,
+                type: fieldValue(sheetBody, '#st'),
+                name: fieldValue(sheetBody, '#sn'),
+                qty: +fieldValue(sheetBody, '#sq2'),
+                avg: +fieldValue(sheetBody, '#sav'),
+                price: +fieldValue(sheetBody, '#spr'),
+                date: fieldValue(sheetBody, '#sdt') || TODAY_KEY,
             };
             if (!holding.name || !(holding.qty > 0) || !(holding.avg > 0) || !(holding.price > 0))
-                return showFormError(sb, 'Fill in name, quantity and both prices.');
+                return showFormError(sheetBody, 'Fill in name, quantity and both prices.');
             if (isNew) appState.stocks.push({ id: generateId('k'), ...holding });
             else Object.assign(findById(appState.stocks, x.id), holding);
             saveState();
@@ -230,10 +230,10 @@ actions.addStock = () => {
     stockForm();
 };
 
-actions.editStock = (d) => stockForm(findById(appState.stocks, d.id));
+actions.editStock = (dataset) => stockForm(findById(appState.stocks, dataset.id));
 
-actions.delStock = (d) => {
-    appState.stocks = appState.stocks.filter((holding) => holding.id != d.id);
+actions.delStock = (dataset) => {
+    appState.stocks = appState.stocks.filter((holding) => holding.id != dataset.id);
     saveState();
     closeSheet();
     rerender();

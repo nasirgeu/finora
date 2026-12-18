@@ -19,7 +19,7 @@ function snapshotWhen(at) {
 function snapshotTransactionCount(json) {
     try {
         return JSON.parse(json).txns.length;
-    } catch (e) {
+    } catch (error) {
         return null;
     }
 }
@@ -77,12 +77,12 @@ actions.openSnapshots = async () => {
     sheet({ title: 'Automatic snapshots', cancel: 'Close', body: snapshotsBody(snapshots) });
 };
 
-actions.restoreSnapshot = async (d) => {
-    const snapshot = (await listSnapshots()).find((entry) => entry.key == d.key);
+actions.restoreSnapshot = async (dataset) => {
+    const snapshot = (await listSnapshots()).find((entry) => entry.key == dataset.key);
     let saved = null;
     try {
         saved = JSON.parse(snapshot.json);
-    } catch (e) {}
+    } catch (error) {}
     if (!isRestorableState(saved)) {
         toast('This snapshot can’t be read', null, 'x');
         return;

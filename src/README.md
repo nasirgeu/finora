@@ -39,9 +39,31 @@ at the root (`sw.js`, `manifest.webmanifest`, icons).
 - One statement per line; a function does one thing and has a name that says what. Prefer small helpers to long functions. Keep a file under about 400 lines: split it by feature view, the way `screens/home/sections/` and `screens/analytics/` are.
 - A screen or sheet is assembled from small named render functions, one per card, section or row (for example `budgetSummaryCard(totals)` and `budgetRow(b)` in `screens/budgets/budgets.js`). The screen function gathers the data, calls them and joins the pieces; it does not hold a giant template string. A long calculation is split into named steps with a one-line comment each (for example `loanHistory` and `loanProjection` behind `loanInfo`).
 - Whitespace inside an HTML string reaches the DOM, so when you split a template, keep the text between tags exactly as it was. Where sections were once separated by a newline and a space in one big template, the new code joins them with `.join('\n ')` and says so in a comment; do not "tidy" those separators unless you also compare the rendered output.
-- Format with Prettier (`npm run format`, config in `.prettierrc.json`). Do not hand-format.
+- Format with Prettier (`npm run format`, config in `.prettierrc.json`). Do not hand-format. The rules it enforces are under "Code style" below.
 - Money is integer rupees; display it with `formatMoney()` / `formatMoneyShort()`; escape every user string with `escapeHtml()`.
 - Add a file: create it, add its path to `manifest.json`, then `node tools/build.js`, `node tools/module-map.js` and `node tests/run-all.js`.
+
+## Code style
+
+Prettier settings (`.prettierrc.json`, mirrored in `.editorconfig`): 4-space indent (2 for JSON and Markdown), no tabs, semicolons, single quotes, trailing commas everywhere, `arrowParens: always`, 100 columns, LF line endings. `src/index.html` is the page shell with `{{placeholders}}`; Prettier would break it, so it is listed in `.prettierignore` and kept to the same 4-space indent by hand.
+
+**JavaScript**
+
+- Name things for what they are: `transaction`, `dataset`, `element`, `event`, `error`, `sheetBody`. Booleans start with `is`, `has`, `can` or `should`. Write new code with full names; one letter is fine only for a loop counter (`i`, `j`) or the `a`, `b` of a sort comparator. Older code still has short names such as `t`, `x`, `k` in small callbacks; rename them when you are already editing that function.
+- Compare with `===` and `!==`. Older code still has some loose `==` where one side may be a string and the other a number (ids and amounts read from the page or from saved data); do not convert one unless you have checked both types, and never in new code.
+- `const` by default, `let` when reassigned, never `var`. Return early instead of nesting; no nested ternaries.
+- Shared helpers (the ones other modules call) get a short JSDoc comment: what it returns and what the arguments mean.
+
+**CSS**
+
+- Class names and custom properties are kebab-case. New components may use BEM (`block__element--modifier`); do not rename existing classes, JavaScript and the tests refer to them.
+- Colours, radii and shadows come from the tokens in `styles/base/tokens.css`; do not hard-code them.
+- Properties inside a rule are grouped in this order: custom properties, positioning (`position`, `inset`, `z-index`), display and layout (`display`, `flex`, `grid`, `gap`, `align`, `justify`, `overflow`), size (`width`, `height`, `min`/`max`), spacing (`margin`, `padding`), typography, background and colour, borders and shadows, transitions and animation, then anything else. A shorthand and its longhand, or a vendor-prefixed pair, stay in the order they were written because the later one wins.
+
+**HTML (in the page shell and in the JS templates)**
+
+- 4-space indent in `src/index.html`, double-quoted attributes, semantic elements where the page allows it, a `<button>` for anything that acts. Interactive elements get an accessible name (text, `aria-label` or `title`).
+- No new inline `onclick`; use `data-act`. Avoid new inline `style="..."`; add a class instead.
 
 ## Naming
 

@@ -205,7 +205,7 @@ function aiSpendByCategory(month, day) {
     appState.txns
         .filter(
             (transaction) =>
-                transaction.type == 'expense' &&
+                transaction.type === 'expense' &&
                 monthKeyOf(transaction.date) == month &&
                 +transaction.date.slice(8) <= day,
         )
@@ -283,7 +283,7 @@ function aiSpentThisMonth({ S$, by, avgE }) {
         .slice(0, 3);
     const count = appState.txns.filter(
         (transaction) =>
-            monthKeyOf(transaction.date) == CURRENT_MONTH_KEY && transaction.type == 'expense',
+            monthKeyOf(transaction.date) == CURRENT_MONTH_KEY && transaction.type === 'expense',
     ).length;
     return [
         `So far in ${monthLabelLong(CURRENT_MONTH_KEY)} you’ve spent ${S$(b.exp)} across ${count} expenses. Biggest: ${t.map(([k, v]) => k + ' ' + S$(v)).join(', ')}.\n\n`,
@@ -297,7 +297,7 @@ function aiTopCategory({ S$ }) {
     const o = {};
     appState.txns
         .filter(
-            (transaction) => transaction.type == 'expense' && +transaction.date.slice(0, 4) == y,
+            (transaction) => transaction.type === 'expense' && +transaction.date.slice(0, 4) == y,
         )
         .forEach((t) => (o[t.cat] = (o[t.cat] || 0) + t.amt));
     const t = Object.entries(o).sort((a, b) => b[1] - a[1]);
@@ -364,14 +364,14 @@ function aiNetWorthDrop({ S$, by }) {
         .filter(
             (transaction) =>
                 monthKeyOf(transaction.date) == w.k &&
-                (transaction.type == 'expense' || transaction.to == 'asset:car'),
+                (transaction.type === 'expense' || transaction.to === 'asset:car'),
         )
         .sort((x, y) => y.amt - x.amt)
         .slice(0, 3);
     const ln = appState.loans.find(
         (loan) =>
             monthKeyOf(loan.first) == addMonths(w.k, 1) ||
-            (loan.id == 'pl' && monthKeyOf('2026-01-07') == w.k),
+            (loan.id === 'pl' && monthKeyOf('2026-01-07') == w.k),
     );
     const last = h[h.length - 1].v - h[h.length - 2].v;
     const thisMonth = last < 0 ? `This month your net worth is down ${S$(-last)} so far. ` : '';
@@ -411,7 +411,7 @@ function aiSubscriptions({ S$ }) {
     appState.txns
         .filter(
             (transaction) =>
-                transaction.cat == 'Subscriptions' &&
+                transaction.cat === 'Subscriptions' &&
                 daysBetween(transaction.date, TODAY_KEY) <= 365,
         )
         .forEach((t) => (o[t.mer] = (o[t.mer] || 0) + t.amt));

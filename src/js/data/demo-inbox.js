@@ -7,7 +7,9 @@
 // Sample bank SMS messages (simulated; shown only in demo mode).
 function addDemoSmsInbox(S, T) {
     // SMS inbox (simulated)
-    const hd = T.find((t) => t.acct == 'hdfc' && t.method == 'UPI' && t.ref && t.type == 'expense');
+    const hd = T.find(
+        (t) => t.acct === 'hdfc' && t.method === 'UPI' && t.ref && t.type === 'expense',
+    );
     const y1 = addDays(TODAY_KEY, -1);
     const y2 = addDays(TODAY_KEY, -2);
     const f = (s) => {

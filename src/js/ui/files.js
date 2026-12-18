@@ -23,7 +23,7 @@ async function saveFile(filename, data, mime) {
         if (outcome === 'saved') return true;
         if (outcome === 'cancelled') return false;
     }
-    if (typeof data != 'string') {
+    if (typeof data !== 'string') {
         confirmDialog(
             'Download not available here',
             'Excel files can only be downloaded where this page has download permission. Use CSV export instead — it opens in Excel too.',
@@ -53,8 +53,8 @@ async function shareOrDownload(filename, data, mime) {
         downloadBlob(blob, filename);
         toast('Saved ' + filename);
         return 'saved';
-    } catch (e) {
-        if (e && e.name == 'AbortError') return 'cancelled';
+    } catch (error) {
+        if (error && error.name === 'AbortError') return 'cancelled';
         return 'unavailable';
     }
 }
@@ -113,13 +113,13 @@ function showText(title, data) {
     sheet({
         title,
         body: showTextBody(title, data),
-        mount(sb) {
-            sb.querySelector('[data-x=copy]').onclick = async () => {
+        mount(sheetBody) {
+            sheetBody.querySelector('[data-x=copy]').onclick = async () => {
                 try {
                     await navigator.clipboard.writeText(data);
                     toast('Copied');
-                } catch (e) {
-                    sb.querySelector('textarea').select();
+                } catch (error) {
+                    sheetBody.querySelector('textarea').select();
                     toast('Select all and copy', null, 'info');
                 }
             };

@@ -8,22 +8,22 @@
 function savingsInfo() {
     const N = netWorth();
     const cash = sumBy(
-        N.parts.filter((p) => p.k == 'acct'),
+        N.parts.filter((p) => p.k === 'acct'),
         (p) => p.val,
     );
     const inv = sumBy(
         N.parts.filter(
-            (p) => p.grp == 'Investments' || p.grp == 'Retirement' || (p.k == 'oa' && p.inv),
+            (p) => p.grp === 'Investments' || p.grp === 'Retirement' || (p.k === 'oa' && p.inv),
         ),
         (p) => p.val,
     );
     const oth = sumBy(
-        N.parts.filter((p) => p.k == 'oa' && !p.inv),
+        N.parts.filter((p) => p.k === 'oa' && !p.inv),
         (p) => p.val,
     );
     const fam = sumBy(
         (appState.given || []).filter(
-            (givenEntry) => givenEntry.kind != 'expense' && givenEntry.date <= TODAY_KEY,
+            (givenEntry) => givenEntry.kind !== 'expense' && givenEntry.date <= TODAY_KEY,
         ),
         (g) => g.amt,
     );
@@ -34,7 +34,7 @@ function savingsInfo() {
 
 /* Saving = money you put aside: transfers into SIP/mutual funds, gold, FDs, PPF/EPF/NPS, stocks, plus Family 'saving' entries. Not income minus spending, never negative. */
 function isSavingTransaction(t) {
-    return t.type == 'transfer' && /^(mf:|gold:|fd:|ppf|epf|nps|stock|etf)/.test(t.to || '');
+    return t.type === 'transfer' && /^(mf:|gold:|fd:|ppf|epf|nps|stock|etf)/.test(t.to || '');
 }
 
 /* Money borrowed is not your saving: loan money received is a pool that the next investments use up first (oldest first); only the rest counts as saved from your own money. */
@@ -42,7 +42,7 @@ function ownSavingsByTransaction() {
     const ev = appState.txns
         .filter(
             (transaction) =>
-                transaction.type == 'transfer' &&
+                transaction.type === 'transfer' &&
                 (((transaction.acct || '').startsWith('loan:') &&
                     !(transaction.to || '').startsWith('loan:')) ||
                     isSavingTransaction(transaction)),
@@ -73,7 +73,7 @@ function investedSavingsIn(from, to) {
         sumBy(
             (appState.given || []).filter(
                 (givenEntry) =>
-                    givenEntry.kind != 'expense' &&
+                    givenEntry.kind !== 'expense' &&
                     !givenEntry.nodate &&
                     givenEntry.date >= from &&
                     givenEntry.date <= to,

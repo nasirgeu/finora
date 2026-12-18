@@ -11,7 +11,9 @@ function analyticsMonthBody() {
     const tx = appState.txns.filter((transaction) => monthKeyOf(transaction.date) == k);
     const s = analyticsSummary(tx);
     const nd = k == CURRENT_MONTH_KEY ? TODAY.getDate() : daysInMonth(k);
-    const mx = tx.filter((t) => t.type == 'expense' && catFilt(t)).sort((a, b) => b.amt - a.amt)[0];
+    const mx = tx
+        .filter((t) => t.type === 'expense' && catFilt(t))
+        .sort((a, b) => b.amt - a.amt)[0];
     const pk = addMonths(k, -1);
     const highest = mx
         ? `<div class="sh">Highest expense</div><div class="list">${transactionRow(mx)}</div>`
@@ -96,7 +98,7 @@ function analyticsCumulative(kk, n) {
             appState.txns.filter(
                 (transaction) =>
                     transaction.date == dateInMonth(kk, d) &&
-                    transaction.type == 'expense' &&
+                    transaction.type === 'expense' &&
                     catFilt(transaction),
             ),
             (t) => t.amt,

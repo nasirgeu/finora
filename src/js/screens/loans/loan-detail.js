@@ -5,10 +5,10 @@
  * chart.
  */
 
-screens.loan = (p) => {
-    if (!findById(appState.loans, p.id))
+screens.loan = (params) => {
+    if (!findById(appState.loans, params.id))
         return { title: 'Loan', body: emptyView('landmark', 'This loan no longer exists') };
-    const loan = findById(appState.loans, p.id);
+    const loan = findById(appState.loans, params.id);
     const li2 = loanInfo(loan);
     return {
         title: loan.name,

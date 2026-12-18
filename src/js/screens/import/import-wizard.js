@@ -31,8 +31,8 @@ function importProgress(s) {
 
 /** Icon and colour of a sample file row. */
 function sampleFileIcon(kind) {
-    if (kind == 'pdf') return ['file-text', '#00b9f1'];
-    if (kind == 'card') return ['credit-card', '#232f3e'];
+    if (kind === 'pdf') return ['file-text', '#00b9f1'];
+    if (kind === 'card') return ['credit-card', '#232f3e'];
     return ['file-spreadsheet', '#1b3a6b'];
 }
 
@@ -243,25 +243,25 @@ function importStepMap() {
 
 /** Category options for an import row (income or expense categories), with the row's category picked. */
 function importCatOptions(r) {
-    return (r.type == 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES)
+    return (r.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES)
         .map((c) => `<option ${c == r.cat ? 'selected' : ''}>${c}</option>`)
         .join('');
 }
 
 /** Step 4: one row to review, with Edit, Delete and a category picker. */
-function importReviewRow(r) {
-    const sign = r.type == 'income' ? '+' : '−';
+function importReviewRow(transaction) {
+    const sign = transaction.type === 'income' ? '+' : '−';
     const links = [
-        `<a data-act="impEdit" data-i="${r.i}" style="color:var(--acc);font-weight:600">Edit</a>`,
-        `<a data-act="impDel" data-i="${r.i}" style="color:var(--neg);font-weight:600">Delete</a>`,
+        `<a data-act="impEdit" data-i="${transaction.i}" style="color:var(--acc);font-weight:600">Edit</a>`,
+        `<a data-act="impDel" data-i="${transaction.i}" style="color:var(--neg);font-weight:600">Delete</a>`,
     ].join('');
     return [
-        `<div class="li"><span>${categoryChip(r.cat)}</span><div class="mid"><div class="t1">${escapeHtml(r.mer)}</div>`,
-        `<div class="t2">${dateLabelShort(r.date)} · ${sign}${formatMoney(r.amt, { show: true })} · ${escapeHtml(r.by)}</div>`,
+        `<div class="li"><span>${categoryChip(transaction.cat)}</span><div class="mid"><div class="t1">${escapeHtml(transaction.mer)}</div>`,
+        `<div class="t2">${dateLabelShort(transaction.date)} · ${sign}${formatMoney(transaction.amt, { show: true })} · ${escapeHtml(transaction.by)}</div>`,
         `<div class="t2" style="margin-top:4px;display:flex;gap:16px">${links}</div></div>`,
         [
-            `<select class="inp" style="width:130px;font-size:14px;color:${r.review ? 'var(--warn)' : 'var(--acc)'};direction:rtl" data-ch="impCat" data-i="${r.i}" aria-label="Category">`,
-            importCatOptions(r),
+            `<select class="inp" style="width:130px;font-size:14px;color:${transaction.review ? 'var(--warn)' : 'var(--acc)'};direction:rtl" data-ch="impCat" data-i="${transaction.i}" aria-label="Category">`,
+            importCatOptions(transaction),
             `</select>`,
             `</div>`,
         ].join(''),
@@ -290,17 +290,23 @@ const IMPORT_DUP_GROUP_TITLES = {
 };
 
 /** Step 5: one row of a duplicate / failed group; possible duplicates get an "Import anyway" switch. */
-function importDupRow(r, k) {
-    const amount = isFinite(r.amt) && r.amt ? formatMoney(r.amt, { show: true }) : '—';
-    const match = r.match
-        ? ' · matches ' + escapeHtml(r.match.mer) + ' on ' + dateLabelShort(r.match.date)
+function importDupRow(transaction, k) {
+    const amount =
+        isFinite(transaction.amt) && transaction.amt
+            ? formatMoney(transaction.amt, { show: true })
+            : '—';
+    const match = transaction.match
+        ? ' · matches ' +
+          escapeHtml(transaction.match.mer) +
+          ' on ' +
+          dateLabelShort(transaction.match.date)
         : '';
-    const detail = `${r.date ? dateLabelShort(r.date) : '?'}${match}${r.err ? ' · ' + r.err : ''}${r.ref ? ' · ref ' + r.ref : ''}`;
+    const detail = `${transaction.date ? dateLabelShort(transaction.date) : '?'}${match}${transaction.err ? ' · ' + transaction.err : ''}${transaction.ref ? ' · ref ' + transaction.ref : ''}`;
     const anyway =
-        k == 'maybe'
+        k === 'maybe'
             ? [
                   `<span class="tg">`,
-                  `<input type="checkbox" data-act="impInc" data-i="${r.i}" ${r.inc ? 'checked' : ''} aria-label="Import anyway">`,
+                  `<input type="checkbox" data-act="impInc" data-i="${transaction.i}" ${transaction.inc ? 'checked' : ''} aria-label="Import anyway">`,
                   `<i>`,
                   `</i>`,
                   `</span>`,
@@ -310,7 +316,7 @@ function importDupRow(r, k) {
         `<div class="li noic">`,
         `<div class="mid">`,
         `<div class="t1">`,
-        `${escapeHtml(r.mer || '(blank)')} · ${amount}`,
+        `${escapeHtml(transaction.mer || '(blank)')} · ${amount}`,
         `</div>`,
         `<div class="t2">${detail}</div>`,
         `</div>`,
@@ -365,11 +371,11 @@ function importStepConfirm() {
     const P = importState.parsed;
     const go = P.filter((r) => r.inc);
     const out = sumBy(
-        go.filter((r) => r.type == 'expense'),
+        go.filter((r) => r.type === 'expense'),
         (r) => r.amt,
     );
     const inn = sumBy(
-        go.filter((r) => r.type == 'income'),
+        go.filter((r) => r.type === 'income'),
         (r) => r.amt,
     );
     return [
@@ -441,7 +447,7 @@ screens.import = () => {
     };
 };
 
-actions.impPick = (d) => {
-    const f = sampleFiles()[+d.i];
+actions.impPick = (dataset) => {
+    const f = sampleFiles()[+dataset.i];
     importLoad({ name: f.name, kind: f.kind }, f.rows, f.acct);
 };

@@ -7,10 +7,12 @@
 let reconcileState = {};
 
 /** True when a statement row and a saved entry are the same: same fingerprint, or same amount, date and merchant. */
-function reconcileSame(s, t) {
+function reconcileSame(s, transaction) {
     return (
-        t.fp == s.fp ||
-        (t.amt == s.amt && t.date == s.date && normaliseMerchant(t.mer) == normaliseMerchant(s.mer))
+        transaction.fp == s.fp ||
+        (transaction.amt == s.amt &&
+            transaction.date == s.date &&
+            normaliseMerchant(transaction.mer) == normaliseMerchant(s.mer))
     );
 }
 
@@ -25,18 +27,25 @@ function reconcileCompare(acct, k) {
             (transaction.acct == acct || transaction.to == acct) &&
             monthKeyOf(transaction.date) == k,
     );
-    const eff = (t) => (t.to == acct ? t.amt : t.type == 'income' ? t.amt : -t.amt);
+    const eff = (t) => (t.to == acct ? t.amt : t.type === 'income' ? t.amt : -t.amt);
     const sorted = app.slice().sort((a, b) => a.amt - b.amt);
     const drop = sorted[Math.floor(sorted.length / 2)];
     const extra = { date: dateInMonth(k, 25), mer: 'SMS alert charges', amt: 18, eff: -18 };
     const stmt = app
         .filter((t) => t != drop)
-        .map((t) => ({ date: t.date, mer: t.mer, amt: t.amt, eff: eff(t), ref: t.ref, fp: t.fp }));
+        .map((transaction) => ({
+            date: transaction.date,
+            mer: transaction.mer,
+            amt: transaction.amt,
+            eff: eff(transaction),
+            ref: transaction.ref,
+            fp: transaction.fp,
+        }));
     if (
         !appState.txns.some(
             (transaction) =>
                 transaction.acct == acct &&
-                transaction.mer == 'SMS alert charges' &&
+                transaction.mer === 'SMS alert charges' &&
                 monthKeyOf(transaction.date) == k,
         )
     )
@@ -56,7 +65,7 @@ function reconcileCompare(acct, k) {
 function reconcilePickers(acct, k) {
     const accounts = accountOptions(
         acct,
-        appState.accounts.filter((account) => account.kind == 'Bank'),
+        appState.accounts.filter((account) => account.kind === 'Bank'),
     );
     const months = monthlyAggregates()
         .keys.slice(-12, -1)
@@ -121,39 +130,39 @@ function reconcileBalanceNote(c) {
 }
 
 /** A statement row that is missing in Finora, with an Add button (or "Added"). */
-function reconcileMissingInApp(s, k, rv) {
-    const add = rv[k + s.mer]
+function reconcileMissingInApp(transaction, k, rv) {
+    const add = rv[k + transaction.mer]
         ? '<span class="pill g">Added</span>'
         : [
-              `<button class="btn sm sec" data-act="rcAdd" data-m="${escapeHtml(s.mer)}" data-a="${s.amt}" data-d="${s.date}" data-t="${s.eff < 0 ? 'expense' : 'income'}">Add</button>`,
+              `<button class="btn sm sec" data-act="rcAdd" data-m="${escapeHtml(transaction.mer)}" data-a="${transaction.amt}" data-d="${transaction.date}" data-t="${transaction.eff < 0 ? 'expense' : 'income'}">Add</button>`,
           ].join('');
     return listItem({
         icon: actionChip('file-plus', '#a46400'),
-        t1: escapeHtml(s.mer),
+        t1: escapeHtml(transaction.mer),
         t2:
-            dateLabelShort(s.date) +
+            dateLabelShort(transaction.date) +
             ' · ' +
-            (s.eff < 0 ? '−' : '+') +
-            formatMoney(s.amt, { show: true }),
+            (transaction.eff < 0 ? '−' : '+') +
+            formatMoney(transaction.amt, { show: true }),
         rt: add,
     });
 }
 
 /** An entry in Finora that is not on the statement, with a Keep button (or "Reviewed"). */
-function reconcileMissingOnStatement(t, rv) {
+function reconcileMissingOnStatement(transaction, rv) {
     return listItem({
-        icon: categoryChip(t.cat),
-        t1: escapeHtml(t.mer),
+        icon: categoryChip(transaction.cat),
+        t1: escapeHtml(transaction.mer),
         t2:
-            dateLabelShort(t.date) +
+            dateLabelShort(transaction.date) +
             ' · ' +
-            formatMoney(t.amt, { show: true }) +
+            formatMoney(transaction.amt, { show: true }) +
             ' · check the date or whether it went through',
-        rt: rv[t.id]
+        rt: rv[transaction.id]
             ? '<span class="pill">Reviewed</span>'
-            : `<button class="btn sm plain" data-act="rcOk" data-id="${t.id}">Keep</button>`,
+            : `<button class="btn sm plain" data-act="rcOk" data-id="${transaction.id}">Keep</button>`,
         go: 'txn',
-        p: { id: t.id },
+        p: { id: transaction.id },
     });
 }
 
@@ -175,8 +184,8 @@ function reconcileLists(c, k, rv) {
     ];
 }
 
-screens.reconcile = (p) => {
-    const acct = reconcileState.acct || p.acct || defaultAccountId();
+screens.reconcile = (params) => {
+    const acct = reconcileState.acct || params.acct || defaultAccountId();
     const k = reconcileState.k || addMonths(CURRENT_MONTH_KEY, -1);
     reconcileState.acct = acct;
     reconcileState.k = k;
@@ -196,45 +205,45 @@ screens.reconcile = (p) => {
     };
 };
 
-fieldHandlers.rcA = (el) => {
-    reconcileState.acct = el.value;
+fieldHandlers.rcA = (element) => {
+    reconcileState.acct = element.value;
     rerender();
 };
 
-fieldHandlers.rcK = (el) => {
-    reconcileState.k = el.value;
+fieldHandlers.rcK = (element) => {
+    reconcileState.k = element.value;
     rerender();
 };
 
-actions.rcOk = (d, el, e) => {
-    e.stopPropagation();
+actions.rcOk = (dataset, element, event) => {
+    event.stopPropagation();
     appState.recon = appState.recon || {};
-    appState.recon[d.id] = 1;
+    appState.recon[dataset.id] = 1;
     saveState();
     rerender();
     toast('Marked as reviewed');
 };
 
-actions.rcAdd = async (d, el, e) => {
-    e.stopPropagation();
+actions.rcAdd = async (dataset, element, event) => {
+    event.stopPropagation();
     if (
         !(await confirmDialog(
             'Add to Finora?',
-            `${escapeHtml(d.m)} · ${formatMoney(+d.a, { show: true })} on ${dateLabel(d.d)}`,
+            `${escapeHtml(dataset.m)} · ${formatMoney(+dataset.a, { show: true })} on ${dateLabel(dataset.d)}`,
             'Add',
         ))
     )
         return;
     const t = {
         id: generateId('t'),
-        type: d.t,
-        amt: +d.a,
-        mer: d.m,
-        cat: d.t == 'income' ? 'Other income' : 'Miscellaneous',
+        type: dataset.t,
+        amt: +dataset.a,
+        mer: dataset.m,
+        cat: dataset.t === 'income' ? 'Other income' : 'Miscellaneous',
         acct: reconcileState.acct,
         to: '',
         method: 'Bank transfer',
-        date: d.d,
+        date: dataset.d,
         time: '12:00',
         tags: [],
         note: 'Added during reconciliation',
@@ -245,8 +254,8 @@ actions.rcAdd = async (d, el, e) => {
     appState.txns.push(t);
     appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     appState.recon = appState.recon || {};
-    appState.recon[reconcileState.k + d.m] = 1;
-    logAudit('Reconciliation: added', d.m);
+    appState.recon[reconcileState.k + dataset.m] = 1;
+    logAudit('Reconciliation: added', dataset.m);
     saveState();
     rerender();
     toast('Added');

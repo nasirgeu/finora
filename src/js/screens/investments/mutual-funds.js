@@ -134,7 +134,7 @@ function mfSipsList() {
 /** The CAS import row (hidden outside demo mode). */
 function mfCasRow() {
     const last =
-        appState.mf.lastCas && appState.mf.lastCas != '—'
+        appState.mf.lastCas && appState.mf.lastCas !== '—'
             ? 'Last import ' + dateLabel(appState.mf.lastCas) + ' · units since then are estimates'
             : 'Not imported yet';
     const row = listItem({
@@ -184,10 +184,10 @@ screens.mf = () => {
 };
 
 const ordinalSuffix = (n) =>
-    n % 10 == 1 && n != 11
+    n % 10 === 1 && n != 11
         ? 'st'
-        : n % 10 == 2 && n != 12
+        : n % 10 === 2 && n != 12
           ? 'nd'
-          : n % 10 == 3 && n != 13
+          : n % 10 === 3 && n != 13
             ? 'rd'
             : 'th';

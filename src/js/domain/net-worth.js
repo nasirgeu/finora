@@ -31,9 +31,9 @@ function netWorthAccountParts(at) {
         k: 'acct',
         id: account.id,
         name: account.name,
-        grp: account.kind == 'Cash' ? 'Cash' : 'Bank accounts',
+        grp: account.kind === 'Cash' ? 'Cash' : 'Bank accounts',
         val: accountBalance(account.id, at),
-        ic: account.kind == 'Cash' ? 'wallet' : 'landmark',
+        ic: account.kind === 'Cash' ? 'wallet' : 'landmark',
     }));
 }
 

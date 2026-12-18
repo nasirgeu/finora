@@ -185,7 +185,7 @@ function analyticsLifeMoneyPutIn(h) {
             sumBy(
                 appState.txns.filter(
                     (transaction) =>
-                        transaction.cat == 'Investment' && monthKeyOf(transaction.date) <= x.k,
+                        transaction.cat === 'Investment' && monthKeyOf(transaction.date) <= x.k,
                 ),
                 (t) => t.amt,
             ) +

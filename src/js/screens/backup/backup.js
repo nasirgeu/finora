@@ -172,7 +172,7 @@ actions.bkExp = async () => {
         }
         try {
             out = await encryptBackup(raw, pw);
-        } catch (e) {
+        } catch (error) {
             toast('Encryption isn’t available here', null, 'x');
             return;
         }
@@ -201,31 +201,31 @@ function backupPasswordSheet(o) {
         title: 'Backup password',
         ok: 'Unlock',
         body: '<div class="err" style="display:none"></div><input type="password" id="rpw" class="inp box" placeholder="Password" autofocus>',
-        onOk(sb) {
-            decryptBackup(o, fieldValue(sb, '#rpw'))
+        onOk(sheetBody) {
+            decryptBackup(o, fieldValue(sheetBody, '#rpw'))
                 .then((t) => {
                     closeSheet();
                     restore(JSON.parse(t));
                 })
-                .catch(() => showFormError(sb, 'Wrong password, or the file is damaged.'));
+                .catch(() => showFormError(sheetBody, 'Wrong password, or the file is damaged.'));
             return false;
         },
     });
 }
 
-fieldHandlers.bkFile = (el) => {
-    const f = el.files[0];
+fieldHandlers.bkFile = (element) => {
+    const f = element.files[0];
     if (!f) return;
     const rd = new FileReader();
     rd.onload = async () => {
         let o;
         try {
             o = JSON.parse(String(rd.result));
-        } catch (e) {
+        } catch (error) {
             confirmDialog('Not a Finora backup', 'The file isn’t valid JSON.', 'OK', false, '');
             return;
         }
-        if (o.finora == 'encrypted-backup') {
+        if (o.finora === 'encrypted-backup') {
             backupPasswordSheet(o);
             return;
         }

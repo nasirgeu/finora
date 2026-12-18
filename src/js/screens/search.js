@@ -245,24 +245,24 @@ screens.search = () => ({
     body:
         searchBox() +
         `<div id="gres">${searchQuery ? gsearch(searchQuery) : searchSuggestions()}</div>`,
-    mount(el) {
-        const i = el.querySelector('[data-in=gq]');
+    mount(element) {
+        const i = element.querySelector('[data-in=gq]');
         setTimeout(() => i.focus(), 380);
     },
 });
 
-fieldHandlers.gq = (el) => {
-    searchQuery = el.value;
+fieldHandlers.gq = (element) => {
+    searchQuery = element.value;
     document.getElementById('gres').innerHTML = gsearch(searchQuery);
 };
 
-actions.gqs = (d) => {
-    searchQuery = d.v;
+actions.gqs = (dataset) => {
+    searchQuery = dataset.v;
     rerender();
 };
 
-actions.catGo = (d) => {
+actions.catGo = (dataset) => {
     if (openSheets.length) closeSheet();
-    transactionFilters = { ...transactionFilters, cats: [d.c], type: 'all', q: '' };
+    transactionFilters = { ...transactionFilters, cats: [dataset.c], type: 'all', q: '' };
     goToTab('txns', 'txns');
 };

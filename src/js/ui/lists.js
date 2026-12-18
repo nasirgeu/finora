@@ -22,7 +22,7 @@ function listItem(o) {
 function accountName(id) {
     if (!id) return '';
     if (id.startsWith('mf:')) return findById(FUND_DEFINITIONS, id.slice(3))?.name || 'Mutual fund';
-    if (id == 'ppf') return 'PPF';
+    if (id === 'ppf') return 'PPF';
     if (id.startsWith('fd:')) return 'Fixed deposit';
     if (id.startsWith('gold:')) return 'Gold';
     if (id.startsWith('loan:')) return 'Loan';
@@ -34,34 +34,43 @@ let selectMode = false;
 
 const selectedIds = new Set();
 
-function transactionRow(t, o = {}) {
+function transactionRow(transaction, o = {}) {
     if (selectMode && !o.nosel) {
-        const on = selectedIds.has(t.id);
+        const on = selectedIds.has(transaction.id);
         return listItem({
             icon: `<span class="sel ${on ? 'on' : ''}">${on ? iconSvg('check') : ''}</span>`,
-            t1: escapeHtml(t.mer),
-            t2: dateLabelShort(t.date) + ' · ' + escapeHtml(mainCategoryOfTx(t)),
-            rt: `<span class="num">${t.type == 'income' ? '+' : t.type == 'expense' ? '−' : ''}${formatMoney(t.amt)}</span>`,
+            t1: escapeHtml(transaction.mer),
+            t2:
+                dateLabelShort(transaction.date) +
+                ' · ' +
+                escapeHtml(mainCategoryOfTx(transaction)),
+            rt: `<span class="num">${transaction.type === 'income' ? '+' : transaction.type === 'expense' ? '−' : ''}${formatMoney(transaction.amt)}</span>`,
             act: 'txSel',
-            ds: `data-id="${t.id}"`,
+            ds: `data-id="${transaction.id}"`,
         });
     }
-    const sign = t.type == 'income' ? '+' : t.type == 'expense' ? '−' : '';
-    const cls = t.type == 'income' ? 'pos' : '';
+    const sign = transaction.type === 'income' ? '+' : transaction.type === 'expense' ? '−' : '';
+    const cls = transaction.type === 'income' ? 'pos' : '';
     return listItem({
-        icon: categoryChip(t.cat),
-        t1: escapeHtml(t.mer),
+        icon: categoryChip(transaction.cat),
+        t1: escapeHtml(transaction.mer),
         t2:
-            (o.date !== false ? relativeDayLabel(t.date) + ' · ' : '') +
-            escapeHtml(t.type == 'transfer' ? '→ ' + accountName(t.to) : mainCategoryOfTx(t)) +
+            (o.date !== false ? relativeDayLabel(transaction.date) + ' · ' : '') +
+            escapeHtml(
+                transaction.type === 'transfer'
+                    ? '→ ' + accountName(transaction.to)
+                    : mainCategoryOfTx(transaction),
+            ) +
             ' · ' +
-            escapeHtml(t.method),
-        rt: `<span class="num ${cls}">${appState.set.hide ? '₹ ••••' : sign + '₹' + formatNumber(t.amt)}</span>`,
+            escapeHtml(transaction.method),
+        rt: `<span class="num ${cls}">${appState.set.hide ? '₹ ••••' : sign + '₹' + formatNumber(transaction.amt)}</span>`,
         rt2:
-            t.src == 'sms' || t.src == 'voice' || t.src == 'receipt'
-                ? `<span class="pill a">${t.src == 'sms' ? 'SMS' : t.src == 'voice' ? 'Voice' : 'Receipt'}</span>`
+            transaction.src === 'sms' ||
+            transaction.src === 'voice' ||
+            transaction.src === 'receipt'
+                ? `<span class="pill a">${transaction.src === 'sms' ? 'SMS' : transaction.src === 'voice' ? 'Voice' : 'Receipt'}</span>`
                 : '',
         go: 'txn',
-        p: { id: t.id },
+        p: { id: transaction.id },
     });
 }

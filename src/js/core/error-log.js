@@ -21,7 +21,7 @@ function readErrorLog() {
     try {
         const entries = JSON.parse(localStorage.getItem(ERROR_LOG_KEY));
         return Array.isArray(entries) ? entries : [];
-    } catch (e) {
+    } catch (error) {
         return [];
     }
 }
@@ -29,7 +29,7 @@ function readErrorLog() {
 function clearErrorLog() {
     try {
         localStorage.removeItem(ERROR_LOG_KEY);
-    } catch (e) {}
+    } catch (error) {}
 }
 
 /** Adds one error to the log (keeping the newest 20). Returns false for errors that are ignored. */
@@ -40,7 +40,7 @@ function recordError(message, where) {
         const entries = readErrorLog();
         entries.push({ at: Date.now(), message: text, where: String(where || '').slice(0, 120) });
         localStorage.setItem(ERROR_LOG_KEY, JSON.stringify(entries.slice(-ERROR_LOG_MAX_ENTRIES)));
-    } catch (e) {}
+    } catch (error) {}
     return true;
 }
 
@@ -52,7 +52,7 @@ function noticeError(message, where) {
     lastErrorNoticeAt = now;
     try {
         toast('Something didn’t work. Tap for details.', openErrorLog, 'triangle-alert', 'Details');
-    } catch (e) {}
+    } catch (error) {}
 }
 
 addEventListener('error', (event) => {

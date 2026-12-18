@@ -5,40 +5,40 @@
  * category and setting a custom range.
  */
 
-actions.anMode = (d) => {
-    analyticsState.mode = d.v;
+actions.anMode = (dataset) => {
+    analyticsState.mode = dataset.v;
     rerender();
 };
 
-actions.anK = (d) => {
-    const n = addMonths(analyticsState.k, +d.d);
+actions.anK = (dataset) => {
+    const n = addMonths(analyticsState.k, +dataset.d);
     if (n <= CURRENT_MONTH_KEY && n >= appState.start) {
         analyticsState.k = n;
         rerender();
     }
 };
 
-actions.anY = (d) => {
-    analyticsState.y = +d.v;
+actions.anY = (dataset) => {
+    analyticsState.y = +dataset.v;
     rerender();
 };
 
-actions.anOpen = (d) => {
+actions.anOpen = (dataset) => {
     let from = '';
     let to = '';
-    if (analyticsState.mode == 'month') {
+    if (analyticsState.mode === 'month') {
         from = dateInMonth(analyticsState.k, 1);
         to = dateInMonth(analyticsState.k, daysInMonth(analyticsState.k));
-    } else if (analyticsState.mode == 'year') {
+    } else if (analyticsState.mode === 'year') {
         from = analyticsState.y + '-01-01';
         to = analyticsState.y + '-12-31';
-    } else if (analyticsState.mode == 'custom') {
+    } else if (analyticsState.mode === 'custom') {
         from = analyticsState.from;
         to = analyticsState.to;
     }
     transactionFilters = {
         ...transactionFilters,
-        type: d.t || 'all',
+        type: dataset.t || 'all',
         cats: analyticsState.cats.slice(),
         meths: [],
         accts: [],
@@ -50,9 +50,9 @@ actions.anOpen = (d) => {
     goToTab('txns', 'txns');
 };
 
-actions.anCat = (d) => {
-    const v = d.v;
-    if (!v || v == 'Other') return;
+actions.anCat = (dataset) => {
+    const v = dataset.v;
+    if (!v || v === 'Other') return;
     analyticsState.cats = analyticsState.cats.includes(v)
         ? analyticsState.cats.filter((x) => x != v)
         : [...analyticsState.cats, v];
@@ -69,14 +69,16 @@ actions.anCatPick = () =>
         title: 'Filter by category',
         ok: 'Apply',
         body: analyticsCatPickBody(),
-        mount(sb) {
-            sb.addEventListener('click', (e) => {
-                const b = e.target.closest('[data-pc]');
+        mount(sheetBody) {
+            sheetBody.addEventListener('click', (event) => {
+                const b = event.target.closest('[data-pc]');
                 if (b) b.classList.toggle('on');
             });
         },
-        onOk(sb) {
-            analyticsState.cats = [...sb.querySelectorAll('[data-pc].on')].map((b) => b.dataset.pc);
+        onOk(sheetBody) {
+            analyticsState.cats = [...sheetBody.querySelectorAll('[data-pc].on')].map(
+                (b) => b.dataset.pc,
+            );
             rerender();
         },
     });
@@ -93,24 +95,24 @@ function analyticsCatPickBody() {
     return `<div class="chips" style="flex-wrap:wrap;margin:0">${chips}</div>`;
 }
 
-fieldHandlers.anFrom = (el) => {
-    if (el.value) {
-        analyticsState.from = el.value;
+fieldHandlers.anFrom = (element) => {
+    if (element.value) {
+        analyticsState.from = element.value;
         if (analyticsState.from > analyticsState.to) analyticsState.to = analyticsState.from;
         rerender();
     }
 };
 
-fieldHandlers.anTo = (el) => {
-    if (el.value) {
-        analyticsState.to = el.value;
+fieldHandlers.anTo = (element) => {
+    if (element.value) {
+        analyticsState.to = element.value;
         if (analyticsState.to < analyticsState.from) analyticsState.from = analyticsState.to;
         rerender();
     }
 };
 
-actions.anRng = (d) => {
+actions.anRng = (dataset) => {
     analyticsState.to = TODAY_KEY;
-    analyticsState.from = addDays(TODAY_KEY, -+d.n + 1);
+    analyticsState.from = addDays(TODAY_KEY, -+dataset.n + 1);
     rerender();
 };

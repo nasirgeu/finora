@@ -52,7 +52,7 @@ function fitInsets() {
 function setLayout() {
     fitInsets();
     const w = window.innerWidth;
-    const desk = w >= 760 && appState && appState.set.view != 'phone';
+    const desk = w >= 760 && appState && appState.set.view !== 'phone';
     const was = document.body.classList.contains('desk');
     document.body.classList.toggle('desk', desk);
     document.body.classList.toggle('full', w < 760);
@@ -157,7 +157,7 @@ function wireLayoutListeners() {
     window.addEventListener('pageshow', () => {
         try {
             setLayout();
-        } catch (e) {}
+        } catch (error) {}
     });
     window.addEventListener('resize', setLayout);
     initKeyboard();
@@ -184,31 +184,31 @@ function startStatusClock() {
 
 /** One click, input and change listener for the whole app: runs actions.<name> / fieldHandlers.<name> from data attributes. */
 function wireDelegatedEvents() {
-    phoneElement.addEventListener('click', (e) => {
-        const a = e.target.closest('[data-act]');
+    phoneElement.addEventListener('click', (event) => {
+        const a = event.target.closest('[data-act]');
         if (!a || !phoneElement.contains(a)) return;
-        const isCheckbox = a.tagName == 'INPUT' && a.type == 'checkbox';
-        if (a.tagName == 'SELECT' || (a.tagName == 'INPUT' && !isCheckbox)) return;
+        const isCheckbox = a.tagName === 'INPUT' && a.type === 'checkbox';
+        if (a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !isCheckbox)) return;
         const f = actions[a.dataset.act];
         if (f) {
-            f(a.dataset, a, e);
+            f(a.dataset, a, event);
         } else console.warn('no action', a.dataset.act);
     });
-    phoneElement.addEventListener('input', (e) => {
-        const a = e.target.closest('[data-in]');
-        if (a && fieldHandlers[a.dataset.in]) fieldHandlers[a.dataset.in](a, e);
+    phoneElement.addEventListener('input', (event) => {
+        const a = event.target.closest('[data-in]');
+        if (a && fieldHandlers[a.dataset.in]) fieldHandlers[a.dataset.in](a, event);
     });
-    phoneElement.addEventListener('change', (e) => {
-        const a = e.target.closest('[data-ch]');
-        if (a && fieldHandlers[a.dataset.ch]) fieldHandlers[a.dataset.ch](a, e);
+    phoneElement.addEventListener('change', (event) => {
+        const a = event.target.closest('[data-ch]');
+        if (a && fieldHandlers[a.dataset.ch]) fieldHandlers[a.dataset.ch](a, event);
     });
 }
 
 /** Chart tooltips: shows the data-tip text above the touched element and hides it again. */
 function wireTooltip() {
     const tip = document.getElementById('tip');
-    const showTip = (e) => {
-        const el = e.target.closest && e.target.closest('[data-tip]');
+    const showTip = (event) => {
+        const el = event.target.closest && event.target.closest('[data-tip]');
         if (!el) {
             tip.style.display = 'none';
             return;
@@ -224,8 +224,12 @@ function wireTooltip() {
     };
     phoneElement.addEventListener('pointerover', showTip);
     phoneElement.addEventListener('pointerdown', showTip);
-    phoneElement.addEventListener('pointerout', (e) => {
-        if (e.target.closest && e.target.closest('[data-tip]') && e.pointerType == 'mouse')
+    phoneElement.addEventListener('pointerout', (event) => {
+        if (
+            event.target.closest &&
+            event.target.closest('[data-tip]') &&
+            event.pointerType === 'mouse'
+        )
             tip.style.display = 'none';
     });
     phoneElement.addEventListener('scroll', () => (tip.style.display = 'none'), true);
@@ -240,8 +244,8 @@ function shell() {
     startStatusClock();
     wireDelegatedEvents();
     wireTooltip();
-    document.addEventListener('keydown', (e) => {
-        if (e.key == 'Escape') {
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
             const d = phoneElement.querySelector('.dlg');
             if (d) return;
             if (openSheets.length) closeSheet();
@@ -252,7 +256,7 @@ function shell() {
 function applyTheme() {
     const t = appState.set.theme;
     const r = document.documentElement;
-    if (t == 'system') {
+    if (t === 'system') {
         phoneElement.removeAttribute('data-mode');
         r.removeAttribute('data-theme');
     } else {
@@ -261,18 +265,22 @@ function applyTheme() {
     }
 }
 
-actions.tab = (d) => switchTab(d.t);
+actions.tab = (dataset) => switchTab(dataset.t);
 
 actions.back = () => goBack();
 
-actions.go = (d) => {
+actions.go = (dataset) => {
     if (openSheets.length) closeSheet();
-    navigate(d.s, JSON.parse(d.p || '{}'));
+    navigate(dataset.s, JSON.parse(dataset.p || '{}'));
 };
 
-actions.goTab = (d) => {
+actions.goTab = (dataset) => {
     if (openSheets.length) closeSheet();
-    goToTab(d.t, d.s == d.t ? undefined : d.s, JSON.parse(d.p || '{}'));
+    goToTab(
+        dataset.t,
+        dataset.s == dataset.t ? undefined : dataset.s,
+        JSON.parse(dataset.p || '{}'),
+    );
 };
 
 actions.viewPhone = () => {

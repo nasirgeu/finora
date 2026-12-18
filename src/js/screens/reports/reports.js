@@ -11,14 +11,14 @@ function reportMonthly() {
         ['Date', 'Merchant', 'Category', 'Type', 'Method', 'Account', 'Amount'],
         ...appState.txns
             .filter((transaction) => monthKeyOf(transaction.date) == k)
-            .map((t) => [
-                t.date,
-                t.mer,
-                mainCategoryOfTx(t),
-                t.type,
-                t.method,
-                accountName(t.acct),
-                t.amt,
+            .map((transaction) => [
+                transaction.date,
+                transaction.mer,
+                mainCategoryOfTx(transaction),
+                transaction.type,
+                transaction.method,
+                accountName(transaction.acct),
+                transaction.amt,
             ]),
     ];
 }
@@ -301,14 +301,14 @@ function reportHeader(r, rows, k) {
 /** For each column, whether every data row holds a number (or nothing): such columns are right-aligned. */
 function reportNumericColumns(rows) {
     return rows[0].map((_, j) =>
-        rows.slice(1).every((x) => x[j] === '' || typeof x[j] == 'number'),
+        rows.slice(1).every((x) => x[j] === '' || typeof x[j] === 'number'),
     );
 }
 
 /** One table cell: numbers use Indian grouping (or dots when balances are hidden), text is escaped. */
 function reportCell(c, j, numCols) {
     const text =
-        typeof c == 'number' && numCols[j]
+        typeof c === 'number' && numCols[j]
             ? appState.set.hide
                 ? '••••'
                 : formatNumber(c)
@@ -347,26 +347,30 @@ function reportTable(rows, numCols) {
     ].join('');
 }
 
-screens.report = (p) => {
-    const r = REPORTS.find((x) => x[0] == p.k);
-    const rows = reportRows(p.k);
+screens.report = (params) => {
+    const r = REPORTS.find((x) => x[0] == params.k);
+    const rows = reportRows(params.k);
     const numCols = reportNumericColumns(rows);
     return {
         title: r[1],
         large: false,
         // The header and the table are joined with a newline and a space, exactly as the old template did.
-        body: [reportHeader(r, rows, p.k), reportTable(rows, numCols)].join('\n '),
+        body: [reportHeader(r, rows, params.k), reportTable(rows, numCols)].join('\n '),
     };
 };
 
-actions.expCSV = (d) =>
-    saveFile('finora-' + d.k + '-' + TODAY_KEY + '.csv', toCsv(reportRows(d.k)), 'text/csv');
+actions.expCSV = (dataset) =>
+    saveFile(
+        'finora-' + dataset.k + '-' + TODAY_KEY + '.csv',
+        toCsv(reportRows(dataset.k)),
+        'text/csv',
+    );
 
-actions.expXLS = async (d) => {
+actions.expXLS = async (dataset) => {
     try {
         const X = await loadXlsx();
         const wb = X.utils.book_new();
-        const ks = d.k == 'everything' ? REPORTS.map((r) => r[0]) : [d.k];
+        const ks = dataset.k === 'everything' ? REPORTS.map((r) => r[0]) : [dataset.k];
         ks.forEach((k) =>
             X.utils.book_append_sheet(
                 wb,
@@ -376,12 +380,12 @@ actions.expXLS = async (d) => {
         );
         const out = X.write(wb, { type: 'array', bookType: 'xlsx' });
         await saveFile(
-            'finora-' + d.k + '-' + TODAY_KEY + '.xlsx',
+            'finora-' + dataset.k + '-' + TODAY_KEY + '.xlsx',
             new Blob([out], {
                 type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             }),
         );
-    } catch (e) {
+    } catch (error) {
         confirmDialog(
             'Excel export unavailable',
             'The Excel library couldn’t load here. Use CSV instead — it opens in Excel.',
@@ -392,11 +396,11 @@ actions.expXLS = async (d) => {
     }
 };
 
-actions.expJSON = (d) => {
-    const r = reportRows(d.k);
+actions.expJSON = (dataset) => {
+    const r = reportRows(dataset.k);
     const o = r.slice(1).map((x) => Object.fromEntries(r[0].map((h, i) => [h, x[i]])));
     saveFile(
-        'finora-' + d.k + '-' + TODAY_KEY + '.json',
+        'finora-' + dataset.k + '-' + TODAY_KEY + '.json',
         JSON.stringify(o, null, 1),
         'application/json',
     );

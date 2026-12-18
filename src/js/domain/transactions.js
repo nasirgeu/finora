@@ -19,8 +19,17 @@ function normaliseMerchant(s) {
         .slice(0, 16);
 }
 
-function fingerprintOf(t) {
-    return t.ref
-        ? 'ref:' + t.ref
-        : 'fp:' + hashString([t.acct, t.date, t.amt, t.type, normaliseMerchant(t.mer)].join('|'));
+function fingerprintOf(transaction) {
+    return transaction.ref
+        ? 'ref:' + transaction.ref
+        : 'fp:' +
+              hashString(
+                  [
+                      transaction.acct,
+                      transaction.date,
+                      transaction.amt,
+                      transaction.type,
+                      normaliseMerchant(transaction.mer),
+                  ].join('|'),
+              );
 }

@@ -145,8 +145,8 @@ function fundPurchasesCard(f) {
     ].join('');
 }
 
-screens.fund = (p) => {
-    const f = { ...findById(FUND_DEFINITIONS, p.id), ...fundHoldings(p.id) };
+screens.fund = (params) => {
+    const f = { ...findById(FUND_DEFINITIONS, params.id), ...fundHoldings(params.id) };
     if (!f.lots.length)
         return {
             title: f.name,
@@ -156,14 +156,14 @@ screens.fund = (p) => {
                 'Add a SIP or record a purchase to start tracking this fund.',
             ),
         };
-    const sip = appState.sips.find((sip) => sip.fund == p.id);
+    const sip = appState.sips.find((sip) => sip.fund == params.id);
     return {
         title: f.name,
         large: false,
         // The sections are joined with a newline and a space, exactly as the old single template did.
         body: [
             fundTitleBlock(f),
-            fundValueCard(f, p.id),
+            fundValueCard(f, params.id),
             fundStatTiles(f),
             fundEditRow(f),
             fundSipBlock(sip),

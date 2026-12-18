@@ -55,12 +55,12 @@ function loanFormBody(loan, isNew) {
 }
 
 /** Keeps the EMI and total-interest card in step with the amount, rate and tenure fields. */
-function loanFormMount(sb) {
+function loanFormMount(sheetBody) {
     const u = () => {
-        const P = +fieldValue(sb, '#lp');
-        const r = +fieldValue(sb, '#lr');
-        const n = +fieldValue(sb, '#lnn');
-        sb.querySelector('#lemi').innerHTML =
+        const P = +fieldValue(sheetBody, '#lp');
+        const r = +fieldValue(sheetBody, '#lr');
+        const n = +fieldValue(sheetBody, '#lnn');
+        sheetBody.querySelector('#lemi').innerHTML =
             P > 0 && n > 0
                 ? [
                       `<div class="row">`,
@@ -74,7 +74,7 @@ function loanFormMount(sb) {
                   ].join('')
                 : '<span class="sub small">Enter amount and tenure to see the EMI.</span>';
     };
-    sb.addEventListener('input', u);
+    sheetBody.addEventListener('input', u);
     u();
 }
 
@@ -124,29 +124,29 @@ function loanForm(x) {
         ok: 'Save',
         body: loanFormBody(x, isNew),
         mount: loanFormMount,
-        onOk(sb) {
+        onOk(sheetBody) {
             const loan = {
-                type: fieldValue(sb, '#lt'),
-                name: fieldValue(sb, '#ln') || fieldValue(sb, '#lt'),
-                lender: fieldValue(sb, '#ll'),
-                P: +fieldValue(sb, '#lp'),
-                rate: +fieldValue(sb, '#lr'),
-                n: +fieldValue(sb, '#lnn'),
-                first: fieldValue(sb, '#lf'),
+                type: fieldValue(sheetBody, '#lt'),
+                name: fieldValue(sheetBody, '#ln') || fieldValue(sheetBody, '#lt'),
+                lender: fieldValue(sheetBody, '#ll'),
+                P: +fieldValue(sheetBody, '#lp'),
+                rate: +fieldValue(sheetBody, '#lr'),
+                n: +fieldValue(sheetBody, '#lnn'),
+                first: fieldValue(sheetBody, '#lf'),
                 acct: defaultAccountId(),
             };
-            if (!loan.lender) return showFormError(sb, 'Enter the lender.');
-            if (!(loan.P > 0)) return showFormError(sb, 'Enter the loan amount.');
+            if (!loan.lender) return showFormError(sheetBody, 'Enter the lender.');
+            if (!(loan.P > 0)) return showFormError(sheetBody, 'Enter the loan amount.');
             if (!(loan.n > 0 && loan.n <= 360))
-                return showFormError(sb, 'Tenure must be 1–360 months.');
+                return showFormError(sheetBody, 'Tenure must be 1–360 months.');
             if (!(loan.rate >= 0 && loan.rate < 40))
-                return showFormError(sb, 'Enter a valid interest rate.');
-            loan.disb = fieldValue(sb, '#ld') || loan.first;
+                return showFormError(sheetBody, 'Enter a valid interest rate.');
+            loan.disb = fieldValue(sheetBody, '#ld') || loan.first;
             loan.emi = computeEmi(loan.P, loan.rate, loan.n);
             if (isNew) {
                 const nl = { id: generateId('l'), ...loan };
                 appState.loans.push(nl);
-                if (sb.querySelector('#lbk') && sb.querySelector('#lbk').checked)
+                if (sheetBody.querySelector('#lbk') && sheetBody.querySelector('#lbk').checked)
                     backfillPastEmis(nl);
             }
             if (!isNew) Object.assign(findById(appState.loans, x.id), loan);
@@ -163,9 +163,9 @@ actions.addLoan = () => {
     loanForm();
 };
 
-actions.editLoan = (d) => loanForm(findById(appState.loans, d.id));
+actions.editLoan = (dataset) => loanForm(findById(appState.loans, dataset.id));
 
-actions.delLoan = async (d) => {
+actions.delLoan = async (dataset) => {
     if (
         !(await confirmDialog(
             'Delete loan?',
@@ -175,7 +175,7 @@ actions.delLoan = async (d) => {
         ))
     )
         return;
-    appState.loans = appState.loans.filter((loan) => loan.id != d.id);
+    appState.loans = appState.loans.filter((loan) => loan.id != dataset.id);
     saveState();
     closeSheet();
     goBack();

@@ -14,12 +14,12 @@ function accountBalance(id, upto) {
     if (!account) return 0;
     let b = account.open || 0;
     for (const g of givenList()) {
-        if (g.kind != 'expense' && g.acct == id && (!upto || g.date <= upto)) b -= g.amt;
+        if (g.kind !== 'expense' && g.acct == id && (!upto || g.date <= upto)) b -= g.amt;
     }
     for (const transaction of appState.txns) {
         if (upto && transaction.date > upto) continue;
         if (transaction.acct == id)
-            b += transaction.type == 'income' ? transaction.amt : -transaction.amt;
+            b += transaction.type === 'income' ? transaction.amt : -transaction.amt;
         if (transaction.to == id) b += transaction.amt;
     }
     return b;
@@ -32,7 +32,7 @@ function cardOutstanding(id, upto) {
     for (const transaction of appState.txns) {
         if (upto && transaction.date > upto) continue;
         if (transaction.acct == id)
-            b += transaction.type == 'income' ? -transaction.amt : transaction.amt;
+            b += transaction.type === 'income' ? -transaction.amt : transaction.amt;
         if (transaction.to == id) b -= transaction.amt;
     }
     return b;
@@ -62,7 +62,7 @@ function cardInfo(c) {
         appState.txns.filter(
             (transaction) =>
                 transaction.acct == c.id &&
-                transaction.type == 'expense' &&
+                transaction.type === 'expense' &&
                 daysBetween(transaction.date, TODAY_KEY) <= 365,
         ),
         (t) => t.amt,

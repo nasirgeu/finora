@@ -46,12 +46,12 @@ function loanChargeFormBody(loan) {
 }
 
 /** Validates the charge sheet and saves the charge as a transfer out of the chosen account. */
-function saveLoanCharge(sb, loan) {
-    const amount = Math.round(+fieldValue(sb, '#lca'));
-    const date = fieldValue(sb, '#lcd');
-    if (!(amount > 0)) return showFormError(sb, 'Enter the amount.');
-    if (!isValidDate(date)) return showFormError(sb, 'Enter a valid date.');
-    const chargeKind = fieldValue(sb, '#lcn');
+function saveLoanCharge(sheetBody, loan) {
+    const amount = Math.round(+fieldValue(sheetBody, '#lca'));
+    const date = fieldValue(sheetBody, '#lcd');
+    if (!(amount > 0)) return showFormError(sheetBody, 'Enter the amount.');
+    if (!isValidDate(date)) return showFormError(sheetBody, 'Enter a valid date.');
+    const chargeKind = fieldValue(sheetBody, '#lcn');
     const charge = {
         id: generateId('t'),
         type: 'transfer',
@@ -59,7 +59,7 @@ function saveLoanCharge(sb, loan) {
         mer: loan.name + ' · ' + chargeKind,
         cat: 'Loan charges',
         sub: '',
-        acct: fieldValue(sb, '#lcc'),
+        acct: fieldValue(sheetBody, '#lcc'),
         to: 'loanfee',
         method: 'Bank transfer',
         date,
@@ -78,19 +78,19 @@ function saveLoanCharge(sb, loan) {
     toast('Loan charge saved');
 }
 
-actions.loanCharge = (d) => {
-    const loan = findById(appState.loans, d.id);
+actions.loanCharge = (dataset) => {
+    const loan = findById(appState.loans, dataset.id);
     if (!loan) return;
     sheet({
         title: 'Loan charge',
         ok: 'Save',
         body: loanChargeFormBody(loan),
-        onOk: (sb) => saveLoanCharge(sb, loan),
+        onOk: (sheetBody) => saveLoanCharge(sheetBody, loan),
     });
 };
 
-actions.payEmi = async (d) => {
-    const loan = findById(appState.loans, d.id);
+actions.payEmi = async (dataset) => {
+    const loan = findById(appState.loans, dataset.id);
     const info = loanInfo(loan);
     if (!info.next) {
         toast('This loan is closed');
@@ -166,12 +166,12 @@ function prepaymentFormBody(loan, info) {
 }
 
 /** Validates the prepayment sheet and records it as a transfer that reduces the principal. */
-function savePrepayment(sb, loan, info) {
-    const amount = Math.round(+fieldValue(sb, '#ppa'));
-    if (!(amount > 0)) return showFormError(sb, 'Enter an amount.');
+function savePrepayment(sheetBody, loan, info) {
+    const amount = Math.round(+fieldValue(sheetBody, '#ppa'));
+    if (!(amount > 0)) return showFormError(sheetBody, 'Enter an amount.');
     if (amount > info.out) {
         return showFormError(
-            sb,
+            sheetBody,
             'That’s more than the outstanding ' + formatMoney(info.out, { show: true }) + '.',
         );
     }
@@ -182,10 +182,10 @@ function savePrepayment(sb, loan, info) {
         mer: loan.name + ' prepayment · ' + loan.lender,
         cat: 'Loan prepayment',
         sub: '',
-        acct: fieldValue(sb, '#ppf'),
+        acct: fieldValue(sheetBody, '#ppf'),
         to: 'loan:' + loan.id,
         method: 'Bank transfer',
-        date: fieldValue(sb, '#ppd') || TODAY_KEY,
+        date: fieldValue(sheetBody, '#ppd') || TODAY_KEY,
         time: '12:00',
         tags: [],
         note: '',
@@ -202,13 +202,13 @@ function savePrepayment(sb, loan, info) {
     toast(`Prepayment recorded · ${loanInfo(loan).left} EMIs left`);
 }
 
-actions.prepayRec = (d) => {
-    const loan = findById(appState.loans, d.id);
+actions.prepayRec = (dataset) => {
+    const loan = findById(appState.loans, dataset.id);
     const info = loanInfo(loan);
     sheet({
         title: 'Record prepayment',
         ok: 'Record',
         body: prepaymentFormBody(loan, info),
-        onOk: (sb) => savePrepayment(sb, loan, info),
+        onOk: (sheetBody) => savePrepayment(sheetBody, loan, info),
     });
 };

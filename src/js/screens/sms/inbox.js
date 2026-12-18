@@ -22,16 +22,16 @@ function inboxParsed(m) {
 
 /** Small status label on a message: Added, Ignored, Already recorded, Couldn’t read or New. */
 function inboxPill(st) {
-    if (st == 'approved') return '<span class="pill g">Added</span>';
-    if (st == 'ignored') return '<span class="pill">Ignored</span>';
-    if (st == 'dup') return '<span class="pill y">Already recorded</span>';
-    if (st == 'bad') return '<span class="pill r">Couldn’t read</span>';
+    if (st === 'approved') return '<span class="pill g">Added</span>';
+    if (st === 'ignored') return '<span class="pill">Ignored</span>';
+    if (st === 'dup') return '<span class="pill y">Already recorded</span>';
+    if (st === 'bad') return '<span class="pill r">Couldn’t read</span>';
     return '<span class="pill a">New</span>';
 }
 
 /** Where a message stands: its saved state, or for a new one whether it is a duplicate or unreadable. */
 function inboxStatus(m, p) {
-    return m.st != 'new' ? m.st : p.dup ? 'dup' : !p.ok ? 'bad' : 'new';
+    return m.st !== 'new' ? m.st : p.dup ? 'dup' : !p.ok ? 'bad' : 'new';
 }
 
 /** Top line of a message card: sender, when it arrived and its status label. */
@@ -48,26 +48,26 @@ function inboxMessageHead(m, st) {
 }
 
 /** What Finora read from the message: amount, merchant, date, account, category and reference. */
-function inboxParsedFields(p) {
-    if (!p.ok) return '';
+function inboxParsedFields(transaction) {
+    if (!transaction.ok) return '';
     return [
         [
             `<dl class="kv">`,
             `<dt>Amount</dt>`,
-            `<dd class="${p.type == 'income' ? 'pos' : ''}">`,
-            `${p.type == 'income' ? '+' : '−'}${formatMoney(p.amt, { show: true })}`,
+            `<dd class="${transaction.type === 'income' ? 'pos' : ''}">`,
+            `${transaction.type === 'income' ? '+' : '−'}${formatMoney(transaction.amt, { show: true })}`,
             `</dd>`,
         ].join(''),
-        `<dt>Merchant</dt><dd>${escapeHtml(p.mer)}</dd><dt>Date</dt><dd>${dateLabel(p.date)}</dd>`,
-        `<dt>Account</dt><dd>${escapeHtml(accountName(p.acct))} · ${p.method}</dd>`,
-        `<dt>Category</dt><dd>${escapeHtml(p.cat)} <span class="sub">(${escapeHtml(p.by)})</span></dd>`,
-        `${p.ref ? `<dt>Reference</dt><dd>${p.ref}</dd>` : ''}</dl>`,
+        `<dt>Merchant</dt><dd>${escapeHtml(transaction.mer)}</dd><dt>Date</dt><dd>${dateLabel(transaction.date)}</dd>`,
+        `<dt>Account</dt><dd>${escapeHtml(accountName(transaction.acct))} · ${transaction.method}</dd>`,
+        `<dt>Category</dt><dd>${escapeHtml(transaction.cat)} <span class="sub">(${escapeHtml(transaction.by)})</span></dd>`,
+        `${transaction.ref ? `<dt>Reference</dt><dd>${transaction.ref}</dd>` : ''}</dl>`,
     ].join('');
 }
 
 /** Buttons under a message: Approve / Edit / Ignore, or Dismiss (with the matching record for duplicates). */
 function inboxActions(m, p, st) {
-    if (st == 'new') {
+    if (st === 'new') {
         return [
             [
                 `<div class="g3" style="margin-top:10px">`,
@@ -80,7 +80,7 @@ function inboxActions(m, p, st) {
             ].join(''),
         ].join('');
     }
-    if (st == 'dup') {
+    if (st === 'dup') {
         const same = p.ref ? ' (same reference)' : '';
         return [
             `<div class="flex" style="margin-top:8px">`,
@@ -90,7 +90,7 @@ function inboxActions(m, p, st) {
             `</div>`,
         ].join('');
     }
-    if (st == 'bad') {
+    if (st === 'bad') {
         return [
             `<div class="flex" style="margin-top:8px">`,
             `<button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button>`,
@@ -108,7 +108,7 @@ function inboxMessage(m) {
     return (
         [
             [
-                `<div class="msg" style="${m.st != 'new' ? 'opacity:.6' : ''}">`,
+                `<div class="msg" style="${m.st !== 'new' ? 'opacity:.6' : ''}">`,
                 inboxMessageHead(m, st),
                 `<div class="sms">${escapeHtml(m.text)}</div>`,
             ].join(''),
@@ -152,9 +152,10 @@ screens.inbox = () => {
     const L = appState.inbox
         .slice()
         .sort(
-            (a, b) => (a.st == 'new' ? 0 : 1) - (b.st == 'new' ? 0 : 1) || b.at.localeCompare(a.at),
+            (a, b) =>
+                (a.st === 'new' ? 0 : 1) - (b.st === 'new' ? 0 : 1) || b.at.localeCompare(a.at),
         );
-    const newOk = L.filter((m) => m.st == 'new' && !inboxParsed(m).dup && inboxParsed(m).ok);
+    const newOk = L.filter((m) => m.st === 'new' && !inboxParsed(m).dup && inboxParsed(m).ok);
     const messages =
         L.map(inboxMessage).join('') ||
         emptyView(
@@ -178,27 +179,27 @@ screens.inbox = () => {
 };
 
 /** A draft transaction built from a parsed message. */
-function smsTx(m, p) {
+function smsTx(m, transaction) {
     return {
         id: generateId('t'),
-        type: p.type,
-        amt: p.amt,
-        mer: p.mer,
-        cat: p.cat,
-        acct: p.acct,
+        type: transaction.type,
+        amt: transaction.amt,
+        mer: transaction.mer,
+        cat: transaction.cat,
+        acct: transaction.acct,
         to: '',
-        method: p.method,
-        date: p.date,
+        method: transaction.method,
+        date: transaction.date,
         time: m.at.slice(11) || '12:00',
         tags: [],
         note: '',
-        ref: p.ref,
+        ref: transaction.ref,
         src: 'sms',
     };
 }
 
-actions.smsOk = (d) => {
-    const message = findById(appState.inbox, d.id);
+actions.smsOk = (dataset) => {
+    const message = findById(appState.inbox, dataset.id);
     const p = inboxParsed(message);
     if (p.dup) {
         toast('Already recorded');
@@ -221,8 +222,8 @@ actions.smsOk = (d) => {
     });
 };
 
-actions.smsEdit = (d) => {
-    const message = findById(appState.inbox, d.id);
+actions.smsEdit = (dataset) => {
+    const message = findById(appState.inbox, dataset.id);
     const p = inboxParsed(message);
     txForm(
         {
@@ -239,8 +240,8 @@ actions.smsEdit = (d) => {
     );
 };
 
-actions.smsNo = (d) => {
-    const message = findById(appState.inbox, d.id);
+actions.smsNo = (dataset) => {
+    const message = findById(appState.inbox, dataset.id);
     message.st = 'ignored';
     saveState();
     rerender();
@@ -253,7 +254,7 @@ actions.smsNo = (d) => {
 
 actions.smsAll = async () => {
     const L = appState.inbox
-        .filter((message) => message.st == 'new')
+        .filter((message) => message.st === 'new')
         .map((m) => [m, inboxParsed(m)])
         .filter(([m, p]) => !p.dup && p.ok);
     if (
@@ -332,11 +333,11 @@ actions.smsPaste = () =>
         title: 'Paste an SMS',
         ok: 'Parse',
         body: smsPasteBody(),
-        onOk(sb) {
-            const t = fieldValue(sb, '#smst');
-            if (!t) return showFormError(sb, 'Paste a message first.');
+        onOk(sheetBody) {
+            const t = fieldValue(sheetBody, '#smst');
+            if (!t) return showFormError(sheetBody, 'Paste a message first.');
             if (!parseSms(t).ok)
-                return showFormError(sb, 'Couldn’t find an amount in that message.');
+                return showFormError(sheetBody, 'Couldn’t find an amount in that message.');
             appState.inbox.unshift({
                 id: generateId('m'),
                 from: 'Pasted',

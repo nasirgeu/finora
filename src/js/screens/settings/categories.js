@@ -131,20 +131,20 @@ function catFormBody(c, isNew) {
 }
 
 /** Makes the chips under `sel` single-choice: tapping one marks it (and outlines a colour swatch) and clears the rest. */
-function catPickChips(sb, sel, key) {
-    sb.querySelector(sel).addEventListener('click', (e) => {
-        const b = e.target.closest('button[' + key + ']');
+function catPickChips(sheetBody, sel, key) {
+    sheetBody.querySelector(sel).addEventListener('click', (event) => {
+        const b = event.target.closest('button[' + key + ']');
         if (!b) return;
-        sb.querySelectorAll(sel + ' button').forEach((x) => {
+        sheetBody.querySelectorAll(sel + ' button').forEach((x) => {
             x.classList.toggle('on', x == b);
-            if (key == 'data-c') x.style.borderColor = x == b ? 'var(--ink)' : 'transparent';
+            if (key === 'data-c') x.style.borderColor = x == b ? 'var(--ink)' : 'transparent';
         });
     });
 }
 
 /** Wires the "Delete this category" button: confirm, then delete and close the sheet. */
-function catWireDelete(sb, c, done) {
-    const d = sb.querySelector('[data-x=del]');
+function catWireDelete(sheetBody, c, done) {
+    const d = sheetBody.querySelector('[data-x=del]');
     if (d)
         d.onclick = async () => {
             const n = appState.txns.filter((transaction) => transaction.cat == c.name).length;
@@ -196,8 +196,8 @@ function catSaveEdit(c, name, icn, col) {
 }
 
 /** The chosen icon / colour in the form, or the category's current one if none is marked. */
-function catPicked(sb, sel, key, fallback) {
-    return (sb.querySelector(sel) || { dataset: { [key]: fallback } }).dataset[key];
+function catPicked(sheetBody, sel, key, fallback) {
+    return (sheetBody.querySelector(sel) || { dataset: { [key]: fallback } }).dataset[key];
 }
 
 function catForm(c, done) {
@@ -207,17 +207,17 @@ function catForm(c, done) {
         title: isNew ? 'New category' : 'Edit category',
         ok: isNew ? 'Add category' : 'Save',
         body: catFormBody(c, isNew),
-        mount(sb) {
-            catPickChips(sb, '#cic', 'data-i');
-            catPickChips(sb, '#cco', 'data-c');
-            catWireDelete(sb, c, done);
+        mount(sheetBody) {
+            catPickChips(sheetBody, '#cic', 'data-i');
+            catPickChips(sheetBody, '#cco', 'data-c');
+            catWireDelete(sheetBody, c, done);
         },
-        onOk(sb) {
-            const name = fieldValue(sb, '#cn').trim();
+        onOk(sheetBody) {
+            const name = fieldValue(sheetBody, '#cn').trim();
             const er = catNameErr(name, isNew ? '' : c.name);
-            if (er) return showFormError(sb, er);
-            const icn = catPicked(sb, '#cic .on', 'i', c.icon);
-            const col = catPicked(sb, '#cco .on', 'c', c.color);
+            if (er) return showFormError(sheetBody, er);
+            const icn = catPicked(sheetBody, '#cic .on', 'i', c.icon);
+            const col = catPicked(sheetBody, '#cco .on', 'c', c.color);
             appState.catsX = appState.catsX || [];
             if (isNew) {
                 appState.catsX.push({ name, icon: icn, color: col });
@@ -298,7 +298,7 @@ screens.cats = () => ({
 
 actions.catAdd = () => catForm(null, () => rerender());
 
-actions.catEdit = (d) => {
-    const c = (appState.catsX || []).find((x) => x.name == d.n);
+actions.catEdit = (dataset) => {
+    const c = (appState.catsX || []).find((x) => x.name == dataset.n);
     if (c) catForm(c, () => rerender());
 };

@@ -26,12 +26,12 @@ function salaryFromTx() {
     const k12 = ks.slice(-12);
     const c = monthlyAggregates();
     const life = sumBy(
-        appState.txns.filter((transaction) => transaction.type == 'income'),
+        appState.txns.filter((transaction) => transaction.type === 'income'),
         (t) => t.amt,
     );
     const other = {};
     appState.txns
-        .filter((transaction) => transaction.type == 'income' && !isSalaryTransaction(transaction))
+        .filter((transaction) => transaction.type === 'income' && !isSalaryTransaction(transaction))
         .forEach((t) => (other[t.cat] = (other[t.cat] || 0) + t.amt));
     // The sections are joined with a newline and a space, exactly as the old single template did.
     return [
@@ -99,7 +99,7 @@ function salaryVsExpenses(labels, salarySeries, expenseVals) {
 function recurringIncomeList() {
     const rows =
         appState.recurring
-            .filter((recurringItem) => recurringItem.type == 'income')
+            .filter((recurringItem) => recurringItem.type === 'income')
             .map((r) =>
                 listItem({
                     icon: categoryChip(r.cat),
@@ -189,10 +189,10 @@ function salaryBody(s) {
     const c = monthlyAggregates();
     const other = {};
     appState.txns
-        .filter((transaction) => transaction.type == 'income' && transaction.cat != 'Salary')
+        .filter((transaction) => transaction.type === 'income' && transaction.cat !== 'Salary')
         .forEach((t) => (other[t.cat] = (other[t.cat] || 0) + t.amt));
     const life = sumBy(
-        appState.txns.filter((transaction) => transaction.type == 'income'),
+        appState.txns.filter((transaction) => transaction.type === 'income'),
         (t) => t.amt,
     );
     // The sections are joined with a newline and a space, exactly as the old single template did.

@@ -59,8 +59,8 @@ screens.allocation = () => {
     const grp = {};
     inv.forEach(
         (p) =>
-            (grp[p.k == 'acct' ? 'Cash and bank' : p.name] =
-                (grp[p.k == 'acct' ? 'Cash and bank' : p.name] || 0) + p.val),
+            (grp[p.k === 'acct' ? 'Cash and bank' : p.name] =
+                (grp[p.k === 'acct' ? 'Cash and bank' : p.name] || 0) + p.val),
     );
     const items = Object.entries(grp)
         .sort((a, b) => b[1] - a[1])

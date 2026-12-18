@@ -17,28 +17,28 @@ function txParseTags(text) {
  * Reads and checks the fields. Shows the first problem inline and returns false, or returns the
  * entered amount, title, date, accounts and picked category.
  */
-function readTxInput(sb, type) {
-    const raw = fieldValue(sb, '#fa');
+function readTxInput(sheetBody, type) {
+    const raw = fieldValue(sheetBody, '#fa');
     const ae = amountError(raw, 'Amount');
-    if (ae) return showFormError(sb, ae);
+    if (ae) return showFormError(sheetBody, ae);
     const amt = Math.round(parseFloat(raw));
-    if (amt < 1) return showFormError(sb, 'Amount must be at least ₹1.');
-    const mer = fieldValue(sb, '#fm');
-    const date = fieldValue(sb, '#fd');
-    if (!mer) return showFormError(sb, 'Add a title, like the merchant name.');
-    if (!isValidDate(date)) return showFormError(sb, 'Choose a valid date.');
-    const to = fieldValue(sb, '#fto');
-    const acct = fieldValue(sb, '#fac');
-    if (type == 'transfer' && (!to || to == acct))
-        return showFormError(sb, 'Choose a different account to transfer to.');
-    const pk = fieldValue(sb, '#fc');
-    if (pk == '__new') return showFormError(sb, 'Choose a category.');
+    if (amt < 1) return showFormError(sheetBody, 'Amount must be at least ₹1.');
+    const mer = fieldValue(sheetBody, '#fm');
+    const date = fieldValue(sheetBody, '#fd');
+    if (!mer) return showFormError(sheetBody, 'Add a title, like the merchant name.');
+    if (!isValidDate(date)) return showFormError(sheetBody, 'Choose a valid date.');
+    const to = fieldValue(sheetBody, '#fto');
+    const acct = fieldValue(sheetBody, '#fac');
+    if (type === 'transfer' && (!to || to == acct))
+        return showFormError(sheetBody, 'Choose a different account to transfer to.');
+    const pk = fieldValue(sheetBody, '#fc');
+    if (pk === '__new') return showFormError(sheetBody, 'Choose a category.');
     return { amt, mer, date, to, acct, pk };
 }
 
 /** The transaction fields entered in the form (without id, reference or source). */
-function buildTxFields(sb, t, type, inp) {
-    const eng = sb.querySelector('#fc').dataset.eng || t.cat;
+function buildTxFields(sheetBody, t, type, inp) {
+    const eng = sheetBody.querySelector('#fc').dataset.eng || t.cat;
     return {
         type,
         amt: inp.amt,
@@ -46,18 +46,18 @@ function buildTxFields(sb, t, type, inp) {
         cat: catFromPick(type, inp.pk, eng),
         sub: t.sub || '',
         acct: inp.acct,
-        to: type == 'transfer' ? inp.to : '',
-        method: fieldValue(sb, '#fme'),
+        to: type === 'transfer' ? inp.to : '',
+        method: fieldValue(sheetBody, '#fme'),
         date: inp.date,
-        time: fieldValue(sb, '#fti') || '12:00',
-        tags: txParseTags(fieldValue(sb, '#ftg')),
-        note: fieldValue(sb, '#fn'),
+        time: fieldValue(sheetBody, '#fti') || '12:00',
+        tags: txParseTags(fieldValue(sheetBody, '#ftg')),
+        note: fieldValue(sheetBody, '#fn'),
     };
 }
 
 /** Remembers a hand-picked category for this merchant so the next one is categorised the same way. */
 function learnTxCategory(o, state) {
-    if (state.catTouched && state.type != 'transfer') {
+    if (state.catTouched && state.type !== 'transfer') {
         appState.learn = appState.learn || {};
         appState.learn[normaliseMerchant(o.mer)] = { cat: o.cat, at: TODAY_KEY };
     }
@@ -88,7 +88,7 @@ function newTxRecord(t, o) {
         id: generateId('t'),
         ...o,
         ref: t.ref || '',
-        src: t.src && t.src != 'demo' ? t.src : 'manual',
+        src: t.src && t.src !== 'demo' ? t.src : 'manual',
         receipt: t.receipt || '',
         loan: '',
         rec: t.rec || '',
@@ -118,23 +118,23 @@ function findTxDuplicate(t, type, inp, o, n) {
 
 /** Message of the "possible duplicate" confirmation. */
 function txDuplicateMessage(dupe) {
-    const x = dupe.tx;
-    const srcN = TX_DUP_SOURCES[x.src] || 'your data';
+    const transaction = dupe.tx;
+    const srcN = TX_DUP_SOURCES[transaction.src] || 'your data';
     const why =
-        dupe.lvl == 'exact'
+        dupe.lvl === 'exact'
             ? 'It has the same reference number.'
-            : dupe.lvl == 'likely'
+            : dupe.lvl === 'likely'
               ? 'Same account, date, amount and similar caption.'
               : 'Same amount within 2 days.';
-    return `${escapeHtml(x.mer)} · ${formatMoney(x.amt, { show: true })} · ${dateLabel(x.date)} · ${escapeHtml(accountName(x.acct))} already exists (from ${srcN}). ${why} Save anyway?`;
+    return `${escapeHtml(transaction.mer)} · ${formatMoney(transaction.amt, { show: true })} · ${dateLabel(transaction.date)} · ${escapeHtml(accountName(transaction.acct))} already exists (from ${srcN}). ${why} Save anyway?`;
 }
 
 /** Also schedules the entry as a recurring payment or income when "Repeats" is set. */
 function scheduleRepeat(rp, type, o, inp) {
     if (
         rp &&
-        rp != 'Never' &&
-        type != 'transfer' &&
+        rp !== 'Never' &&
+        type !== 'transfer' &&
         !appState.recurring.some(
             (recurringItem) => normaliseMerchant(recurringItem.name) == normaliseMerchant(inp.mer),
         )
@@ -159,7 +159,7 @@ function scheduleRepeat(rp, type, o, inp) {
                     'Also scheduled as a ' +
                         rp.toLowerCase() +
                         ' ' +
-                        (type == 'income' ? 'income' : 'payment'),
+                        (type === 'income' ? 'income' : 'payment'),
                     null,
                     'repeat',
                 ),
@@ -178,7 +178,7 @@ function commitNewTx(rp, t, type, inp, o, n) {
     closeSheet();
     rerender();
     toast(
-        (type == 'income' ? 'Income' : type == 'transfer' ? 'Transfer' : 'Expense') +
+        (type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense') +
             ' saved · ' +
             formatMoney(inp.amt, { show: true }),
         () => {
@@ -192,14 +192,14 @@ function commitNewTx(rp, t, type, inp, o, n) {
 }
 
 /** Saves a new entry, asking first when it looks like a duplicate of an existing one. */
-function saveNewTx(sb, t, type, inp, o) {
+function saveNewTx(sheetBody, t, type, inp, o) {
     const n = newTxRecord(t, o);
     const dupe = findTxDuplicate(t, type, inp, o, n);
-    const rp = fieldValue(sb, '#frp');
+    const rp = fieldValue(sheetBody, '#frp');
     const commit = () => commitNewTx(rp, t, type, inp, o, n);
     if (dupe) {
         confirmDialog(
-            dupe.lvl == 'possible' ? 'Looks similar to an existing record' : 'Possible duplicate',
+            dupe.lvl === 'possible' ? 'Looks similar to an existing record' : 'Possible duplicate',
             txDuplicateMessage(dupe),
             'Save anyway',
         ).then((ok) => ok && commit());
@@ -221,19 +221,20 @@ function saveEditedTx(t, o) {
 }
 
 /** True when the "One-time purchase" switch is on (it exists only on new entries). */
-function isOneTimeChecked(sb) {
-    return !!(sb.querySelector('#fot') && sb.querySelector('#fot').checked);
+function isOneTimeChecked(sheetBody) {
+    return !!(sheetBody.querySelector('#fot') && sheetBody.querySelector('#fot').checked);
 }
 
 /** Validates the form and saves: a new entry (maybe after a duplicate warning) or an edit. */
-function submitTxForm(sb, t, isNew, state) {
-    const inp = readTxInput(sb, state.type);
+function submitTxForm(sheetBody, t, isNew, state) {
+    const inp = readTxInput(sheetBody, state.type);
     if (!inp) return false;
-    const o = buildTxFields(sb, t, state.type, inp);
+    const o = buildTxFields(sheetBody, t, state.type, inp);
     learnTxCategory(o, state);
-    if (isNew && state.type == 'expense' && isOneTimeChecked(sb)) applyOneTimePurchase(o, inp);
+    if (isNew && state.type === 'expense' && isOneTimeChecked(sheetBody))
+        applyOneTimePurchase(o, inp);
     if (isNew) {
-        saveNewTx(sb, t, state.type, inp, o);
+        saveNewTx(sheetBody, t, state.type, inp, o);
         return false;
     }
     saveEditedTx(t, o);

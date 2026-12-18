@@ -36,19 +36,20 @@ function acctOpts(sel, inclInv) {
 /** <option> list of categories for the transaction type, with `sel` picked. */
 function catOpts(type, sel) {
     const l =
-        type == 'income'
+        type === 'income'
             ? INCOME_CATEGORIES
-            : type == 'transfer'
+            : type === 'transfer'
               ? TRANSFER_CATEGORIES
               : EXPENSE_CATEGORIES;
-    const cur = type == 'expense' ? mainCategoryOf(sel) : sel;
+    const cur = type === 'expense' ? mainCategoryOf(sel) : sel;
     return (
         l
             .map(
                 (c) =>
-                    `<option ${c == cur || (type == 'income' && c == 'Income') ? 'selected' : ''}>${escapeHtml(c)}</option>`,
+                    `<option ${c == cur || (type === 'income' && c === 'Income') ? 'selected' : ''}>${escapeHtml(c)}</option>`,
             )
-            .join('') + (type == 'expense' ? '<option value="__new">＋ New category…</option>' : '')
+            .join('') +
+        (type === 'expense' ? '<option value="__new">＋ New category…</option>' : '')
     );
 }
 
@@ -132,12 +133,12 @@ function txAccountGroup(t, type) {
         [
             `<div class="fl">`,
             `<label>`,
-            `<span id="fal">${type == 'transfer' ? 'From' : 'Account'}</span>`,
+            `<span id="fal">${type === 'transfer' ? 'From' : 'Account'}</span>`,
             `<select id="fac">${acctOpts(t.acct)}</select>`,
             `</label>`,
         ].join(''),
         [
-            `<label id="ftol" style="${type == 'transfer' ? '' : 'display:none'}">`,
+            `<label id="ftol" style="${type === 'transfer' ? '' : 'display:none'}">`,
             `<span>To</span>`,
             `<select id="fto">`,
             `<option value="">Choose</option>`,
@@ -256,22 +257,22 @@ function txForm(t, label) {
         ok: 'Save',
         full: true,
         body: txFormBody(t, isNew, state.type),
-        mount(sb) {
-            txWireTypeSwitch(sb, state);
-            txWireCategory(sb, state);
-            txWireTitleSuggestion(sb, state);
-            txWireAccountMethod(sb);
-            txWireAmountError(sb);
+        mount(sheetBody) {
+            txWireTypeSwitch(sheetBody, state);
+            txWireCategory(sheetBody, state);
+            txWireTitleSuggestion(sheetBody, state);
+            txWireAccountMethod(sheetBody);
+            txWireAmountError(sheetBody);
         },
-        onOk(sb) {
-            return submitTxForm(sb, t, isNew, state);
+        onOk(sheetBody) {
+            return submitTxForm(sheetBody, t, isNew, state);
         },
     });
 }
 
 /** After saving an expense, warns (a moment later) when its category budget is nearly used up or exceeded. */
 function budgetAlert(t) {
-    if (t.type != 'expense') return;
+    if (t.type !== 'expense') return;
     const budget = appState.budgets.find((budget) => budget.cat == mainCategoryOf(t.cat));
     if (!budget) return;
     const bi = budgetInfo(budget);

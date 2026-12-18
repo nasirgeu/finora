@@ -30,7 +30,7 @@ function importReadExcel(f) {
             const X = await loadXlsx();
             const rows = excelStatementRows(X, rd.result);
             importLoad({ name: f.name, kind: 'csv' }, rows, appState.accounts[0]?.id || 'cash');
-        } catch (e) {
+        } catch (error) {
             confirmDialog(
                 'Couldn’t read this Excel file',
                 'Make sure it has a header row with Date, Description and Amount columns.',
@@ -61,7 +61,7 @@ function importReadCsv(f) {
         importLoad(
             { name: f.name, kind: 'csv' },
             rows,
-            appState.accounts.find((account) => account.id == 'hdfc')
+            appState.accounts.find((account) => account.id === 'hdfc')
                 ? 'hdfc'
                 : appState.accounts[0]?.id || 'cash',
         );
@@ -69,8 +69,8 @@ function importReadCsv(f) {
     rd.readAsText(f);
 }
 
-fieldHandlers.impFile = (el) => {
-    const f = el.files[0];
+fieldHandlers.impFile = (element) => {
+    const f = element.files[0];
     if (!f) return;
     if (f.size > 5e6) {
         toast('File is larger than 5 MB', null, 'x');

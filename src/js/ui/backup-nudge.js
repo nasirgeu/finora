@@ -49,9 +49,9 @@ function backupNudge(force) {
         title: 'Back up your data',
         cancel: 'Later',
         body: backupNudgeBody(d),
-        mount(sb, ov) {
-            sb.querySelector('[data-x=bk]').onclick = () => {
-                closeSheet(ov);
+        mount(sheetBody, overlay) {
+            sheetBody.querySelector('[data-x=bk]').onclick = () => {
+                closeSheet(overlay);
                 goToTab('more', 'backup');
             };
         },

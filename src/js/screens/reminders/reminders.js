@@ -16,7 +16,7 @@ screens.reminders = () => ({
 /** Commitments and reminders due in the next 45 days (at most 14), or "Nothing due". */
 function remindersNext45Days() {
     const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 45)).filter(
-        (e) => !e.paid && e.kind != 'Salary',
+        (e) => !e.paid && e.kind !== 'Salary',
     );
     const rows = ev.length
         ? ev
@@ -25,7 +25,7 @@ function remindersNext45Days() {
                   listItem({
                       icon: dataChip(
                           e.ic,
-                          e.kind == 'Reminder' ? '#D97706' : e.inflow ? 'var(--pos)' : '#5F6BD8',
+                          e.kind === 'Reminder' ? '#D97706' : e.inflow ? 'var(--pos)' : '#5F6BD8',
                       ),
                       t1: escapeHtml(e.name),
                       t2: e.kind + ' · ' + relativeDayLabel(e.d) + ' · ' + dateLabel(e.d),
@@ -50,7 +50,7 @@ function remindersOwnList() {
                     icon: actionChip('bell', '#D9A100'),
                     t1: escapeHtml(reminder.name),
                     t2:
-                        (reminder.repeat == 'Once'
+                        (reminder.repeat === 'Once'
                             ? dateLabel(reminder.date)
                             : reminder.repeat + ' from ' + dateLabel(reminder.date)) +
                         (reminder.amt ? ' · ' + formatMoney(reminder.amt) : ''),
@@ -86,12 +86,16 @@ function remindersCalendarLink() {
     ].join('');
 }
 
-actions.remOn = (d, el, e) => {
-    e.stopPropagation();
-    const reminder = findById(appState.reminders, d.id);
-    reminder.on = el.checked;
+actions.remOn = (dataset, element, event) => {
+    event.stopPropagation();
+    const reminder = findById(appState.reminders, dataset.id);
+    reminder.on = element.checked;
     saveState();
-    toast(el.checked ? 'Reminder on' : 'Reminder off', null, el.checked ? 'bell' : 'bell-off');
+    toast(
+        element.checked ? 'Reminder on' : 'Reminder off',
+        null,
+        element.checked ? 'bell' : 'bell-off',
+    );
 };
 
 /** Sheet body for a reminder: title, date, repeat, amount and a delete button when editing. */
@@ -142,15 +146,15 @@ function remForm(x) {
         title: isNew ? 'New reminder' : 'Edit reminder',
         ok: 'Save',
         body: remFormBody(x, isNew),
-        onOk(sb) {
+        onOk(sheetBody) {
             const o = {
-                name: fieldValue(sb, '#rmn'),
-                date: fieldValue(sb, '#rmd'),
-                repeat: fieldValue(sb, '#rmr'),
-                amt: +fieldValue(sb, '#rma') || 0,
+                name: fieldValue(sheetBody, '#rmn'),
+                date: fieldValue(sheetBody, '#rmd'),
+                repeat: fieldValue(sheetBody, '#rmr'),
+                amt: +fieldValue(sheetBody, '#rma') || 0,
             };
-            if (!o.name) return showFormError(sb, 'Give the reminder a title.');
-            if (!o.date) return showFormError(sb, 'Choose a date.');
+            if (!o.name) return showFormError(sheetBody, 'Give the reminder a title.');
+            if (!o.date) return showFormError(sheetBody, 'Choose a date.');
             appState.reminders = appState.reminders || [];
             if (isNew) appState.reminders.push({ id: generateId('x'), ...o, on: true });
             else Object.assign(findById(appState.reminders, x.id), o);
@@ -167,11 +171,11 @@ function remForm(x) {
 
 actions.addRem = () => remForm();
 
-actions.editRem = (d) => remForm(findById(appState.reminders, d.id));
+actions.editRem = (dataset) => remForm(findById(appState.reminders, dataset.id));
 
-actions.delRem = async (d) => {
+actions.delRem = async (dataset) => {
     if (!(await confirmDialog('Delete reminder?', '', 'Delete', true))) return;
-    appState.reminders = appState.reminders.filter((reminder) => reminder.id != d.id);
+    appState.reminders = appState.reminders.filter((reminder) => reminder.id != dataset.id);
     saveState();
     closeSheet();
     rerender();

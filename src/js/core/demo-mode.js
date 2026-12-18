@@ -6,7 +6,7 @@
  */
 
 const DEMO_URL =
-    location.hash ==
+    location.hash ===
     '#demo'; /* sample data and sample tools exist only when the page is opened as #demo (tests); never in the installed app */
 
 function isDemo() {
@@ -38,11 +38,11 @@ function cleanSeed(S) {
     });
     S.otherAssets = (S.otherAssets || []).filter((o) => {
         if (
-            o.id == 'nps' &&
-            o.name == 'NPS Tier I' &&
+            o.id === 'nps' &&
+            o.name === 'NPS Tier I' &&
             o.val == 186400 &&
             o.cost == 150000 &&
-            o.date == '2023-04-01'
+            o.date === '2023-04-01'
         ) {
             gone.push('NPS Tier I');
             return false;
@@ -51,8 +51,8 @@ function cleanSeed(S) {
     });
     S.reminders = (S.reminders || []).filter((r) => {
         if (
-            (r.id == 'x1' && r.name == 'Car PUC renewal' && r.amt == 150) ||
-            (r.id == 'x2' && r.name == 'Review monthly budget' && r.amt == 0)
+            (r.id === 'x1' && r.name === 'Car PUC renewal' && r.amt == 150) ||
+            (r.id === 'x2' && r.name === 'Review monthly budget' && r.amt == 0)
         ) {
             gone.push(r.name);
             return false;

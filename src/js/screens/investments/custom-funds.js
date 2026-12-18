@@ -49,19 +49,25 @@ function fundForm(c) {
         title: isNew ? 'Add your fund' : 'Edit fund',
         ok: 'Save',
         body: fundFormBody(c, isNew),
-        onOk(sb) {
-            const name = fieldValue(sb, '#cfn').trim();
-            const u = +fieldValue(sb, '#cfu');
-            const inv = Math.round(+fieldValue(sb, '#cfi'));
-            const nav = +fieldValue(sb, '#cfv');
-            const since = fieldValue(sb, '#cfd') || TODAY_KEY;
-            if (!name) return showFormError(sb, 'Enter the fund name.');
-            if (!(u > 0)) return showFormError(sb, 'Enter the units you hold.');
-            if (!(inv > 0)) return showFormError(sb, 'Enter the amount invested.');
-            if (!(nav > 0)) return showFormError(sb, 'Enter today’s NAV.');
-            if (!isValidDate(since)) return showFormError(sb, 'Enter a valid date.');
+        onOk(sheetBody) {
+            const name = fieldValue(sheetBody, '#cfn').trim();
+            const u = +fieldValue(sheetBody, '#cfu');
+            const inv = Math.round(+fieldValue(sheetBody, '#cfi'));
+            const nav = +fieldValue(sheetBody, '#cfv');
+            const since = fieldValue(sheetBody, '#cfd') || TODAY_KEY;
+            if (!name) return showFormError(sheetBody, 'Enter the fund name.');
+            if (!(u > 0)) return showFormError(sheetBody, 'Enter the units you hold.');
+            if (!(inv > 0)) return showFormError(sheetBody, 'Enter the amount invested.');
+            if (!(nav > 0)) return showFormError(sheetBody, 'Enter today’s NAV.');
+            if (!isValidDate(since)) return showFormError(sheetBody, 'Enter a valid date.');
             appState.cfunds = appState.cfunds || [];
-            const o = { name, cat: fieldValue(sb, '#cfc').trim() || 'Other', units: u, inv, since };
+            const o = {
+                name,
+                cat: fieldValue(sheetBody, '#cfc').trim() || 'Other',
+                units: u,
+                inv,
+                since,
+            };
             if (isNew) {
                 const id = generateId('cf');
                 appState.cfunds.push({
@@ -91,10 +97,10 @@ actions.addFund = () => {
     fundForm();
 };
 
-actions.editFund = (d) => fundForm(findById(appState.cfunds, d.id));
+actions.editFund = (dataset) => fundForm(findById(appState.cfunds, dataset.id));
 
-actions.delFund = async (d) => {
-    const customFund = findById(appState.cfunds, d.id);
+actions.delFund = async (dataset) => {
+    const customFund = findById(appState.cfunds, dataset.id);
     if (
         !customFund ||
         !(await confirmDialog(
@@ -106,9 +112,9 @@ actions.delFund = async (d) => {
         ))
     )
         return;
-    appState.cfunds = appState.cfunds.filter((customFund) => customFund.id != d.id);
-    appState.sips = appState.sips.filter((sip) => sip.fund != d.id);
-    delete appState.mf.nav[d.id];
+    appState.cfunds = appState.cfunds.filter((customFund) => customFund.id != dataset.id);
+    appState.sips = appState.sips.filter((sip) => sip.fund != dataset.id);
+    delete appState.mf.nav[dataset.id];
     syncFunds();
     closeSheet();
     logAudit('Deleted fund', customFund.name);

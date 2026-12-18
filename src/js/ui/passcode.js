@@ -13,7 +13,7 @@ try {
     const lk = JSON.parse(localStorage.getItem('finora.lk') || '{}');
     failedAttempts = +lk.f || 0;
     lockoutUntil = +lk.u || 0;
-} catch (e) {}
+} catch (error) {}
 
 const saveLockout = () => {
     try {
@@ -23,7 +23,7 @@ const saveLockout = () => {
                 JSON.stringify({ f: failedAttempts, u: lockoutUntil }),
             );
         else localStorage.removeItem('finora.lk');
-    } catch (e) {}
+    } catch (error) {}
 };
 
 async function pinHash(p, salt) {
@@ -31,7 +31,7 @@ async function pinHash(p, salt) {
         return toBase64Url(
             await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + p)),
         );
-    } catch (e) {
+    } catch (error) {
         return 'p:' + p;
     }
 }

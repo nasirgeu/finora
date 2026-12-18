@@ -14,16 +14,16 @@ function numInit(e) {
     e.inputMode = e.inputMode || 'decimal';
 }
 
-function numKey(ev) {
-    const e = ev.target;
-    if (!e || e.type != 'number' || ev.ctrlKey || ev.metaKey) return;
-    if (['e', 'E', '+'].includes(ev.key) || (ev.key == '-' && !allowsNegative(e)))
-        ev.preventDefault();
+function numKey(event) {
+    const e = event.target;
+    if (!e || e.type !== 'number' || event.ctrlKey || event.metaKey) return;
+    if (['e', 'E', '+'].includes(event.key) || (event.key === '-' && !allowsNegative(e)))
+        event.preventDefault();
 }
 
-function numIn(ev) {
-    const e = ev.target;
-    if (!e || e.type != 'number') return;
+function numIn(event) {
+    const e = event.target;
+    if (!e || e.type !== 'number') return;
     const v = e.value;
     if (v !== '') delete e.dataset.bad;
     if (v === '') return;
@@ -34,18 +34,18 @@ function numIn(ev) {
     }
     const m = v.match(/^(-?\d*)\.(\d+)$/);
     const st = e.getAttribute('step');
-    const dec = st && st != 'any' && /\./.test(st) ? st.split('.')[1].length : 2;
+    const dec = st && st !== 'any' && /\./.test(st) ? st.split('.')[1].length : 2;
     if (m && m[2].length > dec) e.value = m[1] + '.' + m[2].slice(0, dec);
 }
 
-function numCheck(sb) {
-    for (const e of sb.querySelectorAll('input[type=number]')) {
+function numCheck(sheetBody) {
+    for (const e of sheetBody.querySelectorAll('input[type=number]')) {
         const lab = (
             (e.closest('label') || {}).querySelector?.('span')?.textContent ||
             e.getAttribute('aria-label') ||
             'This field'
         ).trim();
-        if (e.dataset.bad == 'neg') {
+        if (e.dataset.bad === 'neg') {
             return lab + ' can’t be negative.';
         }
         if (e.validity && e.validity.badInput) return lab + ' is not a valid number.';

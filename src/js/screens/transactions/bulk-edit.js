@@ -10,8 +10,8 @@ actions.selMode = () => {
     rerender();
 };
 
-actions.txSel = (d) => {
-    selectedIds.has(d.id) ? selectedIds.delete(d.id) : selectedIds.add(d.id);
+actions.txSel = (dataset) => {
+    selectedIds.has(dataset.id) ? selectedIds.delete(dataset.id) : selectedIds.add(dataset.id);
     rerender();
 };
 
@@ -85,8 +85,8 @@ actions.bulkCat = () => {
         title: 'Change category',
         ok: 'Apply',
         body: bulkCatBody(),
-        onOk(sb) {
-            const c = fieldValue(sb, '#bkc');
+        onOk(sheetBody) {
+            const c = fieldValue(sheetBody, '#bkc');
             bulkApply('Category → ' + c, (t) => {
                 t.cat = c;
                 t.sub = autoSubcategory(t.mer, c);
@@ -105,9 +105,9 @@ actions.bulkTag = () => {
             `</div>`,
             `<input class="inp box" id="bkt" placeholder="trip-goa" autofocus>`,
         ].join(''),
-        onOk(sb) {
-            const g = fieldValue(sb, '#bkt').replace(/^#/, '');
-            if (!g) return showFormError(sb, 'Enter a tag.');
+        onOk(sheetBody) {
+            const g = fieldValue(sheetBody, '#bkt').replace(/^#/, '');
+            if (!g) return showFormError(sheetBody, 'Enter a tag.');
             bulkApply('Tag #' + g, (t) => {
                 t.tags = [...new Set([...(t.tags || []), g])];
             });
@@ -136,8 +136,8 @@ actions.bulkMeth = () => {
         title: 'Change payment method',
         ok: 'Apply',
         body: bulkMethodBody(),
-        onOk(sb) {
-            const m = fieldValue(sb, '#bkm');
+        onOk(sheetBody) {
+            const m = fieldValue(sheetBody, '#bkm');
             bulkApply('Method → ' + m, (t) => {
                 t.method = m;
             });

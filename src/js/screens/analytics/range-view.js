@@ -10,7 +10,7 @@ function analyticsRangeBody() {
     const s = analyticsSummary(tx, 0, false);
     const days = daysBetween(analyticsState.from, analyticsState.to) + 1;
     const byD = {};
-    tx.filter((t) => t.type == 'expense' && catFilt(t)).forEach((t) => {
+    tx.filter((t) => t.type === 'expense' && catFilt(t)).forEach((t) => {
         const k = days > 62 ? monthKeyOf(t.date) : t.date;
         byD[k] = (byD[k] || 0) + t.amt;
     });
@@ -60,7 +60,7 @@ function analyticsRangeStats(s, days) {
 function analyticsRangeOverTime(byD, keys) {
     const chart = keys.length
         ? barChart({
-              labels: keys.map((k) => (k.length == 7 ? monthLabel(k) : dateLabelShort(k))),
+              labels: keys.map((k) => (k.length === 7 ? monthLabel(k) : dateLabelShort(k))),
               series: [{ name: 'Spent', col: 'var(--acc)', vals: keys.map((k) => byD[k]) }],
               h: 140,
               maxLabels: 6,

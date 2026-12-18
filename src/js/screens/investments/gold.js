@@ -169,10 +169,13 @@ actions.goldRate = () =>
         title: 'Gold rate',
         ok: 'Save',
         body: goldRateBody(),
-        onOk(sb) {
-            const v = +fieldValue(sb, '#gr');
+        onOk(sheetBody) {
+            const v = +fieldValue(sheetBody, '#gr');
             if (!(v > 1000 && v < 100000))
-                return showFormError(sb, 'Enter a rate between ₹1,000 and ₹1,00,000 per gram.');
+                return showFormError(
+                    sheetBody,
+                    'Enter a rate between ₹1,000 and ₹1,00,000 per gram.',
+                );
             appState.goldRate = {
                 k24: v,
                 at: TODAY_KEY,
@@ -241,18 +244,18 @@ function goldForm(x) {
         title: isNew ? 'Add gold' : 'Edit gold',
         ok: 'Save',
         body: goldFormBody(x, isNew),
-        onOk(sb) {
-            const g = +fieldValue(sb, '#gg');
-            const pr = +fieldValue(sb, '#gp');
-            if (!(g > 0)) return showFormError(sb, 'Enter the weight in grams.');
-            if (!(pr > 0)) return showFormError(sb, 'Enter the price you paid.');
+        onOk(sheetBody) {
+            const g = +fieldValue(sheetBody, '#gg');
+            const pr = +fieldValue(sheetBody, '#gp');
+            if (!(g > 0)) return showFormError(sheetBody, 'Enter the weight in grams.');
+            if (!(pr > 0)) return showFormError(sheetBody, 'Enter the price you paid.');
             const o = {
-                type: fieldValue(sb, '#gt'),
-                karat: +fieldValue(sb, '#gk'),
+                type: fieldValue(sheetBody, '#gt'),
+                karat: +fieldValue(sheetBody, '#gk'),
                 g,
                 price: pr,
-                date: fieldValue(sb, '#gd') || TODAY_KEY,
-                note: fieldValue(sb, '#gn'),
+                date: fieldValue(sheetBody, '#gd') || TODAY_KEY,
+                note: fieldValue(sheetBody, '#gn'),
             };
             if (isNew) appState.gold.push({ id: generateId('g'), ...o });
             else Object.assign(findById(appState.gold, x.id), o);
@@ -269,9 +272,9 @@ actions.addGold = () => {
     goldForm();
 };
 
-actions.editGold = (d) => goldForm(findById(appState.gold, d.id));
+actions.editGold = (dataset) => goldForm(findById(appState.gold, dataset.id));
 
-actions.delGold = async (d) => {
+actions.delGold = async (dataset) => {
     if (
         !(await confirmDialog(
             'Delete this holding?',
@@ -281,7 +284,7 @@ actions.delGold = async (d) => {
         ))
     )
         return;
-    appState.gold = appState.gold.filter((goldHolding) => goldHolding.id != d.id);
+    appState.gold = appState.gold.filter((goldHolding) => goldHolding.id != dataset.id);
     saveState();
     closeSheet();
     rerender();

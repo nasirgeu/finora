@@ -7,7 +7,7 @@
 screens.accounts = () => {
     const grp = {};
     appState.accounts.forEach((account) => {
-        const g = account.type || (account.kind == 'Cash' ? 'Cash wallet' : 'Savings account');
+        const g = account.type || (account.kind === 'Cash' ? 'Cash wallet' : 'Savings account');
         (grp[g] = grp[g] || []).push(account);
     });
     const m = mutualFundSummary();
@@ -72,8 +72,8 @@ function accountGroups(grp) {
 function accountRow(a) {
     return listItem({
         icon: actionChip(
-            a.kind == 'Cash' ? 'wallet' : 'landmark',
-            a.kind == 'Cash' ? '#8E8E93' : '#3A7BD5',
+            a.kind === 'Cash' ? 'wallet' : 'landmark',
+            a.kind === 'Cash' ? '#8E8E93' : '#3A7BD5',
         ),
         t1: escapeHtml(a.name),
         t2:
@@ -199,8 +199,8 @@ function accountEditBody(a, txCount) {
     ].join('');
 }
 
-actions.editAcct = (d) => {
-    const a = findById(appState.accounts, d.id);
+actions.editAcct = (dataset) => {
+    const a = findById(appState.accounts, dataset.id);
     const n = appState.txns.filter(
         (transaction) => transaction.acct == a.id || transaction.to == a.id,
     ).length;
@@ -208,26 +208,26 @@ actions.editAcct = (d) => {
         title: 'Edit account',
         ok: 'Save',
         body: accountEditBody(a, n),
-        onOk(sb) {
-            const nm = fieldValue(sb, '#ean');
-            if (!nm) return showFormError(sb, 'Enter a name.');
+        onOk(sheetBody) {
+            const nm = fieldValue(sheetBody, '#ean');
+            if (!nm) return showFormError(sheetBody, 'Enter a name.');
             if (
                 appState.accounts.some(
                     (account) =>
                         account != a && normaliseMerchant(account.name) == normaliseMerchant(nm),
                 )
             )
-                return showFormError(sb, 'Another account has this name.');
-            const ob = +fieldValue(sb, '#eab');
-            if (isNaN(ob)) return showFormError(sb, 'Enter the opening balance.');
-            const ty = fieldValue(sb, '#eak');
+                return showFormError(sheetBody, 'Another account has this name.');
+            const ob = +fieldValue(sheetBody, '#eab');
+            if (isNaN(ob)) return showFormError(sheetBody, 'Enter the opening balance.');
+            const ty = fieldValue(sheetBody, '#eak');
             Object.assign(a, {
                 name: nm,
                 type: ty,
-                provider: fieldValue(sb, '#eapv'),
-                last: fieldValue(sb, '#eal'),
+                provider: fieldValue(sheetBody, '#eapv'),
+                last: fieldValue(sheetBody, '#eal'),
                 open: ob,
-                kind: ty == 'Cash wallet' ? 'Cash' : 'Bank',
+                kind: ty === 'Cash wallet' ? 'Cash' : 'Bank',
             });
             a.sub = ty + (a.last ? ' ••' + a.last : '');
             logAudit('Edited account', nm);
@@ -238,9 +238,9 @@ actions.editAcct = (d) => {
     });
 };
 
-actions.delAcct = async (d) => {
+actions.delAcct = async (dataset) => {
     if (!(await confirmDialog('Delete account?', '', 'Delete', true))) return;
-    appState.accounts = appState.accounts.filter((account) => account.id != d.id);
+    appState.accounts = appState.accounts.filter((account) => account.id != dataset.id);
     saveState();
     closeSheet();
     goBack();

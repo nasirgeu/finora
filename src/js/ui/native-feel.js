@@ -17,12 +17,15 @@ function haptic() {
             hapticElement = l;
         }
         hapticElement.click();
-    } catch (e) {}
+    } catch (error) {}
 }
 
 /** Light tap feedback on tab bar, create button, switches, segmented controls and back. */
-function hapticOnTap(e) {
-    if (e.target.closest && e.target.closest('.tab,.fab,.tg,.cz .li,.seg button,[data-act=back]'))
+function hapticOnTap(event) {
+    if (
+        event.target.closest &&
+        event.target.closest('.tab,.fab,.tg,.cz .li,.seg button,[data-act=back]')
+    )
         haptic();
 }
 
@@ -50,27 +53,28 @@ function gestureBusy() {
 }
 
 /** A finger went down: decide which gesture (if any) may start. */
-function onTouchStart(e) {
+function onTouchStart(event) {
     touchGesture.shd = null;
     touchGesture.rw = null;
-    if (startSheetDrag(e)) return;
-    startRowSwipe(e);
-    if (e.touches.length != 1 || gestureBusy()) {
+    if (startSheetDrag(event)) return;
+    startRowSwipe(event);
+    if (event.touches.length !== 1 || gestureBusy()) {
         touchGesture.sw = touchGesture.pt = null;
         return;
     }
-    startEdgeSwipeOrPull(e);
+    startEdgeSwipeOrPull(event);
 }
 
 /** On a sheet: drag the handle/header (or pull down when scrolled to the top) to dismiss. True if the touch was on a sheet. */
-function startSheetDrag(e) {
-    const shEl = e.target.closest && e.target.closest('.sheet');
-    if (!(shEl && e.touches.length == 1 && openSheets.length)) return false;
+function startSheetDrag(event) {
+    const shEl = event.target.closest && event.target.closest('.sheet');
+    if (!(shEl && event.touches.length === 1 && openSheets.length)) return false;
     const sb = shEl.querySelector('.sb');
-    const t = e.touches[0];
-    const head = e.target.closest('.grab,.sh2');
+    const t = event.touches[0];
+    const head = event.target.closest('.grab,.sh2');
     if (
-        (head || (sb && sb.scrollTop <= 0 && !e.target.closest('input,textarea,select,.dlg'))) &&
+        (head ||
+            (sb && sb.scrollTop <= 0 && !event.target.closest('input,textarea,select,.dlg'))) &&
         !shEl.closest('.dlg')
     ) {
         touchGesture.shd = {
@@ -87,12 +91,12 @@ function startSheetDrag(e) {
 }
 
 /** On a transaction row: a left swipe may start (it deletes the row, with undo). */
-function startRowSwipe(e) {
-    const row = e.target.closest && e.target.closest('.li[data-s=txn]');
-    if (row && e.touches.length == 1 && !gestureBusy() && !selectMode) {
+function startRowSwipe(event) {
+    const row = event.target.closest && event.target.closest('.li[data-s=txn]');
+    if (row && event.touches.length === 1 && !gestureBusy() && !selectMode) {
         touchGesture.rw = {
-            x: e.touches[0].clientX,
-            y: e.touches[0].clientY,
+            x: event.touches[0].clientX,
+            y: event.touches[0].clientY,
             el: row,
             dx: 0,
             on: false,
@@ -101,8 +105,8 @@ function startRowSwipe(e) {
 }
 
 /** Near the left edge of a pushed screen: swipe back. Otherwise, at the top of a screen: pull to refresh. */
-function startEdgeSwipeOrPull(e) {
-    const t = e.touches[0];
+function startEdgeSwipeOrPull(event) {
+    const t = event.touches[0];
     const P = phoneEl();
     if (!P) return;
     const r = P.getBoundingClientRect();
@@ -114,15 +118,15 @@ function startEdgeSwipeOrPull(e) {
         if (el)
             touchGesture.sw = { x: t.clientX, y: t.clientY, el, dx: 0, on: false, t: Date.now() };
     } else {
-        const body = e.target.closest && e.target.closest('.scr .body');
-        if (body && body.scrollTop <= 0 && !e.target.closest('input,textarea,select,.cfoc'))
+        const body = event.target.closest && event.target.closest('.scr .body');
+        if (body && body.scrollTop <= 0 && !event.target.closest('input,textarea,select,.cfoc'))
             touchGesture.pt = { y: t.clientY, x: t.clientX, body, dy: 0, on: false };
     }
 }
 
 /** The finger moved: advance whichever gesture is in progress. */
-function onTouchMove(e) {
-    const t = e.touches[0];
+function onTouchMove(event) {
+    const t = event.touches[0];
     if (touchGesture.shd) {
         moveSheetDrag(t);
         return;
@@ -267,7 +271,7 @@ function endRowSwipe() {
     let id = '';
     try {
         id = JSON.parse(el.dataset.p || '{}').id;
-    } catch (e) {}
+    } catch (error) {}
     const transaction = appState.txns.find((transaction) => transaction.id == id);
     const go = r.dx < -120 && transaction && !transaction.fam;
     if (go) {
@@ -348,7 +352,7 @@ function endPull() {
                         .getRegistration()
                         .then((r) => r && r.update())
                         .catch(() => {});
-            } catch (e) {}
+            } catch (error) {}
             setTimeout(() => {
                 rerender();
                 const x = document.getElementById('ptr');

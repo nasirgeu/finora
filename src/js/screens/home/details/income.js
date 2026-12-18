@@ -12,7 +12,7 @@ actions.incDet = () => {
     const pb = c.by[pk];
     const cur = k == CURRENT_MONTH_KEY;
     const inc = appState.txns
-        .filter((transaction) => transaction.type == 'income' && monthKeyOf(transaction.date) == k)
+        .filter((transaction) => transaction.type === 'income' && monthKeyOf(transaction.date) == k)
         .sort((a, b) => b.amt - a.amt);
     sheet({
         title: 'Income · ' + monthLabelLong(k),
@@ -99,7 +99,7 @@ function incomeReceivedList(inc) {
 function isSavingTransfer(t) {
     try {
         return isSavingTransaction(t);
-    } catch (e) {
+    } catch (error) {
         return false;
     }
 }

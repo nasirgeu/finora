@@ -11,9 +11,9 @@
    every scroll area end exactly above the keyboard. The tab bar and Create button are hidden meanwhile. */
 const isTextField = (e) =>
     e &&
-    (e.tagName == 'TEXTAREA' ||
-        e.tagName == 'SELECT' ||
-        (e.tagName == 'INPUT' &&
+    (e.tagName === 'TEXTAREA' ||
+        e.tagName === 'SELECT' ||
+        (e.tagName === 'INPUT' &&
             !/^(checkbox|radio|button|submit|range|file|color)$/.test(e.type)) ||
         e.isContentEditable);
 
@@ -55,11 +55,11 @@ function initKeyboard() {
         vv.addEventListener('resize', syncKeyboard);
         vv.addEventListener('scroll', syncKeyboard);
     }
-    document.addEventListener('focusin', (e) => {
-        const t = e.target;
-        if (t.tagName == 'INPUT' && t.type == 'number' && !t.getAttribute('inputmode'))
+    document.addEventListener('focusin', (event) => {
+        const t = event.target;
+        if (t.tagName === 'INPUT' && t.type === 'number' && !t.getAttribute('inputmode'))
             t.inputMode = 'decimal';
-        if (t.tagName == 'INPUT' && !t.getAttribute('enterkeyhint'))
+        if (t.tagName === 'INPUT' && !t.getAttribute('enterkeyhint'))
             t.enterKeyHint = /search|q$|^gq$/i.test((t.getAttribute('aria-label') || '') + t.id)
                 ? 'search'
                 : 'done';
@@ -73,11 +73,11 @@ function initKeyboard() {
     /* tap outside a field dismisses the keyboard, like native iOS */
     document.addEventListener(
         'touchstart',
-        (e) => {
+        (event) => {
             const a = document.activeElement;
             if (
                 isTextField(a) &&
-                !e.target.closest('input,textarea,select,label,button,.cfoc,[contenteditable]')
+                !event.target.closest('input,textarea,select,label,button,.cfoc,[contenteditable]')
             )
                 a.blur();
         },

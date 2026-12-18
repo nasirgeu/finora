@@ -43,12 +43,14 @@ function renderScreen(dir) {
     let r;
     try {
         r = screens[top.s](top.p || {});
-    } catch (e) {
-        console.error(e);
+    } catch (error) {
+        console.error(error);
         r = {
             title: 'Something went wrong',
             body: noteBox(
-                'This screen hit an error: ' + escapeHtml(e.message) + '. Go back and try again.',
+                'This screen hit an error: ' +
+                    escapeHtml(error.message) +
+                    '. Go back and try again.',
                 'triangle-alert',
             ),
         };
@@ -57,11 +59,11 @@ function renderScreen(dir) {
     const prev = st.length > 1 ? st[st.length - 2].title : '';
     const el = document.createElement('div');
     el.className = 'scr' + (dir ? ' ' + dir : '');
-    const hd = st.length == 1 && r.large !== false; // top-level screens: title and actions share one header row
+    const hd = st.length === 1 && r.large !== false; // top-level screens: title and actions share one header row
     el.innerHTML = screenMarkup(r, hd, st.length > 1, prev);
     const old = [...stageElement.children];
     stageElement.appendChild(el);
-    if (dir == 'in' || dir == 'back') {
+    if (dir === 'in' || dir === 'back') {
         setTimeout(() => old.forEach((o) => o.remove()), 340);
     } else old.forEach((o) => o.remove());
     const body = el.querySelector('.body');

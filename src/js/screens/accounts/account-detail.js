@@ -40,27 +40,28 @@ actions.addAcct = () => {
         title: 'Add account',
         ok: 'Save',
         body: accountAddBody(),
-        onOk(sb) {
-            const n = fieldValue(sb, '#an');
-            const b = +fieldValue(sb, '#ab');
-            if (!n) return showFormError(sb, 'Enter a name.');
+        onOk(sheetBody) {
+            const n = fieldValue(sheetBody, '#an');
+            const b = +fieldValue(sheetBody, '#ab');
+            if (!n) return showFormError(sheetBody, 'Enter a name.');
             if (
                 appState.accounts.some(
                     (account) => normaliseMerchant(account.name) == normaliseMerchant(n),
                 )
             )
-                return showFormError(sb, 'An account with this name already exists.');
-            if (fieldValue(sb, '#ab') === '' || isNaN(b))
-                return showFormError(sb, 'Enter the opening balance.');
-            const ty = fieldValue(sb, '#ak');
+                return showFormError(sheetBody, 'An account with this name already exists.');
+            if (fieldValue(sheetBody, '#ab') === '' || isNaN(b))
+                return showFormError(sheetBody, 'Enter the opening balance.');
+            const ty = fieldValue(sheetBody, '#ak');
             appState.accounts.push({
                 id: generateId('a'),
                 name: n,
                 type: ty,
-                provider: fieldValue(sb, '#apv'),
-                kind: ty == 'Cash wallet' ? 'Cash' : 'Bank',
-                sub: ty + (fieldValue(sb, '#al') ? ' ••' + fieldValue(sb, '#al') : ''),
-                last: fieldValue(sb, '#al'),
+                provider: fieldValue(sheetBody, '#apv'),
+                kind: ty === 'Cash wallet' ? 'Cash' : 'Bank',
+                sub:
+                    ty + (fieldValue(sheetBody, '#al') ? ' ••' + fieldValue(sheetBody, '#al') : ''),
+                last: fieldValue(sheetBody, '#al'),
                 open: b,
             });
             logAudit('Added account', n);
@@ -71,8 +72,8 @@ actions.addAcct = () => {
     });
 };
 
-screens.account = (p) => {
-    const account = findById(appState.accounts, p.id);
+screens.account = (params) => {
+    const account = findById(appState.accounts, params.id);
     if (!account)
         return { title: 'Account', body: emptyView('landmark', 'This account no longer exists') };
     const tx = appState.txns.filter(
@@ -177,17 +178,17 @@ function matchBalanceBody(cur) {
     ].join('');
 }
 
-actions.matchBal = (d) => {
-    const account = findById(appState.accounts, d.id);
+actions.matchBal = (dataset) => {
+    const account = findById(appState.accounts, dataset.id);
     if (!account) return;
     const cur = accountBalance(account.id);
     sheet({
         title: 'Match to real balance',
         ok: 'Adjust',
         body: matchBalanceBody(cur),
-        onOk(sb) {
-            const v = fieldValue(sb, '#mbv');
-            if (v === '' || !isFinite(+v)) return showFormError(sb, 'Enter your balance.');
+        onOk(sheetBody) {
+            const v = fieldValue(sheetBody, '#mbv');
+            if (v === '' || !isFinite(+v)) return showFormError(sheetBody, 'Enter your balance.');
             const gap = Math.round(+v) - Math.round(cur);
             if (!gap) {
                 return;
@@ -212,7 +213,13 @@ actions.matchBal = (d) => {
     });
 };
 
-actions.acctFilter = (d) => {
-    transactionFilters = { ...transactionFilters, accts: [d.id], cats: [], type: 'all', q: '' };
+actions.acctFilter = (dataset) => {
+    transactionFilters = {
+        ...transactionFilters,
+        accts: [dataset.id],
+        cats: [],
+        type: 'all',
+        q: '',
+    };
     goToTab('txns', 'txns');
 };

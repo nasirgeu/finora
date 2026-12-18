@@ -21,11 +21,11 @@ const ANALYTICS_RANGE_CHIPS = [
     ['1 year', 365],
 ];
 
-screens.an = (p) => {
-    if (p && p.mode && !p.used) {
-        analyticsState.mode = p.mode;
-        if (p.k) analyticsState.k = p.k;
-        p.used = 1;
+screens.an = (params) => {
+    if (params && params.mode && !params.used) {
+        analyticsState.mode = params.mode;
+        if (params.k) analyticsState.k = params.k;
+        params.used = 1;
     }
     const c = monthlyAggregates();
     const body = analyticsModeBody(c);
@@ -38,9 +38,9 @@ screens.an = (p) => {
 
 /** The body for the chosen mode: month, year, lifetime, or (anything else) the custom range. */
 function analyticsModeBody(c) {
-    if (analyticsState.mode == 'month') return analyticsMonthBody();
-    if (analyticsState.mode == 'year') return analyticsYearBody(c);
-    if (analyticsState.mode == 'life') return analyticsLifeBody(c);
+    if (analyticsState.mode === 'month') return analyticsMonthBody();
+    if (analyticsState.mode === 'year') return analyticsYearBody(c);
+    if (analyticsState.mode === 'life') return analyticsLifeBody(c);
     return analyticsRangeBody();
 }
 

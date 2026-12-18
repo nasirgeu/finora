@@ -71,7 +71,7 @@ function insuranceRenewals() {
         .map((p) =>
             listItem({
                 icon: actionChip(
-                    p.type == 'Health' ? 'heart-pulse' : p.type == 'Vehicle' ? 'car' : 'shield',
+                    p.type === 'Health' ? 'heart-pulse' : p.type === 'Vehicle' ? 'car' : 'shield',
                     '#4C7A9A',
                 ),
                 t1: escapeHtml(p.provider),
@@ -92,11 +92,11 @@ function insuranceRenewals() {
     return `<div class="sh">Upcoming renewals</div><div class="list">${rows}</div>`;
 }
 
-actions.polView = (d) => {
-    const policy = findById(appState.insurance, d.id);
+actions.polView = (dataset) => {
+    const policy = findById(appState.insurance, dataset.id);
     const paid = appState.txns.filter(
         (transaction) =>
-            transaction.cat == 'Insurance' &&
+            transaction.cat === 'Insurance' &&
             normaliseMerchant(transaction.mer).startsWith(
                 normaliseMerchant(policy.provider).slice(0, 5),
             ),
@@ -146,31 +146,31 @@ function policyViewBody(p, paid, show) {
     ].join('\n ');
 }
 
-actions.polShow = (d) => {
-    if (!shownPolicies[d.id]) {
+actions.polShow = (dataset) => {
+    if (!shownPolicies[dataset.id]) {
         closeSheet();
         (appState.set.pinSet
             ? verifyPad({ sub: 'Confirm it’s you to show the policy number' })
             : confirmDialog('Show policy number?', 'It hides again after 30 seconds.', 'Show')
         ).then((ok) => {
             if (ok) {
-                shownPolicies[d.id] = 1;
-                actions.polView(d);
+                shownPolicies[dataset.id] = 1;
+                actions.polView(dataset);
                 setTimeout(() => {
-                    shownPolicies[d.id] = 0;
+                    shownPolicies[dataset.id] = 0;
                 }, 30000);
             }
         });
     } else {
-        shownPolicies[d.id] = 0;
+        shownPolicies[dataset.id] = 0;
         closeSheet();
-        actions.polView(d);
+        actions.polView(dataset);
     }
 };
 
-actions.delPol = async (d) => {
+actions.delPol = async (dataset) => {
     if (!(await confirmDialog('Delete policy?', '', 'Delete', true))) return;
-    appState.insurance = appState.insurance.filter((policy) => policy.id != d.id);
+    appState.insurance = appState.insurance.filter((policy) => policy.id != dataset.id);
     saveState();
     closeSheet();
     rerender();
@@ -234,20 +234,20 @@ actions.addPol = () =>
         title: 'Add policy',
         ok: 'Save',
         body: policyFormBody(),
-        onOk(sb) {
+        onOk(sheetBody) {
             const o = {
-                type: fieldValue(sb, '#pt'),
-                provider: fieldValue(sb, '#pp'),
-                name: fieldValue(sb, '#pn') || fieldValue(sb, '#pt'),
-                policy: fieldValue(sb, '#pno'),
-                cover: +fieldValue(sb, '#pc2'),
-                premium: +fieldValue(sb, '#ppr'),
-                nominee: fieldValue(sb, '#pnm') || '—',
+                type: fieldValue(sheetBody, '#pt'),
+                provider: fieldValue(sheetBody, '#pp'),
+                name: fieldValue(sheetBody, '#pn') || fieldValue(sheetBody, '#pt'),
+                policy: fieldValue(sheetBody, '#pno'),
+                cover: +fieldValue(sheetBody, '#pc2'),
+                premium: +fieldValue(sheetBody, '#ppr'),
+                nominee: fieldValue(sheetBody, '#pnm') || '—',
             };
-            const d = fieldValue(sb, '#pd2');
-            if (!o.provider) return showFormError(sb, 'Enter the provider.');
-            if (!(o.premium > 0)) return showFormError(sb, 'Enter the yearly premium.');
-            if (!d) return showFormError(sb, 'Choose the renewal date.');
+            const d = fieldValue(sheetBody, '#pd2');
+            if (!o.provider) return showFormError(sheetBody, 'Enter the provider.');
+            if (!(o.premium > 0)) return showFormError(sheetBody, 'Enter the yearly premium.');
+            if (!d) return showFormError(sheetBody, 'Choose the renewal date.');
             o.month = +d.slice(5, 7);
             o.day = +d.slice(8);
             appState.insurance.push({ id: generateId('i'), ...o });

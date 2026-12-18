@@ -15,7 +15,9 @@ actions.spDet = () => {
     const cats = Object.entries(b.cats).sort((a, b) => b[1] - a[1]);
     const tot = b.exp || 1;
     const top = appState.txns
-        .filter((transaction) => transaction.type == 'expense' && monthKeyOf(transaction.date) == k)
+        .filter(
+            (transaction) => transaction.type === 'expense' && monthKeyOf(transaction.date) == k,
+        )
         .sort((a, b) => b.amt - a.amt)
         .slice(0, 5);
     sheet({
@@ -69,7 +71,7 @@ function spendHeadCard(b, cur, usual, diff) {
 /** Average per day and number of transactions; closes the Spent card. */
 function spendDailyRows(b, k, nd) {
     const count = appState.txns.filter(
-        (transaction) => transaction.type == 'expense' && monthKeyOf(transaction.date) == k,
+        (transaction) => transaction.type === 'expense' && monthKeyOf(transaction.date) == k,
     ).length;
     return [
         [

@@ -32,22 +32,22 @@ function upcomingRecurringEvents(k, within) {
         const md = monthsBetween(sm, k);
         const ok =
             md >= 0 &&
-            (recurringItem.freq == 'Quarterly'
-                ? md % 3 == 0
-                : recurringItem.freq == 'Yearly'
-                  ? md % 12 == 0
+            (recurringItem.freq === 'Quarterly'
+                ? md % 3 === 0
+                : recurringItem.freq === 'Yearly'
+                  ? md % 12 === 0
                   : true);
         const d = dateInMonth(k, recurringItem.day);
         if (ok && within(d))
             ev.push({
                 d,
-                kind: recurringItem.type == 'income' ? 'Income' : 'Bill',
+                kind: recurringItem.type === 'income' ? 'Income' : 'Bill',
                 name: recurringItem.name,
                 amt: recurringItem.amt,
                 ic: (CATS[recurringItem.cat] || ['repeat'])[0],
                 cat: recurringItem.cat,
                 paid: isRecPaid(recurringItem, k),
-                inflow: recurringItem.type == 'income',
+                inflow: recurringItem.type === 'income',
                 ref: recurringItem.id,
             });
     });
@@ -61,12 +61,12 @@ function upcomingReminderEvents(k, within) {
         .filter((reminder) => reminder.on !== false)
         .forEach((reminder) => {
             let d = reminder.date;
-            if (reminder.repeat == 'Monthly') d = dateInMonth(k, +reminder.date.slice(8));
-            else if (reminder.repeat == 'Yearly') d = k.slice(0, 4) + reminder.date.slice(4);
+            if (reminder.repeat === 'Monthly') d = dateInMonth(k, +reminder.date.slice(8));
+            else if (reminder.repeat === 'Yearly') d = k.slice(0, 4) + reminder.date.slice(4);
             if (
                 monthKeyOf(d) == k &&
                 within(d) &&
-                d >= reminder.date.slice(0, reminder.repeat == 'Once' ? 10 : 0)
+                d >= reminder.date.slice(0, reminder.repeat === 'Once' ? 10 : 0)
             )
                 ev.push({
                     d,
@@ -201,7 +201,7 @@ function upcomingSalaryEvents(k, within) {
 /** The PPF deposit deadline, on 31 March. */
 function upcomingPpfEvents(k, within) {
     const ev = [];
-    if (+k.slice(5) == 3) {
+    if (+k.slice(5) === 3) {
         const d = dateInMonth(k, 31);
         if (within(d))
             ev.push({
@@ -255,7 +255,7 @@ function upcomingLoanEvents(from, within) {
 }
 
 function isRecPaid(r, k) {
-    const k2 = r.freq == 'Quarterly' || r.freq == 'Yearly' ? k : k;
+    const k2 = r.freq === 'Quarterly' || r.freq === 'Yearly' ? k : k;
     return appState.txns.some(
         (transaction) =>
             monthKeyOf(transaction.date) == k2 &&

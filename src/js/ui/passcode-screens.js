@@ -140,28 +140,28 @@ function passPad(o) {
         if (r === true) return;
         code = '';
         dots();
-        if (typeof r == 'string') passPadWrong(d, api, r);
+        if (typeof r === 'string') passPadWrong(d, api, r);
         busy = false;
     };
     const key = (k) => {
         if (/^\d$/.test(k)) push(k);
-        else if (k == 'del' && !busy) {
+        else if (k === 'del' && !busy) {
             code = code.slice(0, -1);
             dots();
-        } else if (k == 'bio' && o.onBio) o.onBio(api);
-        else if (k == 'cancel' && o.onCancel) o.onCancel(api);
-        else if (k == 'forgot' && o.onForgot) o.onForgot(api);
+        } else if (k === 'bio' && o.onBio) o.onBio(api);
+        else if (k === 'cancel' && o.onCancel) o.onCancel(api);
+        else if (k === 'forgot' && o.onForgot) o.onForgot(api);
     };
-    const kd = (e) => {
+    const kd = (event) => {
         if (!d.isConnected) {
             document.removeEventListener('keydown', kd);
             return;
         }
-        if (/^\d$/.test(e.key)) key(e.key);
-        else if (e.key == 'Backspace') key('del');
+        if (/^\d$/.test(event.key)) key(event.key);
+        else if (event.key === 'Backspace') key('del');
     };
-    d.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-k]');
+    d.addEventListener('click', (event) => {
+        const b = event.target.closest('[data-k]');
         if (b) key(b.dataset.k);
     });
     document.addEventListener('keydown', kd);
@@ -302,7 +302,7 @@ function forgotPin() {
                     try {
                         localStorage.removeItem(STORAGE_KEY);
                         localStorage.removeItem('finora.prevAt');
-                    } catch (e) {}
+                    } catch (error) {}
                     clearErrorLog();
                     idbDel().then(() => location.reload());
                 }

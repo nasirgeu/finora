@@ -10,11 +10,11 @@ function detectUnusualSpending() {
     appState.txns
         .filter(
             (transaction) =>
-                transaction.type == 'expense' && daysBetween(transaction.date, TODAY_KEY) <= 365,
+                transaction.type === 'expense' && daysBetween(transaction.date, TODAY_KEY) <= 365,
         )
         .forEach((t) => {
             const h = appState.txns
-                .filter((transaction) => transaction.cat == t.cat && transaction.type == 'expense')
+                .filter((transaction) => transaction.cat == t.cat && transaction.type === 'expense')
                 .map((x) => x.amt)
                 .sort((a, b) => a - b);
             const md = h[Math.floor(h.length / 2)];
@@ -82,19 +82,19 @@ function detectSubscriptionsBlock(subs) {
 
 screens.detect = () => {
     const rec = detectRecurring();
-    const subs = rec.filter((r) => r.cat == 'Subscriptions');
+    const subs = rec.filter((r) => r.cat === 'Subscriptions');
     const l90 = appState.txns.filter(
         (transaction) => daysBetween(transaction.date, TODAY_KEY) <= 90,
     );
-    const refunds = l90.filter((t) => t.cat == 'Refunds');
+    const refunds = l90.filter((t) => t.cat === 'Refunds');
     const atm = l90.filter((t) => /atm/i.test(t.mer));
     const self = l90.filter(
         (t) =>
-            t.type == 'transfer' &&
+            t.type === 'transfer' &&
             appState.accounts.some((account) => account.id == t.to) &&
             !/atm/i.test(t.mer),
     );
-    const sal = appState.txns.filter((transaction) => transaction.cat == 'Salary').slice(0, 3);
+    const sal = appState.txns.filter((transaction) => transaction.cat === 'Salary').slice(0, 3);
     const anom = detectUnusualSpending();
     const dups = detectDuplicateTxns();
     // The three groups are joined with a newline and a space, exactly as the old single template did.

@@ -8,7 +8,7 @@
 function homeCategoriesSection(ctx) {
     const { ptx, ps, hl } = ctx;
     const o = {};
-    ptx.filter((t) => t.type == 'expense').forEach((t) => {
+    ptx.filter((t) => t.type === 'expense').forEach((t) => {
         const mc = mainCategoryOfTx(t);
         o[mc] = (o[mc] || 0) + t.amt;
     });
@@ -39,7 +39,7 @@ function homeCategoryDonut(top, ps) {
 
 /** One legend line: colour dot, category name and its percentage; tapping opens that category. */
 function homeCategoryLegendRow(i, ps) {
-    const link = i.label != 'Other' ? `data-act="catGo" data-c="${escapeHtml(i.label)}"` : '';
+    const link = i.label !== 'Other' ? `data-act="catGo" data-c="${escapeHtml(i.label)}"` : '';
     return [
         `<div class="flex" style="justify-content:space-between;padding:2px 0;cursor:pointer" ${link}>`,
         [

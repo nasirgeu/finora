@@ -51,7 +51,7 @@ async function restoreSavedState() {
             appState = saved;
             return true;
         }
-    } catch (e) {}
+    } catch (error) {}
     return false;
 }
 
@@ -59,12 +59,12 @@ async function restoreSavedState() {
 function requestPersistentStorage() {
     try {
         navigator.storage && navigator.storage.persist && navigator.storage.persist();
-    } catch (e) {}
+    } catch (error) {}
 }
 
 /** First launch: demo data only when the URL is #demo, otherwise an empty app with onboarding. */
 function startWithFreshState() {
-    const demo = location.hash == '#demo';
+    const demo = location.hash === '#demo';
     appState = demo ? generateDemoState() : emptyState();
     if (!demo) appState.set.onboarded = false;
 }
@@ -76,7 +76,7 @@ function noticeRemovedSamples() {
     delete appState.seedGone;
     saveState();
     const names = removed.slice(0, 3).join(', ') + (removed.length > 3 ? '…' : '');
-    const plural = removed.length == 1 ? '' : 's';
+    const plural = removed.length === 1 ? '' : 's';
     const message = `Removed ${removed.length} sample item${plural} an older version had added: ${names}`;
     setTimeout(() => toast(message, null, 'trash-2'), 3200);
 }
@@ -100,7 +100,7 @@ function watchForAppUpdates() {
         let lastCheck = Date.now();
         document.addEventListener('visibilitychange', () => {
             if (
-                document.visibilityState != 'visible' ||
+                document.visibilityState !== 'visible' ||
                 Date.now() - lastCheck < UPDATE_CHECK_INTERVAL_MS
             )
                 return;
@@ -110,7 +110,7 @@ function watchForAppUpdates() {
                 .then((registration) => registration && registration.update())
                 .catch(() => {});
         });
-    } catch (e) {}
+    } catch (error) {}
 }
 
 /**
@@ -144,11 +144,11 @@ function startFirstScreenFlow() {
 /** The #add shortcut (Home Screen quick action) opens the Add transaction form straight away. */
 function openQuickAddIfRequested() {
     const lockIsOff = !(appState.set.lock && appState.set.pinSet);
-    if (location.hash != '#add' || !appState.set.onboarded || !lockIsOff) return;
+    if (location.hash !== '#add' || !appState.set.onboarded || !lockIsOff) return;
     setTimeout(() => {
         try {
             actions.add();
-        } catch (e) {}
+        } catch (error) {}
     }, 300);
 }
 

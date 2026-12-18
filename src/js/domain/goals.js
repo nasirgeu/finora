@@ -6,7 +6,7 @@
 
 function goalInfo(goal) {
     let cur = 0;
-    if (goal.link == 'mf') cur = mutualFundSummary().val;
+    if (goal.link === 'mf') cur = mutualFundSummary().val;
     else if (goal.link && goal.link.startsWith('acct:')) cur = accountBalance(goal.link.slice(5));
     cur += sumBy(goal.contribs, (c) => c.amt);
     const left = Math.max(0, goal.target - cur);

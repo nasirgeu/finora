@@ -15,7 +15,7 @@ function homeSpentSection() {
     const usual = usualOf(c);
     const pct = usual ? Math.min(100, (b.exp / usual) * 100) : 0;
     const cnt = appState.txns.filter(
-        (transaction) => transaction.type == 'expense' && monthKeyOf(transaction.date) == k,
+        (transaction) => transaction.type === 'expense' && monthKeyOf(transaction.date) == k,
     ).length;
     // The parts are joined with a newline and two spaces, exactly as the old single template did.
     return [

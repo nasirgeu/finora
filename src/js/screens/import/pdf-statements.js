@@ -46,9 +46,9 @@ function pdfPasswordSheet(f, code) {
             'This PDF is protected (banks often use your date of birth or PAN). ' +
             'The password is used only to open the file on this device and is not saved.</p>' +
             '<input class="inp box" id="ppw" type="password" autocomplete="off" placeholder="Password" autofocus>',
-        onOk(sb) {
-            const v = fieldValue(sb, '#ppw');
-            if (!v) return showFormError(sb, 'Enter the password.');
+        onOk(sheetBody) {
+            const v = fieldValue(sheetBody, '#ppw');
+            if (!v) return showFormError(sheetBody, 'Enter the password.');
             setTimeout(() => importPdf(f, v), 250);
         },
     });
@@ -76,7 +76,7 @@ const PDF_REFUSALS = {
 
 /** The dialog text for a PDF that cannot be imported, or null when it has rows to import. */
 function pdfRefusal(r) {
-    if (r.kind == 'scan' || r.kind == 'mf' || r.kind == 'broker') return PDF_REFUSALS[r.kind];
+    if (r.kind === 'scan' || r.kind === 'mf' || r.kind === 'broker') return PDF_REFUSALS[r.kind];
     if (!r.rows.length) return PDF_REFUSALS.empty;
     return null;
 }
@@ -85,7 +85,7 @@ function pdfRefusal(r) {
 function pdfTargetAccount(paytm) {
     const pa = appState.accounts.find((account) => /paytm/i.test(account.name));
     if (paytm && pa) return pa.id;
-    return appState.accounts.find((account) => account.id == 'hdfc')
+    return appState.accounts.find((account) => account.id === 'hdfc')
         ? 'hdfc'
         : appState.accounts[0]?.id || 'cash';
 }
@@ -99,9 +99,9 @@ async function importPdf(f, pw) {
         const R = await pdfLines(buf, pw);
         r = pdfToRows(R.lines);
         r.pages = R.pages;
-    } catch (e) {
-        if (e && (e.name == 'PasswordException' || e.code === 1 || e.code === 2)) {
-            pdfPasswordSheet(f, e.code);
+    } catch (error) {
+        if (error && (error.name === 'PasswordException' || error.code === 1 || error.code === 2)) {
+            pdfPasswordSheet(f, error.code);
             return;
         }
         confirmDialog(
@@ -118,7 +118,7 @@ async function importPdf(f, pw) {
         confirmDialog(refusal[0], refusal[1], 'OK', false, '');
         return;
     }
-    const paytm = r.kind == 'paytm';
+    const paytm = r.kind === 'paytm';
     importLoad(
         { name: f.name, kind: paytm ? 'pdf' : 'csv' },
         [['Date', 'Description', 'Debit', 'Credit', 'Balance', 'Ref'], ...r.rows],

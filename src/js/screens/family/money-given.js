@@ -5,7 +5,7 @@
  */
 
 // FAMILY: money given, as saving or as expense
-const isFamExp = (g) => g.kind == 'expense';
+const isFamExp = (g) => g.kind === 'expense';
 
 function famTx(g) {
     const t = {
@@ -56,7 +56,7 @@ screens.given = () => {
 };
 
 /** Two tiles (saved with family, spent on family) and a hint about how each counts. */
-function givenTotals(sv, ex) {
+function givenTotals(sv, error) {
     return [
         [
             `<div class="g2">`,
@@ -65,7 +65,7 @@ function givenTotals(sv, ex) {
             `<div class="v pos">${formatMoney(sv)}</div>`,
             `</div>`,
         ].join(''),
-        `<div class="stat"><div class="l">Spent on family</div><div class="v">${formatMoney(ex)}</div></div></div>`,
+        `<div class="stat"><div class="l">Spent on family</div><div class="v">${formatMoney(error)}</div></div></div>`,
         [
             `<p class="hint"`,
             ` style="margin:8px 2px">Money you give and expect to keep counts as savings. Money spent on family, like a suit or household costs, counts as an expense.</p>`,
@@ -196,22 +196,22 @@ function givenForm(g) {
         title: isNew ? 'Add for family' : 'Edit family entry',
         ok: 'Save',
         body: givenFormBody(g, isNew),
-        onOk(sb) {
-            const who = fieldValue(sb, '#gw').trim();
-            const e = amountError(fieldValue(sb, '#ga'), 'Amount');
-            const date = fieldValue(sb, '#gd');
-            if (!who) return showFormError(sb, 'Enter who it is for.');
-            if (e) return showFormError(sb, e);
-            if (!(+fieldValue(sb, '#ga') > 0))
-                return showFormError(sb, 'Amount must be more than zero.');
-            if (!isValidDate(date)) return showFormError(sb, 'Enter a valid date.');
+        onOk(sheetBody) {
+            const who = fieldValue(sheetBody, '#gw').trim();
+            const e = amountError(fieldValue(sheetBody, '#ga'), 'Amount');
+            const date = fieldValue(sheetBody, '#gd');
+            if (!who) return showFormError(sheetBody, 'Enter who it is for.');
+            if (e) return showFormError(sheetBody, e);
+            if (!(+fieldValue(sheetBody, '#ga') > 0))
+                return showFormError(sheetBody, 'Amount must be more than zero.');
+            if (!isValidDate(date)) return showFormError(sheetBody, 'Enter a valid date.');
             const o = {
                 who,
-                amt: Math.round(+fieldValue(sb, '#ga')),
+                amt: Math.round(+fieldValue(sheetBody, '#ga')),
                 date,
-                acct: fieldValue(sb, '#gc'),
-                note: fieldValue(sb, '#gn').trim(),
-                kind: fieldValue(sb, '#gk') == 'expense' ? 'expense' : 'saving',
+                acct: fieldValue(sheetBody, '#gc'),
+                note: fieldValue(sheetBody, '#gn').trim(),
+                kind: fieldValue(sheetBody, '#gk') === 'expense' ? 'expense' : 'saving',
             };
             appState.given = givenList();
             let x;
@@ -239,10 +239,10 @@ actions.addGiven = () => {
     givenForm();
 };
 
-actions.editGiven = (d) => givenForm(findById(givenList(), d.id));
+actions.editGiven = (dataset) => givenForm(findById(givenList(), dataset.id));
 
-actions.delGiven = async (d) => {
-    const g = findById(givenList(), d.id);
+actions.delGiven = async (dataset) => {
+    const g = findById(givenList(), dataset.id);
     if (
         !g ||
         !(await confirmDialog(
@@ -260,7 +260,7 @@ actions.delGiven = async (d) => {
     )
         return;
     appState.txns = appState.txns.filter((transaction) => transaction.fam != g.id);
-    appState.given = givenList().filter((x) => x.id != d.id);
+    appState.given = givenList().filter((x) => x.id != dataset.id);
     closeSheet();
     logAudit('Deleted family entry', g.who + ' ' + g.amt);
     saveState();

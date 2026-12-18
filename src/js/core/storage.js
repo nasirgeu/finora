@@ -17,7 +17,7 @@ function loadState() {
             const o = JSON.parse(j);
             if (o && o.v == 1 && o.txns) return o;
         }
-    } catch (e) {}
+    } catch (error) {}
     return null;
 }
 
@@ -36,8 +36,8 @@ function openIdb() {
                 r.onupgradeneeded = () => r.result.createObjectStore('kv');
                 r.onsuccess = () => res(r.result);
                 r.onerror = () => rej(r.error);
-            } catch (e) {
-                rej(e);
+            } catch (error) {
+                rej(error);
             }
         });
     return idbPromise;
@@ -173,12 +173,12 @@ function flushSave() {
     let j;
     try {
         j = JSON.stringify(appState);
-    } catch (e) {
+    } catch (error) {
         return;
     }
     try {
         localStorage.setItem(STORAGE_KEY, j);
-    } catch (e) {
+    } catch (error) {
         warnStorageFull();
     }
     idbPut(j);
@@ -200,7 +200,7 @@ function warnStorageFull() {
                 'triangle-alert',
                 'Back up',
             );
-        } catch (x) {}
+        } catch (error) {}
     }, 0);
 }
 

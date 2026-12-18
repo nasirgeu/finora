@@ -5,20 +5,20 @@
  * explains how safe-to-spend is worked out.
  */
 
-actions.hp = (d) => {
-    homePeriod = d.v;
+actions.hp = (dataset) => {
+    homePeriod = dataset.v;
     rerender();
 };
 
-actions.hide = (d, el, e) => {
-    e.stopPropagation();
+actions.hide = (dataset, element, event) => {
+    event.stopPropagation();
     appState.set.hide = !appState.set.hide;
     saveState();
     rerender();
 };
 
-actions.ive = (d) => {
-    homeTrendMonths = d.v;
+actions.ive = (dataset) => {
+    homeTrendMonths = dataset.v;
     rerender();
 };
 

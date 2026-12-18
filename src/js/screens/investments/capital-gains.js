@@ -41,7 +41,7 @@ function capgainsTiles(lt, st) {
 }
 
 /** Card with the unrealised gains, the LTCG exemption and the tax if everything were sold. */
-function capgainsCard(lt, st, ex) {
+function capgainsCard(lt, st, error) {
     return [
         [
             `<div class="card" style="margin-top:12px">`,
@@ -60,7 +60,7 @@ function capgainsCard(lt, st, ex) {
         [
             `<div class="row">`,
             `<span>Tax if all LTCG sold (12.5%)</span>`,
-            `<b class="num">${formatMoney(Math.max(0, lt - ex) * TAX_RULES.ltcg * 1.04)}</b>`,
+            `<b class="num">${formatMoney(Math.max(0, lt - error) * TAX_RULES.ltcg * 1.04)}</b>`,
             `</div>`,
         ].join(''),
         [

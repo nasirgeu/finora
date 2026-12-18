@@ -7,7 +7,7 @@
 
 function formatNumber(n) {
     n = Math.round(n);
-    return Math.abs(n).toLocaleString(appState && appState.set.fmt == 'intl' ? 'en-US' : 'en-IN');
+    return Math.abs(n).toLocaleString(appState && appState.set.fmt === 'intl' ? 'en-US' : 'en-IN');
 }
 
 function formatMoney(n, o = {}) {
@@ -20,7 +20,7 @@ function formatMoneyShort(n, o = {}) {
     if (appState && appState.set.hide && !o.show) return '₹ ••••';
     const a = Math.abs(n);
     const g = n < 0 ? '−' : o.plus && n > 0 ? '+' : '';
-    if (appState.set.fmt == 'intl') {
+    if (appState.set.fmt === 'intl') {
         return a >= 1e6
             ? g + '₹' + (a / 1e6).toFixed(2) + 'M'
             : a >= 1e4

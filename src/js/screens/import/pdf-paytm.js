@@ -42,7 +42,7 @@ function paytmEntryRow(entry) {
     const am = t.match(PAYTM_AMT);
     if (!am) return null;
     const v = parseFloat(am[2].replace(/,/g, ''));
-    const cr = am[1] == '+';
+    const cr = am[1] === '+';
     const ref = (t.match(PAYTM_REF) || [])[1] || '';
     return [entry.d, paytmDescription(entry.l), cr ? '' : v, cr ? v : '', '', ref];
 }

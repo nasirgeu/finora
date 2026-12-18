@@ -25,7 +25,7 @@ function homeRecentSection() {
 /** Bills, EMIs, SIPs and reminders due in the next 30 days (up to six). */
 function homeUpcomingSection() {
     const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 30))
-        .filter((e) => !e.paid && (e.amt > 0 || e.kind == 'Reminder'))
+        .filter((e) => !e.paid && (e.amt > 0 || e.kind === 'Reminder'))
         .slice(0, 6);
     const rows = ev.length
         ? ev.map(homeUpcomingRow).join('')
@@ -45,11 +45,11 @@ function homeUpcomingSection() {
 function homeEventColor(e) {
     return e.inflow
         ? 'var(--pos)'
-        : e.kind == 'EMI'
+        : e.kind === 'EMI'
           ? '#8C6A3B'
-          : e.kind == 'SIP'
+          : e.kind === 'SIP'
             ? '#635BFF'
-            : e.kind == 'Reminder'
+            : e.kind === 'Reminder'
               ? '#D97706'
               : '#5F6BD8';
 }

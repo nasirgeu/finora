@@ -17,9 +17,9 @@ const TX_SOURCE_NAMES = {
 };
 
 /** Top of the detail page: category icon, merchant, signed amount and the date and time. */
-function txDetailHero(t, icn, col) {
-    const sign = t.type == 'income' ? '+' : t.type == 'expense' ? '−' : '';
-    const when = parseDateKey(t.date).toLocaleDateString('en-IN', {
+function txDetailHero(transaction, icn, col) {
+    const sign = transaction.type === 'income' ? '+' : transaction.type === 'expense' ? '−' : '';
+    const when = parseDateKey(transaction.date).toLocaleDateString('en-IN', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -32,13 +32,13 @@ function txDetailHero(t, icn, col) {
             iconSvg(icn),
             `</span>`,
         ].join(''),
-        `<div style="font-weight:600;font-size:17px">${escapeHtml(t.mer)}</div>`,
+        `<div style="font-weight:600;font-size:17px">${escapeHtml(transaction.mer)}</div>`,
         [
-            `<div class="big num ${t.type == 'income' ? 'pos' : ''}" style="margin:4px 0">`,
-            `${sign}${formatMoney(t.amt)}`,
+            `<div class="big num ${transaction.type === 'income' ? 'pos' : ''}" style="margin:4px 0">`,
+            `${sign}${formatMoney(transaction.amt)}`,
             `</div>`,
         ].join(''),
-        `<div class="sub small">${when} · ${t.time}</div></div>`,
+        `<div class="sub small">${when} · ${transaction.time}</div></div>`,
     ].join('');
 }
 
@@ -48,7 +48,7 @@ function txDetailPairs(t) {
         ['Type', TX_TYPE_NAMES[t.type]],
         ['Category', mainCategoryOfTx(t)],
         t.cap && t.cap != t.mer ? ['Original caption', t.cap] : null,
-        [t.type == 'transfer' ? 'From' : 'Account', accountName(t.acct)],
+        [t.type === 'transfer' ? 'From' : 'Account', accountName(t.acct)],
         t.to ? ['To', accountName(t.to)] : null,
         ['Payment method', t.method],
         t.ref ? ['UPI / bank reference', t.ref] : null,
@@ -139,8 +139,8 @@ function txFingerprintHint(t) {
     ].join('');
 }
 
-screens.txn = (p) => {
-    const t = findById(appState.txns, p.id);
+screens.txn = (params) => {
+    const t = findById(appState.txns, params.id);
     if (!t)
         return { title: 'Transaction', body: emptyView('file-x', 'This transaction was deleted') };
     const sim = appState.txns.filter(
@@ -168,8 +168,8 @@ screens.txn = (p) => {
     };
 };
 
-actions.delTx = async (d) => {
-    const transaction = findById(appState.txns, d.id);
+actions.delTx = async (dataset) => {
+    const transaction = findById(appState.txns, dataset.id);
     if (
         !(await confirmDialog(
             'Delete transaction?',
@@ -196,8 +196,8 @@ actions.delTx = async (d) => {
     );
 };
 
-actions.dupTx = (d) => {
-    const transaction = findById(appState.txns, d.id);
+actions.dupTx = (dataset) => {
+    const transaction = findById(appState.txns, dataset.id);
     txForm(
         {
             ...transaction,
@@ -211,10 +211,10 @@ actions.dupTx = (d) => {
     );
 };
 
-actions.edit = (d) => txForm(findById(appState.txns, d.id));
+actions.edit = (dataset) => txForm(findById(appState.txns, dataset.id));
 
-actions.ruleFrom = (d) => {
-    const transaction = findById(appState.txns, d.id);
+actions.ruleFrom = (dataset) => {
+    const transaction = findById(appState.txns, dataset.id);
     ruleForm({
         field: 'merchant',
         val: transaction.mer.split(/[·\-]/)[0].trim(),

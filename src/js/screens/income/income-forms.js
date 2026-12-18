@@ -39,7 +39,7 @@ actions.addIncome = () =>
 
 actions.addSal = () => salaryForm();
 
-actions.editSal = (d) => salaryForm(findById(appState.sal, d.id));
+actions.editSal = (dataset) => salaryForm(findById(appState.sal, dataset.id));
 
 const SALARY_FIELDS = [
     ['basic', 'Basic'],
@@ -108,8 +108,8 @@ function salaryFormBody(payslip, isNew) {
 /** For a new payslip: a switch to also add the salary credit, and the account it goes to. */
 function salaryCreditOption() {
     const banksFirst = appState.accounts
-        .filter((account) => account.kind != 'Cash')
-        .concat(appState.accounts.filter((account) => account.kind == 'Cash'));
+        .filter((account) => account.kind !== 'Cash')
+        .concat(appState.accounts.filter((account) => account.kind === 'Cash'));
     const accounts = accountOptions(defaultAccountId(), banksFirst);
     return [
         [
@@ -135,11 +135,11 @@ function salaryCreditOption() {
 }
 
 /** Keeps the Gross / Deductions / Net card in step with the numbers typed into the payslip fields. */
-function salaryFormMount(sb) {
+function salaryFormMount(sheetBody) {
     const upd = () => {
         const v = {};
-        sb.querySelectorAll('[data-f]').forEach((i) => (v[i.dataset.f] = +i.value || 0));
-        sb.querySelector('#sumc').innerHTML = [
+        sheetBody.querySelectorAll('[data-f]').forEach((i) => (v[i.dataset.f] = +i.value || 0));
+        sheetBody.querySelector('#sumc').innerHTML = [
             `<div class="row"><span>Gross</span><b class="num">${formatMoney(salaryGross(v), { show: true })}</b></div>`,
             [
                 `<div class="row">`,
@@ -150,17 +150,17 @@ function salaryFormMount(sb) {
             `<div class="row"><b>Net salary</b><b class="num pos">${formatMoney(salaryNet(v), { show: true })}</b></div>`,
         ].join('');
     };
-    sb.addEventListener('input', upd);
+    sheetBody.addEventListener('input', upd);
     upd();
 }
 
 /** Adds a new payslip and, if asked, its income transaction on the 1st of the month. */
-function addPayslip(m, v, sb) {
+function addPayslip(m, v, sheetBody) {
     const r = { id: 'sal' + m, m, ...v };
     appState.sal.push(r);
     appState.sal.sort((a, b) => a.m.localeCompare(b.m));
     if (
-        sb.querySelector('#scr').checked &&
+        sheetBody.querySelector('#scr').checked &&
         !appState.txns.some((transaction) => transaction.sal == m)
     ) {
         const t = {
@@ -169,7 +169,7 @@ function addPayslip(m, v, sb) {
             amt: salaryNet(r),
             mer: 'Northwind Technologies · Salary',
             cat: 'Salary',
-            acct: fieldValue(sb, '#sac') || defaultAccountId(),
+            acct: fieldValue(sheetBody, '#sac') || defaultAccountId(),
             to: '',
             method: 'Bank transfer',
             date: dateInMonth(m, 1),
@@ -212,22 +212,23 @@ function salaryForm(x) {
         full: true,
         body: salaryFormBody(x, isNew),
         mount: salaryFormMount,
-        onOk(sb) {
-            const m = isNew ? fieldValue(sb, '#sm') : x.m;
-            if (!m) return showFormError(sb, 'Choose the month.');
+        onOk(sheetBody) {
+            const m = isNew ? fieldValue(sheetBody, '#sm') : x.m;
+            if (!m) return showFormError(sheetBody, 'Choose the month.');
             if (isNew && appState.sal.some((payslip) => payslip.m == m))
                 return showFormError(
-                    sb,
+                    sheetBody,
                     `Salary for ${monthLabelLong(m)} is already recorded. Open it from the history to edit instead.`,
                 );
             const v = {};
-            sb.querySelectorAll('[data-f]').forEach(
-                (i) => (v[i.dataset.f] = Math.max(0, +i.value || 0)),
-            );
-            if (salaryGross(v) <= 0) return showFormError(sb, 'Enter at least the basic salary.');
+            sheetBody
+                .querySelectorAll('[data-f]')
+                .forEach((i) => (v[i.dataset.f] = Math.max(0, +i.value || 0)));
+            if (salaryGross(v) <= 0)
+                return showFormError(sheetBody, 'Enter at least the basic salary.');
             if (salaryNet(v) <= 0)
-                return showFormError(sb, 'Deductions can’t be more than gross salary.');
-            if (isNew) addPayslip(m, v, sb);
+                return showFormError(sheetBody, 'Deductions can’t be more than gross salary.');
+            if (isNew) addPayslip(m, v, sheetBody);
             else editPayslip(x, v);
             logAudit(
                 isNew ? 'Recorded salary' : 'Edited salary',
@@ -240,8 +241,8 @@ function salaryForm(x) {
     });
 }
 
-actions.delSal = async (d) => {
-    const s = findById(appState.sal, d.id);
+actions.delSal = async (dataset) => {
+    const s = findById(appState.sal, dataset.id);
     if (
         !(await confirmDialog(
             'Delete salary record?',

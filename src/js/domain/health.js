@@ -69,7 +69,7 @@ function healthSavingsSwing(L) {
 /** The investment asset classes held today and the share of the largest one. */
 function healthSpread() {
     const N = netWorth();
-    const inv = N.parts.filter((p) => p.grp != 'Bank accounts' && p.grp != 'Cash' && p.val > 0);
+    const inv = N.parts.filter((p) => p.grp !== 'Bank accounts' && p.grp !== 'Cash' && p.val > 0);
     const tot = sumBy(inv, (p) => p.val) || 1;
     const mx = inv.length ? Math.max(...inv.map((p) => p.val)) / tot : 1;
     return { count: inv.length, mx };

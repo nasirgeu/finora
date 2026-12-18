@@ -113,7 +113,7 @@ screens.fd = () => {
             fdCalculatorCard(),
             fdTaxHint(),
         ].join('\n '),
-        mount(el) {
+        mount(element) {
             fieldHandlers.fdc();
         },
     };
@@ -214,17 +214,17 @@ function fdFormBody(fixedDeposit, isNew) {
 }
 
 /** Reads the FD sheet's fields into a deposit record. */
-function fdFromSheet(sb) {
+function fdFromSheet(sheetBody) {
     return {
-        bank: fieldValue(sb, '#fb'),
-        P: +fieldValue(sb, '#fp'),
-        rate: +fieldValue(sb, '#fr'),
-        start: fieldValue(sb, '#fs'),
-        months: +fieldValue(sb, '#fmo'),
-        type: fieldValue(sb, '#fty'),
+        bank: fieldValue(sheetBody, '#fb'),
+        P: +fieldValue(sheetBody, '#fp'),
+        rate: +fieldValue(sheetBody, '#fr'),
+        start: fieldValue(sheetBody, '#fs'),
+        months: +fieldValue(sheetBody, '#fmo'),
+        type: fieldValue(sheetBody, '#fty'),
         comp: 4,
-        acct: fieldValue(sb, '#fac') || defaultAccountId(),
-        remind: sb.querySelector('#frm').checked,
+        acct: fieldValue(sheetBody, '#fac') || defaultAccountId(),
+        remind: sheetBody.querySelector('#frm').checked,
     };
 }
 
@@ -263,10 +263,10 @@ function recordFdTransfer(o, nf) {
 }
 
 /** Adds a new FD and, if the box is ticked and the account exists, the transfer out of the bank. */
-function addFdFromSheet(sb, o) {
+function addFdFromSheet(sheetBody, o) {
     const nf = { id: generateId('f'), ...o };
     appState.fds.push(nf);
-    const bk = sb.querySelector('#fdbk');
+    const bk = sheetBody.querySelector('#fdbk');
     if (bk && bk.checked && findById(appState.accounts, o.acct)) recordFdTransfer(o, nf);
 }
 
@@ -277,11 +277,11 @@ function fdForm(x) {
         title: isNew ? 'Add fixed deposit' : 'Edit fixed deposit',
         ok: 'Save',
         body: fdFormBody(x, isNew),
-        onOk(sb) {
-            const o = fdFromSheet(sb);
+        onOk(sheetBody) {
+            const o = fdFromSheet(sheetBody);
             const error = fdError(o);
-            if (error) return showFormError(sb, error);
-            if (isNew) addFdFromSheet(sb, o);
+            if (error) return showFormError(sheetBody, error);
+            if (isNew) addFdFromSheet(sheetBody, o);
             else Object.assign(findById(appState.fds, x.id), o);
             logAudit(isNew ? 'Added FD' : 'Edited FD', o.bank + ' ' + o.P);
             saveState();
@@ -296,9 +296,9 @@ actions.addFd = () => {
     fdForm();
 };
 
-actions.editFd = (d) => fdForm(findById(appState.fds, d.id));
+actions.editFd = (dataset) => fdForm(findById(appState.fds, dataset.id));
 
-actions.delFd = async (d) => {
+actions.delFd = async (dataset) => {
     if (
         !(await confirmDialog(
             'Delete deposit?',
@@ -308,7 +308,7 @@ actions.delFd = async (d) => {
         ))
     )
         return;
-    appState.fds = appState.fds.filter((fixedDeposit) => fixedDeposit.id != d.id);
+    appState.fds = appState.fds.filter((fixedDeposit) => fixedDeposit.id != dataset.id);
     saveState();
     closeSheet();
     rerender();

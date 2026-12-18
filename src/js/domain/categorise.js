@@ -138,9 +138,9 @@ function suggestCategory(mer, type) {
         const lk = appState.learn && appState.learn[normaliseMerchant(mer)];
         if (
             lk &&
-            (type == 'income'
-                ? mainCategoryOf(lk.cat) == 'Income'
-                : mainCategoryOf(lk.cat) != 'Income' && mainCategoryOf(lk.cat) != 'Transfers')
+            (type === 'income'
+                ? mainCategoryOf(lk.cat) === 'Income'
+                : mainCategoryOf(lk.cat) !== 'Income' && mainCategoryOf(lk.cat) !== 'Transfers')
         )
             return { cat: lk.cat, sub: '', by: 'Your earlier correction' };
     }
@@ -164,7 +164,7 @@ function suggestCategory(mer, type) {
     );
     if (prev) return { cat: prev.cat, sub: prev.sub || '', by: 'Same as last time' };
     return {
-        cat: type == 'income' ? 'Other income' : 'Miscellaneous',
+        cat: type === 'income' ? 'Other income' : 'Miscellaneous',
         by: 'Needs review',
         review: true,
     };

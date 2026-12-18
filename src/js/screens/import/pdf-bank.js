@@ -52,8 +52,8 @@ function pdfAmountAndDirection(nums, prev, desc) {
         }
     } else {
         amt = Math.abs(nums[0].v);
-        if (nums[0].s == 'cr' || nums[0].v < 0) type = 'cr';
-        else if (nums[0].s == 'dr') type = 'dr';
+        if (nums[0].s === 'cr' || nums[0].v < 0) type = 'cr';
+        else if (nums[0].s === 'dr') type = 'dr';
     }
     if (!type)
         type =
@@ -85,7 +85,7 @@ function pdfStartRow(L, d, st) {
         .trim();
     const { amt, bal, type } = pdfAmountAndDirection(nums, st.prev, desc);
     if (nums.length >= 2) st.prev = bal;
-    st.cur = [d, desc, type == 'dr' ? amt : '', type == 'cr' ? amt : '', bal, ref];
+    st.cur = [d, desc, type === 'dr' ? amt : '', type === 'cr' ? amt : '', bal, ref];
 }
 
 /** A wrapped line under a row: adds its text to the description and picks up a reference number. */

@@ -21,7 +21,7 @@ function sipFormBody(sip, isNew) {
     ).join('');
     const accounts = accountOptions(
         sip.acct,
-        appState.accounts.filter((account) => account.kind == 'Bank'),
+        appState.accounts.filter((account) => account.kind === 'Bank'),
     );
     const remove = isNew
         ? ''
@@ -75,16 +75,16 @@ function sipForm(s) {
         title: isNew ? 'Add SIP' : 'Edit SIP',
         ok: 'Save',
         body: sipFormBody(s, isNew),
-        onOk(sb) {
-            const amt = +fieldValue(sb, '#sa');
-            if (!(amt >= 100)) return showFormError(sb, 'SIP amount must be at least ₹100.');
+        onOk(sheetBody) {
+            const amt = +fieldValue(sheetBody, '#sa');
+            if (!(amt >= 100)) return showFormError(sheetBody, 'SIP amount must be at least ₹100.');
             const o = {
-                fund: fieldValue(sb, '#sf'),
+                fund: fieldValue(sheetBody, '#sf'),
                 amt,
-                freq: fieldValue(sb, '#sq'),
-                day: +fieldValue(sb, '#sd'),
-                acct: fieldValue(sb, '#sac'),
-                on: sb.querySelector('#son').checked,
+                freq: fieldValue(sheetBody, '#sq'),
+                day: +fieldValue(sheetBody, '#sd'),
+                acct: fieldValue(sheetBody, '#sac'),
+                on: sheetBody.querySelector('#son').checked,
             };
             if (isNew) appState.sips.push({ id: generateId('s'), ...o, start: TODAY_KEY });
             else Object.assign(findById(appState.sips, s.id), o);
@@ -104,9 +104,9 @@ actions.addSip = () => {
     sipForm();
 };
 
-actions.editSip = (d) => sipForm(findById(appState.sips, d.id));
+actions.editSip = (dataset) => sipForm(findById(appState.sips, dataset.id));
 
-actions.delSip = async (d) => {
+actions.delSip = async (dataset) => {
     if (
         !(await confirmDialog(
             'Delete SIP?',
@@ -116,7 +116,7 @@ actions.delSip = async (d) => {
         ))
     )
         return;
-    appState.sips = appState.sips.filter((sip) => sip.id != d.id);
+    appState.sips = appState.sips.filter((sip) => sip.id != dataset.id);
     saveState();
     closeSheet();
     rerender();

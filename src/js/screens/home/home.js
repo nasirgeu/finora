@@ -39,23 +39,23 @@ const HOME_QUICK_ACTIONS = [
 function hpRange(p) {
     const fy = financialYearOf(CURRENT_MONTH_KEY);
     const fs = appState.set.fyStart || 4;
-    return p == 'prev'
+    return p === 'prev'
         ? [
               addMonths(CURRENT_MONTH_KEY, -1) + '-01',
               dateInMonth(addMonths(CURRENT_MONTH_KEY, -1), 31),
               monthLabelLong(addMonths(CURRENT_MONTH_KEY, -1)),
               1,
           ]
-        : p == 'q'
+        : p === 'q'
           ? [addMonths(CURRENT_MONTH_KEY, -2) + '-01', TODAY_KEY, 'Last 3 months', 3]
-          : p == 'y'
+          : p === 'y'
             ? [
                   fy + '-' + padTwoDigits(fs) + '-01',
                   TODAY_KEY,
                   financialYearLabel(fy) + ' so far',
                   monthsBetween(fy + '-' + padTwoDigits(fs), CURRENT_MONTH_KEY) + 1,
               ]
-            : p == 'life'
+            : p === 'life'
               ? [
                     appState.start + '-01',
                     TODAY_KEY,
@@ -158,7 +158,7 @@ function homeQuickChips() {
 
 /** One quick-action chip: icon and label, linking to its screen. */
 function homeQuickChip(q) {
-    const link = q[0] == 'scan' || q[0] == 'voice' ? `data-act="${q[0]}"` : navAttrs(q[0]);
+    const link = q[0] === 'scan' || q[0] === 'voice' ? `data-act="${q[0]}"` : navAttrs(q[0]);
     const badge = q[3] ? ` <span class="pill r" style="padding:1px 6px">${q[3]}</span>` : '';
     return `<button class="chip" ${link}>${iconSvg(q[2])}${q[1]}${badge}</button>`;
 }

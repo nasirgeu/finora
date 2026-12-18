@@ -18,7 +18,7 @@ function analyticsYearData(c) {
             appState.txns.filter(
                 (transaction) =>
                     monthKeyOf(transaction.date) == k &&
-                    transaction.type == 'expense' &&
+                    transaction.type === 'expense' &&
                     catFilt(transaction),
             ),
             (t) => t.amt,
@@ -28,7 +28,7 @@ function analyticsYearData(c) {
     const hi = mon.slice().sort((a, b) => b.exp - a.exp)[0];
     const lo =
         mon
-            .filter((m) => m.k < CURRENT_MONTH_KEY || ks.length == 1)
+            .filter((m) => m.k < CURRENT_MONTH_KEY || ks.length === 1)
             .sort((a, b) => a.exp - b.exp)[0] || hi;
     const py = y - 1;
     const ps = analyticsSummary(

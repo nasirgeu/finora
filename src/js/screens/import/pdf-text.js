@@ -84,7 +84,7 @@ function parsePdfDate(t, yr) {
     m = t.match(PDF_DATE_NUMERIC);
     if (m) {
         let y = m[3];
-        y = y.length == 2 ? '20' + y : y;
+        y = y.length === 2 ? '20' + y : y;
         const mo = +m[2];
         const d = +m[1];
         if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
@@ -94,7 +94,7 @@ function parsePdfDate(t, yr) {
     if (m) {
         const mi = MONTH_SHORT_NAMES.findIndex((x) => x.toLowerCase() == m[2].toLowerCase());
         if (mi < 0) return '';
-        const y = m[3] ? (m[3].length == 2 ? '20' + m[3] : m[3]) : yr;
+        const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : yr;
         let d = y + '-' + padTwoDigits(mi + 1) + '-' + padTwoDigits(m[1]);
         if (!m[3] && d > TODAY_KEY)
             d = +y - 1 + '-' + padTwoDigits(mi + 1) + '-' + padTwoDigits(m[1]);

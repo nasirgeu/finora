@@ -130,7 +130,7 @@ fieldHandlers.prepay = () => {
     const r = loan.rate / 1200;
     const B = li2.out - x;
     const remInt = sumBy(li2.proj, (s) => s.int);
-    if (mode == 't') {
+    if (mode === 't') {
         let n = 0;
         let b = B;
         let it = 0;
@@ -185,8 +185,8 @@ function loanMonthsBody(sc) {
     ].join('');
 }
 
-actions.loanMonths = (d) => {
-    const loan = findById(appState.loans, d.id);
+actions.loanMonths = (dataset) => {
+    const loan = findById(appState.loans, dataset.id);
     const sc = loanInfo(loan).sc;
     sheet({
         title: 'EMI schedule',

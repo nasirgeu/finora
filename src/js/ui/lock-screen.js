@@ -25,7 +25,7 @@ function tryBiometricUnlock(api) {
         .catch((e) => {
             biometricBusy = false;
             api.msg(
-                e && e.name == 'NotAllowedError'
+                e && e.name === 'NotAllowedError'
                     ? 'Tap the Face ID button to try again, or enter your passcode.'
                     : 'Face ID isn’t available right now. Enter your passcode.',
             );
@@ -67,7 +67,7 @@ function lockNow() {
             return (
                 'Wrong passcode. ' +
                 (5 - failedAttempts) +
-                (5 - failedAttempts == 1 ? ' try' : ' tries') +
+                (5 - failedAttempts === 1 ? ' try' : ' tries') +
                 ' left.'
             );
         },

@@ -68,7 +68,7 @@ function homeGlanceTiles(h, m, hs2) {
 /** Income vs expenses bars for the last 6, 12, 24 months or all months. */
 function homeIncomeVsExpensesSection() {
     const c = monthlyAggregates();
-    const n = homeTrendMonths == 'all' ? c.keys.length : +homeTrendMonths;
+    const n = homeTrendMonths === 'all' ? c.keys.length : +homeTrendMonths;
     const ks = c.keys.slice(-n);
     const chart = barChart({
         labels: ks.map((k) =>

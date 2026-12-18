@@ -107,21 +107,22 @@ function cardForm(c) {
         title: isNew ? 'Add credit card' : 'Edit card',
         ok: 'Save',
         body: cardFormBody(c, isNew),
-        onOk(sb) {
+        onOk(sheetBody) {
             const o = {
-                name: fieldValue(sb, '#cn'),
-                bank: fieldValue(sb, '#cb'),
-                last: fieldValue(sb, '#cl'),
-                limit: +fieldValue(sb, '#clim'),
-                bill: +fieldValue(sb, '#cbd'),
-                due: +fieldValue(sb, '#cdd'),
-                fee: +fieldValue(sb, '#cf') || 0,
-                waive: +fieldValue(sb, '#cw') || 0,
-                rate: (+fieldValue(sb, '#cr2') || 0) / 100,
-                benefits: fieldValue(sb, '#cbn'),
+                name: fieldValue(sheetBody, '#cn'),
+                bank: fieldValue(sheetBody, '#cb'),
+                last: fieldValue(sheetBody, '#cl'),
+                limit: +fieldValue(sheetBody, '#clim'),
+                bill: +fieldValue(sheetBody, '#cbd'),
+                due: +fieldValue(sheetBody, '#cdd'),
+                fee: +fieldValue(sheetBody, '#cf') || 0,
+                waive: +fieldValue(sheetBody, '#cw') || 0,
+                rate: (+fieldValue(sheetBody, '#cr2') || 0) / 100,
+                benefits: fieldValue(sheetBody, '#cbn'),
             };
-            if (!o.name || !o.bank) return showFormError(sb, 'Enter the card name and bank.');
-            if (!(o.limit > 0)) return showFormError(sb, 'Enter the credit limit.');
+            if (!o.name || !o.bank)
+                return showFormError(sheetBody, 'Enter the card name and bank.');
+            if (!(o.limit > 0)) return showFormError(sheetBody, 'Enter the credit limit.');
             if (isNew)
                 appState.cards.push({
                     id: generateId('c'),
@@ -143,11 +144,11 @@ actions.addCard = () => {
     cardForm();
 };
 
-actions.editCard = (d) => cardForm(findById(appState.cards, d.id));
+actions.editCard = (dataset) => cardForm(findById(appState.cards, dataset.id));
 
-actions.delCard = async (d) => {
+actions.delCard = async (dataset) => {
     if (!(await confirmDialog('Delete card?', '', 'Delete', true))) return;
-    appState.cards = appState.cards.filter((card) => card.id != d.id);
+    appState.cards = appState.cards.filter((card) => card.id != dataset.id);
     saveState();
     closeSheet();
     rerender();

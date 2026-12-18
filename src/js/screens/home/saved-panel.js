@@ -82,7 +82,7 @@ function trackLine() {
 
 /** The three figures under the headline: Bank & Cash / Investments / Other assets, or the progress parts. */
 function savedParts(w, v) {
-    return w == 'actual'
+    return w === 'actual'
         ? [
               ['Bank & Cash', v.cash, '#C7D2FE'],
               ['Investments', v.inv, '#A5F3FC'],
@@ -113,9 +113,9 @@ function savedPanel(w) {
     const v = savingsInfo();
     const parts = savedParts(w, v);
     const tot = sumBy(parts, (p) => Math.max(0, p[1]));
-    const headline = formatMoney(w == 'actual' ? v.actual : v.progress);
+    const headline = formatMoney(w === 'actual' ? v.actual : v.progress);
     const caption =
-        w == 'actual' ? 'Assets you hold today' : 'Tracking progress, not money you hold';
+        w === 'actual' ? 'Assets you hold today' : 'Tracking progress, not money you hold';
     const columns = parts.map((p) => savedColumn(p[0], p[1], p[2])).join('');
     const bars =
         tot > 0 ? `<div class="sbar" aria-hidden="true">${savedSegments(parts)}</div>` : '';
@@ -123,31 +123,31 @@ function savedPanel(w) {
         `<div class="amt num">${headline}</div>`,
         `<div class="cap">${caption}</div>`,
         `<div class="cols">${columns}</div>`,
-        `${w == 'progress' ? trackLine() : ''}${bars}`,
+        `${w === 'progress' ? trackLine() : ''}${bars}`,
     ].join('');
 }
 
 function savedBlock() {
-    const w = appState.set.svView == 'progress' ? 'progress' : 'actual';
+    const w = appState.set.svView === 'progress' ? 'progress' : 'actual';
     const tabs = [
         [
-            `<div class="svt ${w == 'progress' ? 'p' : ''}" role="tablist" aria-label="Savings view">`,
+            `<div class="svt ${w === 'progress' ? 'p' : ''}" role="tablist" aria-label="Savings view">`,
             `<i class="th">`,
             `</i>`,
         ].join(''),
         [
-            `<button role="tab" data-act="svView" data-v="actual" aria-selected="${w == 'actual'}">Actual Savings</button>`,
+            `<button role="tab" data-act="svView" data-v="actual" aria-selected="${w === 'actual'}">Actual Savings</button>`,
         ].join(''),
         [
-            `<button role="tab" data-act="svView" data-v="progress" aria-selected="${w == 'progress'}">Overall Progress</button>`,
+            `<button role="tab" data-act="svView" data-v="progress" aria-selected="${w === 'progress'}">Overall Progress</button>`,
             `</div>`,
         ].join(''),
     ].join('');
     return `${tabs}<div class="svp" aria-live="polite">${savedPanel(w)}</div>`;
 }
 
-actions.svView = (d) => {
-    appState.set.svView = d.v == 'progress' ? 'progress' : 'actual';
+actions.svView = (dataset) => {
+    appState.set.svView = dataset.v === 'progress' ? 'progress' : 'actual';
     saveState();
     const w = appState.set.svView;
     const t = document.querySelector('.svt');
@@ -155,19 +155,19 @@ actions.svView = (d) => {
         rerender();
         return;
     }
-    t.classList.toggle('p', w == 'progress');
+    t.classList.toggle('p', w === 'progress');
     t.querySelectorAll('button').forEach((b) =>
         b.setAttribute('aria-selected', String(b.dataset.v == w)),
     );
     t.nextElementSibling.innerHTML = savedPanel(w);
 };
 
-document.addEventListener('keydown', (e) => {
-    const b = e.target.closest && e.target.closest('.svt button');
-    if (b && (e.key == 'ArrowLeft' || e.key == 'ArrowRight')) {
-        const o = b.parentElement.querySelectorAll('button')[e.key == 'ArrowRight' ? 1 : 0];
+document.addEventListener('keydown', (event) => {
+    const b = event.target.closest && event.target.closest('.svt button');
+    if (b && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        const o = b.parentElement.querySelectorAll('button')[event.key === 'ArrowRight' ? 1 : 0];
         o.click();
         o.focus();
-        e.preventDefault();
+        event.preventDefault();
     }
 });

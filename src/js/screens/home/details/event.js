@@ -4,8 +4,8 @@
  * Opens from an upcoming bill or event, with its action buttons, and the month picker.
  */
 
-actions.evt = (d) => {
-    const e = JSON.parse(d.e);
+actions.evt = (dataset) => {
+    const e = JSON.parse(dataset.e);
     eventSheet(e);
 };
 
@@ -44,30 +44,30 @@ function eventHeadCard(e) {
 /** The buttons for an event: mark a bill paid, pay a card bill, or jump to the loan, deposits or funds. */
 function eventActionButtons(e) {
     return [
-        e.kind == 'Bill' && !e.paid && e.ref
+        e.kind === 'Bill' && !e.paid && e.ref
             ? `<button class="btn" data-act="payRec" data-id="${e.ref}">${iconSvg('check')} Mark as paid</button>`
             : '',
-        e.kind == 'Card bill'
+        e.kind === 'Card bill'
             ? `<button class="btn" data-act="payCard" data-id="${e.ref}">${iconSvg('credit-card')} Pay bill</button>`
             : '',
-        e.kind == 'EMI'
+        e.kind === 'EMI'
             ? `<button class="btn sec" ${navAttrs('loan', { id: e.ref })}>View loan</button>`
             : '',
-        e.kind == 'FD maturity'
+        e.kind === 'FD maturity'
             ? `<button class="btn sec" ${navAttrs('fd')}>View deposits</button>`
             : '',
-        e.kind == 'SIP'
+        e.kind === 'SIP'
             ? `<button class="btn sec" ${navAttrs('mf')}>View mutual funds</button>`
             : '',
     ].join('');
 }
 
 /* reminders are in-app only: nothing to schedule */
-actions.hmk = (d) => {
+actions.hmk = (dataset) => {
     const c = monthlyAggregates();
     const k = addMonths(
         homeMonthPick && c.by[homeMonthPick] ? homeMonthPick : CURRENT_MONTH_KEY,
-        +d.d,
+        +dataset.d,
     );
     if (k > CURRENT_MONTH_KEY || k < appState.start) return;
     homeMonthPick = k == CURRENT_MONTH_KEY ? null : k;

@@ -151,21 +151,21 @@ function syncCats() {
 function mainCategoryOf(c) {
     return customCategoryNames.has(c)
         ? c
-        : MAINMAP[c] || (MAINCATS.includes(c) || c == 'Income' || c == 'Transfers' ? c : 'Other');
+        : MAINMAP[c] || (MAINCATS.includes(c) || c === 'Income' || c === 'Transfers' ? c : 'Other');
 }
 
 function mainCategoryOfTx(t) {
-    return t.type == 'transfer'
+    return t.type === 'transfer'
         ? 'Transfers'
-        : t.type == 'income'
+        : t.type === 'income'
           ? 'Income'
           : mainCategoryOf(t.cat);
 }
 
 /* user picked main category m for transaction-type ty; keep the engine tag when it already belongs to m */
 function catFromPick(ty, m, cur) {
-    if (ty == 'transfer') return m;
-    if (ty == 'income') return cur && mainCategoryOf(cur) == 'Income' ? cur : 'Other income';
+    if (ty === 'transfer') return m;
+    if (ty === 'income') return cur && mainCategoryOf(cur) === 'Income' ? cur : 'Other income';
     return cur && mainCategoryOf(cur) == m
         ? cur
         : CANONICAL_MAIN_CATEGORY[m] ||

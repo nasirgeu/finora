@@ -75,7 +75,7 @@ function barChart(o) {
                 `<rect x="${x0 + j * sw + 0.5}" y="${y0}" width="${Math.max(1, sw - 1)}" height="${Math.max(v ? 1 : 0, h)}" rx="${Math.min(3, sw / 3)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${o.sel != null && !sel ? 0.45 : 1}" data-tip="${escapeHtml(lb)} · ${escapeHtml(s.name || '')} ${escapeHtml(formatMoney(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`,
             ].join('');
         });
-        if (i % step == 0 || (i == n - 1 && n <= 14))
+        if (i % step === 0 || (i == n - 1 && n <= 14))
             g += `<text x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle">${escapeHtml(lb)}</text>`;
     });
     return [

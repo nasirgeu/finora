@@ -28,17 +28,17 @@ actions.customize = () => {
         title: 'Customize Home',
         ok: 'Done',
         body: '',
-        mount(sb) {
-            customizeDraw(sb);
-            sb.addEventListener('click', (e) => customizeClick(sb, e));
+        mount(sheetBody) {
+            customizeDraw(sheetBody);
+            sheetBody.addEventListener('click', (event) => customizeClick(sheetBody, event));
         },
     });
 };
 
 /** Fills the sheet with a row per section (name, move up, move down, show switch). Tapping a row toggles it. */
-function customizeDraw(sb) {
+function customizeDraw(sheetBody) {
     const rows = appState.set.dash.order.map(customizeRow).join('');
-    sb.innerHTML = [
+    sheetBody.innerHTML = [
         `<p class="hint"`,
         ` style="margin:0 0 10px;padding:0 4px">Turn sections on or off and change their order.</p>`,
         `<div class="list cz">${rows}</div>`,
@@ -76,47 +76,47 @@ function customizeRow(k, i) {
  * A tap in the sheet. A move button swaps two sections. A tap anywhere else on a row (its name, the
  * space around the switch, or the switch itself) shows or hides that section.
  */
-function customizeClick(sb, e) {
-    const moveButton = e.target.closest('[data-mv]');
+function customizeClick(sheetBody, event) {
+    const moveButton = event.target.closest('[data-mv]');
     if (moveButton) {
-        customizeMove(sb, moveButton);
+        customizeMove(sheetBody, moveButton);
         return;
     }
-    if (e.target.closest('button')) return;
-    const row = e.target.closest('[data-key]');
+    if (event.target.closest('button')) return;
+    const row = event.target.closest('[data-key]');
     if (!row) return;
     const showSwitch = row.querySelector('[data-sw]');
     // The checkbox has already flipped itself when the tap landed on it; for any other tap, flip it here.
-    if (e.target !== showSwitch) showSwitch.checked = !showSwitch.checked;
+    if (event.target !== showSwitch) showSwitch.checked = !showSwitch.checked;
     customizeToggle(showSwitch);
 }
 
 /** Moves a section one place up or down, redraws the list and slides the rows to their new places. */
-function customizeMove(sb, m) {
+function customizeMove(sheetBody, m) {
     const i = +m.dataset.mv;
     const j = i + +m.dataset.d;
     const o = appState.set.dash.order;
     if (j < 0 || j >= o.length) return;
-    const tops = customizeRowTops(sb);
+    const tops = customizeRowTops(sheetBody);
     [o[i], o[j]] = [o[j], o[i]];
     saveState();
-    customizeDraw(sb);
+    customizeDraw(sheetBody);
     refreshHomeSoon();
-    customizeSlideRows(sb, tops);
+    customizeSlideRows(sheetBody, tops);
 }
 
 /** The vertical position of every section row, by section key. */
-function customizeRowTops(sb) {
+function customizeRowTops(sheetBody) {
     const tops = {};
-    sb.querySelectorAll('[data-key]').forEach(
-        (r) => (tops[r.dataset.key] = r.getBoundingClientRect().top),
-    );
+    sheetBody
+        .querySelectorAll('[data-key]')
+        .forEach((r) => (tops[r.dataset.key] = r.getBoundingClientRect().top));
     return tops;
 }
 
 /** Animates each row from where it was to where it is now. */
-function customizeSlideRows(sb, tops) {
-    sb.querySelectorAll('[data-key]').forEach((r) => {
+function customizeSlideRows(sheetBody, tops) {
+    sheetBody.querySelectorAll('[data-key]').forEach((r) => {
         const d = tops[r.dataset.key] - r.getBoundingClientRect().top;
         if (d) {
             r.style.transition = 'none';

@@ -32,11 +32,11 @@ function insights() {
 /** This month's spending so far against the same point last month. */
 function insightExpensePace(k, pk, dn) {
     const mtd = sumBy(
-        transactionsBetween(k + '-01', TODAY_KEY, (t) => t.type == 'expense'),
+        transactionsBetween(k + '-01', TODAY_KEY, (t) => t.type === 'expense'),
         (t) => t.amt,
     );
     const pmtd = sumBy(
-        transactionsBetween(pk + '-01', dateInMonth(pk, dn), (t) => t.type == 'expense'),
+        transactionsBetween(pk + '-01', dateInMonth(pk, dn), (t) => t.type === 'expense'),
         (t) => t.amt,
     );
     if (!pmtd) return [];
@@ -56,7 +56,7 @@ function insightFoodPace(c, l12, k, dn) {
         transactionsBetween(
             k + '-01',
             TODAY_KEY,
-            (t) => t.type == 'expense' && mainCategoryOf(t.cat) == 'Food & Dining',
+            (t) => t.type === 'expense' && mainCategoryOf(t.cat) === 'Food & Dining',
         ),
         (t) => t.amt,
     );
@@ -215,7 +215,7 @@ function insightBudgets(k) {
 /** A warning when a budget (other than Housing) has reached the 90% level. */
 function insightBudgetUsage(b) {
     const bi = budgetInfo(b);
-    if (!(bi.lvl >= 2 && b.cat != 'Housing')) return [];
+    if (!(bi.lvl >= 2 && b.cat !== 'Housing')) return [];
     return [
         {
             ic: 'gauge',
@@ -232,7 +232,7 @@ function insightBudgetTrend(b, k) {
         sumBy(
             appState.txns.filter(
                 (transaction) =>
-                    transaction.type == 'expense' &&
+                    transaction.type === 'expense' &&
                     mainCategoryOf(transaction.cat) == b.cat &&
                     monthKeyOf(transaction.date) == addMonths(k, -n),
             ),
@@ -266,14 +266,14 @@ function insightUnusualSpends(already) {
     const recent = transactionsBetween(
         addDays(TODAY_KEY, -30),
         TODAY_KEY,
-        (t) => t.type == 'expense',
+        (t) => t.type === 'expense',
     );
     recent.forEach((t) => {
         const hist = appState.txns
             .filter(
                 (transaction) =>
                     mainCategoryOfTx(transaction) == mainCategoryOfTx(t) &&
-                    transaction.type == 'expense' &&
+                    transaction.type === 'expense' &&
                     transaction.date < addDays(TODAY_KEY, -30) &&
                     transaction.date > addDays(TODAY_KEY, -400),
             )
@@ -297,7 +297,7 @@ function insightSubscriptions(pk) {
     const subs = sumBy(
         appState.txns.filter(
             (transaction) =>
-                transaction.cat == 'Subscriptions' && monthKeyOf(transaction.date) == pk,
+                transaction.cat === 'Subscriptions' && monthKeyOf(transaction.date) == pk,
         ),
         (t) => t.amt,
     );

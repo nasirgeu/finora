@@ -5,8 +5,8 @@
  * steps, review duplicates and finish the import.
  */
 
-actions.impDel = (d) => {
-    const i = importState.parsed.findIndex((x) => x.i == +d.i);
+actions.impDel = (dataset) => {
+    const i = importState.parsed.findIndex((x) => x.i == +dataset.i);
     if (i < 0) return;
     const r = importState.parsed.splice(i, 1)[0];
     rerender();
@@ -21,10 +21,10 @@ actions.impDel = (d) => {
 };
 
 /** Sheet body for editing one import row: caption, amount, date, type and category. */
-function importEditBody(r) {
+function importEditBody(transaction) {
     const typeOptions = [
-        `<option value="expense" ${r.type == 'expense' ? 'selected' : ''}>Money out</option>`,
-        `<option value="income" ${r.type == 'income' ? 'selected' : ''}>Money in</option>`,
+        `<option value="expense" ${transaction.type === 'expense' ? 'selected' : ''}>Money out</option>`,
+        `<option value="income" ${transaction.type === 'income' ? 'selected' : ''}>Money in</option>`,
     ].join('');
     return [
         [
@@ -33,20 +33,20 @@ function importEditBody(r) {
             `<div class="form">`,
             `<label>`,
             `<span>Caption</span>`,
-            `<input class="inp" id="ie_m" value="${escapeHtml(r.mer)}" maxlength="120">`,
+            `<input class="inp" id="ie_m" value="${escapeHtml(transaction.mer)}" maxlength="120">`,
             `</label>`,
         ].join(''),
         [
             `<div class="fl">`,
             `<label>`,
             `<span>Amount (₹)</span>`,
-            `<input class="inp" id="ie_a" type="number" inputmode="decimal" min="0" step="0.01" value="${r.amt}">`,
+            `<input class="inp" id="ie_a" type="number" inputmode="decimal" min="0" step="0.01" value="${transaction.amt}">`,
             `</label>`,
         ].join(''),
         [
             `<label>`,
             `<span>Date</span>`,
-            `<input class="inp" id="ie_d" type="date" value="${r.date}" max="${addDays(TODAY_KEY, 365)}">`,
+            `<input class="inp" id="ie_d" type="date" value="${transaction.date}" max="${addDays(TODAY_KEY, 365)}">`,
             `</label>`,
             `</div>`,
         ].join(''),
@@ -60,39 +60,39 @@ function importEditBody(r) {
         [
             `<label>`,
             `<span>Category</span>`,
-            `<select class="inp" id="ie_c">${importCatOptions(r)}</select>`,
+            `<select class="inp" id="ie_c">${importCatOptions(transaction)}</select>`,
             `</label>`,
             `</div>`,
             `</div>`,
         ].join(''),
-        `<p class="hint">The original statement text is kept: ${escapeHtml(r.cap || '')}</p>`,
+        `<p class="hint">The original statement text is kept: ${escapeHtml(transaction.cap || '')}</p>`,
     ].join('');
 }
 
-actions.impEdit = (d) => {
-    const r = importState.parsed.find((x) => x.i == +d.i);
+actions.impEdit = (dataset) => {
+    const r = importState.parsed.find((x) => x.i == +dataset.i);
     if (!r) return;
     sheet({
         title: 'Edit transaction',
         ok: 'Save',
         body: importEditBody(r),
-        mount(sb) {
-            const t = sb.querySelector('#ie_t');
-            const c = sb.querySelector('#ie_c');
+        mount(sheetBody) {
+            const t = sheetBody.querySelector('#ie_t');
+            const c = sheetBody.querySelector('#ie_c');
             if (t && c)
                 t.onchange = () => {
-                    const L = t.value == 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+                    const L = t.value === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
                     c.innerHTML = L.map((x) => `<option>${x}</option>`).join('');
                 };
         },
-        onOk(sb) {
-            const mer = fieldValue(sb, '#ie_m').trim();
-            const amt = Math.round(+fieldValue(sb, '#ie_a'));
-            const date = fieldValue(sb, '#ie_d');
-            const type = fieldValue(sb, '#ie_t');
-            const cat = fieldValue(sb, '#ie_c');
+        onOk(sheetBody) {
+            const mer = fieldValue(sheetBody, '#ie_m').trim();
+            const amt = Math.round(+fieldValue(sheetBody, '#ie_a'));
+            const date = fieldValue(sheetBody, '#ie_d');
+            const type = fieldValue(sheetBody, '#ie_t');
+            const cat = fieldValue(sheetBody, '#ie_c');
             const e = transactionError({ type, amt, date, mer });
-            if (e) return showFormError(sb, e);
+            if (e) return showFormError(sheetBody, e);
             Object.assign(r, {
                 mer,
                 amt,
@@ -115,24 +115,24 @@ actions.impBack = () => {
     rerender();
 };
 
-fieldHandlers.impMap = (el) => {
-    importState.map[el.dataset.k] = +el.value;
+fieldHandlers.impMap = (element) => {
+    importState.map[element.dataset.k] = +element.value;
 };
 
-fieldHandlers.impAcct = (el) => {
-    importState.acct = el.value;
+fieldHandlers.impAcct = (element) => {
+    importState.acct = element.value;
 };
 
-fieldHandlers.impCat = (el) => {
-    const r = importState.parsed.find((x) => x.i == +el.dataset.i);
-    r.cat = el.value;
+fieldHandlers.impCat = (element) => {
+    const r = importState.parsed.find((x) => x.i == +element.dataset.i);
+    r.cat = element.value;
     r.review = false;
     r.by = 'Chosen by you';
-    el.style.color = 'var(--acc)';
+    element.style.color = 'var(--acc)';
 };
 
-actions.impInc = (d, el) => {
-    importState.parsed.find((x) => x.i == +d.i).inc = el.checked;
+actions.impInc = (dataset, element) => {
+    importState.parsed.find((x) => x.i == +dataset.i).inc = element.checked;
 };
 
 actions.impNext = () => {
@@ -151,32 +151,39 @@ actions.impNext = () => {
 };
 
 /** The ledger entry saved for one import row. */
-function importedTxn(r) {
+function importedTxn(transaction) {
     return {
         id: generateId('t'),
-        type: r.type,
-        amt: r.amt,
-        mer: r.mer,
-        cat: r.cat,
-        sub: r.sub || autoSubcategory(r.mer, r.cat),
+        type: transaction.type,
+        amt: transaction.amt,
+        mer: transaction.mer,
+        cat: transaction.cat,
+        sub: transaction.sub || autoSubcategory(transaction.mer, transaction.cat),
         acct: importState.acct,
         to: '',
-        method: r.method,
-        date: r.date,
+        method: transaction.method,
+        date: transaction.date,
         time: '12:00',
-        tags: r.review ? ['review'] : [],
+        tags: transaction.review ? ['review'] : [],
         note: 'Imported from ' + importState.file.name,
-        ref: r.ref,
+        ref: transaction.ref,
         src: 'import',
-        fp: r.fp,
-        cap: r.cap || '',
+        fp: transaction.fp,
+        cap: transaction.cap || '',
     };
 }
 
 actions.impGo = () => {
     const P = importState.parsed;
     const go = P.filter(
-        (r) => r.inc && !transactionError({ type: r.type, amt: r.amt, date: r.date, mer: r.mer }),
+        (transaction) =>
+            transaction.inc &&
+            !transactionError({
+                type: transaction.type,
+                amt: transaction.amt,
+                date: transaction.date,
+                mer: transaction.mer,
+            }),
     );
     const ids = [];
     go.forEach((r) => {
@@ -188,9 +195,9 @@ actions.impGo = () => {
     importState.result = {
         total: P.length,
         added: go.length,
-        dup: P.filter((r) => r.st == 'dup' || (r.st == 'maybe' && !r.inc)).length,
+        dup: P.filter((r) => r.st === 'dup' || (r.st === 'maybe' && !r.inc)).length,
         review: go.filter((r) => r.review).length,
-        fail: P.filter((r) => r.st == 'fail').length,
+        fail: P.filter((r) => r.st === 'fail').length,
         ids,
     };
     appState.files.unshift({

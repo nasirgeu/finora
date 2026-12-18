@@ -18,8 +18,8 @@ function monthlyAggregates() {
         const b = by[k];
         if (!b) continue;
         b.n++;
-        if (transaction.type == 'income') b.inc += transaction.amt;
-        else if (transaction.type == 'expense') {
+        if (transaction.type === 'income') b.inc += transaction.amt;
+        else if (transaction.type === 'expense') {
             b.exp += transaction.amt;
             {
                 const mc = mainCategoryOfTx(transaction);
@@ -62,7 +62,9 @@ function netWorthHistory() {
             inv: sumBy(
                 n.parts.filter(
                     (p) =>
-                        p.grp == 'Investments' || p.grp == 'Retirement' || (p.k == 'oa' && p.inv),
+                        p.grp === 'Investments' ||
+                        p.grp === 'Retirement' ||
+                        (p.k === 'oa' && p.inv),
                 ),
                 (p) => p.val,
             ),
@@ -80,11 +82,11 @@ function transactionsBetween(from, to, f) {
 
 function summariseTransactions(tx) {
     const inc = sumBy(
-        tx.filter((t) => t.type == 'income'),
+        tx.filter((t) => t.type === 'income'),
         (t) => t.amt,
     );
     const exp = sumBy(
-        tx.filter((t) => t.type == 'expense'),
+        tx.filter((t) => t.type === 'expense'),
         (t) => t.amt,
     );
     const ds = tx.map((t) => t.date).sort();

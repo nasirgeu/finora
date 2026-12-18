@@ -129,7 +129,7 @@ function cardSpentThisMonth(c) {
         .filter(
             (transaction) =>
                 transaction.acct == c.id &&
-                transaction.type == 'expense' &&
+                transaction.type === 'expense' &&
                 monthKeyOf(transaction.date) == CURRENT_MONTH_KEY,
         )
         .forEach((t) => (byc[t.cat] = (byc[t.cat] || 0) + t.amt));
@@ -190,7 +190,7 @@ function cardsSpendingChart() {
                     appState.txns.filter(
                         (transaction) =>
                             transaction.acct == card.id &&
-                            transaction.type == 'expense' &&
+                            transaction.type === 'expense' &&
                             monthKeyOf(transaction.date) == k,
                     ),
                     (t) => t.amt,
@@ -202,8 +202,8 @@ function cardsSpendingChart() {
     return `<div class="sh">Spending by card · last 6 months</div><div class="card">${chart}</div>`;
 }
 
-actions.payCard = async (d) => {
-    const card = findById(appState.cards, d.id);
+actions.payCard = async (dataset) => {
+    const card = findById(appState.cards, dataset.id);
     const ci = cardInfo(card);
     if (!ci.stm) {
         toast('Nothing due on this card');
@@ -212,7 +212,7 @@ actions.payCard = async (d) => {
     if (
         !(await confirmDialog(
             'Pay card bill?',
-            `${formatMoney(ci.stm, { show: true })} from ${escapeHtml(accountName(appState.accounts.find((account) => account.kind == 'Bank')?.id || ''))} to ${escapeHtml(card.name)}. This records a transfer; it does not move real money.`,
+            `${formatMoney(ci.stm, { show: true })} from ${escapeHtml(accountName(appState.accounts.find((account) => account.kind === 'Bank')?.id || ''))} to ${escapeHtml(card.name)}. This records a transfer; it does not move real money.`,
             'Record payment',
         ))
     )
@@ -223,7 +223,7 @@ actions.payCard = async (d) => {
         amt: ci.stm,
         mer: card.name + ' bill payment',
         cat: 'Card payment',
-        acct: (appState.accounts.find((account) => account.kind == 'Bank') || appState.accounts[0])
+        acct: (appState.accounts.find((account) => account.kind === 'Bank') || appState.accounts[0])
             .id,
         to: card.id,
         method: 'Bank transfer',

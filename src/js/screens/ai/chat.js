@@ -76,7 +76,7 @@ function aiChatLog() {
 
 function aiBubble(m) {
     const by = m.by ? `<div class="tiny sub" style="margin-top:6px">${escapeHtml(m.by)}</div>` : '';
-    return `<div class="bub ${m.r == 'me' ? 'me' : 'ai'}">${escapeHtml(m.t)}${by}</div>`;
+    return `<div class="bub ${m.r === 'me' ? 'me' : 'ai'}">${escapeHtml(m.t)}${by}</div>`;
 }
 
 function aiSuggestionChip(x) {
@@ -97,9 +97,9 @@ function aiComposer() {
 }
 
 /** Wires the question box: auto-grow, Enter to send on desktop, submit, scroll to the end, keep focus. */
-function aiChatMount(el) {
-    const f = el.querySelector('#cfoF');
-    const ta = el.querySelector('#cfoQ');
+function aiChatMount(element) {
+    const f = element.querySelector('#cfoF');
+    const ta = element.querySelector('#cfoQ');
     const sn = f.querySelector('.snd');
     const fit = () => {
         ta.style.height = 'auto';
@@ -107,26 +107,26 @@ function aiChatMount(el) {
         sn.disabled = !ta.value.trim();
     };
     ta.addEventListener('input', fit);
-    ta.addEventListener('keydown', (e) => {
+    ta.addEventListener('keydown', (event) => {
         if (
-            e.key == 'Enter' &&
-            !e.shiftKey &&
-            !e.isComposing &&
+            event.key === 'Enter' &&
+            !event.shiftKey &&
+            !event.isComposing &&
             matchMedia('(hover:hover)').matches
         ) {
-            e.preventDefault();
+            event.preventDefault();
             f.requestSubmit();
         }
     });
-    f.addEventListener('submit', (e) => {
-        e.preventDefault();
+    f.addEventListener('submit', (event) => {
+        event.preventDefault();
         const q = ta.value.trim();
         if (q) {
             window.__cfoKeep = document.activeElement === ta;
             aiAsk(q);
         }
     });
-    const b = el.querySelector('.body');
+    const b = element.querySelector('.body');
     b.scrollTop = b.scrollHeight;
     if (window.__cfoKeep) {
         window.__cfoKeep = 0;
@@ -134,7 +134,7 @@ function aiChatMount(el) {
     }
 }
 
-actions.cfoAsk = (d) => aiAsk(d.q);
+actions.cfoAsk = (dataset) => aiAsk(dataset.q);
 
 actions.cfoClr = () => {
     chatMessages = [];
@@ -152,5 +152,5 @@ async function aiAsk(q) {
     by = 'Worked out on this phone';
     chatBusy = false;
     chatMessages.push({ r: 'ai', t: ans, by });
-    if (topOfStack().s == 'cfo') rerender();
+    if (topOfStack().s === 'cfo') rerender();
 }

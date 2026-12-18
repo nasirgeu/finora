@@ -118,7 +118,7 @@ function goalPaceNote(g, x) {
 /** What the goal's progress is measured against: a fund, an account balance or typed-in contributions. */
 function goalTracksRow(goal) {
     const source =
-        goal.link == 'mf'
+        goal.link === 'mf'
             ? 'Mutual fund value'
             : goal.link.startsWith('acct:')
               ? accountName(goal.link.slice(5)) + ' balance'
@@ -141,8 +141,8 @@ function goalCardButtons(g) {
     ].join('');
 }
 
-actions.contrib = (d) => {
-    const goal = findById(appState.goals, d.id);
+actions.contrib = (dataset) => {
+    const goal = findById(appState.goals, dataset.id);
     sheet({
         title: 'Add to ' + goal.name,
         ok: 'Add',
@@ -155,9 +155,9 @@ actions.contrib = (d) => {
             `</div>`,
             `<p class="hint" style="text-align:center">Records money set aside for this goal.</p>`,
         ].join(''),
-        onOk(sb) {
-            const a = +fieldValue(sb, '#ca');
-            if (!(a > 0)) return showFormError(sb, 'Enter an amount.');
+        onOk(sheetBody) {
+            const a = +fieldValue(sheetBody, '#ca');
+            if (!(a > 0)) return showFormError(sheetBody, 'Enter an amount.');
             goal.contribs.push({ d: TODAY_KEY, amt: a });
             logAudit('Goal contribution', goal.name + ' ' + a);
             saveState();
@@ -212,7 +212,7 @@ function goalFormBody(g, isNew) {
             `<span>Track</span>`,
             `<select id="gl2">`,
             `<option value="">Contributions only</option>`,
-            `<option value="mf" ${g.link == 'mf' ? 'selected' : ''}>Mutual fund value</option>`,
+            `<option value="mf" ${g.link === 'mf' ? 'selected' : ''}>Mutual fund value</option>`,
             `${accounts}`,
             `</select>`,
             `</label>`,
@@ -235,19 +235,19 @@ function goalForm(g) {
         title: isNew ? 'New goal' : 'Edit goal',
         ok: 'Save',
         body: goalFormBody(g, isNew),
-        onOk(sb) {
+        onOk(sheetBody) {
             const o = {
-                name: fieldValue(sb, '#gn2'),
-                target: +fieldValue(sb, '#gt2'),
-                date: fieldValue(sb, '#gd2'),
-                ic: fieldValue(sb, '#gi2'),
-                link: fieldValue(sb, '#gl2'),
-                monthly: +fieldValue(sb, '#gm2') || 0,
+                name: fieldValue(sheetBody, '#gn2'),
+                target: +fieldValue(sheetBody, '#gt2'),
+                date: fieldValue(sheetBody, '#gd2'),
+                ic: fieldValue(sheetBody, '#gi2'),
+                link: fieldValue(sheetBody, '#gl2'),
+                monthly: +fieldValue(sheetBody, '#gm2') || 0,
             };
-            if (!o.name) return showFormError(sb, 'Name your goal.');
-            if (!(o.target > 0)) return showFormError(sb, 'Enter a target amount.');
+            if (!o.name) return showFormError(sheetBody, 'Name your goal.');
+            if (!(o.target > 0)) return showFormError(sheetBody, 'Enter a target amount.');
             if (!o.date || o.date <= TODAY_KEY)
-                return showFormError(sb, 'Choose a date in the future.');
+                return showFormError(sheetBody, 'Choose a date in the future.');
             if (isNew)
                 appState.goals.push({
                     id: generateId('o'),
@@ -265,9 +265,9 @@ function goalForm(g) {
 
 actions.addGoal = () => goalForm();
 
-actions.editGoal = (d) => goalForm(findById(appState.goals, d.id));
+actions.editGoal = (dataset) => goalForm(findById(appState.goals, dataset.id));
 
-actions.delGoal = async (d) => {
+actions.delGoal = async (dataset) => {
     if (
         !(await confirmDialog(
             'Delete goal?',
@@ -277,7 +277,7 @@ actions.delGoal = async (d) => {
         ))
     )
         return;
-    appState.goals = appState.goals.filter((goal) => goal.id != d.id);
+    appState.goals = appState.goals.filter((goal) => goal.id != dataset.id);
     saveState();
     closeSheet();
     rerender();

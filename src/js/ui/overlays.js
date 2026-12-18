@@ -46,12 +46,12 @@ function sheet(o) {
     sb.addEventListener('scroll', () => sh2.classList.toggle('sc', sb.scrollTop > 2), {
         passive: true,
     });
-    ov.addEventListener('click', (e) => {
-        if (e.target == ov) closeSheet(ov);
-        const x = e.target.closest('[data-x]');
+    ov.addEventListener('click', (event) => {
+        if (event.target == ov) closeSheet(ov);
+        const x = event.target.closest('[data-x]');
         if (!x) return;
-        if (x.dataset.x == 'cancel') closeSheet(ov);
-        else if (x.dataset.x == 'ok') {
+        if (x.dataset.x === 'cancel') closeSheet(ov);
+        else if (x.dataset.x === 'ok') {
             const ne = numCheck(sb);
             if (ne) {
                 showFormError(sb, ne);
@@ -67,18 +67,18 @@ function sheet(o) {
     return ov;
 }
 
-function closeSheet(ov) {
-    ov = ov || openSheets[openSheets.length - 1];
-    if (!ov) return;
-    openSheets = openSheets.filter((x) => x != ov);
-    const sh = ov.querySelector('.sheet');
-    ov.style.transition = 'opacity .24s ease';
-    ov.style.opacity = '0';
+function closeSheet(overlay) {
+    overlay = overlay || openSheets[openSheets.length - 1];
+    if (!overlay) return;
+    openSheets = openSheets.filter((x) => x != overlay);
+    const sh = overlay.querySelector('.sheet');
+    overlay.style.transition = 'opacity .24s ease';
+    overlay.style.opacity = '0';
     if (sh) {
         sh.style.transition = 'transform .24s cubic-bezier(.4,0,1,1)';
         sh.style.transform = 'translateY(100%)';
     }
-    setTimeout(() => ov.remove(), 240);
+    setTimeout(() => overlay.remove(), 240);
 }
 
 function confirmDialog(title, msg, ok = 'OK', danger, cancel = 'Cancel') {
@@ -98,8 +98,8 @@ function confirmDialog(title, msg, ok = 'OK', danger, cancel = 'Cancel') {
             `</div>`,
         ].join('');
         phoneElement.appendChild(d);
-        d.addEventListener('click', (e) => {
-            const b = e.target.closest('[data-r]');
+        d.addEventListener('click', (event) => {
+            const b = event.target.closest('[data-r]');
             if (b) {
                 d.remove();
                 res(b.dataset.r == '1');
@@ -127,7 +127,7 @@ function toast(message, action, icon = 'circle-check', label = 'Undo') {
     const button = action ? `<button>${escapeHtml(label)}</button>` : '';
     element.innerHTML = `${iconSvg(icon)}<span>${escapeHtml(message)}</span>${button}`;
     phoneElement.appendChild(element);
-    const wholeToastIsButton = action && label != 'Undo';
+    const wholeToastIsButton = action && label !== 'Undo';
     if (action) {
         const run = () => {
             action();

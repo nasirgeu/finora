@@ -11,7 +11,7 @@ actions.savDet = () => {
     const sv = appState.txns
         .filter(
             (transaction) =>
-                transaction.type == 'transfer' &&
+                transaction.type === 'transfer' &&
                 monthKeyOf(transaction.date) == k &&
                 isSavingTransfer(transaction),
         )

@@ -70,7 +70,7 @@ function homeNetWorthFooter(N) {
 function homeOverviewSection(ctx) {
     const { hl, hn, ps } = ctx;
     const bud =
-        homePeriod == 'cur'
+        homePeriod === 'cur'
             ? sumBy(appState.budgets, (b) => Math.max(0, budgetInfo(b).left))
             : null;
     const spendBar = progressBar(

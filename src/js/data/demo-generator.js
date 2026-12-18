@@ -49,7 +49,7 @@ function demoContext() {
             to: x.to || '',
             note: x.note || '',
             tags: x.tags || [],
-            ref: x.ref !== undefined ? x.ref : method == 'UPI' || method == 'Paytm' ? refn() : '',
+            ref: x.ref !== undefined ? x.ref : method === 'UPI' || method === 'Paytm' ? refn() : '',
             src: 'demo',
             loan: x.loan || '',
             rec: x.rec || '',
@@ -250,7 +250,7 @@ function addDemoCardBillPayments({ T, add }, S) {
         const bym = {};
         T.filter((t) => t.acct == c.id).forEach((t) => {
             const k = monthKeyOf(t.date);
-            bym[k] = (bym[k] || 0) + (t.type == 'expense' ? t.amt : -t.amt);
+            bym[k] = (bym[k] || 0) + (t.type === 'expense' ? t.amt : -t.amt);
         });
         Object.entries(bym).forEach(([k, v]) => {
             if (v > 0)
@@ -277,7 +277,7 @@ function settleDemoLedger({ T }, S) {
     S.accounts.forEach((a) => {
         let f = 0;
         T.forEach((t) => {
-            if (t.acct == a.id) f += t.type == 'income' ? t.amt : -t.amt;
+            if (t.acct == a.id) f += t.type === 'income' ? t.amt : -t.amt;
             if (t.to == a.id) f += t.amt;
         });
         a.open = a.target - f;

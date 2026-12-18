@@ -13,14 +13,14 @@ function parseCSV(txt) {
     for (let i = 0; i < txt.length; i++) {
         const ch = txt[i];
         if (q) {
-            if (ch == '"') {
-                if (txt[i + 1] == '"') {
+            if (ch === '"') {
+                if (txt[i + 1] === '"') {
                     c += '"';
                     i++;
                 } else q = false;
             } else c += ch;
-        } else if (ch == '"') q = true;
-        else if (ch == ',') {
+        } else if (ch === '"') q = true;
+        else if (ch === ',') {
             r.push(c);
             c = '';
         } else if (ch == '\n' || ch == '\r') {
@@ -58,7 +58,7 @@ function parseCsvDate(s) {
     let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
     if (m)
         return (
-            (m[3].length == 2 ? '20' + m[3] : m[3]) +
+            (m[3].length === 2 ? '20' + m[3] : m[3]) +
             '-' +
             padTwoDigits(m[2]) +
             '-' +
@@ -69,7 +69,7 @@ function parseCsvDate(s) {
         const mi = MONTH_SHORT_NAMES.findIndex((x) => x.toLowerCase() == m[2].toLowerCase());
         if (mi >= 0)
             return (
-                (m[3].length == 2 ? '20' + m[3] : m[3]) +
+                (m[3].length === 2 ? '20' + m[3] : m[3]) +
                 '-' +
                 padTwoDigits(mi + 1) +
                 '-' +
@@ -120,7 +120,7 @@ function importRowError(date, amt, fail) {
 /** Payment method guessed for an imported row. */
 function importRowMethod(isCard, ref) {
     if (isCard) return 'Credit card';
-    if (importState.file.kind == 'pdf') return 'Paytm';
+    if (importState.file.kind === 'pdf') return 'Paytm';
     return ref ? 'UPI' : 'Bank transfer';
 }
 
@@ -144,7 +144,7 @@ function importClassify(row, fp, type) {
     const fuzzy = fd && fd.tx;
     row.st = exact ? 'dup' : fuzzy ? 'maybe' : 'new';
     row.match = exact || fuzzy;
-    row.inc = row.st == 'new';
+    row.inc = row.st === 'new';
 }
 
 /**
@@ -154,15 +154,15 @@ function importClassify(row, fp, type) {
  */
 function importMarkAgainstSaved(row, type, seen) {
     const { acct, date, mer, ref } = row;
-    if (type == 'income') {
-        const ex = appState.txns.find(
+    if (type === 'income') {
+        const transaction = appState.txns.find(
             (transaction) =>
                 (transaction.acct == acct || transaction.to == acct) &&
                 normaliseMerchant(transaction.mer) == normaliseMerchant(mer) &&
                 transaction.amt == row.amt &&
                 transaction.date == date,
         );
-        if (ex) row.type = ex.type;
+        if (transaction) row.type = transaction.type;
     }
     let fp = ref
         ? 'ref:' + ref

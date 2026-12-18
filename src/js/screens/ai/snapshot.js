@@ -71,7 +71,7 @@ function snapshot() {
             appState.txns
                 .filter(
                     (transaction) =>
-                        transaction.cat == 'Subscriptions' &&
+                        transaction.cat === 'Subscriptions' &&
                         daysBetween(transaction.date, TODAY_KEY) <= 365,
                 )
                 .reduce((o, t) => ((o[t.mer] = (o[t.mer] || 0) + t.amt), o), {}),

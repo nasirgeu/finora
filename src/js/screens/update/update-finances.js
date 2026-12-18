@@ -202,7 +202,7 @@ const UPD_ACTIONS = {
     oth: () => actions.addNW(),
 };
 
-actions.updGo = (d) => {
+actions.updGo = (dataset) => {
     closeSheet();
-    (UPD_ACTIONS[d.k] || (() => {}))();
+    (UPD_ACTIONS[dataset.k] || (() => {}))();
 };

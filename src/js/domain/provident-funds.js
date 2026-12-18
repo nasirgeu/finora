@@ -14,7 +14,7 @@ function calculatePpf() {
         sumBy(
             appState.txns.filter(
                 (transaction) =>
-                    transaction.to == 'ppf' && financialYearOf(monthKeyOf(transaction.date)) == fy,
+                    transaction.to === 'ppf' && financialYearOf(monthKeyOf(transaction.date)) == fy,
             ),
             (t) => t.amt,
         );
@@ -48,7 +48,7 @@ function ppfBalance() {
             p.manual.bal +
             sumBy(
                 appState.txns.filter(
-                    (transaction) => transaction.to == 'ppf' && transaction.date > p.manual.d,
+                    (transaction) => transaction.to === 'ppf' && transaction.date > p.manual.d,
                 ),
                 (t) => t.amt,
             )

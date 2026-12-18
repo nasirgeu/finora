@@ -6,14 +6,14 @@
 
 /** True when transaction `t` matches rule `r` (by merchant or note: contains, starts with or equals). */
 function ruleMatch(r, t) {
-    const v = String(r.field == 'note' ? t.note : t.mer).toLowerCase();
+    const v = String(r.field === 'note' ? t.note : t.mer).toLowerCase();
     const x = r.val.toLowerCase();
-    return r.op == 'starts' ? v.startsWith(x) : r.op == 'equals' ? v == x : v.includes(x);
+    return r.op === 'starts' ? v.startsWith(x) : r.op === 'equals' ? v == x : v.includes(x);
 }
 
 /** "starts with", "is" or "contains", the way a rule's condition reads in the list. */
 function ruleOpText(op) {
-    return op == 'starts' ? 'starts with' : op == 'equals' ? 'is' : 'contains';
+    return op === 'starts' ? 'starts with' : op === 'equals' ? 'is' : 'contains';
 }
 
 /** One rule in the list: what it matches, the category and tag it sets, past matches and an on/off switch. */
@@ -58,15 +58,15 @@ screens.rules = () => ({
     ].join('\n '),
 });
 
-actions.ruleOn = (d, el) => {
-    findById(appState.rules, d.id).on = el.checked;
+actions.ruleOn = (dataset, element) => {
+    findById(appState.rules, dataset.id).on = element.checked;
     saveState();
-    toast(el.checked ? 'Rule on' : 'Rule off');
+    toast(element.checked ? 'Rule on' : 'Rule off');
 };
 
 actions.addRule = () => ruleForm();
 
-actions.editRule = (d) => ruleForm(findById(appState.rules, d.id));
+actions.editRule = (dataset) => ruleForm(findById(appState.rules, dataset.id));
 
 const RULE_CONDITIONS = [
     ['contains', 'contains'],
@@ -93,8 +93,8 @@ function ruleFormFields(r) {
             `<select id="rf">`,
         ].join(''),
         [
-            `<option value="merchant" ${r.field == 'merchant' ? 'selected' : ''}>Merchant</option>`,
-            `<option value="note" ${r.field == 'note' ? 'selected' : ''}>Note</option>`,
+            `<option value="merchant" ${r.field === 'merchant' ? 'selected' : ''}>Merchant</option>`,
+            `<option value="note" ${r.field === 'note' ? 'selected' : ''}>Note</option>`,
             `</select>`,
             `</label>`,
         ].join(''),
@@ -163,7 +163,7 @@ function ruleTestResult(x, m, ch) {
 }
 
 /** After confirming, recategorises the past entries that match (and adds the tag if one is typed). */
-async function applyRuleToHistory(sb, x, ch) {
+async function applyRuleToHistory(sheetBody, x, ch) {
     if (
         !(await confirmDialog(
             'Recategorise ' + ch.length + ' transactions?',
@@ -174,32 +174,32 @@ async function applyRuleToHistory(sb, x, ch) {
         return;
     ch.forEach((t) => {
         t.cat = x.cat;
-        if (fieldValue(sb, '#rtag'))
-            t.tags = [...new Set([...(t.tags || []), fieldValue(sb, '#rtag')])];
+        if (fieldValue(sheetBody, '#rtag'))
+            t.tags = [...new Set([...(t.tags || []), fieldValue(sheetBody, '#rtag')])];
     });
     logAudit('Applied rule to history', x.val + ' → ' + x.cat + ' (' + ch.length + ')');
     saveState();
     toast(ch.length + ' transactions updated');
-    sb.querySelector('[data-x=test]').click();
+    sheetBody.querySelector('[data-x=test]').click();
 }
 
 /** Runs the rule being edited against past entries and shows what it would do. */
-function runRuleTest(sb) {
+function runRuleTest(sheetBody) {
     const x = {
-        field: fieldValue(sb, '#rf'),
-        op: fieldValue(sb, '#ro'),
-        val: fieldValue(sb, '#rv'),
-        cat: fieldValue(sb, '#rcat'),
+        field: fieldValue(sheetBody, '#rf'),
+        op: fieldValue(sheetBody, '#ro'),
+        val: fieldValue(sheetBody, '#rv'),
+        cat: fieldValue(sheetBody, '#rcat'),
     };
     if (!x.val) {
-        showFormError(sb, 'Enter the text to match.');
+        showFormError(sheetBody, 'Enter the text to match.');
         return;
     }
     const m = appState.txns.filter((transaction) => ruleMatch(x, transaction));
     const ch = m.filter((t) => t.cat != x.cat);
-    sb.querySelector('#rtest').innerHTML = ruleTestResult(x, m, ch);
-    const ap = sb.querySelector('[data-x=apply]');
-    if (ap) ap.onclick = () => applyRuleToHistory(sb, x, ch);
+    sheetBody.querySelector('#rtest').innerHTML = ruleTestResult(x, m, ch);
+    const ap = sheetBody.querySelector('[data-x=apply]');
+    if (ap) ap.onclick = () => applyRuleToHistory(sheetBody, x, ch);
 }
 
 /** Opens the sheet to add a rule, or to edit `r`: fields, a test against history, and save / delete. */
@@ -211,31 +211,31 @@ function ruleForm(r) {
         title: isNew ? 'New rule' : 'Edit rule',
         ok: 'Save',
         body: ruleFormBody(r, isNew),
-        mount(sb) {
-            sb.querySelector('[data-x=test]').onclick = () => runRuleTest(sb);
+        mount(sheetBody) {
+            sheetBody.querySelector('[data-x=test]').onclick = () => runRuleTest(sheetBody);
         },
-        onOk(sb) {
+        onOk(sheetBody) {
             const o = {
-                field: fieldValue(sb, '#rf'),
-                op: fieldValue(sb, '#ro'),
-                val: fieldValue(sb, '#rv'),
-                cat: fieldValue(sb, '#rcat'),
-                tag: fieldValue(sb, '#rtag'),
+                field: fieldValue(sheetBody, '#rf'),
+                op: fieldValue(sheetBody, '#ro'),
+                val: fieldValue(sheetBody, '#rv'),
+                cat: fieldValue(sheetBody, '#rcat'),
+                tag: fieldValue(sheetBody, '#rtag'),
             };
-            if (!o.val) return showFormError(sb, 'Enter the text to match.');
+            if (!o.val) return showFormError(sheetBody, 'Enter the text to match.');
             if (isNew) appState.rules.unshift({ id: generateId('u'), ...o, on: true });
             else Object.assign(findById(appState.rules, r.id), o);
             logAudit(isNew ? 'Added rule' : 'Edited rule', o.val + ' → ' + o.cat);
             saveState();
-            if (topOfStack().s == 'rules') rerender();
+            if (topOfStack().s === 'rules') rerender();
             toast('Rule saved');
         },
     });
 }
 
-actions.delRule = async (d) => {
+actions.delRule = async (dataset) => {
     if (!(await confirmDialog('Delete rule?', '', 'Delete', true))) return;
-    appState.rules = appState.rules.filter((rule) => rule.id != d.id);
+    appState.rules = appState.rules.filter((rule) => rule.id != dataset.id);
     saveState();
     closeSheet();
     rerender();

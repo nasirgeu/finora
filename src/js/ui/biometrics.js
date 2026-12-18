@@ -22,7 +22,7 @@ function isBiometricAvailable() {
         navigator.credentials &&
         window.isSecureContext &&
         window.top === window &&
-        (location.protocol == 'https:' || location.hostname == 'localhost')
+        (location.protocol === 'https:' || location.hostname === 'localhost')
     );
 }
 
@@ -113,10 +113,10 @@ function askForBiometric() {
             saveState();
             toast('Face ID is on. Finora will ask for it when it opens.', null, 'scan-face');
             setTimeout(backupNudge, 1500);
-        } catch (e) {
+        } catch (error) {
             await confirmDialog(
                 'Face ID wasn’t set up',
-                e && e.name == 'NotAllowedError'
+                error && error.name === 'NotAllowedError'
                     ? 'It was cancelled. Finora will offer again next time, or you can turn it on in Profile → Settings → Face ID.'
                     : 'This iPhone didn’t allow it. Check that Face ID is on in iPhone Settings and that Finora is opened from its Home Screen icon.',
                 'OK',

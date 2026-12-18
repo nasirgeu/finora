@@ -21,7 +21,7 @@ function txFilter() {
     const q = transactionFilters.q.toLowerCase();
     let r = appState.txns.filter(
         (transaction) =>
-            (transactionFilters.type == 'all' || transaction.type == transactionFilters.type) &&
+            (transactionFilters.type === 'all' || transaction.type == transactionFilters.type) &&
             (!transactionFilters.cats.length ||
                 transactionFilters.cats.includes(mainCategoryOfTx(transaction))) &&
             (!transactionFilters.meths.length ||
@@ -51,9 +51,9 @@ function txFilter() {
                     .toLowerCase()
                     .includes(q)),
     );
-    if (transactionFilters.sort == 'old') r = r.slice().reverse();
-    if (transactionFilters.sort == 'hi') r = r.slice().sort((a, b) => b.amt - a.amt);
-    if (transactionFilters.sort == 'lo') r = r.slice().sort((a, b) => a.amt - b.amt);
+    if (transactionFilters.sort === 'old') r = r.slice().reverse();
+    if (transactionFilters.sort === 'hi') r = r.slice().sort((a, b) => b.amt - a.amt);
+    if (transactionFilters.sort === 'lo') r = r.slice().sort((a, b) => a.amt - b.amt);
     return r;
 }
 
@@ -72,7 +72,7 @@ function txDayLabel(date) {
 /** Opens one day group: the day label, what was spent that day, and the start of its list. */
 function txDayHeader(r, date) {
     const day = sumBy(
-        r.filter((x) => x.date == date && x.type == 'expense'),
+        r.filter((x) => x.date == date && x.type === 'expense'),
         (x) => x.amt,
     );
     return [
@@ -130,7 +130,7 @@ function txListHTML() {
     const r = txFilter();
     const s = summariseTransactions(r);
     const shown = r.slice(0, transactionFilters.lim);
-    const byDay = transactionFilters.sort == 'new' || transactionFilters.sort == 'old';
+    const byDay = transactionFilters.sort === 'new' || transactionFilters.sort === 'old';
     const rows = byDay ? txRowsByDay(r, shown) : txRowsFlat(shown);
     const body = r.length
         ? rows
@@ -187,7 +187,7 @@ function timelineDay(d, tx, cum) {
         month: 'short',
     });
     const spent = sumBy(
-        L.filter((t) => t.type == 'expense'),
+        L.filter((t) => t.type === 'expense'),
         (t) => t.amt,
     );
     return [
@@ -203,7 +203,7 @@ function timelineHTML() {
     const tx = appState.txns.filter(
         (transaction) =>
             monthKeyOf(transaction.date) == timelineMonth &&
-            transaction.type != 'transfer' &&
+            transaction.type !== 'transfer' &&
             (!transactionFilters.cats.length ||
                 transactionFilters.cats.includes(mainCategoryOfTx(transaction))),
     );
@@ -211,7 +211,7 @@ function timelineHTML() {
     const days = Array.from({ length: n }, (_, i) => dateInMonth(timelineMonth, i + 1));
     const de = days.map((d) =>
         sumBy(
-            tx.filter((t) => t.date == d && t.type == 'expense'),
+            tx.filter((t) => t.date == d && t.type === 'expense'),
             (t) => t.amt,
         ),
     );
@@ -342,7 +342,7 @@ screens.txns = () => {
         transactionFilters.meths.length +
         transactionFilters.accts.length +
         (transactionFilters.from || transactionFilters.to ? 1 : 0);
-    const nm = appState.inbox.filter((message) => message.st == 'new').length;
+    const nm = appState.inbox.filter((message) => message.st === 'new').length;
     const switcher = segmentedControl(
         'txv',
         [
@@ -354,17 +354,17 @@ screens.txns = () => {
     return {
         title: 'Transactions',
         right: txnsHeaderButtons(nm),
-        body: switcher + (transactionsView == 'timeline' ? timelineHTML() : txListView(nf)),
+        body: switcher + (transactionsView === 'timeline' ? timelineHTML() : txListView(nf)),
     };
 };
 
-actions.txv = (d) => {
-    transactionsView = d.v;
+actions.txv = (dataset) => {
+    transactionsView = dataset.v;
     rerender();
 };
 
-actions.tlm = (d) => {
-    const n = addMonths(timelineMonth, +d.d);
+actions.tlm = (dataset) => {
+    const n = addMonths(timelineMonth, +dataset.d);
     if (n <= CURRENT_MONTH_KEY && n >= appState.start) {
         timelineMonth = n;
         rerender();

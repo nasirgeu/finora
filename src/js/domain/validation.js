@@ -14,11 +14,11 @@ function defaultAccountId() {
     return (
         A.find(
             (a) =>
-                a.kind != 'Cash' &&
+                a.kind !== 'Cash' &&
                 /\bsbi\b|state bank/i.test((a.name || '') + ' ' + (a.provider || '')),
         ) ||
-        A.find((a) => /salary/i.test(a.type || '') && a.kind != 'Cash') ||
-        A.find((a) => a.kind != 'Cash') ||
+        A.find((a) => /salary/i.test(a.type || '') && a.kind !== 'Cash') ||
+        A.find((a) => a.kind !== 'Cash') ||
         A[0] || { id: 'cash' }
     ).id;
 }
@@ -57,12 +57,17 @@ function amountError(v, label = 'Amount', o = {}) {
 
 const TRANSACTION_TYPES = ['expense', 'income', 'transfer'];
 
-function transactionError(t) {
-    if (!t || typeof t != 'object') return 'not a record';
-    if (!TRANSACTION_TYPES.includes(t.type)) return 'invalid type';
-    if (!(typeof t.amt == 'number' && isFinite(t.amt) && t.amt > 0 && t.amt <= MAX_AMOUNT))
+function transactionError(transaction) {
+    if (!transaction || typeof transaction !== 'object') return 'not a record';
+    if (!TRANSACTION_TYPES.includes(transaction.type)) return 'invalid type';
+    if (!(
+        typeof transaction.amt === 'number' &&
+        isFinite(transaction.amt) &&
+        transaction.amt > 0 &&
+        transaction.amt <= MAX_AMOUNT
+    ))
         return 'amount must be above zero';
-    if (!isValidDate(t.date)) return 'invalid date';
-    if (!String(t.mer || '').trim()) return 'missing title';
+    if (!isValidDate(transaction.date)) return 'invalid date';
+    if (!String(transaction.mer || '').trim()) return 'missing title';
     return '';
 }

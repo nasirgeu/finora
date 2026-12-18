@@ -113,7 +113,7 @@ function budgetComparisonChart(B, tl) {
         sumBy(
             appState.txns.filter(
                 (transaction) =>
-                    transaction.type == 'expense' &&
+                    transaction.type === 'expense' &&
                     monthKeyOf(transaction.date) == k &&
                     B.some((b) => b.cat == mainCategoryOfTx(transaction)),
             ),
@@ -160,7 +160,7 @@ function budgetComparisonRow(b, pastMonths) {
             const v = sumBy(
                 appState.txns.filter(
                     (transaction) =>
-                        transaction.type == 'expense' &&
+                        transaction.type === 'expense' &&
                         mainCategoryOfTx(transaction) == b.cat &&
                         monthKeyOf(transaction.date) == k,
                 ),
@@ -211,18 +211,18 @@ actions.budSuggest = () => {
         title: 'Suggested budgets',
         ok: 'Create budgets',
         body: budgetSuggestBody(L),
-        onOk(sb) {
-            const pick = [...sb.querySelectorAll('[data-bs]')]
+        onOk(sheetBody) {
+            const pick = [...sheetBody.querySelectorAll('[data-bs]')]
                 .filter((x) => x.checked)
                 .map((x) => L[+x.dataset.bs]);
-            if (!pick.length) return showFormError(sb, 'Pick at least one category.');
+            if (!pick.length) return showFormError(sheetBody, 'Pick at least one category.');
             pick.forEach(([m, v]) =>
                 appState.budgets.push({ id: generateId('b'), cat: m, limit: v, cf: false }),
             );
             logAudit('Added budgets', pick.length + ' from spending');
             saveState();
             rerender();
-            toast(pick.length + ' budget' + (pick.length == 1 ? '' : 's') + ' created');
+            toast(pick.length + ' budget' + (pick.length === 1 ? '' : 's') + ' created');
         },
     });
 };
@@ -308,8 +308,8 @@ function budgetForm(b) {
         title: isNew ? 'New budget' : b.cat + ' budget',
         ok: 'Save',
         body: budgetFormBody(b, isNew, avg),
-        mount(sb) {
-            const s = sb.querySelector('#bc');
+        mount(sheetBody) {
+            const s = sheetBody.querySelector('#bc');
             s &&
                 s.addEventListener('change', () => {
                     const a =
@@ -317,17 +317,17 @@ function budgetForm(b) {
                             monthlyAggregates().keys.slice(-4, -1),
                             (k) => monthlyAggregates().by[k].cats[s.value] || 0,
                         ) / 3;
-                    sb.querySelector('#bavg').textContent =
+                    sheetBody.querySelector('#bavg').textContent =
                         'Your average over the last 3 months: ' + formatMoney(a, { show: true });
                 });
         },
-        onOk(sb) {
-            const l = +fieldValue(sb, '#bl');
-            if (!(l > 0)) return showFormError(sb, 'Enter a monthly limit.');
+        onOk(sheetBody) {
+            const l = +fieldValue(sheetBody, '#bl');
+            if (!(l > 0)) return showFormError(sheetBody, 'Enter a monthly limit.');
             const o = {
-                cat: isNew ? fieldValue(sb, '#bc') : b.cat,
+                cat: isNew ? fieldValue(sheetBody, '#bc') : b.cat,
                 limit: l,
-                cf: sb.querySelector('#bcf').checked,
+                cf: sheetBody.querySelector('#bcf').checked,
             };
             if (isNew) appState.budgets.push({ id: generateId('b'), ...o });
             else Object.assign(findById(appState.budgets, b.id), o);
@@ -341,10 +341,10 @@ function budgetForm(b) {
 
 actions.addBud = () => budgetForm();
 
-actions.editBud = (d) => budgetForm(findById(appState.budgets, d.id));
+actions.editBud = (dataset) => budgetForm(findById(appState.budgets, dataset.id));
 
-actions.delBud = async (d) => {
-    const b = findById(appState.budgets, d.id);
+actions.delBud = async (dataset) => {
+    const b = findById(appState.budgets, dataset.id);
     if (
         !(await confirmDialog(
             'Delete budget?',

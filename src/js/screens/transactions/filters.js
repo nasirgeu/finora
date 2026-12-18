@@ -4,8 +4,8 @@
  * Text search, type chips and sort options for the list.
  */
 
-fieldHandlers.txq = (el) => {
-    transactionFilters.q = el.value;
+fieldHandlers.txq = (element) => {
+    transactionFilters.q = element.value;
     transactionFilters.lim = 60;
     const l = document.getElementById('txl');
     l.innerHTML = txListHTML();
@@ -16,8 +16,8 @@ actions.txclr = () => {
     rerender();
 };
 
-actions.txtype = (d) => {
-    transactionFilters.type = d.v;
+actions.txtype = (dataset) => {
+    transactionFilters.type = dataset.v;
     transactionFilters.lim = 60;
     rerender();
 };
@@ -56,8 +56,8 @@ actions.txsort = () => {
     });
 };
 
-actions.txsortv = (d) => {
-    transactionFilters.sort = d.v;
+actions.txsortv = (dataset) => {
+    transactionFilters.sort = dataset.v;
     closeSheet();
     rerender();
 };
@@ -68,7 +68,7 @@ function txFilterChips(values, key) {
         .map((v) =>
             [
                 `<button class="chip ${transactionFilters[key].includes(v) ? 'on' : ''}" data-fk="${key}" data-fv="${escapeHtml(v)}">`,
-                escapeHtml(key == 'accts' ? accountName(v) : v),
+                escapeHtml(key === 'accts' ? accountName(v) : v),
                 `</button>`,
             ].join(''),
         )
@@ -130,9 +130,9 @@ function txFilterBody() {
 }
 
 /** Chip taps toggle a filter value; range chips fill the two date inputs. */
-function txFilterWireChips(sb) {
-    sb.addEventListener('click', (e) => {
-        const c = e.target.closest('[data-fk]');
+function txFilterWireChips(sheetBody) {
+    sheetBody.addEventListener('click', (event) => {
+        const c = event.target.closest('[data-fk]');
         if (c) {
             const k = c.dataset.fk;
             const v = c.dataset.fv;
@@ -141,18 +141,18 @@ function txFilterWireChips(sb) {
                 : [...transactionFilters[k], v];
             c.classList.toggle('on');
         }
-        const r = e.target.closest('[data-rng]');
+        const r = event.target.closest('[data-rng]');
         if (r) {
             const [f, t] = r.dataset.rng.split('|');
-            sb.querySelector('#ff').value = f;
-            sb.querySelector('#ft').value = t;
+            sheetBody.querySelector('#ff').value = f;
+            sheetBody.querySelector('#ft').value = t;
         }
     });
 }
 
 /** The sheet's Cancel button is relabelled Reset: it clears every filter. */
-function txFilterWireReset(ov) {
-    ov.querySelector('[data-x=cancel]').addEventListener('click', () => {
+function txFilterWireReset(overlay) {
+    overlay.querySelector('[data-x=cancel]').addEventListener('click', () => {
         transactionFilters.cats = [];
         transactionFilters.meths = [];
         transactionFilters.accts = [];
@@ -168,13 +168,13 @@ actions.txfilt = () => {
         ok: 'Apply',
         cancel: 'Reset',
         body: txFilterBody(),
-        mount(sb, ov) {
-            txFilterWireChips(sb);
-            txFilterWireReset(ov);
+        mount(sheetBody, overlay) {
+            txFilterWireChips(sheetBody);
+            txFilterWireReset(overlay);
         },
-        onOk(sb) {
-            transactionFilters.from = fieldValue(sb, '#ff');
-            transactionFilters.to = fieldValue(sb, '#ft');
+        onOk(sheetBody) {
+            transactionFilters.from = fieldValue(sheetBody, '#ff');
+            transactionFilters.to = fieldValue(sheetBody, '#ft');
             transactionFilters.lim = 60;
             rerender();
         },

@@ -86,7 +86,7 @@ function screenCheckText() {
             `window ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height}`,
             ` · app ${Math.round(r.height)} · bottom inset ${sb} · ${mode}`,
         ].join('');
-    } catch (e) {
+    } catch (error) {
         return 'unavailable';
     }
 }
@@ -320,7 +320,7 @@ actions.checkForUpdate = async () => {
             null,
             foundNewVersion ? 'refresh-cw' : 'circle-check',
         );
-    } catch (e) {
+    } catch (error) {
         toast('Couldn’t check. Are you online?', null, 'x');
     }
 };
@@ -350,20 +350,20 @@ screens.settings = () => {
     };
 };
 
-fieldHandlers.setName = (el) => {
-    appState.set.name = el.value.slice(0, 40);
+fieldHandlers.setName = (element) => {
+    appState.set.name = element.value.slice(0, 40);
     saveState();
 };
 
-fieldHandlers.setSel = (el) => {
-    const k = el.dataset.k;
-    let v = el.value;
+fieldHandlers.setSel = (element) => {
+    const k = element.dataset.k;
+    let v = element.value;
     if (['fyStart', 'budDay', 'saveRate', 'auto'].includes(k)) v = +v;
-    if (k == 'auto') appState.set.auto = v;
+    if (k === 'auto') appState.set.auto = v;
     appState.set[k] = v;
     saveState();
-    if (k == 'theme') applyTheme();
-    if (k == 'view') setLayout();
+    if (k === 'theme') applyTheme();
+    if (k === 'view') setLayout();
     toast('Saved');
     rerender();
 };
@@ -376,10 +376,10 @@ actions.bioOn = async () => {
         await setUpBiometric();
         rerender();
         toast('Face ID is on. Finora will ask for it when it opens.', null, 'scan-face');
-    } catch (e) {
+    } catch (error) {
         confirmDialog(
             'Face ID wasn’t set up',
-            e && e.name == 'NotAllowedError'
+            error && error.name === 'NotAllowedError'
                 ? 'It was cancelled. Try again and look at your iPhone when asked.'
                 : 'This iPhone or browser didn’t allow it. Make sure Face ID is set up in iPhone Settings and that Finora is opened from its Home Screen icon.',
             'OK',
@@ -405,27 +405,27 @@ actions.bioOff = async () => {
     toast('Face ID off');
 };
 
-actions.setTg = (d, el) => {
-    if (d.k == 'lock' && el.checked && !appState.set.pinSet) {
-        el.checked = false;
+actions.setTg = (dataset, element) => {
+    if (dataset.k === 'lock' && element.checked && !appState.set.pinSet) {
+        element.checked = false;
         setPinFlow();
         return;
     }
-    if (d.k == 'lock' && !el.checked) {
-        el.checked = true;
+    if (dataset.k === 'lock' && !element.checked) {
+        element.checked = true;
         verifyPad({ sub: 'Confirm to turn off App lock' }).then((ok) => {
             if (ok) {
                 appState.set.lock = false;
                 saveState();
-                el.checked = false;
+                element.checked = false;
                 toast('App lock off');
             }
         });
         return;
     }
-    appState.set[d.k] = el.checked;
+    appState.set[dataset.k] = element.checked;
     saveState();
-    toast(el.checked ? 'On' : 'Off');
+    toast(element.checked ? 'On' : 'Off');
 };
 
 // PIN

@@ -101,7 +101,7 @@ actions.delAll = async () => {
     try {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem('finora.prevAt');
-    } catch (e) {}
+    } catch (error) {}
     clearErrorLog();
     idbDelSideCopies();
     saveState();

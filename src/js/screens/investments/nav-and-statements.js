@@ -68,15 +68,15 @@ actions.navUpdate = () => {
         title: 'Update NAVs',
         ok: 'Save',
         body: navUpdateBody(fs),
-        onOk(sb) {
-            const ins = [...sb.querySelectorAll('[data-nv]')];
+        onOk(sheetBody) {
+            const ins = [...sheetBody.querySelectorAll('[data-nv]')];
             if (ins.some((i) => i.value !== '' && !(+i.value > 0)))
-                return showFormError(sb, 'A NAV must be a number above 0.');
+                return showFormError(sheetBody, 'A NAV must be a number above 0.');
             const before = mutualFundSummary().val;
             ins.forEach((i) => {
                 if (i.value !== '') appState.mf.nav[i.dataset.nv] = +(+i.value).toFixed(4);
             });
-            appState.mf.navDate = fieldValue(sb, '#nvd') || TODAY_KEY;
+            appState.mf.navDate = fieldValue(sheetBody, '#nvd') || TODAY_KEY;
             appState.mf.navAt = dateLabel(appState.mf.navDate);
             logAudit('Updated NAVs', fs.length + ' funds');
             saveState();

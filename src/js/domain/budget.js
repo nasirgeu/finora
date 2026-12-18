@@ -13,7 +13,9 @@ function budgetPeriod() {
 }
 
 function isSalaryTransaction(t) {
-    return t.type == 'income' && (t.cat == 'Salary' || !!t.sal || /\bsalary\b/i.test(t.mer || ''));
+    return (
+        t.type === 'income' && (t.cat === 'Salary' || !!t.sal || /\bsalary\b/i.test(t.mer || ''))
+    );
 }
 
 function lastSalaryNet() {
@@ -28,15 +30,15 @@ function safeToSpend() {
     const tx = transactionsBetween(p.s, p.e);
     const inc =
         sumBy(
-            tx.filter((t) => t.type == 'income' && t.cat == 'Salary'),
+            tx.filter((t) => t.type === 'income' && t.cat === 'Salary'),
             (t) => t.amt,
         ) || lastSalaryNet();
     const spent = sumBy(
-        tx.filter((t) => t.type == 'expense'),
+        tx.filter((t) => t.type === 'expense'),
         (t) => t.amt,
     );
     const today = sumBy(
-        tx.filter((t) => t.type == 'expense' && t.date == TODAY_KEY),
+        tx.filter((t) => t.type === 'expense' && t.date == TODAY_KEY),
         (t) => t.amt,
     );
     const up = upcoming(TODAY_KEY, p.e).filter(
@@ -46,12 +48,12 @@ function safeToSpend() {
             e.d >= TODAY_KEY &&
             ['Bill', 'EMI', 'Insurance'].includes(e.kind),
     );
-    const sip = upcoming(TODAY_KEY, p.e).filter((e) => e.kind == 'SIP' && !e.paid);
+    const sip = upcoming(TODAY_KEY, p.e).filter((e) => e.kind === 'SIP' && !e.paid);
     const commit = sumBy(up, (e) => e.amt);
     const sips = sumBy(sip, (e) => e.amt);
     const saveT = Math.round((inc * (appState.set.saveRate || 0)) / 100);
     const sipsDone = sumBy(
-        tx.filter((t) => t.cat == 'Investment' && t.to && t.to.startsWith('mf:')),
+        tx.filter((t) => t.cat === 'Investment' && t.to && t.to.startsWith('mf:')),
         (t) => t.amt,
     );
     const remaining = inc - spent - commit - sips - Math.max(0, saveT - sipsDone - sips);
@@ -76,7 +78,11 @@ function safeToSpend() {
 function budgetInfo(b, pp) {
     const p = pp || budgetPeriod();
     const spent = sumBy(
-        transactionsBetween(p.s, p.e, (t) => t.type == 'expense' && mainCategoryOf(t.cat) == b.cat),
+        transactionsBetween(
+            p.s,
+            p.e,
+            (t) => t.type === 'expense' && mainCategoryOf(t.cat) == b.cat,
+        ),
         (t) => t.amt,
     );
     let carry = 0;
@@ -87,7 +93,7 @@ function budgetInfo(b, pp) {
             0,
             b.limit -
                 sumBy(
-                    transactionsBetween(ps, pe, (t) => t.type == 'expense' && t.cat == b.cat),
+                    transactionsBetween(ps, pe, (t) => t.type === 'expense' && t.cat == b.cat),
                     (t) => t.amt,
                 ),
         );

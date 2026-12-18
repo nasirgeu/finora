@@ -19,7 +19,7 @@ function loanHistory(l, at, r) {
     let pre = 0;
     const hist = [];
     for (const t of loanPays(l, at)) {
-        if (t.cat == 'Loan principal') {
+        if (t.cat === 'Loan principal') {
             const p = Math.min(b, t.amt);
             const ii = t.int || 0;
             b -= p;
@@ -29,7 +29,7 @@ function loanHistory(l, at, r) {
             hist.push({ i: emis, date: t.date, emi: p + ii, int: ii, prin: p, bal: b, past: 1 });
             continue;
         }
-        if (t.cat == 'Loan prepayment') {
+        if (t.cat === 'Loan prepayment') {
             const p = Math.min(b, t.amt);
             b -= p;
             prinPaid += p;

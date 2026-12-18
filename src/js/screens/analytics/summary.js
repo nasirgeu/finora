@@ -20,11 +20,11 @@ function catFilt(t) {
 
 function analyticsSummary(tx, months, whole) {
     const inc = sumBy(
-        tx.filter((t) => t.type == 'income'),
+        tx.filter((t) => t.type === 'income'),
         (t) => t.amt,
     );
     const exp = sumBy(
-        tx.filter((t) => t.type == 'expense' && catFilt(t)),
+        tx.filter((t) => t.type === 'expense' && catFilt(t)),
         (t) => t.amt,
     );
     const { cats, meth } = analyticsSplitExpenses(tx);
@@ -49,7 +49,7 @@ function analyticsSummary(tx, months, whole) {
 function analyticsSplitExpenses(tx) {
     const cats = {};
     const meth = {};
-    tx.filter((t) => t.type == 'expense' && catFilt(t)).forEach((t) => {
+    tx.filter((t) => t.type === 'expense' && catFilt(t)).forEach((t) => {
         const mc = mainCategoryOfTx(t);
         cats[mc] = (cats[mc] || 0) + t.amt;
         meth[t.method] = (meth[t.method] || 0) + t.amt;
@@ -133,7 +133,7 @@ function donutBlock(cats, total) {
 
 /** One legend line of the category donut: colour dot, name and share; tapping it filters by that category. */
 function analyticsDonutLegendRow(i, total) {
-    const link = i.label != 'Other' ? `data-act="anCat" data-v="${escapeHtml(i.label)}"` : '';
+    const link = i.label !== 'Other' ? `data-act="anCat" data-v="${escapeHtml(i.label)}"` : '';
     const share = total ? Math.round((i.val / total) * 100) : 0;
     return [
         `<div class="flex" style="justify-content:space-between;padding:3px 0;cursor:pointer" ${link}>`,

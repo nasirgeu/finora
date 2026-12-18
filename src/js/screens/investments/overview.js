@@ -4,7 +4,8 @@
  * Asset classes, allocation summary and the add-investment menu.
  */
 
-const invFilter = (a) => a.filter((x) => !(x.k == 'ppf' || x.k == 'epf') || x.val > 0 || x.inv > 0);
+const invFilter = (a) =>
+    a.filter((x) => !(x.k === 'ppf' || x.k === 'epf') || x.val > 0 || x.inv > 0);
 
 /** Asset-class entry for mutual funds. */
 function invMfClass(m) {
@@ -56,7 +57,7 @@ function invPpfClass(balance) {
     const invested =
         appState.ppf.bal0 +
         sumBy(
-            appState.txns.filter((transaction) => transaction.to == 'ppf'),
+            appState.txns.filter((transaction) => transaction.to === 'ppf'),
             (t) => t.amt,
         );
     return {
@@ -109,7 +110,7 @@ function invStocksClass() {
 
 /** Asset-class entry for one manual asset (NPS, property ...); tapping it edits the asset. */
 function invOtherClass(o) {
-    const isNps = o.type == 'NPS';
+    const isNps = o.type === 'NPS';
     const growth = o.cost && o.date ? ' · CAGR ' + formatPercent(cagr(o.cost, o.val, o.date)) : '';
     return {
         k: 'oa' + o.id,
@@ -293,7 +294,7 @@ function invHistoryCard() {
         sumBy(
             appState.txns.filter(
                 (transaction) =>
-                    transaction.cat == 'Investment' && monthKeyOf(transaction.date) == k,
+                    transaction.cat === 'Investment' && monthKeyOf(transaction.date) == k,
             ),
             (t) => t.amt,
         ),
@@ -338,7 +339,7 @@ function invLinkButtons() {
 
 /** Body of the Investments overview, once there is something to show. */
 function invOverviewBody() {
-    const cl = invClasses().filter((c) => c.val > 0 || c.k == 'stocks');
+    const cl = invClasses().filter((c) => c.val > 0 || c.k === 'stocks');
     const inv = sumBy(cl, (c) => c.inv);
     const val = sumBy(cl, (c) => c.val);
     const g = val - inv;
@@ -372,8 +373,8 @@ screens.inv = () => {
     };
 };
 
-actions.invSel = (d) => {
-    const c = invClasses().find((x) => x.name == d.v);
+actions.invSel = (dataset) => {
+    const c = invClasses().find((x) => x.name == dataset.v);
     if (c) navigate(c.go);
 };
 

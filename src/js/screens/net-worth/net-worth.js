@@ -31,7 +31,7 @@ screens.networth = () => {
     const N = netWorth();
     const h = netWorthHistory();
     const range = netWorthRange;
-    const hs = range == 'all' ? h : h.slice(-+range);
+    const hs = range === 'all' ? h : h.slice(-+range);
     const gsum = {};
     N.parts.forEach((p) => (gsum[p.grp] = (gsum[p.grp] || 0) + p.val));
     // The cards are joined with a newline and a space, exactly as the old single template did.
@@ -71,7 +71,7 @@ function netWorthPartLink(p) {
         case 'stock':
             return { go: 'stocks' };
         default:
-            return { act: p.k == 'oa' ? 'editOA' : 'editOL', ds: `data-id="${p.id}"` };
+            return { act: p.k === 'oa' ? 'editOA' : 'editOL', ds: `data-id="${p.id}"` };
     }
 }
 
@@ -215,8 +215,8 @@ function netWorthDoubleCountNote() {
     );
 }
 
-actions.nwr = (d) => {
-    netWorthRange = d.v;
+actions.nwr = (dataset) => {
+    netWorthRange = dataset.v;
     rerender();
 };
 
@@ -257,6 +257,6 @@ actions.addOL = () => {
     otherForm('liab');
 };
 
-actions.editOA = (d) => otherForm('asset', findById(appState.otherAssets, d.id));
+actions.editOA = (dataset) => otherForm('asset', findById(appState.otherAssets, dataset.id));
 
-actions.editOL = (d) => otherForm('liab', findById(appState.otherLiabs, d.id));
+actions.editOL = (dataset) => otherForm('liab', findById(appState.otherLiabs, dataset.id));

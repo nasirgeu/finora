@@ -29,8 +29,8 @@ function sampleShortDate(s) {
 function sampleSourceTxns(lm, keep) {
     return appState.txns.filter(
         (transaction) =>
-            transaction.src != 'import' &&
-            transaction.src != 'sms' &&
+            transaction.src !== 'import' &&
+            transaction.src !== 'sms' &&
             monthKeyOf(transaction.date) == lm &&
             keep(transaction),
     );
@@ -48,16 +48,16 @@ const SAMPLE_PAYTM_EXTRA = [
 function samplePaytmRows(lm) {
     const pt = sampleSourceTxns(
         lm,
-        (t) => t.acct == 'hdfc' && (t.method == 'Paytm' || t.method == 'UPI') && t.ref,
+        (t) => t.acct === 'hdfc' && (t.method === 'Paytm' || t.method === 'UPI') && t.ref,
     ).slice(0, 12);
     return [
         ['Date', 'Time', 'Transaction Details', 'UPI Ref No.', 'Amount', 'Status'],
-        ...pt.map((t) => [
-            sampleLongDate(t.date),
-            t.time,
-            'Paid to ' + t.mer,
-            t.ref,
-            '- Rs.' + t.amt,
+        ...pt.map((transaction) => [
+            sampleLongDate(transaction.date),
+            transaction.time,
+            'Paid to ' + transaction.mer,
+            transaction.ref,
+            '- Rs.' + transaction.amt,
             'Success',
         ]),
         ...SAMPLE_PAYTM_EXTRA.map(([m, a, r, d]) => [
@@ -81,19 +81,19 @@ function samplePaytmRows(lm) {
 
 /** Rows of the sample HDFC bank statement. */
 function sampleBankRows(lm) {
-    const ht = sampleSourceTxns(lm, (t) => t.acct == 'hdfc' || t.to == 'hdfc')
+    const ht = sampleSourceTxns(lm, (t) => t.acct === 'hdfc' || t.to === 'hdfc')
         .slice()
         .reverse();
     return [
         ['Date', 'Narration', 'Chq./Ref.No.', 'Withdrawal Amt.', 'Deposit Amt.'],
-        ...ht.map((t) => {
-            const inc = t.type == 'income' || t.to == 'hdfc';
+        ...ht.map((transaction) => {
+            const inc = transaction.type === 'income' || transaction.to === 'hdfc';
             return [
-                sampleShortDate(t.date),
-                t.mer,
-                t.ref || '',
-                inc ? '' : t.amt.toFixed(2),
-                inc ? t.amt.toFixed(2) : '',
+                sampleShortDate(transaction.date),
+                transaction.mer,
+                transaction.ref || '',
+                inc ? '' : transaction.amt.toFixed(2),
+                inc ? transaction.amt.toFixed(2) : '',
             ];
         }),
         [sampleShortDate(dateInMonth(lm, 25)), 'SMS alert charges', '', '17.70', ''],
@@ -110,17 +110,17 @@ function sampleBankRows(lm) {
 
 /** Rows of the sample credit card statement. */
 function sampleCardRows(lm) {
-    const ct = sampleSourceTxns(lm, (t) => t.acct == 'icicicc' || t.to == 'icicicc')
+    const ct = sampleSourceTxns(lm, (t) => t.acct === 'icicicc' || t.to === 'icicicc')
         .slice()
         .reverse();
     return [
         ['Transaction Date', 'Details', 'Reference Number', 'Amount (INR)', 'Type'],
-        ...ct.map((t) => [
-            sampleLongDate(t.date),
-            t.mer,
+        ...ct.map((transaction) => [
+            sampleLongDate(transaction.date),
+            transaction.mer,
             '',
-            t.amt.toFixed(2),
-            t.to == 'icicicc' || t.type == 'income' ? 'CR' : 'DR',
+            transaction.amt.toFixed(2),
+            transaction.to === 'icicicc' || transaction.type === 'income' ? 'CR' : 'DR',
         ]),
         [sampleLongDate(dateInMonth(lm, 22)), 'Zomato', '', '486.00', 'DR'],
         [sampleLongDate(dateInMonth(lm, 24)), 'Uber India', '', '312.00', 'DR'],
