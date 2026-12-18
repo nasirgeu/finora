@@ -18,6 +18,11 @@ body.full {
 	display: block;
 }
 
+/* Held sideways, the app stays clear of the Dynamic Island side and the home-indicator side (both 0 in portrait) */
+body.full .phone-in {
+	inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
 body.full .phone,
 body.desk .phone {
 	width: 100vw;

@@ -49,14 +49,21 @@ function fitInsets() {
 	);
 }
 
+/** True on a phone, whichever way it is held: its screen is under 500 px wide in portrait (iOS keeps screen.width fixed). */
+function isPhone() {
+	return Math.min(screen.width, screen.height) < 500;
+}
+
 function setLayout() {
 	fitInsets();
 	const w = window.innerWidth;
-	const desk = w >= 760 && appState && appState.set.view !== 'phone';
+	/* A phone always gets the full-screen app, also in landscape; the iPhone frame and the sidebar are for computers */
+	const wide = w >= 760 && !isPhone();
+	const desk = wide && appState && appState.set.view !== 'phone';
 	const was = document.body.classList.contains('desk');
 	document.body.classList.toggle('desk', desk);
-	document.body.classList.toggle('full', w < 760);
-	document.body.classList.toggle('framed', w >= 760 && !desk);
+	document.body.classList.toggle('full', !wide);
+	document.body.classList.toggle('framed', wide && !desk);
 	fitScreen();
 	if (stageElement && was != desk) rerender();
 }
