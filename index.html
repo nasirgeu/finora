@@ -670,8 +670,14 @@ body.desk .toast {
   width: 380px;
 }
 
+/* No tab bar in the sidebar layout, and its .body has its own bottom padding. */
+body.desk .body:has(.bulk) {
+  padding-bottom: 0;
+}
+
 body.desk .bulk {
   bottom: 16px;
+  margin-bottom: 16px;
 }
 
 @media (min-width: 1180px) {
@@ -700,9 +706,17 @@ body.desk .bulk {
 /* Selection and timeline
    Bulk-edit bar, selection checkmarks and the timeline view. */
 
+/* The bulk-edit bar stays just above the tab bar (and clear of the Create button, which sticks out
+   34px above it). A sticky element sticks to the content edge of its scroller, which sits inside
+   .body's bottom padding, so the padding is dropped while the bar is shown and the same room is left
+   below the bar instead (the Finora AI composer does the same). */
+.body:has(.bulk) {
+  padding-bottom: 0;
+}
+
 .bulk {
   position: sticky;
-  bottom: 96px;
+  bottom: calc(var(--tbh, 84px) + 40px);
   z-index: 3;
   background: var(--card);
   border-radius: 16px;
@@ -712,7 +726,7 @@ body.desk .bulk {
   gap: 6px;
   align-items: center;
   flex-wrap: wrap;
-  margin-top: 10px;
+  margin: 10px 0 calc(var(--tbh, 84px) + 40px);
 }
 
 .sel {

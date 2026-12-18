@@ -4,6 +4,8 @@
 //  - the "Finora has an update" toast: tapping anywhere on it applies the update; an Undo toast only
 //    reacts to its own button, so a stray tap cannot undo something
 //  - small text links ("Privacy", "Add") have a tap area of at least ~44 pt
+//  - Transactions > select: the "N selected" bar stays just above the tab bar, clear of the Create button,
+//    wherever the list is scrolled (it used to float mid-screen)
 // Prints ALL TAP CHECKS PASSED
 const { chromium, devices } = require('playwright');
 let bad = 0;
@@ -401,6 +403,105 @@ async function linkChecks(page) {
   );
 }
 
+/**
+ * Transactions › select: the "N selected" bar stays just above the tab bar (clear of the Create
+ * button) wherever the list is scrolled, never floating mid-screen over the rows, and the last row
+ * is not hidden behind it. (It used to float 216 px up: the sticky offset was added to .body's padding.)
+ */
+async function selectionBarChecks(browser) {
+  const setups = [
+    ['iPhone 15', { ...devices['iPhone 15'], viewport: { width: 393, height: 852 } }],
+    [
+      'iPhone 15 with a short window',
+      { ...devices['iPhone 15'], viewport: { width: 393, height: 793 } },
+    ],
+    ['small phone', { ...devices['iPhone 15'], viewport: { width: 375, height: 667 } }],
+    ['framed on a desktop', { viewport: { width: 1280, height: 900 } }],
+    ['sidebar layout', { viewport: { width: 1280, height: 800 }, sidebar: true }],
+  ];
+  for (const [label, options] of setups) {
+    const { sidebar, ...contextOptions } = options;
+    const context = await browser.newContext(contextOptions);
+    const page = await context.newPage();
+    await page.goto('file://' + process.cwd() + '/index.html#demo');
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 3; i++) {
+      await page.click('#obn').catch(() => {});
+      await page.waitForTimeout(60);
+    }
+    if (sidebar) {
+      await page.evaluate(() => {
+        FIN.state().set.view = 'auto';
+        window.dispatchEvent(new Event('resize'));
+      });
+      await page.waitForTimeout(300);
+    }
+    await page.evaluate(() => FIN.switchTab('txns'));
+    await page.waitForTimeout(400);
+    await page.evaluate(() => FIN.actions.selMode());
+    await page.waitForTimeout(250);
+    // The list is redrawn after each tap, so pick the rows one at a time.
+    for (const index of [0, 1]) {
+      await page.evaluate(
+        index => document.querySelectorAll('[data-act="txSel"]')[index].click(),
+        index
+      );
+      await page.waitForTimeout(250);
+    }
+
+    for (const where of ['top', 'middle', 'bottom']) {
+      const m = await page.evaluate(where => {
+        const bar = document.getElementById('bulk');
+        const body = bar.closest('.body');
+        body.scrollTop =
+          where == 'top' ? 0 : where == 'middle' ? body.scrollHeight / 2 : body.scrollHeight;
+        const rect = element => (element ? element.getBoundingClientRect() : null);
+        const list = document.getElementById('txl');
+        const lastRow = list.lastElementChild;
+        return new Promise(resolve =>
+          setTimeout(
+            () =>
+              resolve({
+                bar: rect(bar),
+                body: rect(body),
+                tabbar: document.body.classList.contains('desk')
+                  ? null
+                  : rect(document.querySelector('.tabbar')),
+                fab: document.body.classList.contains('desk')
+                  ? null
+                  : rect(document.querySelector('.fab')),
+                lastRow: rect(lastRow),
+                selected: bar.textContent.trim().slice(0, 10),
+              }),
+            150
+          )
+        );
+      }, where);
+      const at = `${label}, list at the ${where}`;
+      ok(/2 selected/.test(m.selected), `${at}: two rows are selected`);
+      if (m.tabbar) {
+        const gap = m.tabbar.top - m.bar.bottom;
+        ok(
+          gap >= 36 && gap <= 44,
+          `${at}: the bar sits ${Math.round(gap)} px above the tab bar (not mid-screen)`
+        );
+        ok(m.bar.bottom <= m.fab.top, `${at}: the bar is clear of the Create button`);
+      } else {
+        const gap = m.body.bottom - m.bar.bottom;
+        ok(
+          gap >= 12 && gap <= 20,
+          `${at}: the bar sits ${Math.round(gap)} px above the bottom edge`
+        );
+      }
+      ok(m.bar.top >= m.body.top, `${at}: the bar is fully on screen`);
+      if (where == 'bottom') {
+        ok(m.lastRow.bottom <= m.bar.top + 1, `${at}: the last row is not hidden behind the bar`);
+      }
+    }
+    await context.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   const { page, errors } = await openDemo(browser);
@@ -411,6 +512,7 @@ async function linkChecks(page) {
   await linkChecks(page);
   await switchTapChecks(page);
   await updateButtonChecks(page);
+  await selectionBarChecks(browser);
   ok(errors.length == 0, 'no JS errors ' + errors.join('|'));
   await browser.close();
   console.log(bad ? 'TAP CHECKS FAILED' : 'ALL TAP CHECKS PASSED');
