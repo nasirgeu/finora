@@ -94,6 +94,7 @@
       "js/ui/shell.js",
       "js/ui/keyboard.js",
       "js/ui/native-feel.js",
+      "js/ui/quick-actions.js",
       "js/ui/lock-screen.js",
       "js/ui/biometrics.js",
       "js/ui/passcode.js",

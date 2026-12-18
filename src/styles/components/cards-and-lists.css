@@ -113,11 +113,14 @@ a[data-act]::after {
 	overflow: hidden;
 }
 
+/* A long title (a merchant, a fund, a statement line) wraps to a second line instead of being cut off */
 .li .t1 {
 	overflow: hidden;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
 	font-weight: 500;
-	white-space: nowrap;
-	text-overflow: ellipsis;
+	-webkit-line-clamp: 2;
+	overflow-wrap: anywhere;
 }
 
 .li .t2 {

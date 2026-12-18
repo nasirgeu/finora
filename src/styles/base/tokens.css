@@ -15,7 +15,7 @@
 	--h1: light-dark(#272c72, #232a6b);
 	--h2: light-dark(#4739bb, #3b34a6);
 	--ink: light-dark(#101828, #f9fafb);
-	--sub: light-dark(#667085, #98a2b3);
+	--sub: light-dark(#596275, #98a2b3);
 	--mute: light-dark(#98a2b3, #667085);
 	--line: light-dark(#e3e3e8, #253247);
 	--div: light-dark(#ebebf0, #1e293b);
@@ -37,7 +37,9 @@
 	--nb-top: 52px;
 	--grad: linear-gradient(135deg, #5145cd, #6d63e8);
 	position: relative;
+	/* clip, not hidden: the browser may not scroll the shell to reveal a focused field (that pushed a sheet's header off the top in landscape) */
 	overflow: hidden;
+	overflow: clip;
 	isolation: isolate;
 	width: 390px;
 	height: min(844px, calc(100dvh - 32px));

@@ -431,6 +431,60 @@ const iso = (d) =>
 		'no PPF reminder without any PPF',
 	);
 
+	// ---- Create button: a tap adds a transaction, a long press opens Quick add
+	const closeOverlays = () =>
+		page.evaluate(() => document.querySelectorAll('.ov,.dlg').forEach((e) => e.remove()));
+	const sheetTitle = () =>
+		page.evaluate(() => (document.querySelector('.sheet .sh2 span')?.textContent || '').trim());
+	await closeOverlays();
+	await page.evaluate(() => FIN.goToTab('home'));
+	await page.waitForTimeout(400);
+	const fab = await (await page.$('.fab')).boundingBox();
+	const holdFab = async (ms) => {
+		await page.mouse.move(fab.x + fab.width / 2, fab.y + fab.height / 2);
+		await page.mouse.down();
+		await page.waitForTimeout(ms);
+		await page.mouse.up();
+		await page.waitForTimeout(700);
+	};
+	await holdFab(80);
+	ok((await sheetTitle()) === 'Add transaction', 'a short tap on + opens Add transaction');
+	await closeOverlays();
+	await holdFab(650);
+	ok((await sheetTitle()) === 'Quick add', 'holding + opens the Quick add menu');
+	ok(
+		(await page.$$eval('.sheet [data-q]', (rows) => rows.map((r) => r.dataset.q))).join() ===
+			'expense,income,transfer,import',
+		'Quick add offers expense, income, transfer and import',
+	);
+	await page.click('.sheet [data-q="income"]');
+	await page.waitForTimeout(900);
+	ok(
+		(await sheetTitle()) === 'Add transaction' &&
+			(await page.evaluate(() =>
+				document.querySelector('.sheet .seg .on')?.textContent.trim(),
+			)) === 'Income',
+		'Quick add › Income opens the form on Income',
+	);
+	await closeOverlays();
+	await holdFab(650);
+	await page.click('.sheet [data-q="import"]');
+	await page.waitForTimeout(900);
+	ok(
+		await page.evaluate(
+			() => !!document.querySelector('.body') && !document.querySelector('.sheet'),
+		),
+		'Quick add › Import a statement goes to the import screen',
+	);
+	await page.evaluate(() => FIN.goToTab('txns'));
+	await page.waitForTimeout(400);
+	const wraps = await page.evaluate(() => {
+		const t1 = document.querySelector('.body .li .t1');
+		const cs = getComputedStyle(t1);
+		return cs.whiteSpace !== 'nowrap' && cs.webkitLineClamp === '2';
+	});
+	ok(wraps, 'a long row title wraps to two lines instead of being cut off');
+
 	ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 	await browser.close();
 	console.log(

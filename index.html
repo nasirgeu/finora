@@ -419,7 +419,7 @@ body {
 	--h1: light-dark(#272c72, #232a6b);
 	--h2: light-dark(#4739bb, #3b34a6);
 	--ink: light-dark(#101828, #f9fafb);
-	--sub: light-dark(#667085, #98a2b3);
+	--sub: light-dark(#596275, #98a2b3);
 	--mute: light-dark(#98a2b3, #667085);
 	--line: light-dark(#e3e3e8, #253247);
 	--div: light-dark(#ebebf0, #1e293b);
@@ -441,7 +441,9 @@ body {
 	--nb-top: 52px;
 	--grad: linear-gradient(135deg, #5145cd, #6d63e8);
 	position: relative;
+	/* clip, not hidden: the browser may not scroll the shell to reveal a focused field (that pushed a sheet's header off the top in landscape) */
 	overflow: hidden;
+	overflow: clip;
 	isolation: isolate;
 	width: 390px;
 	height: min(844px, calc(100dvh - 32px));
@@ -1302,11 +1304,14 @@ a[data-act]::after {
 	overflow: hidden;
 }
 
+/* A long title (a merchant, a fund, a statement line) wraps to a second line instead of being cut off */
 .li .t1 {
 	overflow: hidden;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
 	font-weight: 500;
-	white-space: nowrap;
-	text-overflow: ellipsis;
+	-webkit-line-clamp: 2;
+	overflow-wrap: anywhere;
 }
 
 .li .t2 {
@@ -1983,15 +1988,9 @@ select:focus-visible,
 }
 
 .tab span {
-	font-size: 9.5px;
+	font-size: 10px;
 	letter-spacing: -0.01em;
 	white-space: nowrap;
-}
-
-@media (max-width: 385px) {
-	.tab span {
-		font-size: 9px;
-	}
 }
 
 .tab .ic {
@@ -2249,7 +2248,7 @@ select:focus-visible,
 
 .ch text {
 	font-family: inherit;
-	font-size: 10px;
+	font-size: 11px;
 	fill: var(--sub);
 }
 
@@ -3307,7 +3306,7 @@ body.kb .cfoc .chips {
 }
 
 .nwchg span:first-child {
-	font-size: 9px;
+	font-size: 10px;
 }
 
 .exp {
@@ -8746,7 +8745,7 @@ function donutChart(o) {
 		`<text x="${sz / 2}" y="${sz / 2 - 2}" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--ink)">`,
 		escapeHtml(o.c1 || ''),
 		`</text>`,
-		`<text x="${sz / 2}" y="${sz / 2 + 14}" text-anchor="middle" style="font-size:10px">`,
+		`<text x="${sz / 2}" y="${sz / 2 + 14}" text-anchor="middle" style="font-size:11px">`,
 		escapeHtml(o.c2 || ''),
 		`</text>`,
 		`</svg>`,
@@ -10101,6 +10100,111 @@ function nativeInit() {
 	document.addEventListener('touchmove', onTouchMove, { passive: true });
 	document.addEventListener('touchend', onTouchEnd, { passive: true });
 	document.addEventListener('touchcancel', onTouchEnd, { passive: true });
+}
+
+/**
+ * Quick actions on the Create button
+ *
+ * Press and hold the + button for a small menu with the four things added most often: an expense, income,
+ * a transfer, or a statement to import. A short tap still opens the Add transaction form.
+ */
+
+const QUICK_ACTION_HOLD_MS = 450;
+/** Moving the finger further than this (in pixels) while holding means it is a scroll or a swipe, not a hold. */
+const QUICK_ACTION_SLOP = 10;
+/** The click that ends a hold must not tap whatever the menu put under the finger. */
+const QUICK_ACTION_CLICK_GUARD_MS = 500;
+/** Only a click this close (in pixels) to where the finger was lifted is the end of the hold. */
+const QUICK_ACTION_CLICK_RADIUS = 48;
+
+const QUICK_ACTIONS = [
+	['expense', 'arrow-up-right', 'Expense', 'Something you spent'],
+	['income', 'briefcase', 'Income', 'Salary, interest or a refund'],
+	['transfer', 'arrow-left-right', 'Transfer', 'Between your accounts, or into an investment'],
+	['import', 'file-up', 'Import a statement', 'CSV, Excel or PDF from your bank'],
+];
+
+const quickHold = { timer: null, x: 0, y: 0, fired: false, guardUntil: 0, upX: 0, upY: 0 };
+
+function quickActionRows() {
+	return QUICK_ACTIONS.map(([key, icon, title, hint]) =>
+		listItem({
+			icon: actionChip(icon),
+			t1: title,
+			t2: hint,
+			act: 'quickAdd',
+			ds: `data-q="${key}"`,
+			chev: 1,
+		}),
+	).join('');
+}
+
+function openQuickActions() {
+	sheet({
+		title: 'Quick add',
+		ok: 'Done',
+		nocancel: true,
+		body: `<div class="list">${quickActionRows()}</div>`,
+	});
+}
+
+actions.quickAdd = (dataset) => {
+	closeSheet();
+	// Wait for the menu to slide away before the next screen opens
+	setTimeout(() => {
+		if (dataset.q === 'import') return goToTab('more', 'import');
+		txForm({ ...blankTxDraft(), type: dataset.q });
+	}, 320);
+};
+
+function cancelQuickHold() {
+	clearTimeout(quickHold.timer);
+	quickHold.timer = null;
+}
+
+function onQuickPointerDown(event) {
+	if (!event.target.closest || !event.target.closest('.fab')) return;
+	quickHold.x = event.clientX;
+	quickHold.y = event.clientY;
+	quickHold.fired = false;
+	cancelQuickHold();
+	quickHold.timer = setTimeout(() => {
+		quickHold.fired = true;
+		openQuickActions();
+	}, QUICK_ACTION_HOLD_MS);
+}
+
+function onQuickPointerMove(event) {
+	if (!quickHold.timer) return;
+	const moved = Math.hypot(event.clientX - quickHold.x, event.clientY - quickHold.y);
+	if (moved > QUICK_ACTION_SLOP) cancelQuickHold();
+}
+
+function onQuickPointerEnd(event) {
+	cancelQuickHold();
+	if (quickHold.fired) {
+		quickHold.guardUntil = Date.now() + QUICK_ACTION_CLICK_GUARD_MS;
+		quickHold.upX = event.clientX;
+		quickHold.upY = event.clientY;
+	}
+	quickHold.fired = false;
+}
+
+/** Swallows the click that follows a hold, so it neither adds a transaction nor dismisses the new menu. */
+function onQuickClickGuard(event) {
+	if (Date.now() >= quickHold.guardUntil) return;
+	const away = Math.hypot(event.clientX - quickHold.upX, event.clientY - quickHold.upY);
+	if (away > QUICK_ACTION_CLICK_RADIUS) return;
+	event.stopPropagation();
+	event.preventDefault();
+}
+
+function initQuickActions() {
+	document.addEventListener('pointerdown', onQuickPointerDown);
+	document.addEventListener('pointermove', onQuickPointerMove);
+	document.addEventListener('pointerup', onQuickPointerEnd);
+	document.addEventListener('pointercancel', onQuickPointerEnd);
+	document.addEventListener('click', onQuickClickGuard, true);
 }
 
 /**
@@ -30009,6 +30113,7 @@ async function initApp() {
 	saveState();
 	renderScreen('');
 	nativeInit();
+	initQuickActions();
 
 	noticeRemovedSamples();
 	moveReceiptsToStorage();

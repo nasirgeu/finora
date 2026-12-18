@@ -35,15 +35,9 @@
 }
 
 .tab span {
-	font-size: 9.5px;
+	font-size: 10px;
 	letter-spacing: -0.01em;
 	white-space: nowrap;
-}
-
-@media (max-width: 385px) {
-	.tab span {
-		font-size: 9px;
-	}
 }
 
 .tab .ic {

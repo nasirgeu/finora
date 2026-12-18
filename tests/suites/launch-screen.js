@@ -65,7 +65,14 @@ const ok = (c, m) => {
 		});
 		await lightCtx.addInitScript((saved) => {
 			Object.defineProperty(navigator, 'webdriver', { get: () => false });
-			if (saved) localStorage.setItem('finora.theme', saved);
+			if (saved) {
+				localStorage.setItem('finora.theme', saved);
+				/* the app keeps the theme from its saved settings, which the small key mirrors */
+				localStorage.setItem(
+					'finora.v1',
+					JSON.stringify({ v: 1, txns: [], set: { theme: saved } }),
+				);
+			}
 		}, saved);
 		const lp = await lightCtx.newPage();
 		await lp.goto('file://' + process.cwd() + '/index.html', { waitUntil: 'commit' });

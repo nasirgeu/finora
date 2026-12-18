@@ -25,6 +25,7 @@ async function initApp() {
 	saveState();
 	renderScreen('');
 	nativeInit();
+	initQuickActions();
 
 	noticeRemovedSamples();
 	moveReceiptsToStorage();

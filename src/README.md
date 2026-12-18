@@ -191,6 +191,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `shell.js` | **App shell.** Navigation items, layout mode (phone / framed / sidebar), theme and screen fitting. |
 | `keyboard.js` | **On-screen keyboard.** The ONLY place that handles the iOS keyboard: sizes the shell to the visual viewport. |
 | `native-feel.js` | **Native feel.** Haptics, press feedback, pull to refresh and edge-swipe back. |
+| `quick-actions.js` | **Quick actions on the Create button.** Press and hold the + button for a small menu with the four things added most often: an expense, income, a transfer, or a statement to import. A short tap still opens the Add transaction form. |
 | `lock-screen.js` | **Lock screen.** Locks the app, shows the passcode screen and unlocks. |
 | `biometrics.js` | **Face ID.** WebAuthn passkeys for unlocking in the Home Screen app. |
 | `passcode.js` | **Passcode storage.** Salted passcode hash, failed-attempt counter and lockout that survives closing the app. |

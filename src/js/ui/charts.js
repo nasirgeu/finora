@@ -201,7 +201,7 @@ function donutChart(o) {
 		`<text x="${sz / 2}" y="${sz / 2 - 2}" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--ink)">`,
 		escapeHtml(o.c1 || ''),
 		`</text>`,
-		`<text x="${sz / 2}" y="${sz / 2 + 14}" text-anchor="middle" style="font-size:10px">`,
+		`<text x="${sz / 2}" y="${sz / 2 + 14}" text-anchor="middle" style="font-size:11px">`,
 		escapeHtml(o.c2 || ''),
 		`</text>`,
 		`</svg>`,
