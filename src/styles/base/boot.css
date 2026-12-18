@@ -3,6 +3,16 @@
 
 html {
 	background: #0b1220;
+	transition: background-color 0.45s ease;
+}
+
+/* While the launch screen is up, the page behind it is navy too. iOS paints the strip below a short Home Screen
+   window and tints the soft edge under the status bar from the page background, so a light page colour showed
+   as a white band and a grey gradient around the navy launch screen. When the screen fades out, the page
+   colour fades back to the app's own colour with it (the transition above). */
+html:has(#boot:not(.out)),
+html:has(#boot:not(.out)) body {
+	background: #0b1220;
 }
 
 #boot {

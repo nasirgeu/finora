@@ -14,6 +14,7 @@ async function initApp() {
 	const savedJson = appState ? JSON.stringify(appState) : null;
 	if (!appState) startWithFreshState();
 	const launchScreen = document.getElementById('boot');
+	launchScreenUp = !!launchScreen;
 
 	appState = migrate(appState);
 	takeStartupSnapshots(savedJson, savedJson !== null && JSON.stringify(appState) !== savedJson);
@@ -124,6 +125,8 @@ function dismissLaunchScreen(launchScreen) {
 	const wait = Math.max(0, minimum - alreadyShownFor);
 	setTimeout(() => {
 		launchScreen.classList.add('out');
+		launchScreenUp = false;
+		syncThemeColor(appState.set.theme);
 		setTimeout(() => launchScreen.remove(), LAUNCH_SCREEN_FADE_MS);
 	}, wait);
 }
