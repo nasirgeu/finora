@@ -13,6 +13,7 @@ const ok = (c, m) => {
 		deviceScaleFactor: 2,
 		isMobile: true,
 		hasTouch: true,
+		colorScheme: 'dark',
 	});
 	await ctx.addInitScript(() => {
 		Object.defineProperty(navigator, 'webdriver', { get: () => false });
@@ -30,7 +31,7 @@ const ok = (c, m) => {
 		bg: getComputedStyle(document.getElementById('boot')).backgroundColor,
 	}));
 	ok(nm.name == 'Finora' && nm.logo, 'shows the Finora logo and name');
-	ok(nm.bg == 'rgb(11, 18, 32)', 'launch screen is navy (' + nm.bg + ')');
+	ok(nm.bg == 'rgb(11, 18, 32)', 'launch screen is navy on a dark phone (' + nm.bg + ')');
 	await p.screenshot({ path: process.env.SPLASH_SHOT || 'splash_test.png' });
 	await p.waitForTimeout(900);
 	ok(
@@ -52,6 +53,38 @@ const ok = (c, m) => {
 	ok(el < 3200, 'and not much longer');
 	ok(await p.evaluate(() => !!document.querySelector('.phone')), 'the app is underneath');
 	ok(!errs.length, 'no JS errors ' + errs.join('|'));
+	/* A light phone (theme System) or a saved Light choice gets a light launch screen, so the status bar above it matches */
+	for (const [scheme, saved] of [
+		['light', null],
+		['dark', 'light'],
+	]) {
+		const lightCtx = await b.newContext({
+			viewport: { width: 393, height: 852 },
+			isMobile: true,
+			colorScheme: scheme,
+		});
+		await lightCtx.addInitScript((saved) => {
+			Object.defineProperty(navigator, 'webdriver', { get: () => false });
+			if (saved) localStorage.setItem('finora.theme', saved);
+		}, saved);
+		const lp = await lightCtx.newPage();
+		await lp.goto('file://' + process.cwd() + '/index.html', { waitUntil: 'commit' });
+		await lp.waitForSelector('#boot', { state: 'attached', timeout: 3000 });
+		const lightBg = await lp.evaluate(
+			() => getComputedStyle(document.getElementById('boot')).backgroundColor,
+		);
+		ok(
+			lightBg == 'rgb(242, 242, 247)',
+			'launch screen is light on a ' +
+				scheme +
+				' phone' +
+				(saved ? ' with the Light theme' : '') +
+				' (' +
+				lightBg +
+				')',
+		);
+		await lightCtx.close();
+	}
 	await b.close();
 	console.log(bad ? 'SPLASH CHECKS FAILED' : 'ALL SPLASH CHECKS PASSED');
 	process.exit(bad ? 1 : 0);
