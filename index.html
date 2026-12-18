@@ -238,7 +238,8 @@ a {
 		<link rel="manifest" href="manifest.webmanifest" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<!-- default = an opaque status bar above the app (the page starts below it). black-translucent drew the app under the bar with a blurred fade, and iOS left the window 59 pt short of the bottom -->
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="apple-mobile-web-app-title" content="Finora" />
 		<!-- Navy while the launch screen is up (both tags); the app sets the real colour when the launch screen fades out -->
 		<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: light)" />
@@ -9259,29 +9260,41 @@ const SIDEBAR_ITEMS = [
 	['Settings', 'settings', 'more', 'settings'],
 ];
 
-// Measure the real top inset once: if iOS draws the status bar above the page (standalone 'default' bar) the page must not pad for it again
-/* Home Screen app: iOS can report a window shorter than the screen. Measure it and let the shell fill the real screen height (portrait only). */
+/** Reads env(safe-area-inset-<side>) in pixels (0 when the browser reports none). */
+function readInset(side) {
+	const probe = document.createElement('div');
+	probe.style.cssText = `position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-${side})`;
+	document.body.appendChild(probe);
+	const inset = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+	probe.remove();
+	return inset;
+}
+
+/* Home Screen app: iOS can report a window shorter than the screen. Measure it so the strip left below the window can be painted like the tab bar (portrait only).
+   With the opaque status bar (top inset 0) the window is shorter than the screen by the status bar, and it still reaches the bottom edge, where the bottom inset is non-zero: that is not a short window. */
 function fitScreen() {
 	const B = document.body;
 	if (!B) return;
 	const sa = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
 	const full = B.classList.contains('full');
 	const gap = screen.height - innerHeight;
+	const reachesBottom = readInset('top') === 0 && readInset('bottom') > 0;
 	B.classList.toggle('sa', sa && full);
 	B.classList.toggle(
 		'short',
-		sa && full && matchMedia('(orientation:portrait)').matches && gap > 24 && gap < 120,
+		sa &&
+			full &&
+			!reachesBottom &&
+			matchMedia('(orientation:portrait)').matches &&
+			gap > 24 &&
+			gap < 120,
 	);
 }
 
+/** Measures the real top inset: it is 0 when iOS draws the status bar above the page, so the page does not pad for it again. */
 function fitInsets() {
 	if (!document.body) return;
-	const pr = document.createElement('div');
-	pr.style.cssText =
-		'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)';
-	document.body.appendChild(pr);
-	const top = parseFloat(getComputedStyle(pr).paddingTop) || 0;
-	pr.remove();
+	const top = readInset('top');
 	const under = top > 0;
 	/* env() is only non-zero when content really sits under the status bar / Dynamic Island */ document.documentElement.style.setProperty(
 		'--sat',

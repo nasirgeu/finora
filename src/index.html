@@ -11,7 +11,8 @@
 		<link rel="manifest" href="manifest.webmanifest" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<!-- default = an opaque status bar above the app (the page starts below it). black-translucent drew the app under the bar with a blurred fade, and iOS left the window 59 pt short of the bottom -->
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="apple-mobile-web-app-title" content="Finora" />
 		<!-- Navy while the launch screen is up (both tags); the app sets the real colour when the launch screen fades out -->
 		<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: light)" />
