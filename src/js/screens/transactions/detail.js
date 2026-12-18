@@ -75,10 +75,12 @@ function txDetailList(t) {
 /** Receipt section: heading with Remove, the photo when there is one, and the attach / replace button. */
 function txReceiptSection(t) {
   const remove = t.receipt ? `<a data-act="rcDel" data-id="${t.id}">Remove</a>` : '';
+  // A photo kept in storage is filled in by showStoredReceipt() once the screen is on the page.
+  const source = isInlineReceipt(t.receipt) ? `src="${t.receipt}"` : 'data-receipt="1"';
   const photo = t.receipt
     ? [
         `<div class="card" style="padding:8px">`,
-        `<img src="${t.receipt}" alt="Receipt" style="width:100%;border-radius:10px;display:block">`,
+        `<img ${source} alt="Receipt" style="width:100%;border-radius:10px;display:block">`,
         `</div>`,
       ].join('')
     : '';
@@ -161,6 +163,7 @@ screens.txn = p => {
       txSimilarList(t, sim),
       txFingerprintHint(t),
     ].join('\n '),
+    mount: root => showStoredReceipt(root, t),
   };
 };
 

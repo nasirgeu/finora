@@ -5244,7 +5244,8 @@ let saveTimer = 0;
 
 // Primary store: localStorage (synchronous). Safety copy: IndexedDB, used to recover if iOS clears localStorage.
 let idbPromise = null;
-let storageError = false;
+let storageWarnedAt = 0;
+const STORAGE_WARNING_GAP_MS = 60 * 1000;
 
 function openIdb() {
   if (!idbPromise)
@@ -5315,14 +5316,68 @@ function idbGetK(k) {
     .catch(() => null);
 }
 
+function idbDelK(k) {
+  return openIdb()
+    .then(
+      d =>
+        new Promise(res => {
+          const tx = d.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete(k);
+          tx.oncomplete = res;
+          tx.onerror = res;
+        })
+    )
+    .catch(() => {});
+}
+
+/** Every stored entry whose key starts with `prefix`, as [{ key, value }]. Empty when storage is unavailable. */
+function idbListPrefixed(prefix) {
+  return openIdb()
+    .then(
+      d =>
+        new Promise((res, rej) => {
+          const store = d.transaction('kv').objectStore('kv');
+          const range = IDBKeyRange.bound(prefix, prefix + '￿');
+          const keys = store.getAllKeys(range);
+          const values = store.getAll(range);
+          values.onsuccess = () =>
+            res(keys.result.map((key, i) => ({ key, value: values.result[i] })));
+          values.onerror = () => rej(values.error);
+        })
+    )
+    .catch(() => []);
+}
+
+/** Erases the safety copy and everything kept next to it (undo copy, snapshots, receipt photos). */
 function idbDel() {
   return openIdb()
     .then(
       d =>
         new Promise(res => {
           const tx = d.transaction('kv', 'readwrite');
-          tx.objectStore('kv').delete('state');
-          tx.objectStore('kv').delete('prev');
+          tx.objectStore('kv').clear();
+          tx.oncomplete = res;
+          tx.onerror = res;
+        })
+    )
+    .catch(() => {});
+}
+
+/** Erases everything kept next to the safety copy (undo copy, snapshots, receipt photos) but not the copy itself. */
+function idbDelSideCopies() {
+  return openIdb()
+    .then(
+      d =>
+        new Promise(res => {
+          const tx = d.transaction('kv', 'readwrite');
+          const store = tx.objectStore('kv');
+          const cursor = store.openKeyCursor();
+          cursor.onsuccess = () => {
+            const position = cursor.result;
+            if (!position) return;
+            if (position.key !== 'state') store.delete(position.key);
+            position.continue();
+          };
           tx.oncomplete = res;
           tx.onerror = res;
         })
@@ -5342,22 +5397,30 @@ function flushSave() {
   }
   try {
     localStorage.setItem(STORAGE_KEY, j);
-    storageError = false;
   } catch (e) {
-    if (!storageError) {
-      storageError = true;
-      setTimeout(() => {
-        try {
-          toast(
-            'Couldn’t save to this phone’s storage. Export a backup now.',
-            null,
-            'triangle-alert'
-          );
-        } catch (x) {}
-      }, 0);
-    }
+    warnStorageFull();
   }
   idbPut(j);
+}
+
+/**
+ * Tells the owner that saving failed. The offer stays up for 30 s, a tap opens Backup, and it
+ * comes back (at most once a minute) for as long as saving keeps failing.
+ */
+function warnStorageFull() {
+  const now = Date.now();
+  if (now - storageWarnedAt < STORAGE_WARNING_GAP_MS) return;
+  storageWarnedAt = now;
+  setTimeout(() => {
+    try {
+      toast(
+        'Couldn’t save to this phone’s storage. Back up now.',
+        () => goToTab('more', 'backup'),
+        'triangle-alert',
+        'Back up'
+      );
+    } catch (x) {}
+  }, 0);
 }
 
 function saveState() {
@@ -5461,6 +5524,127 @@ function logAudit(a, d) {
     d: d || '',
   });
   if (appState.audit.length > 300) appState.audit.length = 300;
+}
+
+/**
+ * Error log
+ *
+ * Catches errors nothing else handled, so a failing button is not silent. Each error is written to a
+ * short log kept only on this device (its own localStorage key, never part of a backup and never
+ * sent anywhere), and the owner gets a small notice that opens the log from Settings.
+ */
+
+const ERROR_LOG_KEY = 'finora.errors';
+const ERROR_LOG_MAX_ENTRIES = 20;
+const ERROR_MESSAGE_MAX_CHARS = 300;
+const ERROR_NOTICE_GAP_MS = 15000;
+
+// Browser noise that is not a fault in Finora.
+const HARMLESS_ERRORS = /ResizeObserver loop/;
+
+let lastErrorNoticeAt = 0;
+
+/** The saved errors, oldest first. */
+function readErrorLog() {
+  try {
+    const entries = JSON.parse(localStorage.getItem(ERROR_LOG_KEY));
+    return Array.isArray(entries) ? entries : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function clearErrorLog() {
+  try {
+    localStorage.removeItem(ERROR_LOG_KEY);
+  } catch (e) {}
+}
+
+/** Adds one error to the log (keeping the newest 20). Returns false for errors that are ignored. */
+function recordError(message, where) {
+  const text = String(message || 'Unknown error').slice(0, ERROR_MESSAGE_MAX_CHARS);
+  if (HARMLESS_ERRORS.test(text)) return false;
+  try {
+    const entries = readErrorLog();
+    entries.push({ at: Date.now(), message: text, where: String(where || '').slice(0, 120) });
+    localStorage.setItem(ERROR_LOG_KEY, JSON.stringify(entries.slice(-ERROR_LOG_MAX_ENTRIES)));
+  } catch (e) {}
+  return true;
+}
+
+/** Logs an error and, at most every 15 s, tells the owner with an offer that opens the log. */
+function noticeError(message, where) {
+  if (!recordError(message, where)) return;
+  const now = Date.now();
+  if (now - lastErrorNoticeAt < ERROR_NOTICE_GAP_MS) return;
+  lastErrorNoticeAt = now;
+  try {
+    toast('Something didn’t work. Tap for details.', openErrorLog, 'triangle-alert', 'Details');
+  } catch (e) {}
+}
+
+addEventListener('error', event => {
+  const where = event.lineno ? 'line ' + event.lineno + ':' + event.colno : '';
+  noticeError(event.message, where);
+});
+
+addEventListener('unhandledrejection', event => {
+  const reason = event.reason;
+  noticeError(reason && reason.message ? reason.message : String(reason), 'promise');
+});
+
+/**
+ * Automatic snapshots
+ *
+ * Finora keeps a few full copies of the saved data inside this phone's IndexedDB (next to the safety
+ * copy), so a bad change can be rolled back from Backup › Automatic snapshots:
+ *   - "before an update": the data as it was just before the app last changed it on start-up
+ *     (a data migration or a receipt-photo move);
+ *   - one copy per day for the last five days the app was opened.
+ * Snapshots are made from the saved text before anything changes it. They never leave the phone,
+ * they are not demo data, and "Delete all data" erases them.
+ */
+
+const SNAPSHOT_PREFIX = 'snap:';
+const SNAPSHOT_BEFORE_UPDATE_KEY = SNAPSHOT_PREFIX + 'before-update';
+const SNAPSHOT_BEFORE_PHOTOS_KEY = SNAPSHOT_PREFIX + 'before-photos';
+const DAILY_SNAPSHOT_PREFIX = SNAPSHOT_PREFIX + 'day-';
+const DAILY_SNAPSHOTS_KEPT = 5;
+
+/** Stores `json` (the saved data as text) under `key`, with the time and a label for the list. */
+function saveSnapshot(key, label, json) {
+  if (DEMO_URL) return Promise.resolve(false);
+  return idbSetK(key, { at: Date.now(), label, json });
+}
+
+/** Keeps only the newest few daily snapshots. */
+async function trimDailySnapshots() {
+  const keys = (await idbListPrefixed(DAILY_SNAPSHOT_PREFIX)).map(entry => entry.key).sort();
+  for (const key of keys.slice(0, -DAILY_SNAPSHOTS_KEPT)) await idbDelK(key);
+}
+
+/**
+ * Runs once when the app starts, with the data exactly as it was saved (before migrate() ran).
+ * `changedByMigration` is true when migrate() then changed that data.
+ */
+async function takeStartupSnapshots(savedJson, changedByMigration) {
+  if (!savedJson || DEMO_URL) return;
+  if (changedByMigration) {
+    await saveSnapshot(SNAPSHOT_BEFORE_UPDATE_KEY, 'Before the last update', savedJson);
+  }
+  const todayKey = DAILY_SNAPSHOT_PREFIX + TODAY_KEY;
+  if (await idbGetK(todayKey)) return;
+  await saveSnapshot(todayKey, 'Start of the day', savedJson);
+  await trimDailySnapshots();
+}
+
+/** Every snapshot, newest first, as [{ key, at, label, json }]. */
+async function listSnapshots() {
+  const stored = await idbListPrefixed(SNAPSHOT_PREFIX);
+  return stored
+    .filter(entry => entry.value && entry.value.json)
+    .map(entry => ({ key: entry.key, ...entry.value }))
+    .sort((a, b) => b.at - a.at);
 }
 
 /**
@@ -10011,7 +10195,9 @@ function forgotPin() {
         if (y) {
           try {
             localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem('finora.prevAt');
           } catch (e) {}
+          clearErrorLog();
           idbDel().then(() => location.reload());
         }
       });
@@ -13165,10 +13351,12 @@ function txDetailList(t) {
 /** Receipt section: heading with Remove, the photo when there is one, and the attach / replace button. */
 function txReceiptSection(t) {
   const remove = t.receipt ? `<a data-act="rcDel" data-id="${t.id}">Remove</a>` : '';
+  // A photo kept in storage is filled in by showStoredReceipt() once the screen is on the page.
+  const source = isInlineReceipt(t.receipt) ? `src="${t.receipt}"` : 'data-receipt="1"';
   const photo = t.receipt
     ? [
         `<div class="card" style="padding:8px">`,
-        `<img src="${t.receipt}" alt="Receipt" style="width:100%;border-radius:10px;display:block">`,
+        `<img ${source} alt="Receipt" style="width:100%;border-radius:10px;display:block">`,
         `</div>`,
       ].join('')
     : '';
@@ -13251,6 +13439,7 @@ screens.txn = p => {
       txSimilarList(t, sim),
       txFingerprintHint(t),
     ].join('\n '),
+    mount: root => showStoredReceipt(root, t),
   };
 };
 
@@ -13920,8 +14109,17 @@ function submitTxForm(sb, t, isNew, state) {
 /**
  * Receipt photo
  *
- * Attach a downscaled receipt photo to a transaction.
+ * Attach a downscaled receipt photo to a transaction. The photo is kept in IndexedDB under the key
+ * 'rc:<id>' and `transaction.receipt` holds that key, so photos never use up the small localStorage
+ * space the rest of Finora needs. Older versions stored the photo itself ('data:' URL) in the
+ * transaction: every reader accepts both, and moveReceiptsToStorage() moves the old ones across.
+ * Backups carry the photos inline (stateWithReceiptPhotos), so a backup file is self-contained.
  */
+
+const RECEIPT_KEY_PREFIX = 'rc:';
+
+const isInlineReceipt = value => typeof value == 'string' && value.startsWith('data:');
+const isStoredReceipt = value => typeof value == 'string' && value.startsWith(RECEIPT_KEY_PREFIX);
 
 // RECEIPT PHOTO (attach only)
 function shrinkImage(dataUrl) {
@@ -13940,6 +14138,84 @@ function shrinkImage(dataUrl) {
   });
 }
 
+/** The photo as a data URL, or '' when the transaction has none or it can no longer be read. */
+async function receiptPhoto(transaction) {
+  const receipt = transaction.receipt;
+  if (isInlineReceipt(receipt)) return receipt;
+  if (!isStoredReceipt(receipt)) return '';
+  return (await idbGetK(receipt)) || '';
+}
+
+/** Shows the photo of a transaction whose receipt is kept in storage (it is read asynchronously). */
+async function showStoredReceipt(root, transaction) {
+  const image = root.querySelector('img[data-receipt]');
+  if (!image) return;
+  const photo = await receiptPhoto(transaction);
+  if (photo) image.src = photo;
+  else
+    image.replaceWith(
+      Object.assign(document.createElement('span'), {
+        textContent: 'The photo can’t be found.',
+        className: 'sub small',
+      })
+    );
+}
+
+/** Deletes a stored photo once no transaction refers to it any more (a duplicated entry shares one). */
+function releaseReceipt(key) {
+  if (!isStoredReceipt(key)) return;
+  if (appState.txns.some(transaction => transaction.receipt === key)) return;
+  idbDelK(key);
+}
+
+/**
+ * Moves photos that older versions saved inside transactions into IndexedDB. A photo is only
+ * replaced by its key once it has been written, so nothing is lost if storage is unavailable.
+ * A snapshot of the data is taken first.
+ */
+let movingReceipts = false;
+
+async function moveReceiptsToStorage() {
+  if (movingReceipts) return;
+  const inline = appState.txns.filter(transaction => isInlineReceipt(transaction.receipt));
+  if (!inline.length) return;
+  movingReceipts = true;
+  try {
+    await saveSnapshot(
+      SNAPSHOT_BEFORE_PHOTOS_KEY,
+      'Before moving receipt photos',
+      JSON.stringify(appState)
+    );
+    let moved = 0;
+    for (const transaction of inline) {
+      const photo = transaction.receipt;
+      const key = generateId(RECEIPT_KEY_PREFIX);
+      if (!(await idbSetK(key, photo))) continue;
+      if (transaction.receipt === photo) {
+        transaction.receipt = key;
+        moved++;
+      } else {
+        idbDelK(key);
+      }
+    }
+    if (moved) saveState();
+  } finally {
+    movingReceipts = false;
+  }
+}
+
+/** A copy of the data with every stored photo written back into its transaction, for a backup file. */
+async function stateWithReceiptPhotos() {
+  const copy = JSON.parse(JSON.stringify(appState));
+  const stored = copy.txns.filter(transaction => isStoredReceipt(transaction.receipt));
+  await Promise.all(
+    stored.map(async transaction => {
+      transaction.receipt = (await idbGetK(transaction.receipt)) || '';
+    })
+  );
+  return copy;
+}
+
 fieldHandlers.rcAtt = el => {
   const f = el.files[0];
   if (!f) return;
@@ -13951,7 +14227,11 @@ fieldHandlers.rcAtt = el => {
       return;
     }
     const transaction = findById(appState.txns, el.dataset.id);
-    transaction.receipt = th;
+    const previous = transaction.receipt;
+    const key = generateId(RECEIPT_KEY_PREFIX);
+    // If the phone's database is unavailable the photo stays inside the transaction, as before.
+    transaction.receipt = (await idbSetK(key, th)) ? key : th;
+    releaseReceipt(previous);
     logAudit('Attached receipt', transaction.mer);
     saveState();
     rerender();
@@ -13963,7 +14243,9 @@ fieldHandlers.rcAtt = el => {
 actions.rcDel = async d => {
   if (!(await confirmDialog('Remove receipt?', '', 'Remove', true))) return;
   const transaction = findById(appState.txns, d.id);
+  const key = transaction.receipt;
   delete transaction.receipt;
+  releaseReceipt(key);
   saveState();
   rerender();
   toast('Receipt removed');
@@ -26423,6 +26705,7 @@ screens.backup = () => ({
     backupPasswordField(),
     backupExportButtons(),
     backupRestoreButtons(),
+    backupSnapshotsRow(),
     backupExportPieces(),
     '',
   ].join('\n '),
@@ -26430,7 +26713,8 @@ screens.backup = () => ({
 
 actions.bkExp = async () => {
   const pw = document.getElementById('bpw').value;
-  const raw = JSON.stringify({ finora: 'backup', v: 1, at: TODAY_KEY, state: appState });
+  const state = await stateWithReceiptPhotos();
+  const raw = JSON.stringify({ finora: 'backup', v: 1, at: TODAY_KEY, state });
   let out = raw;
   if (pw) {
     if (pw.length < 6) {
@@ -26657,6 +26941,7 @@ function adoptState(next, action, detail) {
   saveState();
   applyTheme();
   goToTab('home');
+  moveReceiptsToStorage();
 }
 
 async function restore(o) {
@@ -26852,6 +27137,109 @@ function mergeState(cur, bk) {
   out.empty = false;
   return { state: out, added: add, skipped: skip };
 }
+
+/**
+ * Automatic snapshots screen
+ *
+ * Backup › Automatic snapshots: the copies kept by core/snapshots.js, each with a Restore button.
+ * Restoring replaces the current data and keeps a copy of it, so it can be undone like a backup restore.
+ */
+
+/** "13 Dec, 10:42" for a snapshot's time. */
+function snapshotWhen(at) {
+  return new Date(at).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+/** The number of transactions in a snapshot, or null when its text cannot be read. */
+function snapshotTransactionCount(json) {
+  try {
+    return JSON.parse(json).txns.length;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** One row: what the snapshot is, when it was taken, how big it is, and its Restore button. */
+function snapshotRow(snapshot) {
+  const count = snapshotTransactionCount(snapshot.json);
+  const details = [
+    snapshotWhen(snapshot.at),
+    (snapshot.json.length / 1024).toFixed(0) + ' KB',
+    count == null ? 'unreadable' : count.toLocaleString('en-IN') + ' transactions',
+  ].join(' · ');
+  return [
+    `<div class="li noic">`,
+    `<div class="mid">`,
+    `<div class="t1">${escapeHtml(snapshot.label)}</div>`,
+    `<div class="t2">${escapeHtml(details)}</div>`,
+    `</div>`,
+    `<div class="rt">`,
+    `<button class="lnk" style="font-size:17px;padding:10px" data-act="restoreSnapshot" data-key="${escapeHtml(snapshot.key)}">Restore</button>`,
+    `</div>`,
+    `</div>`,
+  ].join('');
+}
+
+/** Sheet body: a short explanation and the list, or a note that there are none yet. */
+function snapshotsBody(snapshots) {
+  if (!snapshots.length) {
+    return emptyView(
+      'history',
+      'No snapshots yet',
+      'Finora takes one the first time you open it each day.'
+    );
+  }
+  return [
+    `<p class="hint" style="margin:0 0 10px">Copies Finora keeps on this phone, made before anything changes your data. They are not a replacement for a backup file: they disappear if the app is removed.</p>`,
+    `<div class="list">${snapshots.map(snapshotRow).join('')}</div>`,
+  ].join('');
+}
+
+/** The "Automatic snapshots" row on the Backup screen. */
+function backupSnapshotsRow() {
+  const row = listItem({
+    icon: actionChip('history', '#8E8E93'),
+    t1: 'Automatic snapshots',
+    t2: 'Copies Finora keeps on this phone',
+    act: 'openSnapshots',
+    chev: 1,
+  });
+  return `<div class="sh">Safety net</div><div class="list">${row}</div>`;
+}
+
+actions.openSnapshots = async () => {
+  const snapshots = await listSnapshots();
+  sheet({ title: 'Automatic snapshots', cancel: 'Close', body: snapshotsBody(snapshots) });
+};
+
+actions.restoreSnapshot = async d => {
+  const snapshot = (await listSnapshots()).find(entry => entry.key == d.key);
+  let saved = null;
+  try {
+    saved = JSON.parse(snapshot.json);
+  } catch (e) {}
+  if (!isRestorableState(saved)) {
+    toast('This snapshot can’t be read', null, 'x');
+    return;
+  }
+  const message = [
+    `Your current data (${appState.txns.length.toLocaleString('en-IN')} transactions) will be replaced by the snapshot from `,
+    `${snapshotWhen(snapshot.at)} (${saved.txns.length.toLocaleString('en-IN')}). `,
+    `A copy of today’s data is kept so you can undo.`,
+  ].join('');
+  if (!(await confirmDialog('Go back to this snapshot?', message, 'Restore', true))) return;
+  const current = JSON.stringify(appState);
+  await idbSetK('prev', current);
+  localStorage.setItem('finora.prevAt', TODAY_KEY);
+  closeSheet();
+  adoptState(keepSec(migrate(saved)), 'Restored snapshot', snapshotWhen(snapshot.at));
+  toast('Snapshot restored', () => undoRestore(current));
+};
 
 /**
  * Audit log
@@ -27465,6 +27853,7 @@ function settingsAboutSection(check) {
       'Private personal finance for India'
     ),
     listItem({ t1: 'Check for updates', act: 'checkForUpdate', cls: 'noic', chev: 1 }),
+    listItem({ t1: 'Error log', act: 'openErrorLog', cls: 'noic', chev: 1 }),
     settingRow(
       'Privacy',
       '<span class="sub small">On this iPhone only</span>',
@@ -27610,6 +27999,57 @@ actions.setTg = (d, el) => {
 
 // PIN
 actions.chPin = () => changePin();
+
+/**
+ * Error log screen
+ *
+ * The sheet behind Settings › Error log (and behind the "Something didn’t work" notice): the
+ * errors recorded by core/error-log.js, newest first, with a button to clear them.
+ */
+
+/** One row of the log: when it happened, what went wrong and where. */
+function errorLogRow(entry) {
+  const when = new Date(entry.at).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const where = entry.where ? ` · ${escapeHtml(entry.where)}` : '';
+  return [
+    `<div class="li noic">`,
+    `<div class="mid">`,
+    `<div class="t1" style="white-space:normal;user-select:text">${escapeHtml(entry.message)}</div>`,
+    `<div class="t2">${escapeHtml(when)}${where}</div>`,
+    `</div>`,
+    `</div>`,
+  ].join('');
+}
+
+/** Body of the error log sheet: the newest errors first, or a note that there are none. */
+function errorLogBody(entries) {
+  if (!entries.length) {
+    return emptyView('circle-check', 'No errors', 'Nothing has gone wrong on this phone.');
+  }
+  const rows = entries.slice().reverse().map(errorLogRow).join('');
+  return [
+    `<p class="hint" style="margin:0 0 10px">Kept only on this phone. Nothing here is sent anywhere or included in a backup.</p>`,
+    `<div class="list">${rows}</div>`,
+    `<button class="btn sec" data-act="clearErrorLog" style="margin-top:12px">Clear the log</button>`,
+  ].join('');
+}
+
+function openErrorLog() {
+  sheet({ title: 'Error log', body: errorLogBody(readErrorLog()), cancel: 'Close' });
+}
+
+actions.openErrorLog = openErrorLog;
+
+actions.clearErrorLog = () => {
+  clearErrorLog();
+  closeSheet();
+  toast('Error log cleared');
+};
 
 /**
  * Privacy
@@ -27854,7 +28294,10 @@ actions.delAll = async () => {
   buildNav();
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('finora.prevAt');
   } catch (e) {}
+  clearErrorLog();
+  idbDelSideCopies();
   saveState();
   applyTheme();
   Object.keys(tabStacks).forEach(k => (tabStacks[k].length = 1));
@@ -28081,6 +28524,11 @@ function exposeTestHooks() {
     analytics: () => analyticsState,
     askFinora: aiAnswer,
     toast,
+    readErrorLog,
+    listSnapshots,
+    takeStartupSnapshots,
+    moveReceiptsToStorage,
+    stateWithReceiptPhotos,
     state: () => appState,
     navigate,
     goToTab,
@@ -28137,10 +28585,12 @@ const LAUNCH_SCREEN_FADE_MS = 480;
 async function initApp() {
   const recovered = await restoreSavedState();
   requestPersistentStorage();
+  const savedJson = appState ? JSON.stringify(appState) : null;
   if (!appState) startWithFreshState();
   const launchScreen = document.getElementById('boot');
 
   appState = migrate(appState);
+  takeStartupSnapshots(savedJson, savedJson !== null && JSON.stringify(appState) !== savedJson);
   syncCats();
   applyTax();
   buildNav();
@@ -28151,6 +28601,7 @@ async function initApp() {
   nativeInit();
 
   noticeRemovedSamples();
+  moveReceiptsToStorage();
   watchForAppUpdates();
   if (launchScreen) dismissLaunchScreen(launchScreen);
   startFirstScreenFlow();

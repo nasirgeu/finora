@@ -11,10 +11,12 @@ const LAUNCH_SCREEN_FADE_MS = 480;
 async function initApp() {
   const recovered = await restoreSavedState();
   requestPersistentStorage();
+  const savedJson = appState ? JSON.stringify(appState) : null;
   if (!appState) startWithFreshState();
   const launchScreen = document.getElementById('boot');
 
   appState = migrate(appState);
+  takeStartupSnapshots(savedJson, savedJson !== null && JSON.stringify(appState) !== savedJson);
   syncCats();
   applyTax();
   buildNav();
@@ -25,6 +27,7 @@ async function initApp() {
   nativeInit();
 
   noticeRemovedSamples();
+  moveReceiptsToStorage();
   watchForAppUpdates();
   if (launchScreen) dismissLaunchScreen(launchScreen);
   startFirstScreenFlow();

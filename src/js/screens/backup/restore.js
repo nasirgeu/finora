@@ -154,6 +154,7 @@ function adoptState(next, action, detail) {
   saveState();
   applyTheme();
   goToTab('home');
+  moveReceiptsToStorage();
 }
 
 async function restore(o) {

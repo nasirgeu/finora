@@ -280,6 +280,7 @@ function settingsAboutSection(check) {
       'Private personal finance for India'
     ),
     listItem({ t1: 'Check for updates', act: 'checkForUpdate', cls: 'noic', chev: 1 }),
+    listItem({ t1: 'Error log', act: 'openErrorLog', cls: 'noic', chev: 1 }),
     settingRow(
       'Privacy',
       '<span class="sub small">On this iPhone only</span>',

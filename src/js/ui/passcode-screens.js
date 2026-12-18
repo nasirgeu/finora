@@ -295,7 +295,9 @@ function forgotPin() {
         if (y) {
           try {
             localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem('finora.prevAt');
           } catch (e) {}
+          clearErrorLog();
           idbDel().then(() => location.reload());
         }
       });

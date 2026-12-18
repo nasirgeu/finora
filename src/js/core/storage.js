@@ -25,7 +25,8 @@ let saveTimer = 0;
 
 // Primary store: localStorage (synchronous). Safety copy: IndexedDB, used to recover if iOS clears localStorage.
 let idbPromise = null;
-let storageError = false;
+let storageWarnedAt = 0;
+const STORAGE_WARNING_GAP_MS = 60 * 1000;
 
 function openIdb() {
   if (!idbPromise)
@@ -96,14 +97,68 @@ function idbGetK(k) {
     .catch(() => null);
 }
 
+function idbDelK(k) {
+  return openIdb()
+    .then(
+      d =>
+        new Promise(res => {
+          const tx = d.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete(k);
+          tx.oncomplete = res;
+          tx.onerror = res;
+        })
+    )
+    .catch(() => {});
+}
+
+/** Every stored entry whose key starts with `prefix`, as [{ key, value }]. Empty when storage is unavailable. */
+function idbListPrefixed(prefix) {
+  return openIdb()
+    .then(
+      d =>
+        new Promise((res, rej) => {
+          const store = d.transaction('kv').objectStore('kv');
+          const range = IDBKeyRange.bound(prefix, prefix + '￿');
+          const keys = store.getAllKeys(range);
+          const values = store.getAll(range);
+          values.onsuccess = () =>
+            res(keys.result.map((key, i) => ({ key, value: values.result[i] })));
+          values.onerror = () => rej(values.error);
+        })
+    )
+    .catch(() => []);
+}
+
+/** Erases the safety copy and everything kept next to it (undo copy, snapshots, receipt photos). */
 function idbDel() {
   return openIdb()
     .then(
       d =>
         new Promise(res => {
           const tx = d.transaction('kv', 'readwrite');
-          tx.objectStore('kv').delete('state');
-          tx.objectStore('kv').delete('prev');
+          tx.objectStore('kv').clear();
+          tx.oncomplete = res;
+          tx.onerror = res;
+        })
+    )
+    .catch(() => {});
+}
+
+/** Erases everything kept next to the safety copy (undo copy, snapshots, receipt photos) but not the copy itself. */
+function idbDelSideCopies() {
+  return openIdb()
+    .then(
+      d =>
+        new Promise(res => {
+          const tx = d.transaction('kv', 'readwrite');
+          const store = tx.objectStore('kv');
+          const cursor = store.openKeyCursor();
+          cursor.onsuccess = () => {
+            const position = cursor.result;
+            if (!position) return;
+            if (position.key !== 'state') store.delete(position.key);
+            position.continue();
+          };
           tx.oncomplete = res;
           tx.onerror = res;
         })
@@ -123,22 +178,30 @@ function flushSave() {
   }
   try {
     localStorage.setItem(STORAGE_KEY, j);
-    storageError = false;
   } catch (e) {
-    if (!storageError) {
-      storageError = true;
-      setTimeout(() => {
-        try {
-          toast(
-            'Couldn’t save to this phone’s storage. Export a backup now.',
-            null,
-            'triangle-alert'
-          );
-        } catch (x) {}
-      }, 0);
-    }
+    warnStorageFull();
   }
   idbPut(j);
+}
+
+/**
+ * Tells the owner that saving failed. The offer stays up for 30 s, a tap opens Backup, and it
+ * comes back (at most once a minute) for as long as saving keeps failing.
+ */
+function warnStorageFull() {
+  const now = Date.now();
+  if (now - storageWarnedAt < STORAGE_WARNING_GAP_MS) return;
+  storageWarnedAt = now;
+  setTimeout(() => {
+    try {
+      toast(
+        'Couldn’t save to this phone’s storage. Back up now.',
+        () => goToTab('more', 'backup'),
+        'triangle-alert',
+        'Back up'
+      );
+    } catch (x) {}
+  }, 0);
 }
 
 function saveState() {

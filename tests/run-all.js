@@ -41,6 +41,7 @@ const SUITES = [
   'iphone-layout',
   'native-feel',
   'tap-targets',
+  'data-safety',
   'launch-screen',
   'ui-audit',
 ];

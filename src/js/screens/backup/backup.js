@@ -154,6 +154,7 @@ screens.backup = () => ({
     backupPasswordField(),
     backupExportButtons(),
     backupRestoreButtons(),
+    backupSnapshotsRow(),
     backupExportPieces(),
     '',
   ].join('\n '),
@@ -161,7 +162,8 @@ screens.backup = () => ({
 
 actions.bkExp = async () => {
   const pw = document.getElementById('bpw').value;
-  const raw = JSON.stringify({ finora: 'backup', v: 1, at: TODAY_KEY, state: appState });
+  const state = await stateWithReceiptPhotos();
+  const raw = JSON.stringify({ finora: 'backup', v: 1, at: TODAY_KEY, state });
   let out = raw;
   if (pw) {
     if (pw.length < 6) {

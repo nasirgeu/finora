@@ -100,7 +100,10 @@ actions.delAll = async () => {
   buildNav();
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('finora.prevAt');
   } catch (e) {}
+  clearErrorLog();
+  idbDelSideCopies();
   saveState();
   applyTheme();
   Object.keys(tabStacks).forEach(k => (tabStacks[k].length = 1));

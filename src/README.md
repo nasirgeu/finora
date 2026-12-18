@@ -110,6 +110,8 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `storage.js` | **State and persistence.** The global state object `appState`, localStorage as the primary store, IndexedDB as a safety copy, debounced saving. |
 | `demo-mode.js` | **Demo mode.** Demo data exists only when the page URL is #demo. Also removes sample holdings that older versions seeded. |
 | `audit.js` | **Audit trail.** Records every change to a record in appState.audit. |
+| `error-log.js` | **Error log.** Catches errors nothing else handled, so a failing button is not silent. Each error is written to a short log kept only on this device (its own localStorage key, never part of a backup and never sent anywhere), and the owner gets a small notice that opens the log from Settings. |
+| `snapshots.js` | **Automatic snapshots.** Finora keeps a few full copies of the saved data inside this phone's IndexedDB (next to the safety copy), so a bad change can be rolled back from Backup › Automatic snapshots: - "before an update": the data as it was just before the app last changed it on start-up (a data migration or a receipt-photo move); - one copy per day for the last five days the app was opened. Snapshots are made from the saved text before anything changes it. They never leave the phone, they are not demo data, and "Delete all data" erases them. |
 | `format.js` | **Number formatting.** Indian digit grouping: ₹1,25,000 / ₹1.25 L / ₹1.2 Cr, percentages, and the hide-balances switch. |
 | `migrations.js` | **Data migrations.** Runs on every load. Each step is guarded by a marker (appState.migN) so it runs once and never breaks saved data. Add new steps at the TOP of migrate(): once a saved state reaches schema 2 (appState.mig >= 2) the function returns early, after the late steps below. |
 
@@ -217,7 +219,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `form.js` | **Add and edit transaction form.** The form layout: one function per group of fields, the form body and the sheet that opens it. |
 | `form-wiring.js` | **Transaction form behaviour.** Live behaviour of the open form: type switch, category picker, title suggestions, account and method rules and amount errors. |
 | `form-submit.js` | **Transaction form saving.** Reads and validates the form, checks for duplicates, saves a new or edited transaction and schedules repeats. |
-| `receipt.js` | **Receipt photo.** Attach a downscaled receipt photo to a transaction. |
+| `receipt.js` | **Receipt photo.** Attach a downscaled receipt photo to a transaction. The photo is kept in IndexedDB under the key 'rc:<id>' and `transaction.receipt` holds that key, so photos never use up the small localStorage space the rest of Finora needs. Older versions stored the photo itself ('data:' URL) in the transaction: every reader accepts both, and moveReceiptsToStorage() moves the old ones across. Backups carry the photos inline (stateWithReceiptPhotos), so a backup file is self-contained. |
 
 #### `js/screens/`
 
@@ -400,6 +402,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `crypto.js` | **Backup encryption.** AES-256-GCM with a PBKDF2-derived key. |
 | `backup.js` | **Backup screen.** Export an encrypted or plain backup, choose a file to restore. |
 | `restore.js` | **Restore and merge.** Replace (with undo) or merge a backup; corrupt files are rejected untouched. |
+| `snapshots-view.js` | **Automatic snapshots screen.** Backup › Automatic snapshots: the copies kept by core/snapshots.js, each with a Restore button. Restoring replaces the current data and keeps a copy of it, so it can be undone like a backup restore. |
 
 #### `js/screens/audit/`
 
@@ -413,6 +416,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 |---|---|
 | `categories.js` | **My categories.** Create, rename and delete user-made categories. |
 | `settings.js` | **Settings.** Theme, layout, passcode, Face ID, budget day and other switches. |
+| `error-log-view.js` | **Error log screen.** The sheet behind Settings › Error log (and behind the "Something didn’t work" notice): the errors recorded by core/error-log.js, newest first, with a button to clear them. |
 | `privacy.js` | **Privacy.** What is stored where, in plain words. |
 | `delete-data.js` | **Delete all data.** Empty state and the wipe flow (also clears the IndexedDB copy). |
 
