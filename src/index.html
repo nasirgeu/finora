@@ -1,119 +1,119 @@
 <!DOCTYPE html>
 <html lang="en-IN">
-  <head>
-    <meta charset="utf-8" />
-    <!-- Launch screen styles + iOS Home Screen rules (inlined by scripts/build.js) -->
-    {{styles:boot}}
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"
-    />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Finora" />
-    <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="icon" type="image/png" href="icon-192.png" />
-    <title>Finora</title>
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1320x2868.png"
-      media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1206x2622.png"
-      media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1290x2796.png"
-      media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1179x2556.png"
-      media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1284x2778.png"
-      media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1170x2532.png"
-      media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1125x2436.png"
-      media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1242x2688.png"
-      media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s828x1792.png"
-      media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s1242x2208.png"
-      media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
-    />
-    <link
-      rel="apple-touch-startup-image"
-      href="splash/s750x1334.png"
-      media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
-    />
-    <meta
-      name="claude:search"
-      content="Finora is an interactive iPhone-style personal finance app for India that tracks salary, expenses, bank accounts, credit cards, mutual fund SIPs, gold, fixed deposits, PPF, EPF, loans, budgets and goals in rupees. You add and import transactions, review bank SMS, see net worth, analytics by month, year or lifetime, forecasts, tax estimates and a financial health score. It looks like a native iOS app with a bottom tab bar, cards and charts, similar to Apple Wallet, Copilot Money or Monarch Money, with sample demo data."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media = 'all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
-    <!-- App styles (inlined by scripts/build.js) -->
-    {{styles:app}}
-  </head>
-  <body>
-    <!-- Launch screen: visible at once, removed by init() after ~1.5 s -->
-    <div id="boot">
-      <div class="lg">
-        <i class="sh"></i>
-        <svg viewBox="0 0 24 24">
-          <path
-            d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
-          />
-          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
-        </svg>
-      </div>
-      <b>Finora</b>
-      <em>Your money, private</em>
-    </div>
-    {{script:boot}}
+    <head>
+        <meta charset="utf-8" />
+        <!-- Launch screen styles + iOS Home Screen rules (inlined by tools/build.js) -->
+        {{styles:boot}}
+        <meta
+            name="viewport"
+            content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"
+        />
+        <link rel="manifest" href="manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Finora" />
+        <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+        <link rel="icon" type="image/png" href="icon-192.png" />
+        <title>Finora</title>
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1320x2868.png"
+            media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1206x2622.png"
+            media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1290x2796.png"
+            media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1179x2556.png"
+            media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1284x2778.png"
+            media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1170x2532.png"
+            media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1125x2436.png"
+            media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1242x2688.png"
+            media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s828x1792.png"
+            media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s1242x2208.png"
+            media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="splash/s750x1334.png"
+            media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
+        />
+        <meta
+            name="claude:search"
+            content="Finora is an interactive iPhone-style personal finance app for India that tracks salary, expenses, bank accounts, credit cards, mutual fund SIPs, gold, fixed deposits, PPF, EPF, loans, budgets and goals in rupees. You add and import transactions, review bank SMS, see net worth, analytics by month, year or lifetime, forecasts, tax estimates and a financial health score. It looks like a native iOS app with a bottom tab bar, cards and charts, similar to Apple Wallet, Copilot Money or Monarch Money, with sample demo data."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+            media="print"
+            onload="this.media = 'all'"
+        />
+        <noscript>
+            <link
+                href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+                rel="stylesheet"
+            />
+        </noscript>
+        <!-- App styles (inlined by tools/build.js) -->
+        {{styles:app}}
+    </head>
+    <body>
+        <!-- Launch screen: visible at once, removed by init() after ~1.5 s -->
+        <div id="boot">
+            <div class="lg">
+                <i class="sh"></i>
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
+                    />
+                    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+                </svg>
+            </div>
+            <b>Finora</b>
+            <em>Your money, private</em>
+        </div>
+        {{script:boot}}
 
-    <!-- The app: every module in src/manifest.json, in order, inside one function scope -->
-    {{script:app}}
+        <!-- The app: every module in src/manifest.json, in order, inside one function scope -->
+        {{script:app}}
 
-    {{script:pwa}}
-  </body>
+        {{script:pwa}}
+    </body>
 </html>

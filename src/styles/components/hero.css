@@ -2,61 +2,64 @@
    The gradient net-worth card on Home. */
 
 .hero {
-  border-radius: var(--r-hero);
-  padding: 18px;
-  color: #fff;
-  background: linear-gradient(150deg, var(--h1), var(--h2));
-  box-shadow:
-    light-dark(0 12px 28px -14px rgba(39, 44, 114, 0.55), 0 10px 28px -14px rgba(59, 52, 166, 0.5)),
-    0 1px 2px rgba(39, 44, 114, 0.25);
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 12px;
+    border-radius: var(--r-hero);
+    padding: 18px;
+    color: #fff;
+    background: linear-gradient(150deg, var(--h1), var(--h2));
+    box-shadow:
+        light-dark(
+            0 12px 28px -14px rgba(39, 44, 114, 0.55),
+            0 10px 28px -14px rgba(59, 52, 166, 0.5)
+        ),
+        0 1px 2px rgba(39, 44, 114, 0.25);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 12px;
 }
 
 .hero::after {
-  content: '';
-  position: absolute;
-  right: -60px;
-  top: -70px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent 70%);
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -70px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent 70%);
 }
 
 .hero .l,
 .hero .small,
 .hero .sub,
 .hero .t2 {
-  color: #e0e7ff;
-  opacity: 1;
+    color: #e0e7ff;
+    opacity: 1;
 }
 
 .hero .l {
-  font-size: 13px;
+    font-size: 13px;
 }
 
 .hero .big {
-  color: #fff;
+    color: #fff;
 }
 
 .hero .eye {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  width: 36px;
-  height: 36px;
-  border-radius: 18px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  z-index: 2;
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border: 0;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 2;
 }
 
 .hero .row {
-  border-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.15);
 }

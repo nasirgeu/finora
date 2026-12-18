@@ -3,282 +3,283 @@
 
 /* passcode screen — "Midnight": deep navy, soft indigo glow, glass keys. The strip iOS leaves under the app window is painted the same navy while locked. */
 .lock {
-  position: absolute;
-  inset: 0;
-  z-index: 100;
-  background: radial-gradient(120% 52% at 50% 0%, rgba(99, 91, 255, 0.4), transparent 72%), #0a0f1f;
-  color: #f5f6ff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  text-align: center;
-  padding: 30px;
-  transition: opacity 0.22s;
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    background:
+        radial-gradient(120% 52% at 50% 0%, rgba(99, 91, 255, 0.4), transparent 72%), #0a0f1f;
+    color: #f5f6ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 30px;
+    transition: opacity 0.22s;
 }
 
 .lock.out {
-  opacity: 0;
-  pointer-events: none;
+    opacity: 0;
+    pointer-events: none;
 }
 
 html:has(#ph > .lock) {
-  background: #0a0f1f !important;
+    background: #0a0f1f !important;
 }
 
 .lock.pk {
-  justify-content: flex-start;
-  gap: 0;
-  padding: 54px 24px 22px;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 54px 24px 22px;
 }
 
 .pkh {
-  align-self: stretch;
-  height: 32px;
-  display: flex;
-  justify-content: flex-start;
+    align-self: stretch;
+    height: 32px;
+    display: flex;
+    justify-content: flex-start;
 }
 
 .pkh .lnk {
-  color: #a5a0ff;
-  background: none;
-  border: 0;
-  font: inherit;
-  font-size: 16px;
-  cursor: pointer;
+    color: #a5a0ff;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
 }
 
 .pkl {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  background: rgba(165, 160, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: #a5a0ff;
-  display: grid;
-  place-items: center;
-  margin: 14px 0 18px;
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: rgba(165, 160, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: #a5a0ff;
+    display: grid;
+    place-items: center;
+    margin: 14px 0 18px;
 }
 
 .pkl svg {
-  width: 29px;
-  height: 29px;
-  stroke-width: 1.6;
+    width: 29px;
+    height: 29px;
+    stroke-width: 1.6;
 }
 
 .pkt {
-  font-size: 27px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
 }
 
 .pks {
-  min-height: 40px;
-  font-size: 15px;
-  color: #98a2c8;
-  margin: 6px 0 4px;
-  max-width: 290px;
-  line-height: 1.35;
+    min-height: 40px;
+    font-size: 15px;
+    color: #98a2c8;
+    margin: 6px 0 4px;
+    max-width: 290px;
+    line-height: 1.35;
 }
 
 .lock .dots {
-  display: flex;
-  gap: 18px;
-  height: 16px;
-  margin-bottom: 0;
+    display: flex;
+    gap: 18px;
+    height: 16px;
+    margin-bottom: 0;
 }
 
 .lock .dots i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(245, 246, 255, 0.45);
-  display: block;
-  transition:
-    background 0.12s,
-    border-color 0.12s;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(245, 246, 255, 0.45);
+    display: block;
+    transition:
+        background 0.12s,
+        border-color 0.12s;
 }
 
 .lock .dots i.on {
-  background: #f5f6ff;
-  border-color: #f5f6ff;
+    background: #f5f6ff;
+    border-color: #f5f6ff;
 }
 
 .lock .dots.bad i {
-  background: #ff8a80;
-  border-color: #ff8a80;
+    background: #ff8a80;
+    border-color: #ff8a80;
 }
 
 .lock .dots.shake {
-  animation: shk 0.4s;
+    animation: shk 0.4s;
 }
 
 @keyframes shk {
-  20%,
-  60% {
-    transform: translateX(-10px);
-  }
-  40%,
-  80% {
-    transform: translateX(10px);
-  }
+    20%,
+    60% {
+        transform: translateX(-10px);
+    }
+    40%,
+    80% {
+        transform: translateX(10px);
+    }
 }
 
 .pke {
-  min-height: 20px;
-  font-size: 13px;
-  color: #ff8a80;
-  margin: 12px 0 8px;
+    min-height: 20px;
+    font-size: 13px;
+    color: #ff8a80;
+    margin: 12px 0 8px;
 }
 
 .keys {
-  display: grid;
-  grid-template-columns: repeat(3, 78px);
-  gap: 14px 22px;
-  justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(3, 78px);
+    gap: 14px 22px;
+    justify-content: center;
 }
 
 .keys button {
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f5f6ff;
-  font: inherit;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  transition: background 0.08s;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f5f6ff;
+    font: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background 0.08s;
 }
 
 .keys button b {
-  font-weight: 400;
-  font-size: 32px;
-  line-height: 1;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1;
 }
 
 .keys button small {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #98a2c8;
-  height: 11px;
-  margin-top: 2px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #98a2c8;
+    height: 11px;
+    margin-top: 2px;
 }
 
 .keys button:active {
-  background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.2);
 }
 
 .keys button.ghost {
-  background: none;
-  border-color: transparent;
+    background: none;
+    border-color: transparent;
 }
 
 .keys button.ghost:active {
-  background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.12);
 }
 
 .keys button svg {
-  width: 30px;
-  height: 30px;
-  stroke-width: 1.5;
+    width: 30px;
+    height: 30px;
+    stroke-width: 1.5;
 }
 
 .lock.pk .fg {
-  margin-top: auto;
-  color: #a5a0ff;
-  background: none;
-  border: 0;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 10px;
+    margin-top: auto;
+    color: #a5a0ff;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 10px;
 }
 
 body.full .lock.pk {
-  padding-top: calc(var(--sat, 0px) + 24px);
+    padding-top: calc(var(--sat, 0px) + 24px);
 }
 
 @media (min-height: 831px) {
-  .lock.pk {
-    padding-top: 68px;
-  }
-  body.full .lock.pk {
-    padding-top: calc(var(--sat, 0px) + 40px);
-  }
+    .lock.pk {
+        padding-top: 68px;
+    }
+    body.full .lock.pk {
+        padding-top: calc(var(--sat, 0px) + 40px);
+    }
 }
 
 @media (max-height: 830px) {
-  .keys {
-    grid-template-columns: repeat(3, 72px);
-    gap: 12px 22px;
-  }
-  .keys button {
-    width: 72px;
-    height: 72px;
-  }
-  .keys button b {
-    font-size: 30px;
-  }
+    .keys {
+        grid-template-columns: repeat(3, 72px);
+        gap: 12px 22px;
+    }
+    .keys button {
+        width: 72px;
+        height: 72px;
+    }
+    .keys button b {
+        font-size: 30px;
+    }
 }
 
 @media (max-height: 760px) {
-  .lock.pk,
-  body.full .lock.pk {
-    padding-top: calc(var(--sat, 0px) + 6px);
-  }
-  .pkl {
-    margin: 6px 0 12px;
-  }
-  .pks {
-    min-height: 34px;
-  }
-  .keys {
-    grid-template-columns: repeat(3, 66px);
-    gap: 10px 20px;
-  }
-  .keys button {
-    width: 66px;
-    height: 66px;
-  }
-  .keys button b {
-    font-size: 28px;
-  }
-  .pke {
-    margin: 8px 0 6px;
-  }
+    .lock.pk,
+    body.full .lock.pk {
+        padding-top: calc(var(--sat, 0px) + 6px);
+    }
+    .pkl {
+        margin: 6px 0 12px;
+    }
+    .pks {
+        min-height: 34px;
+    }
+    .keys {
+        grid-template-columns: repeat(3, 66px);
+        gap: 10px 20px;
+    }
+    .keys button {
+        width: 66px;
+        height: 66px;
+    }
+    .keys button b {
+        font-size: 28px;
+    }
+    .pke {
+        margin: 8px 0 6px;
+    }
 }
 
 .lock .fid {
-  width: 96px;
-  height: 96px;
-  border-radius: 26px;
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.06);
+    width: 96px;
+    height: 96px;
+    border-radius: 26px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .lock .fid .ic {
-  width: 54px;
-  height: 54px;
-  stroke-width: 1.4;
+    width: 54px;
+    height: 54px;
+    stroke-width: 1.4;
 }
 
 .lock.scan .fid {
-  animation: scan 1s ease-in-out;
+    animation: scan 1s ease-in-out;
 }
 
 @keyframes scan {
-  50% {
-    border-color: #7fe0d3;
-    box-shadow: 0 0 0 8px rgba(127, 224, 211, 0.2);
-  }
+    50% {
+        border-color: #7fe0d3;
+        box-shadow: 0 0 0 8px rgba(127, 224, 211, 0.2);
+    }
 }

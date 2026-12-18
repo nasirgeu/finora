@@ -5,278 +5,279 @@
  */
 
 const SIDEBAR_ITEMS = [
-  ['Dashboard', 'house', 'home', 'home'],
-  ['Transactions', 'list', 'txns', 'txns'],
-  ['Income', 'briefcase', 'more', 'salary'],
-  ['Investments', 'chart-pie', 'inv', 'inv'],
-  ['Loans', 'hand-coins', 'more', 'loans'],
-  ['Net worth', 'scale', 'more', 'networth'],
-  ['Analytics', 'chart-column', 'an', 'an'],
-  ['Credit cards', 'credit-card', 'more', 'cards'],
-  ['Accounts', 'landmark', 'more', 'accounts'],
-  ['Import center', 'file-up', 'more', 'import'],
-  ['Reports', 'file-chart-column', 'more', 'reports'],
-  ['Settings', 'settings', 'more', 'settings'],
+    ['Dashboard', 'house', 'home', 'home'],
+    ['Transactions', 'list', 'txns', 'txns'],
+    ['Income', 'briefcase', 'more', 'salary'],
+    ['Investments', 'chart-pie', 'inv', 'inv'],
+    ['Loans', 'hand-coins', 'more', 'loans'],
+    ['Net worth', 'scale', 'more', 'networth'],
+    ['Analytics', 'chart-column', 'an', 'an'],
+    ['Credit cards', 'credit-card', 'more', 'cards'],
+    ['Accounts', 'landmark', 'more', 'accounts'],
+    ['Import center', 'file-up', 'more', 'import'],
+    ['Reports', 'file-chart-column', 'more', 'reports'],
+    ['Settings', 'settings', 'more', 'settings'],
 ];
 
 // Measure the real top inset once: if iOS draws the status bar above the page (standalone 'default' bar) the page must not pad for it again
 /* Home Screen app: iOS can report a window shorter than the screen. Measure it and let the shell fill the real screen height (portrait only). */
 function fitScreen() {
-  const B = document.body;
-  if (!B) return;
-  const sa = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
-  const full = B.classList.contains('full');
-  const gap = screen.height - innerHeight;
-  B.classList.toggle('sa', sa && full);
-  B.classList.toggle(
-    'short',
-    sa && full && matchMedia('(orientation:portrait)').matches && gap > 24 && gap < 120
-  );
+    const B = document.body;
+    if (!B) return;
+    const sa = !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+    const full = B.classList.contains('full');
+    const gap = screen.height - innerHeight;
+    B.classList.toggle('sa', sa && full);
+    B.classList.toggle(
+        'short',
+        sa && full && matchMedia('(orientation:portrait)').matches && gap > 24 && gap < 120,
+    );
 }
 
 function fitInsets() {
-  if (!document.body) return;
-  const pr = document.createElement('div');
-  pr.style.cssText =
-    'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)';
-  document.body.appendChild(pr);
-  const top = parseFloat(getComputedStyle(pr).paddingTop) || 0;
-  pr.remove();
-  const under = top > 0;
-  /* env() is only non-zero when content really sits under the status bar / Dynamic Island */ document.documentElement.style.setProperty(
-    '--sat',
-    (under ? top : 0) + 'px'
-  );
+    if (!document.body) return;
+    const pr = document.createElement('div');
+    pr.style.cssText =
+        'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)';
+    document.body.appendChild(pr);
+    const top = parseFloat(getComputedStyle(pr).paddingTop) || 0;
+    pr.remove();
+    const under = top > 0;
+    /* env() is only non-zero when content really sits under the status bar / Dynamic Island */ document.documentElement.style.setProperty(
+        '--sat',
+        (under ? top : 0) + 'px',
+    );
 }
 
 function setLayout() {
-  fitInsets();
-  const w = window.innerWidth;
-  const desk = w >= 760 && appState && appState.set.view != 'phone';
-  const was = document.body.classList.contains('desk');
-  document.body.classList.toggle('desk', desk);
-  document.body.classList.toggle('full', w < 760);
-  document.body.classList.toggle('framed', w >= 760 && !desk);
-  fitScreen();
-  if (stageElement && was != desk) rerender();
+    fitInsets();
+    const w = window.innerWidth;
+    const desk = w >= 760 && appState && appState.set.view != 'phone';
+    const was = document.body.classList.contains('desk');
+    document.body.classList.toggle('desk', desk);
+    document.body.classList.toggle('full', w < 760);
+    document.body.classList.toggle('framed', w >= 760 && !desk);
+    fitScreen();
+    if (stageElement && was != desk) rerender();
 }
 
 /** The page markup: sidebar (desktop layout), status bar, stage for screens, tab bar and tooltip. */
 function shellMarkup() {
-  // The two parts are joined with a newline and a space, exactly as the old single template did.
-  return [
-    `<button class="vbtn" data-vw="auto">`,
-    `${iconSvg('panel-left')} Sidebar view</button>`,
-    `<div class="phone" id="ph">`,
-    shellSidebar(),
-    `<div class="phone-in">`,
-    shellStatusBar(),
-    `<div class="stage" id="stage">`,
-    `</div>\n ${shellTabBar()}`,
-    `<div class="tip" id="tip">`,
-    `</div>`,
-    `</div>`,
-    `</div>`,
-  ].join('');
+    // The two parts are joined with a newline and a space, exactly as the old single template did.
+    return [
+        `<button class="vbtn" data-vw="auto">`,
+        `${iconSvg('panel-left')} Sidebar view</button>`,
+        `<div class="phone" id="ph">`,
+        shellSidebar(),
+        `<div class="phone-in">`,
+        shellStatusBar(),
+        `<div class="stage" id="stage">`,
+        `</div>\n ${shellTabBar()}`,
+        `<div class="tip" id="tip">`,
+        `</div>`,
+        `</div>`,
+        `</div>`,
+    ].join('');
 }
 
 /** Desktop sidebar: logo, Add transaction, the NAV items and the view / lock buttons. */
 function shellSidebar() {
-  const items = SIDEBAR_ITEMS.map(([l, i, t, s]) =>
-    [
-      `<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">`,
-      iconSvg(i),
-      `<span>${l}</span>`,
-      `</button>`,
-    ].join('')
-  ).join('');
-  return [
-    [
-      `<aside class="side" aria-label="Sections">`,
-      `<div class="logo">`,
-      `<span class="lg">${iconSvg('wallet')}</span>`,
-      `<b>Finora</b>`,
-      `<span class="demo" style="margin-left:auto">Demo</span>`,
-      `</div>`,
-    ].join(''),
-    [
-      `<button class="btn" data-act="add" style="margin:4px 0 10px">`,
-      `${iconSvg('plus')} Add transaction</button>`,
-      `<nav>${items}</nav>`,
-    ].join(''),
-    [
-      `<div class="sfoot">`,
-      `<button class="sn" data-act="viewPhone">`,
-      iconSvg('smartphone'),
-      `<span>iPhone view</span>`,
-      `</button>`,
-      `<button class="sn" data-act="lockNow">`,
-      iconSvg('lock'),
-      `<span>Lock</span>`,
-      `</button>`,
-      `</div>`,
-      `</aside>`,
-    ].join(''),
-  ].join('');
+    const items = SIDEBAR_ITEMS.map(([l, i, t, s]) =>
+        [
+            `<button class="sn" data-act="goTab" data-t="${t}" data-s="${s}" data-p="{}">`,
+            iconSvg(i),
+            `<span>${l}</span>`,
+            `</button>`,
+        ].join(''),
+    ).join('');
+    return [
+        [
+            `<aside class="side" aria-label="Sections">`,
+            `<div class="logo">`,
+            `<span class="lg">${iconSvg('wallet')}</span>`,
+            `<b>Finora</b>`,
+            `<span class="demo" style="margin-left:auto">Demo</span>`,
+            `</div>`,
+        ].join(''),
+        [
+            `<button class="btn" data-act="add" style="margin:4px 0 10px">`,
+            `${iconSvg('plus')} Add transaction</button>`,
+            `<nav>${items}</nav>`,
+        ].join(''),
+        [
+            `<div class="sfoot">`,
+            `<button class="sn" data-act="viewPhone">`,
+            iconSvg('smartphone'),
+            `<span>iPhone view</span>`,
+            `</button>`,
+            `<button class="sn" data-act="lockNow">`,
+            iconSvg('lock'),
+            `<span>Lock</span>`,
+            `</button>`,
+            `</div>`,
+            `</aside>`,
+        ].join(''),
+    ].join('');
 }
 
 /** The fake iPhone status bar shown in the framed layout: clock, island and signal icons. */
 function shellStatusBar() {
-  return [
-    `<div class="sbar" aria-hidden="true">`,
-    `<span id="clk">`,
-    `</span>`,
-    `<span class="isl">`,
-    `</span>`,
-    `<span class="r">`,
-    `${iconSvg('signal')}${iconSvg('wifi')}${iconSvg('battery-full')}`,
-    `</span>`,
-    `</div>`,
-  ].join('');
+    return [
+        `<div class="sbar" aria-hidden="true">`,
+        `<span id="clk">`,
+        `</span>`,
+        `<span class="isl">`,
+        `</span>`,
+        `<span class="r">`,
+        `${iconSvg('signal')}${iconSvg('wifi')}${iconSvg('battery-full')}`,
+        `</span>`,
+        `</div>`,
+    ].join('');
 }
 
 function shellTab(t) {
-  return `<button class="tab" data-t="${t[0]}" data-act="tab">${iconSvg(t[2])}<span>${t[1]}</span></button>`;
+    return `<button class="tab" data-t="${t[0]}" data-act="tab">${iconSvg(t[2])}<span>${t[1]}</span></button>`;
 }
 
 /** Bottom tab bar: two tabs, the round add button, then the rest. */
 function shellTabBar() {
-  const left = TAB_DEFINITIONS.slice(0, 2).map(shellTab).join('');
-  const right = TAB_DEFINITIONS.slice(2).map(shellTab).join('');
-  return [
-    `<nav class="tabbar" aria-label="Main">`,
-    `${left}`,
-    `<button class="fab" data-act="add" aria-label="Add transaction">${iconSvg('plus')}</button>`,
-    `${right}`,
-    `</nav>`,
-  ].join('');
+    const left = TAB_DEFINITIONS.slice(0, 2).map(shellTab).join('');
+    const right = TAB_DEFINITIONS.slice(2).map(shellTab).join('');
+    return [
+        `<nav class="tabbar" aria-label="Main">`,
+        `${left}`,
+        `<button class="fab" data-act="add" aria-label="Add transaction">${iconSvg('plus')}</button>`,
+        `${right}`,
+        `</nav>`,
+    ].join('');
 }
 
 /** Keeps the layout in step with window size, orientation and the safe-area insets. */
 function wireLayoutListeners() {
-  window.addEventListener('pageshow', () => {
-    try {
-      setLayout();
-    } catch (e) {}
-  });
-  window.addEventListener('resize', setLayout);
-  initKeyboard();
-  addEventListener('pageshow', setLayout);
-  addEventListener('orientationchange', () => setTimeout(setLayout, 300));
-  [300, 1200, 3000].forEach(t => setTimeout(fitInsets, t));
-  document.querySelector('.vbtn').onclick = () => {
-    appState.set.view = 'auto';
-    saveState();
-    setLayout();
-  };
+    window.addEventListener('pageshow', () => {
+        try {
+            setLayout();
+        } catch (e) {}
+    });
+    window.addEventListener('resize', setLayout);
+    initKeyboard();
+    addEventListener('pageshow', setLayout);
+    addEventListener('orientationchange', () => setTimeout(setLayout, 300));
+    [300, 1200, 3000].forEach((t) => setTimeout(fitInsets, t));
+    document.querySelector('.vbtn').onclick = () => {
+        appState.set.view = 'auto';
+        saveState();
+        setLayout();
+    };
 }
 
 /** Shows the time in the fake status bar and refreshes it every 20 seconds. */
 function startStatusClock() {
-  const clk = () => {
-    const d = new Date();
-    document.getElementById('clk').textContent = d.getHours() + ':' + padTwoDigits(d.getMinutes());
-  };
-  clk();
-  setInterval(clk, 20000);
+    const clk = () => {
+        const d = new Date();
+        document.getElementById('clk').textContent =
+            d.getHours() + ':' + padTwoDigits(d.getMinutes());
+    };
+    clk();
+    setInterval(clk, 20000);
 }
 
 /** One click, input and change listener for the whole app: runs actions.<name> / fieldHandlers.<name> from data attributes. */
 function wireDelegatedEvents() {
-  phoneElement.addEventListener('click', e => {
-    const a = e.target.closest('[data-act]');
-    if (!a || !phoneElement.contains(a)) return;
-    const isCheckbox = a.tagName == 'INPUT' && a.type == 'checkbox';
-    if (a.tagName == 'SELECT' || (a.tagName == 'INPUT' && !isCheckbox)) return;
-    const f = actions[a.dataset.act];
-    if (f) {
-      f(a.dataset, a, e);
-    } else console.warn('no action', a.dataset.act);
-  });
-  phoneElement.addEventListener('input', e => {
-    const a = e.target.closest('[data-in]');
-    if (a && fieldHandlers[a.dataset.in]) fieldHandlers[a.dataset.in](a, e);
-  });
-  phoneElement.addEventListener('change', e => {
-    const a = e.target.closest('[data-ch]');
-    if (a && fieldHandlers[a.dataset.ch]) fieldHandlers[a.dataset.ch](a, e);
-  });
+    phoneElement.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-act]');
+        if (!a || !phoneElement.contains(a)) return;
+        const isCheckbox = a.tagName == 'INPUT' && a.type == 'checkbox';
+        if (a.tagName == 'SELECT' || (a.tagName == 'INPUT' && !isCheckbox)) return;
+        const f = actions[a.dataset.act];
+        if (f) {
+            f(a.dataset, a, e);
+        } else console.warn('no action', a.dataset.act);
+    });
+    phoneElement.addEventListener('input', (e) => {
+        const a = e.target.closest('[data-in]');
+        if (a && fieldHandlers[a.dataset.in]) fieldHandlers[a.dataset.in](a, e);
+    });
+    phoneElement.addEventListener('change', (e) => {
+        const a = e.target.closest('[data-ch]');
+        if (a && fieldHandlers[a.dataset.ch]) fieldHandlers[a.dataset.ch](a, e);
+    });
 }
 
 /** Chart tooltips: shows the data-tip text above the touched element and hides it again. */
 function wireTooltip() {
-  const tip = document.getElementById('tip');
-  const showTip = e => {
-    const el = e.target.closest && e.target.closest('[data-tip]');
-    if (!el) {
-      tip.style.display = 'none';
-      return;
-    }
-    const r = el.getBoundingClientRect();
-    const pr = tip.parentElement.getBoundingClientRect();
-    tip.textContent = el.dataset.tip;
-    tip.style.display = 'block';
-    let x = r.left + r.width / 2 - pr.left;
-    x = clamp(x, tip.offsetWidth / 2 + 6, pr.width - tip.offsetWidth / 2 - 6);
-    tip.style.left = x + 'px';
-    tip.style.top = r.top - pr.top - 4 + 'px';
-  };
-  phoneElement.addEventListener('pointerover', showTip);
-  phoneElement.addEventListener('pointerdown', showTip);
-  phoneElement.addEventListener('pointerout', e => {
-    if (e.target.closest && e.target.closest('[data-tip]') && e.pointerType == 'mouse')
-      tip.style.display = 'none';
-  });
-  phoneElement.addEventListener('scroll', () => (tip.style.display = 'none'), true);
+    const tip = document.getElementById('tip');
+    const showTip = (e) => {
+        const el = e.target.closest && e.target.closest('[data-tip]');
+        if (!el) {
+            tip.style.display = 'none';
+            return;
+        }
+        const r = el.getBoundingClientRect();
+        const pr = tip.parentElement.getBoundingClientRect();
+        tip.textContent = el.dataset.tip;
+        tip.style.display = 'block';
+        let x = r.left + r.width / 2 - pr.left;
+        x = clamp(x, tip.offsetWidth / 2 + 6, pr.width - tip.offsetWidth / 2 - 6);
+        tip.style.left = x + 'px';
+        tip.style.top = r.top - pr.top - 4 + 'px';
+    };
+    phoneElement.addEventListener('pointerover', showTip);
+    phoneElement.addEventListener('pointerdown', showTip);
+    phoneElement.addEventListener('pointerout', (e) => {
+        if (e.target.closest && e.target.closest('[data-tip]') && e.pointerType == 'mouse')
+            tip.style.display = 'none';
+    });
+    phoneElement.addEventListener('scroll', () => (tip.style.display = 'none'), true);
 }
 
 function shell() {
-  document.body.innerHTML = shellMarkup();
-  phoneElement = document.getElementById('ph');
-  stageElement = document.getElementById('stage');
-  setLayout();
-  wireLayoutListeners();
-  startStatusClock();
-  wireDelegatedEvents();
-  wireTooltip();
-  document.addEventListener('keydown', e => {
-    if (e.key == 'Escape') {
-      const d = phoneElement.querySelector('.dlg');
-      if (d) return;
-      if (openSheets.length) closeSheet();
-    }
-  });
+    document.body.innerHTML = shellMarkup();
+    phoneElement = document.getElementById('ph');
+    stageElement = document.getElementById('stage');
+    setLayout();
+    wireLayoutListeners();
+    startStatusClock();
+    wireDelegatedEvents();
+    wireTooltip();
+    document.addEventListener('keydown', (e) => {
+        if (e.key == 'Escape') {
+            const d = phoneElement.querySelector('.dlg');
+            if (d) return;
+            if (openSheets.length) closeSheet();
+        }
+    });
 }
 
 function applyTheme() {
-  const t = appState.set.theme;
-  const r = document.documentElement;
-  if (t == 'system') {
-    phoneElement.removeAttribute('data-mode');
-    r.removeAttribute('data-theme');
-  } else {
-    phoneElement.dataset.mode = t;
-    r.dataset.theme = t;
-  }
+    const t = appState.set.theme;
+    const r = document.documentElement;
+    if (t == 'system') {
+        phoneElement.removeAttribute('data-mode');
+        r.removeAttribute('data-theme');
+    } else {
+        phoneElement.dataset.mode = t;
+        r.dataset.theme = t;
+    }
 }
 
-actions.tab = d => switchTab(d.t);
+actions.tab = (d) => switchTab(d.t);
 
 actions.back = () => goBack();
 
-actions.go = d => {
-  if (openSheets.length) closeSheet();
-  navigate(d.s, JSON.parse(d.p || '{}'));
+actions.go = (d) => {
+    if (openSheets.length) closeSheet();
+    navigate(d.s, JSON.parse(d.p || '{}'));
 };
 
-actions.goTab = d => {
-  if (openSheets.length) closeSheet();
-  goToTab(d.t, d.s == d.t ? undefined : d.s, JSON.parse(d.p || '{}'));
+actions.goTab = (d) => {
+    if (openSheets.length) closeSheet();
+    goToTab(d.t, d.s == d.t ? undefined : d.s, JSON.parse(d.p || '{}'));
 };
 
 actions.viewPhone = () => {
-  appState.set.view = 'phone';
-  saveState();
-  setLayout();
-  toast('iPhone view · use “Sidebar view” at the top right for the wide layout');
+    appState.set.view = 'phone';
+    saveState();
+    setLayout();
+    toast('iPhone view · use “Sidebar view” at the top right for the wide layout');
 };

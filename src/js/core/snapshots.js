@@ -18,14 +18,14 @@ const DAILY_SNAPSHOTS_KEPT = 5;
 
 /** Stores `json` (the saved data as text) under `key`, with the time and a label for the list. */
 function saveSnapshot(key, label, json) {
-  if (DEMO_URL) return Promise.resolve(false);
-  return idbSetK(key, { at: Date.now(), label, json });
+    if (DEMO_URL) return Promise.resolve(false);
+    return idbSetK(key, { at: Date.now(), label, json });
 }
 
 /** Keeps only the newest few daily snapshots. */
 async function trimDailySnapshots() {
-  const keys = (await idbListPrefixed(DAILY_SNAPSHOT_PREFIX)).map(entry => entry.key).sort();
-  for (const key of keys.slice(0, -DAILY_SNAPSHOTS_KEPT)) await idbDelK(key);
+    const keys = (await idbListPrefixed(DAILY_SNAPSHOT_PREFIX)).map((entry) => entry.key).sort();
+    for (const key of keys.slice(0, -DAILY_SNAPSHOTS_KEPT)) await idbDelK(key);
 }
 
 /**
@@ -33,21 +33,21 @@ async function trimDailySnapshots() {
  * `changedByMigration` is true when migrate() then changed that data.
  */
 async function takeStartupSnapshots(savedJson, changedByMigration) {
-  if (!savedJson || DEMO_URL) return;
-  if (changedByMigration) {
-    await saveSnapshot(SNAPSHOT_BEFORE_UPDATE_KEY, 'Before the last update', savedJson);
-  }
-  const todayKey = DAILY_SNAPSHOT_PREFIX + TODAY_KEY;
-  if (await idbGetK(todayKey)) return;
-  await saveSnapshot(todayKey, 'Start of the day', savedJson);
-  await trimDailySnapshots();
+    if (!savedJson || DEMO_URL) return;
+    if (changedByMigration) {
+        await saveSnapshot(SNAPSHOT_BEFORE_UPDATE_KEY, 'Before the last update', savedJson);
+    }
+    const todayKey = DAILY_SNAPSHOT_PREFIX + TODAY_KEY;
+    if (await idbGetK(todayKey)) return;
+    await saveSnapshot(todayKey, 'Start of the day', savedJson);
+    await trimDailySnapshots();
 }
 
 /** Every snapshot, newest first, as [{ key, at, label, json }]. */
 async function listSnapshots() {
-  const stored = await idbListPrefixed(SNAPSHOT_PREFIX);
-  return stored
-    .filter(entry => entry.value && entry.value.json)
-    .map(entry => ({ key: entry.key, ...entry.value }))
-    .sort((a, b) => b.at - a.at);
+    const stored = await idbListPrefixed(SNAPSHOT_PREFIX);
+    return stored
+        .filter((entry) => entry.value && entry.value.json)
+        .map((entry) => ({ key: entry.key, ...entry.value }))
+        .sort((a, b) => b.at - a.at);
 }
