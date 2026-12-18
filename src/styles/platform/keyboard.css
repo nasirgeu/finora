@@ -3,34 +3,34 @@
 
 /* Keyboard open (body.kb): app shell follows the visible viewport; tab bar + Create button step aside */
 body.full {
-    --tbh: calc(64px + env(safe-area-inset-bottom));
+	--tbh: calc(64px + env(safe-area-inset-bottom));
 }
 
 body.kb {
-    --tbh: 0px;
+	--tbh: 0px;
 }
 
 body.kb .phone {
-    transform: translateY(var(--vvt, 0px));
+	transform: translateY(var(--vvt, 0px));
 }
 
 .tabbar {
-    transition:
-        transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-        opacity 0.18s;
+	transition:
+		transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+		opacity 0.18s;
 }
 
 body.kb .tabbar {
-    opacity: 0;
-    transform: translateY(120%);
-    pointer-events: none;
+	opacity: 0;
+	transform: translateY(120%);
+	pointer-events: none;
 }
 
 body.kb .sheet .sb,
 body.full.kb .sheet .sb {
-    padding-bottom: 16px;
+	padding-bottom: 16px;
 }
 
 body.kb .body {
-    padding-bottom: 4px;
+	padding-bottom: 4px;
 }

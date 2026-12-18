@@ -2,130 +2,130 @@
    Form rows, inputs, amount input, inline errors, hints, notes and the demo label. */
 
 .form .fl {
-    overflow: hidden;
-    margin-bottom: 14px;
-    background: var(--card);
-    border-radius: 14px;
+	overflow: hidden;
+	margin-bottom: 14px;
+	background: var(--card);
+	border-radius: 14px;
 }
 
 .form label {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 0 14px;
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 48px;
+	padding: 0 14px;
 }
 
 .form label + label::before {
-    position: absolute;
-    top: 0;
-    left: 14px;
-    right: 0;
-    border-top: 0.5px solid var(--line);
-    content: '';
+	position: absolute;
+	top: 0;
+	left: 14px;
+	right: 0;
+	border-top: 0.5px solid var(--line);
+	content: '';
 }
 
 .form label > span {
-    flex: none;
-    width: 110px;
-    font-size: 15px;
-    color: var(--ink);
+	flex: none;
+	width: 110px;
+	font-size: 15px;
+	color: var(--ink);
 }
 
 .form input,
 .form select,
 .form textarea,
 .inp {
-    flex: 1;
-    height: 46px;
-    width: 100%;
-    min-width: 0;
-    font: inherit;
-    font-size: 16px;
-    text-align: right;
-    background: none;
-    color: var(--ink);
-    border: 0;
-    outline: none;
+	flex: 1;
+	height: 46px;
+	width: 100%;
+	min-width: 0;
+	font: inherit;
+	font-size: 16px;
+	text-align: right;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	outline: none;
 }
 
 .form select {
-    direction: rtl;
-    color: var(--acc);
-    appearance: none;
-    -webkit-appearance: none;
+	direction: rtl;
+	color: var(--acc);
+	appearance: none;
+	-webkit-appearance: none;
 }
 
 .form textarea {
-    height: 70px;
-    padding: 12px 0;
-    text-align: left;
-    resize: none;
+	height: 70px;
+	padding: 12px 0;
+	text-align: left;
+	resize: none;
 }
 
 .inp.box {
-    padding: 0 12px;
-    text-align: left;
-    background: var(--card);
-    border-radius: 12px;
+	padding: 0 12px;
+	text-align: left;
+	background: var(--card);
+	border-radius: 12px;
 }
 
 .amtin {
-    width: 100%;
-    font-size: 44px;
-    font-weight: 700;
-    font-family: inherit;
-    text-align: center;
-    letter-spacing: -0.02em;
-    background: none;
-    color: var(--ink);
-    border: 0;
-    outline: none;
+	width: 100%;
+	font-size: 44px;
+	font-weight: 700;
+	font-family: inherit;
+	text-align: center;
+	letter-spacing: -0.02em;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	outline: none;
 }
 
 .err {
-    min-height: 0;
-    padding: 0 4px 8px;
-    font-size: 13px;
-    color: var(--neg);
+	min-height: 0;
+	padding: 0 4px 8px;
+	font-size: 13px;
+	color: var(--neg);
 }
 
 .hint {
-    padding: 0 4px;
-    margin: -6px 0 14px;
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: var(--sub);
+	padding: 0 4px;
+	margin: -6px 0 14px;
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: var(--sub);
 }
 
 .note {
-    display: flex;
-    gap: 8px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--sub);
-    background: var(--card2);
-    border-radius: 12px;
+	display: flex;
+	gap: 8px;
+	padding: 10px 12px;
+	margin-bottom: 12px;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--sub);
+	background: var(--card2);
+	border-radius: 12px;
 }
 
 .note .ic {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    margin-top: 1px;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-top: 1px;
 }
 
 .demo {
-    display: inline-flex;
-    gap: 4px;
-    align-items: center;
-    padding: 2px 7px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--warn);
-    background: color-mix(in srgb, var(--warn) 14%, transparent);
-    border-radius: 6px;
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+	padding: 2px 7px;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--warn);
+	background: color-mix(in srgb, var(--warn) 14%, transparent);
+	border-radius: 6px;
 }

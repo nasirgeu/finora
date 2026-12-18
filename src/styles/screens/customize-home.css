@@ -3,56 +3,56 @@
 
 /* Customize Home: compact rows, small reorder controls */
 .cz .li {
-    gap: 6px;
-    min-height: 52px;
-    padding: 5px 12px 5px 16px;
-    cursor: pointer;
-    -webkit-user-select: none;
-    user-select: none;
+	gap: 6px;
+	min-height: 52px;
+	padding: 5px 12px 5px 16px;
+	cursor: pointer;
+	-webkit-user-select: none;
+	user-select: none;
 }
 
 .cz .li .t1 {
-    font-size: 16px;
+	font-size: 16px;
 }
 
 .cz .li + .li::before {
-    left: 16px;
+	left: 16px;
 }
 
 .cz .mv {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    margin-right: 2px;
-    background: var(--fill);
-    color: var(--acc);
-    border-radius: 18px;
-    border: 0;
-    cursor: pointer;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	margin-right: 2px;
+	background: var(--fill);
+	color: var(--acc);
+	border-radius: 18px;
+	border: 0;
+	cursor: pointer;
 }
 
 .cz .mv .ic {
-    width: 15px;
-    height: 15px;
-    stroke-width: 2.2;
+	width: 15px;
+	height: 15px;
+	stroke-width: 2.2;
 }
 
 .cz .mv:active {
-    background: var(--acc2);
+	background: var(--acc2);
 }
 
 .cz .mv:disabled {
-    opacity: 0.3;
-    cursor: default;
+	opacity: 0.3;
+	cursor: default;
 }
 
 .cz .tg {
-    margin-left: 6px;
+	margin-left: 6px;
 }
 
 .cz .li {
-    will-change: transform;
+	will-change: transform;
 }

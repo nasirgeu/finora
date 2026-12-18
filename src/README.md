@@ -45,7 +45,7 @@ at the root (`sw.js`, `manifest.webmanifest`, icons).
 
 ## Code style
 
-Prettier settings (`.prettierrc.json`, mirrored in `.editorconfig`): 4-space indent (2 for JSON and Markdown), no tabs, semicolons, single quotes, trailing commas everywhere, `arrowParens: always`, 100 columns, LF line endings. `src/index.html` is the page shell with `{{placeholders}}`; Prettier would break it, so it is listed in `.prettierignore` and kept to the same 4-space indent by hand.
+Prettier settings (`.prettierrc.json`, mirrored in `.editorconfig`): indent with tabs (one tab = 4 columns for the line-width count; JSON and Markdown stay on 2 spaces because Markdown treats a tab as code), semicolons, single quotes, trailing commas everywhere, `arrowParens: always`, 100 columns, LF line endings. `src/index.html` is the page shell with `{{placeholders}}`; Prettier would break it, so it is listed in `.prettierignore` and indented with tabs by hand to match.
 
 **JavaScript**
 
@@ -62,7 +62,7 @@ Prettier settings (`.prettierrc.json`, mirrored in `.editorconfig`): 4-space ind
 
 **HTML (in the page shell and in the JS templates)**
 
-- 4-space indent in `src/index.html`, double-quoted attributes, semantic elements where the page allows it, a `<button>` for anything that acts. Interactive elements get an accessible name (text, `aria-label` or `title`).
+- Tab indent in `src/index.html`, double-quoted attributes, semantic elements where the page allows it, a `<button>` for anything that acts. Interactive elements get an accessible name (text, `aria-label` or `title`).
 - No new inline `onclick`; use `data-act`. Avoid new inline `style="..."`; add a class instead.
 
 ## Naming

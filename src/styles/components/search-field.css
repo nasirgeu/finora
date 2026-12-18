@@ -2,24 +2,24 @@
    The rounded search input. */
 
 .search {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 38px;
-    padding: 0 10px;
-    margin-bottom: 10px;
-    background: var(--fill);
-    color: var(--sub);
-    border-radius: 11px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 38px;
+	padding: 0 10px;
+	margin-bottom: 10px;
+	background: var(--fill);
+	color: var(--sub);
+	border-radius: 11px;
 }
 
 .search input {
-    flex: 1;
-    height: 100%;
-    font: inherit;
-    font-size: 16px;
-    background: none;
-    color: var(--ink);
-    border: 0;
-    outline: none;
+	flex: 1;
+	height: 100%;
+	font: inherit;
+	font-size: 16px;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	outline: none;
 }

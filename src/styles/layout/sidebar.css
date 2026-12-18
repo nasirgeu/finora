@@ -2,185 +2,185 @@
    Desktop layout with the left navigation and wide grids. */
 
 body.desk {
-    display: block;
+	display: block;
 }
 
 body.desk .side {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    z-index: 5;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    width: 248px;
-    padding: 18px 12px;
-    background: var(--card);
-    border-right: 0.5px solid var(--line);
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+	width: 248px;
+	padding: 18px 12px;
+	background: var(--card);
+	border-right: 0.5px solid var(--line);
 }
 
 .side .logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 2px 8px 14px;
-    font-size: 19px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 2px 8px 14px;
+	font-size: 19px;
 }
 
 .side .lg {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    background: var(--grad);
-    color: #fff;
-    border-radius: 10px;
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	background: var(--grad);
+	color: #fff;
+	border-radius: 10px;
 }
 
 .side .lg .ic {
-    width: 19px;
-    height: 19px;
+	width: 19px;
+	height: 19px;
 }
 
 .side nav {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: 1px;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	gap: 1px;
 }
 
 .sn {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 8px 10px;
-    font: inherit;
-    font-size: 14.5px;
-    text-align: left;
-    background: none;
-    color: var(--ink);
-    border: 0;
-    border-radius: 10px;
-    cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	padding: 8px 10px;
+	font: inherit;
+	font-size: 14.5px;
+	text-align: left;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	border-radius: 10px;
+	cursor: pointer;
 }
 
 .sn .ic {
-    width: 18px;
-    height: 18px;
-    color: var(--sub);
+	width: 18px;
+	height: 18px;
+	color: var(--sub);
 }
 
 .sn:hover {
-    background: var(--card2);
+	background: var(--card2);
 }
 
 .sn.on {
-    font-weight: 600;
-    background: var(--acc2);
-    color: var(--acc);
+	font-weight: 600;
+	background: var(--acc2);
+	color: var(--acc);
 }
 
 .sn.on .ic {
-    color: var(--acc);
+	color: var(--acc);
 }
 
 .sfoot {
-    display: flex;
-    flex-direction: column;
-    padding-top: 8px;
-    margin-top: 8px;
-    border-top: 0.5px solid var(--line);
+	display: flex;
+	flex-direction: column;
+	padding-top: 8px;
+	margin-top: 8px;
+	border-top: 0.5px solid var(--line);
 }
 
 body.desk .phone-in {
-    left: 248px;
+	left: 248px;
 }
 
 body.desk .tabbar {
-    display: none;
+	display: none;
 }
 
 body.desk .nb {
-    min-height: 66px;
-    padding: 16px 24px 6px;
+	min-height: 66px;
+	padding: 16px 24px 6px;
 }
 
 body.desk .nb .t {
-    left: 120px;
-    right: 120px;
+	left: 120px;
+	right: 120px;
 }
 
 body.desk .body {
-    padding: 0 28px 60px;
+	padding: 0 28px 60px;
 }
 
 body.desk .wrap {
-    max-width: 860px;
-    margin: 0 auto;
+	max-width: 860px;
+	margin: 0 auto;
 }
 
 body.desk .chips {
-    margin: 0;
-    padding-left: 0;
-    padding-right: 0;
+	margin: 0;
+	padding-left: 0;
+	padding-right: 0;
 }
 
 body.desk .ov {
-    align-items: center;
-    justify-content: center;
+	align-items: center;
+	justify-content: center;
 }
 
 body.desk .sheet {
-    max-width: 560px;
-    max-height: 88%;
-    border-radius: 18px;
+	max-width: 560px;
+	max-height: 88%;
+	border-radius: 18px;
 }
 
 body.desk .sheet.full {
-    height: 88%;
+	height: 88%;
 }
 
 body.desk .sheet .grab {
-    display: none;
+	display: none;
 }
 
 body.desk .toast {
-    left: auto;
-    right: 24px;
-    bottom: 24px;
-    width: 380px;
+	left: auto;
+	right: 24px;
+	bottom: 24px;
+	width: 380px;
 }
 
 /* No tab bar in the sidebar layout, and its .body has its own bottom padding. */
 body.desk .body:has(.bulk) {
-    padding-bottom: 0;
+	padding-bottom: 0;
 }
 
 body.desk .bulk {
-    bottom: 16px;
-    margin-bottom: 16px;
+	bottom: 16px;
+	margin-bottom: 16px;
 }
 
 @media (min-width: 1180px) {
-    body.desk .wrap.wide,
-    body.desk .dgrid {
-        max-width: 1100px;
-    }
+	body.desk .wrap.wide,
+	body.desk .dgrid {
+		max-width: 1100px;
+	}
 }
 
 .dgrid {
-    display: block;
+	display: block;
 }
 
 @media (min-width: 1180px) {
-    body.desk .dgrid {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 0 18px;
-        align-items: start;
-    }
-    body.desk .dgrid > .span {
-        grid-column: 1/-1;
-    }
+	body.desk .dgrid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0 18px;
+		align-items: start;
+	}
+	body.desk .dgrid > .span {
+		grid-column: 1/-1;
+	}
 }

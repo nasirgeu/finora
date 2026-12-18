@@ -2,69 +2,69 @@
    Segmented control, scrolling chip row and chips. */
 
 .seg {
-    display: flex;
-    padding: 2px;
-    margin-bottom: 12px;
-    background: var(--fill);
-    border-radius: 10px;
+	display: flex;
+	padding: 2px;
+	margin-bottom: 12px;
+	background: var(--fill);
+	border-radius: 10px;
 }
 
 .seg button {
-    flex: 1;
-    padding: 7px 2px;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    background: none;
-    color: var(--ink);
-    border: 0;
-    border-radius: 8px;
-    cursor: pointer;
+	flex: 1;
+	padding: 7px 2px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	border-radius: 8px;
+	cursor: pointer;
 }
 
 .seg button.on {
-    background: var(--card);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	background: var(--card);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 .chips {
-    display: flex;
-    gap: 7px;
-    overflow-x: auto;
-    padding: 2px 0 10px;
-    padding-left: 16px;
-    padding-right: 16px;
-    margin: 0 -16px;
-    scrollbar-width: none;
+	display: flex;
+	gap: 7px;
+	overflow-x: auto;
+	padding: 2px 0 10px;
+	padding-left: 16px;
+	padding-right: 16px;
+	margin: 0 -16px;
+	scrollbar-width: none;
 }
 
 .chips::-webkit-scrollbar {
-    display: none;
+	display: none;
 }
 
 .chip {
-    flex: none;
-    display: inline-flex;
-    gap: 5px;
-    align-items: center;
-    padding: 7px 12px;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    background: var(--card);
-    color: var(--ink);
-    border: 0;
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    cursor: pointer;
+	flex: none;
+	display: inline-flex;
+	gap: 5px;
+	align-items: center;
+	padding: 7px 12px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	background: var(--card);
+	color: var(--ink);
+	border: 0;
+	border-radius: 16px;
+	box-shadow: var(--shadow);
+	cursor: pointer;
 }
 
 .chip.on {
-    background: var(--acc);
-    color: var(--on);
+	background: var(--acc);
+	color: var(--on);
 }
 
 .chip .ic {
-    width: 15px;
-    height: 15px;
+	width: 15px;
+	height: 15px;
 }

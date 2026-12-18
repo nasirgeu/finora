@@ -2,124 +2,124 @@
    Spent / Income / Saved cards and panels, and the progress ring. */
 
 .svt {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 3px;
-    margin: 10px 0 12px;
-    background: rgba(255, 255, 255, 0.16);
-    border-radius: 12px;
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	padding: 3px;
+	margin: 10px 0 12px;
+	background: rgba(255, 255, 255, 0.16);
+	border-radius: 12px;
 }
 
 .svt .th {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc(50% - 3px);
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 9px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	left: 3px;
+	width: calc(50% - 3px);
+	background: rgba(255, 255, 255, 0.95);
+	border-radius: 9px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+	transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .svt.p .th {
-    transform: translateX(100%);
+	transform: translateX(100%);
 }
 
 .svt button {
-    position: relative;
-    z-index: 1;
-    min-height: 36px;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    background: transparent;
-    color: #fff;
-    border: 0;
-    border-radius: 9px;
-    transition: color 0.2s;
-    cursor: pointer;
+	position: relative;
+	z-index: 1;
+	min-height: 36px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	background: transparent;
+	color: #fff;
+	border: 0;
+	border-radius: 9px;
+	transition: color 0.2s;
+	cursor: pointer;
 }
 
 .svt button[aria-selected='true'] {
-    color: #4338ca;
+	color: #4338ca;
 }
 
 .svt button:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 1px;
+	outline: 2px solid #fff;
+	outline-offset: 1px;
 }
 
 .svp .amt {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: -0.3px;
 }
 
 .svp .cap {
-    margin-top: 1px;
-    font-size: 12px;
-    color: #e0e7ff;
+	margin-top: 1px;
+	font-size: 12px;
+	color: #e0e7ff;
 }
 
 .svp .cols {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 10px;
-    font-size: 13px;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	margin-top: 10px;
+	font-size: 13px;
 }
 
 .svp .cols .k {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    color: #e0e7ff;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11px;
+	color: #e0e7ff;
 }
 
 .svp .cols .k i {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
 }
 
 .svp .cols b {
-    font-weight: 600;
+	font-weight: 600;
 }
 
 .svp .sbar {
-    display: flex;
-    overflow: hidden;
-    gap: 2px;
-    height: 6px;
-    margin-top: 10px;
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 3px;
+	display: flex;
+	overflow: hidden;
+	gap: 2px;
+	height: 6px;
+	margin-top: 10px;
+	background: rgba(255, 255, 255, 0.12);
+	border-radius: 3px;
 }
 
 .svp .sbar span {
-    display: block;
-    transition: flex-grow 0.3s;
+	display: block;
+	transition: flex-grow 0.3s;
 }
 
 .svf {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 10px;
-    font-size: 13px;
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-top: 12px;
+	padding-top: 10px;
+	font-size: 13px;
+	border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .svf .k {
-    font-size: 11px;
-    color: #e0e7ff;
+	font-size: 11px;
+	color: #e0e7ff;
 }
 
 .ring {
-    display: block;
+	display: block;
 }

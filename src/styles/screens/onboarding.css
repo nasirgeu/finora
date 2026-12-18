@@ -2,38 +2,38 @@
    Welcome pages shown on first launch. */
 
 .ob {
-    position: absolute;
-    inset: 0;
-    z-index: 95;
-    display: flex;
-    flex-direction: column;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: calc(var(--sat, 0px) + 24px) 24px calc(20px + max(env(safe-area-inset-bottom), 12px));
-    background: var(--bg);
+	position: absolute;
+	inset: 0;
+	z-index: 95;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	padding: calc(var(--sat, 0px) + 24px) 24px calc(20px + max(env(safe-area-inset-bottom), 12px));
+	background: var(--bg);
 }
 
 .ob .art {
-    flex: 1 1 auto;
-    display: grid;
-    place-items: center;
-    min-height: 150px;
+	flex: 1 1 auto;
+	display: grid;
+	place-items: center;
+	min-height: 150px;
 }
 
 .ob h1 {
-    margin: 0 0 10px;
+	margin: 0 0 10px;
 }
 
 .ob .btn {
-    flex: none;
+	flex: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .scr.in,
-    .scr.back,
-    .sheet,
-    .toast,
-    .dlg > div {
-        animation: none;
-    }
+	.scr.in,
+	.scr.back,
+	.sheet,
+	.toast,
+	.dlg > div {
+		animation: none;
+	}
 }

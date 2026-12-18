@@ -7,6 +7,6 @@
  */
 window.__t0 = Date.now();
 setTimeout(function () {
-    const launchScreen = document.getElementById('boot');
-    if (launchScreen) launchScreen.remove();
+	const launchScreen = document.getElementById('boot');
+	if (launchScreen) launchScreen.remove();
 }, 9000);

@@ -2,13 +2,13 @@
    Inline icon sizing. */
 
 .ic {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    vertical-align: middle;
-    stroke-width: 2;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	vertical-align: middle;
+	stroke-width: 2;
 }
 
 i.ic {
-    display: inline-block;
+	display: inline-block;
 }

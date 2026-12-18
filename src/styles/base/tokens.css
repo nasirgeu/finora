@@ -2,51 +2,51 @@
    The only place brand and semantic colours, radii and the gradient are defined. Light and dark mode. */
 
 .phone {
-    /* Finora design tokens — the only place brand/semantic colours are defined */
-    --bg: light-dark(#f2f2f7, #0b1220);
-    --bg2: light-dark(#ebebf0, #111827);
-    --card: light-dark(#ffffff, #151e2e);
-    --card2: light-dark(#f4f4f8, #1b2739);
-    --h1: light-dark(#272c72, #232a6b);
-    --h2: light-dark(#4739bb, #3b34a6);
-    --ink: light-dark(#101828, #f9fafb);
-    --sub: light-dark(#667085, #98a2b3);
-    --mute: light-dark(#98a2b3, #667085);
-    --line: light-dark(#e3e3e8, #253247);
-    --div: light-dark(#ebebf0, #1e293b);
-    --acc: light-dark(#635bff, #8178ff);
-    --accp: light-dark(#5145e5, #6d64f2);
-    --acc2: light-dark(#eeedff, #1e2147);
-    --on: light-dark(#fff, #0b1220);
-    --pos: light-dark(#16a34a, #4ade80);
-    --neg: light-dark(#dc2626, #f87171);
-    --warn: light-dark(#d97706, #fbbf24);
-    --info: light-dark(#0ea5e9, #38bdf8);
-    --fill: light-dark(#eaecf0, #1b2739);
-    --shadow: light-dark(0 1px 2px rgba(16, 24, 40, 0.06), none);
-    --r-card: 16px;
-    --r-ctl: 12px;
-    --r-hero: 20px;
-    --r-sheet: 24px;
-    --grad: linear-gradient(135deg, #5145cd, #6d63e8);
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    width: 390px;
-    height: min(844px, calc(100dvh - 32px));
-    background: var(--bg);
-    color: var(--ink);
-    border-radius: 50px;
-    box-shadow:
-        0 0 0 10px light-dark(#16181a, #2a2c2e),
-        0 0 0 11px light-dark(#3a3d40, #45484b),
-        0 30px 80px rgba(0, 0, 0, 0.3);
+	/* Finora design tokens — the only place brand/semantic colours are defined */
+	--bg: light-dark(#f2f2f7, #0b1220);
+	--bg2: light-dark(#ebebf0, #111827);
+	--card: light-dark(#ffffff, #151e2e);
+	--card2: light-dark(#f4f4f8, #1b2739);
+	--h1: light-dark(#272c72, #232a6b);
+	--h2: light-dark(#4739bb, #3b34a6);
+	--ink: light-dark(#101828, #f9fafb);
+	--sub: light-dark(#667085, #98a2b3);
+	--mute: light-dark(#98a2b3, #667085);
+	--line: light-dark(#e3e3e8, #253247);
+	--div: light-dark(#ebebf0, #1e293b);
+	--acc: light-dark(#635bff, #8178ff);
+	--accp: light-dark(#5145e5, #6d64f2);
+	--acc2: light-dark(#eeedff, #1e2147);
+	--on: light-dark(#fff, #0b1220);
+	--pos: light-dark(#16a34a, #4ade80);
+	--neg: light-dark(#dc2626, #f87171);
+	--warn: light-dark(#d97706, #fbbf24);
+	--info: light-dark(#0ea5e9, #38bdf8);
+	--fill: light-dark(#eaecf0, #1b2739);
+	--shadow: light-dark(0 1px 2px rgba(16, 24, 40, 0.06), none);
+	--r-card: 16px;
+	--r-ctl: 12px;
+	--r-hero: 20px;
+	--r-sheet: 24px;
+	--grad: linear-gradient(135deg, #5145cd, #6d63e8);
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	width: 390px;
+	height: min(844px, calc(100dvh - 32px));
+	background: var(--bg);
+	color: var(--ink);
+	border-radius: 50px;
+	box-shadow:
+		0 0 0 10px light-dark(#16181a, #2a2c2e),
+		0 0 0 11px light-dark(#3a3d40, #45484b),
+		0 30px 80px rgba(0, 0, 0, 0.3);
 }
 
 .phone[data-mode='light'] {
-    color-scheme: light;
+	color-scheme: light;
 }
 
 .phone[data-mode='dark'] {
-    color-scheme: dark;
+	color-scheme: dark;
 }

@@ -2,30 +2,30 @@
    Finora AI conversation bubbles. */
 
 .chat {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
 }
 
 .bub {
-    max-width: 88%;
-    padding: 10px 13px;
-    font-size: 14.5px;
-    line-height: 1.45;
-    white-space: pre-wrap;
-    border-radius: 18px;
+	max-width: 88%;
+	padding: 10px 13px;
+	font-size: 14.5px;
+	line-height: 1.45;
+	white-space: pre-wrap;
+	border-radius: 18px;
 }
 
 .bub.me {
-    align-self: flex-end;
-    background: var(--acc);
-    color: var(--on);
-    border-bottom-right-radius: 6px;
+	align-self: flex-end;
+	background: var(--acc);
+	color: var(--on);
+	border-bottom-right-radius: 6px;
 }
 
 .bub.ai {
-    align-self: flex-start;
-    background: var(--card);
-    border-bottom-left-radius: 6px;
-    box-shadow: var(--shadow);
+	align-self: flex-start;
+	background: var(--card);
+	border-bottom-left-radius: 6px;
+	box-shadow: var(--shadow);
 }

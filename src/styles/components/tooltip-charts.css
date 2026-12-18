@@ -2,37 +2,37 @@
    Chart tooltip and SVG chart typography. */
 
 .tip {
-    position: absolute;
-    z-index: 70;
-    display: none;
-    padding: 6px 9px;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    background: light-dark(#1d1d20, #eee);
-    color: light-dark(#fff, #111);
-    border-radius: 8px;
-    pointer-events: none;
-    transform: translate(-50%, -110%);
+	position: absolute;
+	z-index: 70;
+	display: none;
+	padding: 6px 9px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	background: light-dark(#1d1d20, #eee);
+	color: light-dark(#fff, #111);
+	border-radius: 8px;
+	pointer-events: none;
+	transform: translate(-50%, -110%);
 }
 
 .ch {
-    display: block;
-    overflow: visible;
-    width: 100%;
+	display: block;
+	overflow: visible;
+	width: 100%;
 }
 
 .ch text {
-    font-family: inherit;
-    font-size: 10px;
-    fill: var(--sub);
+	font-family: inherit;
+	font-size: 10px;
+	fill: var(--sub);
 }
 
 .ch .gl {
-    stroke: var(--line);
-    stroke-width: 0.6;
+	stroke: var(--line);
+	stroke-width: 0.6;
 }
 
 .ch [data-tip] {
-    cursor: pointer;
+	cursor: pointer;
 }

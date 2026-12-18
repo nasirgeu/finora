@@ -9,7 +9,7 @@
 .seg + .note,
 .form + .note,
 .list + .note {
-    margin-top: 12px;
+	margin-top: 12px;
 }
 
 .g2 + .btn,
@@ -18,29 +18,29 @@
 .card + .btn,
 .note + .btn,
 .drop + .btn {
-    margin-top: 12px;
+	margin-top: 12px;
 }
 
 .g2 > .btn {
-    padding: 0 10px;
-    font-size: 15px;
-    white-space: nowrap;
+	padding: 0 10px;
+	font-size: 15px;
+	white-space: nowrap;
 }
 
 .chip {
-    min-height: 36px;
-    border-radius: 18px;
+	min-height: 36px;
+	border-radius: 18px;
 }
 
 .seg button {
-    min-height: 34px;
+	min-height: 34px;
 }
 
 .chartnone {
-    padding: 22px 8px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--sub);
+	padding: 22px 8px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--sub);
 }
 
 .empty + .btn,
@@ -49,5 +49,5 @@
 .card + .hint,
 .g2 + .hint,
 .empty + .list {
-    margin-top: 14px;
+	margin-top: 14px;
 }

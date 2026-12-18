@@ -2,39 +2,39 @@
    The fake iPhone status bar in the desktop frame. */
 
 .sbar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 40;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 50px;
-    padding: 6px 30px 0 34px;
-    font-weight: 600;
-    font-size: 15px;
-    pointer-events: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 40;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	height: 50px;
+	padding: 6px 30px 0 34px;
+	font-weight: 600;
+	font-size: 15px;
+	pointer-events: none;
 }
 
 .sbar .isl {
-    position: absolute;
-    left: 50%;
-    top: 11px;
-    width: 120px;
-    height: 34px;
-    margin-left: -60px;
-    background: #000;
-    border-radius: 20px;
+	position: absolute;
+	left: 50%;
+	top: 11px;
+	width: 120px;
+	height: 34px;
+	margin-left: -60px;
+	background: #000;
+	border-radius: 20px;
 }
 
 .sbar .r {
-    display: flex;
-    gap: 6px;
-    align-items: center;
+	display: flex;
+	gap: 6px;
+	align-items: center;
 }
 
 .sbar svg {
-    width: 17px;
-    height: 17px;
+	width: 17px;
+	height: 17px;
 }
