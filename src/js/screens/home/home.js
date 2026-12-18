@@ -126,7 +126,9 @@ function homeSubtitle(hr) {
 	const demo = isDemo()
 		? `<span class="demo">${iconSvg('flask-conical', '')}Demo data</span>`
 		: '';
-	return `Good ${greeting} · ${TODAY.getDate()} ${MONTH_NAMES[TODAY.getMonth()]} ${demo}`;
+	const firstName = (appState.set.name || '').trim().split(/\s+/)[0];
+	const who = firstName ? `, ${escapeHtml(firstName)}` : '';
+	return `Good ${greeting}${who} · ${TODAY.getDate()} ${MONTH_NAMES[TODAY.getMonth()]} ${demo}`;
 }
 
 /** The whole Home body: quick chips, first-run steps, backup nudge, the ordered sections and the privacy line. */

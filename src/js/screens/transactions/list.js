@@ -109,7 +109,7 @@ function txDayHeader(r, date) {
 		(x) => x.amt,
 	);
 	return [
-		`<div class="sh">`,
+		`<div class="sh day">`,
 		`<span>${txDayLabel(date)}</span>`,
 		`<span class="num">${day ? '−' + formatMoney(day) : ''}</span>`,
 		`</div>`,

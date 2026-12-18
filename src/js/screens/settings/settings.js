@@ -7,7 +7,7 @@
 /** One settings row: title, the control on the right and an optional explanation underneath. */
 function settingRow(t, ctl, sub) {
 	return [
-		`<div class="li noic">`,
+		`<div class="li noic st">`,
 		`<div class="mid">`,
 		`<div class="t1">${t}</div>`,
 		sub ? `<div class="t2">${sub}</div>` : '',
@@ -105,7 +105,7 @@ function settingsNameSection() {
 	return [
 		`<div class="sh">Your name</div><div class="list"><div class="li noic"><div class="mid">`,
 		[
-			`<input id="snm" data-in="setName" value="${escapeHtml(appState.set.name || '')}" placeholder="Shown on your profile" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
+			`<input id="snm" data-in="setName" value="${escapeHtml(appState.set.name || '')}" placeholder="Shown on your profile and Home" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
 		].join(''),
 		`</div></div></div>`,
 	].join('');
@@ -143,7 +143,13 @@ function settingsAppearanceSection(s) {
 	return [
 		`<div class="sh">Appearance</div><div class="list">`,
 		settingRow('Theme', settingSelect('theme', SETTING_THEMES, s.theme)),
-		settingRow('On a computer, show', settingSelect('view', SETTING_VIEWS, s.view || 'phone')),
+		/* Only meaningful on a computer: a phone always shows the full-screen app */
+		isPhone()
+			? ''
+			: settingRow(
+					'On a computer, show',
+					settingSelect('view', SETTING_VIEWS, s.view || 'phone'),
+				),
 		settingRow(
 			'Hide balances',
 			toggleSwitch('setTg', s.hide, 'data-k="hide"'),

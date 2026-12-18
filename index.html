@@ -1221,6 +1221,22 @@ i.ic {
 	margin-top: 4px;
 }
 
+/* A day in the transactions list: the date stays at the top while its rows scroll past (like iOS lists) */
+.sh.day {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	margin: 8px -16px 0;
+	padding: 12px 20px 7px;
+	background: color-mix(in srgb, var(--bg) 88%, transparent);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+}
+
+.sh.day .num {
+	font-variant-numeric: tabular-nums;
+}
+
 .sh a,
 .lnk {
 	padding: 0;
@@ -1302,6 +1318,25 @@ a[data-act]::after {
 	-webkit-line-clamp: 2;
 	line-height: 1.35;
 	color: var(--sub);
+}
+
+/* Settings rows: the explanation is shown in full, and a drop-down does not make its row taller than a switch */
+.li.st {
+	padding-top: 6px;
+	padding-bottom: 6px;
+}
+
+.li.st .t2 {
+	display: block;
+	overflow: visible;
+	-webkit-line-clamp: unset;
+}
+
+/* The drop-down takes only the room its choice needs, so the explanation beside it keeps most of the row */
+.li.st select.inp {
+	flex: none;
+	width: auto;
+	max-width: 52%;
 }
 
 .li .rt {
@@ -10969,7 +11004,9 @@ function homeSubtitle(hr) {
 	const demo = isDemo()
 		? `<span class="demo">${iconSvg('flask-conical', '')}Demo data</span>`
 		: '';
-	return `Good ${greeting} · ${TODAY.getDate()} ${MONTH_NAMES[TODAY.getMonth()]} ${demo}`;
+	const firstName = (appState.set.name || '').trim().split(/\s+/)[0];
+	const who = firstName ? `, ${escapeHtml(firstName)}` : '';
+	return `Good ${greeting}${who} · ${TODAY.getDate()} ${MONTH_NAMES[TODAY.getMonth()]} ${demo}`;
 }
 
 /** The whole Home body: quick chips, first-run steps, backup nudge, the ordered sections and the privacy line. */
@@ -13139,7 +13176,7 @@ function txDayHeader(r, date) {
 		(x) => x.amt,
 	);
 	return [
-		`<div class="sh">`,
+		`<div class="sh day">`,
 		`<span>${txDayLabel(date)}</span>`,
 		`<span class="num">${day ? '−' + formatMoney(day) : ''}</span>`,
 		`</div>`,
@@ -28923,7 +28960,7 @@ actions.catEdit = (dataset) => {
 /** One settings row: title, the control on the right and an optional explanation underneath. */
 function settingRow(t, ctl, sub) {
 	return [
-		`<div class="li noic">`,
+		`<div class="li noic st">`,
 		`<div class="mid">`,
 		`<div class="t1">${t}</div>`,
 		sub ? `<div class="t2">${sub}</div>` : '',
@@ -29021,7 +29058,7 @@ function settingsNameSection() {
 	return [
 		`<div class="sh">Your name</div><div class="list"><div class="li noic"><div class="mid">`,
 		[
-			`<input id="snm" data-in="setName" value="${escapeHtml(appState.set.name || '')}" placeholder="Shown on your profile" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
+			`<input id="snm" data-in="setName" value="${escapeHtml(appState.set.name || '')}" placeholder="Shown on your profile and Home" maxlength="40" style="width:100%;border:0;background:none;font:inherit;color:inherit;outline:0" aria-label="Your name">`,
 		].join(''),
 		`</div></div></div>`,
 	].join('');
@@ -29059,7 +29096,13 @@ function settingsAppearanceSection(s) {
 	return [
 		`<div class="sh">Appearance</div><div class="list">`,
 		settingRow('Theme', settingSelect('theme', SETTING_THEMES, s.theme)),
-		settingRow('On a computer, show', settingSelect('view', SETTING_VIEWS, s.view || 'phone')),
+		/* Only meaningful on a computer: a phone always shows the full-screen app */
+		isPhone()
+			? ''
+			: settingRow(
+					'On a computer, show',
+					settingSelect('view', SETTING_VIEWS, s.view || 'phone'),
+				),
 		settingRow(
 			'Hide balances',
 			toggleSwitch('setTg', s.hide, 'data-k="hide"'),
