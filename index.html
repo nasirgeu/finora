@@ -1677,6 +1677,17 @@ select:focus-visible,
 	color: var(--ink);
 }
 
+/* Switch rows: the title takes the room it needs and the switch keeps its own size (51 x 31). */
+.form label:has(.tg) > span:first-child,
+.form label > span.grow {
+	flex: 1 1 auto;
+	width: auto;
+}
+
+.form label > span.tg {
+	width: 51px;
+}
+
 .form input,
 .form select,
 .form textarea,
