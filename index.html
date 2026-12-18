@@ -1498,6 +1498,14 @@ select:focus-visible,
 	scrollbar-width: none;
 }
 
+/* Chips that wrap onto several lines, flush with the content (inside sheets). */
+.chips.wrap {
+	flex-wrap: wrap;
+	padding-right: 0;
+	padding-left: 0;
+	margin: 0;
+}
+
 .chips::-webkit-scrollbar {
 	display: none;
 }
@@ -1725,6 +1733,20 @@ select:focus-visible,
 	padding: 0 4px 8px;
 	font-size: 13px;
 	color: var(--neg);
+}
+
+/* The title field offers earlier titles while typing; the browser's own arrow is not needed. */
+#fm::-webkit-calendar-picker-indicator {
+	display: none !important;
+}
+
+.amt-preview {
+	min-height: 18px;
+	margin: -8px 0 6px;
+	font-size: 13px;
+	font-weight: 500;
+	text-align: center;
+	color: var(--sub);
 }
 
 .hint {
@@ -12896,57 +12918,90 @@ function refreshHomeSoon() {
  * List and timeline views with filters and pagination.
  */
 
-let transactionFilters = {
-	q: '',
-	type: 'all',
-	cats: [],
-	meths: [],
-	accts: [],
-	sort: 'new',
-	from: '',
-	to: '',
-	lim: 60,
-};
+/** A filter state with nothing applied. */
+function blankTransactionFilters() {
+	return {
+		q: '',
+		type: 'all',
+		cats: [],
+		meths: [],
+		accts: [],
+		tags: [],
+		sort: 'new',
+		from: '',
+		to: '',
+		min: '',
+		max: '',
+		lim: 60,
+	};
+}
 
-/** Transactions that match the search, type, category, method, account and date filters, in the chosen order. */
-function txFilter() {
-	const q = transactionFilters.q.toLowerCase();
-	let r = appState.txns.filter(
-		(transaction) =>
-			(transactionFilters.type === 'all' || transaction.type == transactionFilters.type) &&
-			(!transactionFilters.cats.length ||
-				transactionFilters.cats.includes(mainCategoryOfTx(transaction))) &&
-			(!transactionFilters.meths.length ||
-				transactionFilters.meths.includes(transaction.method)) &&
-			(!transactionFilters.accts.length ||
-				transactionFilters.accts.includes(transaction.acct)) &&
-			(!transactionFilters.from || transaction.date >= transactionFilters.from) &&
-			(!transactionFilters.to || transaction.date <= transactionFilters.to) &&
-			(!q ||
-				(
-					transaction.mer +
-					' ' +
-					mainCategoryOfTx(transaction) +
-					' ' +
-					transaction.cat +
-					' ' +
-					transaction.note +
-					' ' +
-					transaction.method +
-					' ' +
-					(transaction.tags || []).join(' ') +
-					' ' +
-					transaction.amt +
-					' ' +
-					(transaction.ref || '')
-				)
-					.toLowerCase()
-					.includes(q)),
+let transactionFilters = blankTransactionFilters();
+
+/** True when a transaction passes the type, category, method, account, tag, date and amount filters. */
+function txMatchesFilters(transaction, f) {
+	const tags = f.tags || [];
+	return (
+		(f.type === 'all' || transaction.type == f.type) &&
+		(!f.cats.length || f.cats.includes(mainCategoryOfTx(transaction))) &&
+		(!f.meths.length || f.meths.includes(transaction.method)) &&
+		(!f.accts.length ||
+			f.accts.includes(transaction.acct) ||
+			f.accts.includes(transaction.to)) &&
+		(!tags.length || (transaction.tags || []).some((tag) => tags.includes(tag))) &&
+		(!f.from || transaction.date >= f.from) &&
+		(!f.to || transaction.date <= f.to) &&
+		(!f.min || transaction.amt >= +f.min) &&
+		(!f.max || transaction.amt <= +f.max)
 	);
-	if (transactionFilters.sort === 'old') r = r.slice().reverse();
-	if (transactionFilters.sort === 'hi') r = r.slice().sort((a, b) => b.amt - a.amt);
-	if (transactionFilters.sort === 'lo') r = r.slice().sort((a, b) => a.amt - b.amt);
+}
+
+/** True when the search text appears in the merchant, category, note, method, tags, amount or reference. */
+function txMatchesSearch(transaction, q) {
+	if (!q) return true;
+	return (
+		transaction.mer +
+		' ' +
+		mainCategoryOfTx(transaction) +
+		' ' +
+		transaction.cat +
+		' ' +
+		transaction.note +
+		' ' +
+		transaction.method +
+		' ' +
+		(transaction.tags || []).join(' ') +
+		' ' +
+		transaction.amt +
+		' ' +
+		(transaction.ref || '')
+	)
+		.toLowerCase()
+		.includes(q);
+}
+
+/** Transactions that match the search and the filters (the applied ones unless a draft is given), in the chosen order. */
+function txFilter(f = transactionFilters) {
+	const q = f.q.toLowerCase();
+	let r = appState.txns.filter(
+		(transaction) => txMatchesFilters(transaction, f) && txMatchesSearch(transaction, q),
+	);
+	if (f.sort === 'old') r = r.slice().reverse();
+	if (f.sort === 'hi') r = r.slice().sort((a, b) => b.amt - a.amt);
+	if (f.sort === 'lo') r = r.slice().sort((a, b) => a.amt - b.amt);
 	return r;
+}
+
+/** How many filters are applied (a date range or an amount range counts as one each). */
+function txActiveFilterCount(f) {
+	return (
+		f.cats.length +
+		f.meths.length +
+		f.accts.length +
+		(f.tags || []).length +
+		(f.from || f.to ? 1 : 0) +
+		(f.min || f.max ? 1 : 0)
+	);
 }
 
 /** "Today", "Yesterday" or a short date, shown above one day's transactions. */
@@ -13002,7 +13057,7 @@ function txSummaryRow(r, s) {
 	return [
 		`<div class="flex small sub" style="justify-content:space-between;margin:2px 4px 6px">`,
 		`<span>`,
-		`${r.length.toLocaleString('en-IN')} transactions</span>`,
+		`${r.length.toLocaleString('en-IN')} ${r.length === 1 ? 'transaction' : 'transactions'}</span>`,
 		`<span>In <b class="pos">${formatMoneyShort(s.inc)}</b> · Out <b>${formatMoneyShort(s.exp)}</b>`,
 		`</span>`,
 		`</div>`,
@@ -13223,17 +13278,14 @@ function txListView(nf) {
 	return [
 		txSearchBox(),
 		txTypeChips(nf),
+		txActiveFilterChips(transactionFilters),
 		txSelectBar(),
 		`<div id="txl">${txListHTML()}</div>${txBulkBar()}`,
 	].join('\n ');
 }
 
 screens.txns = () => {
-	const nf =
-		transactionFilters.cats.length +
-		transactionFilters.meths.length +
-		transactionFilters.accts.length +
-		(transactionFilters.from || transactionFilters.to ? 1 : 0);
+	const nf = txActiveFilterCount(transactionFilters);
 	const nm = appState.inbox.filter((message) => message.st === 'new').length;
 	const switcher = segmentedControl(
 		'txv',
@@ -13443,7 +13495,7 @@ actions.bulkDel = async () => {
 /**
  * Search and filters
  *
- * Text search, type chips and sort options for the list.
+ * Text search, type chips, active-filter chips, sort options and the Filters sheet.
  */
 
 fieldHandlers.txq = (element) => {
@@ -13504,13 +13556,130 @@ actions.txsortv = (dataset) => {
 	rerender();
 };
 
-/** Filter chips for a list of values; chips for values already in transactionFilters[key] are switched on. */
-function txFilterChips(values, key) {
+/* ---------- date presets ---------- */
+
+/** Shortcuts for the date range: [label, from, to]. */
+function txDatePresets() {
+	const month = CURRENT_MONTH_KEY;
+	const lastMonth = addMonths(month, -1);
+	const fyStartMonth = (appState.set && appState.set.fyStart) || 4;
+	const fy = financialYearOf(month);
+	const fyFrom = fy + '-' + padTwoDigits(fyStartMonth) + '-01';
+	const fyTo = dateInMonth(addMonths(fyFrom.slice(0, 7), 11), 31);
+	return [
+		['Today', TODAY_KEY, TODAY_KEY],
+		['Last 7 days', addDays(TODAY_KEY, -6), TODAY_KEY],
+		['This month', month + '-01', dateInMonth(month, 31)],
+		['Last month', lastMonth + '-01', dateInMonth(lastMonth, 31)],
+		['Last 3 months', addMonths(month, -2) + '-01', dateInMonth(month, 31)],
+		[fyStartMonth === 1 ? 'This year' : 'This FY', fyFrom, fyTo],
+	];
+}
+
+/** A date in short form, with the year when it is not this year. */
+function txFilterDate(date) {
+	return date.slice(0, 4) === TODAY_KEY.slice(0, 4) ? dateLabelShort(date) : dateLabel(date);
+}
+
+/** The preset name when the range matches one, else "1 Dec – 15 Dec", "From 1 Dec" or "Until 15 Dec". */
+function txDateRangeLabel(f) {
+	const preset = txDatePresets().find(([, from, to]) => from === f.from && to === f.to);
+	if (preset) return preset[0];
+	if (f.from && f.to) return txFilterDate(f.from) + ' – ' + txFilterDate(f.to);
+	return f.from ? 'From ' + txFilterDate(f.from) : 'Until ' + txFilterDate(f.to);
+}
+
+/** "₹500 – ₹5,000", "Over ₹500" or "Under ₹5,000". */
+function txAmountRangeLabel(f) {
+	const rupees = (n) => '₹' + Number(n).toLocaleString('en-IN');
+	if (f.min && f.max) return rupees(f.min) + ' – ' + rupees(f.max);
+	return f.min ? 'Over ' + rupees(f.min) : 'Under ' + rupees(f.max);
+}
+
+/* ---------- applied filters, shown under the chips ---------- */
+
+/** One removable chip: tapping it takes that filter off. */
+function txRemovableChip(label, key, value) {
+	return [
+		`<button class="chip on" data-act="txrm" data-k="${key}" data-v="${escapeHtml(value || '')}">`,
+		`${escapeHtml(label)}${iconSvg('x')}`,
+		`</button>`,
+	].join('');
+}
+
+/** The applied filters as removable chips with a Clear all at the end (nothing when none is applied). */
+function txActiveFilterChips(f) {
+	const chips = [];
+	if (f.from || f.to) chips.push(txRemovableChip(txDateRangeLabel(f), 'range'));
+	if (f.min || f.max) chips.push(txRemovableChip(txAmountRangeLabel(f), 'amount'));
+	f.cats.forEach((c) => chips.push(txRemovableChip(c, 'cats', c)));
+	f.meths.forEach((m) => chips.push(txRemovableChip(m, 'meths', m)));
+	f.accts.forEach((a) => chips.push(txRemovableChip(accountName(a), 'accts', a)));
+	(f.tags || []).forEach((tag) => chips.push(txRemovableChip('#' + tag, 'tags', tag)));
+	if (!chips.length) return '';
+	chips.push(`<button class="chip" data-act="txclrall">Clear all</button>`);
+	return `<div class="chips">${chips.join('')}</div>`;
+}
+
+actions.txrm = (dataset) => {
+	const f = transactionFilters;
+	if (dataset.k === 'range') {
+		f.from = '';
+		f.to = '';
+	} else if (dataset.k === 'amount') {
+		f.min = '';
+		f.max = '';
+	} else {
+		f[dataset.k] = (f[dataset.k] || []).filter((value) => value !== dataset.v);
+	}
+	f.lim = 60;
+	rerender();
+};
+
+/** Takes every filter off (the search text and the type chip have their own controls). */
+function txClearFilters(f) {
+	f.cats = [];
+	f.meths = [];
+	f.accts = [];
+	f.tags = [];
+	f.from = '';
+	f.to = '';
+	f.min = '';
+	f.max = '';
+	f.lim = 60;
+}
+
+actions.txclrall = () => {
+	txClearFilters(transactionFilters);
+	rerender();
+};
+
+/* ---------- the Filters sheet ---------- */
+
+/** The tags used on transactions, most used first (at most 20). */
+function txKnownTags() {
+	const counts = {};
+	appState.txns.forEach((transaction) =>
+		(transaction.tags || []).forEach((tag) => (counts[tag] = (counts[tag] || 0) + 1)),
+	);
+	return Object.keys(counts)
+		.sort((a, b) => counts[b] - counts[a] || a.localeCompare(b))
+		.slice(0, 20);
+}
+
+/** A copy of the applied filters that the sheet edits; nothing changes until Apply. */
+function txFilterDraft() {
+	const f = { ...blankTransactionFilters(), ...transactionFilters };
+	return { ...f, cats: [...f.cats], meths: [...f.meths], accts: [...f.accts], tags: [...f.tags] };
+}
+
+/** Filter chips for a list of values; chips for values already in draft[key] are switched on. */
+function txFilterChips(draft, values, key, labelOf = (v) => v) {
 	return values
 		.map((v) =>
 			[
-				`<button class="chip ${transactionFilters[key].includes(v) ? 'on' : ''}" data-fk="${key}" data-fv="${escapeHtml(v)}">`,
-				escapeHtml(key === 'accts' ? accountName(v) : v),
+				`<button class="chip ${draft[key].includes(v) ? 'on' : ''}" data-fk="${key}" data-fv="${escapeHtml(v)}">`,
+				escapeHtml(labelOf(v)),
 				`</button>`,
 			].join(''),
 		)
@@ -13519,105 +13688,164 @@ function txFilterChips(values, key) {
 
 /** A heading followed by a wrapped row of chips. */
 function txFilterGroup(title, chips) {
-	return `<div class="sh">${title}</div><div class="chips" style="flex-wrap:wrap;margin:0">${chips}</div>`;
+	return `<div class="sh">${title}</div><div class="chips wrap">${chips}</div>`;
 }
 
-/** Shortcut chips that fill the date range: this month, last month, last 90 days, this year. */
-function txFilterRangeChips() {
-	return [
-		['This month', CURRENT_MONTH_KEY + '-01', TODAY_KEY],
-		[
-			'Last month',
-			addMonths(CURRENT_MONTH_KEY, -1) + '-01',
-			dateInMonth(addMonths(CURRENT_MONTH_KEY, -1), 31),
-		],
-		['Last 90 days', addDays(TODAY_KEY, -90), TODAY_KEY],
-		['This year', TODAY_KEY.slice(0, 4) + '-01-01', TODAY_KEY],
-	]
-		.map(([l, f, t]) => `<button class="chip" data-rng="${f}|${t}">${l}</button>`)
+/** Date shortcuts and the two date inputs (the first block of the Filters sheet). */
+function txFilterDates(draft) {
+	const presets = txDatePresets()
+		.map(([label, from, to]) =>
+			[
+				`<button class="chip ${draft.from === from && draft.to === to ? 'on' : ''}" data-rng="${from}|${to}">`,
+				label,
+				`</button>`,
+			].join(''),
+		)
 		.join('');
-}
-
-/** Date range inputs and shortcuts (the first block of the Filters sheet). */
-function txFilterDates() {
 	return [
-		`<div class="sh">Date range</div><div class="g2" style="margin-bottom:6px">`,
-		`<input type="date" class="inp box" id="ff" value="${transactionFilters.from}" aria-label="From">`,
-		`<input type="date" class="inp box" id="ft" value="${transactionFilters.to}" aria-label="To"></div>`,
-		`<div class="chips" style="flex-wrap:wrap;margin:0">${txFilterRangeChips()}</div>`,
+		`<div class="sh">Date</div>`,
+		`<div class="chips wrap">${presets}</div>`,
+		`<div class="g2">`,
+		`<input type="date" class="inp box" id="ff" value="${draft.from}" aria-label="From">`,
+		`<input type="date" class="inp box" id="ft" value="${draft.to}" aria-label="To">`,
+		`</div>`,
 	].join('');
 }
 
-/** Category, payment-method and account chip groups (the second block of the Filters sheet). */
-function txFilterGroups() {
+/** Minimum and maximum amount in rupees. */
+function txFilterAmounts(draft) {
+	return [
+		`<div class="sh">Amount</div>`,
+		`<div class="g2">`,
+		`<input type="number" inputmode="numeric" min="0" class="inp box" id="fmin" placeholder="Min ₹" value="${draft.min}" aria-label="Minimum amount">`,
+		`<input type="number" inputmode="numeric" min="0" class="inp box" id="fmax" placeholder="Max ₹" value="${draft.max}" aria-label="Maximum amount">`,
+		`</div>`,
+	].join('');
+}
+
+/** Category, payment-method, account and tag chip groups. */
+function txFilterGroups(draft) {
+	const tags = txKnownTags();
 	return [
 		txFilterGroup(
 			'Categories',
-			txFilterChips([...EXPENSE_CATEGORIES, 'Income', 'Transfers'], 'cats'),
+			txFilterChips(draft, [...EXPENSE_CATEGORIES, 'Income', 'Transfers'], 'cats'),
 		),
-		txFilterGroup('Payment method', txFilterChips(PAYMENT_METHODS, 'meths')),
+		txFilterGroup('Payment method', txFilterChips(draft, PAYMENT_METHODS, 'meths')),
 		txFilterGroup(
 			'Account',
 			txFilterChips(
+				draft,
 				[...appState.accounts, ...appState.cards].map((a) => a.id),
 				'accts',
+				accountName,
 			),
 		),
+		tags.length
+			? txFilterGroup(
+					'Tags',
+					txFilterChips(draft, tags, 'tags', (tag) => '#' + tag),
+				)
+			: '',
 	].join('');
 }
 
-/** Sheet body for Filters. The two blocks are joined with a newline and a space, as the old template did. */
-function txFilterBody() {
-	return [txFilterDates(), txFilterGroups()].join('\n ');
+/** Sheet body for Filters. The blocks are joined with a newline and a space, as the old template did. */
+function txFilterBody(draft) {
+	return [
+		txFilterDates(draft),
+		txFilterAmounts(draft),
+		`<div class="err" style="display:none"></div>`,
+		txFilterGroups(draft),
+	].join('\n ');
 }
 
-/** Chip taps toggle a filter value; range chips fill the two date inputs. */
-function txFilterWireChips(sheetBody) {
-	sheetBody.addEventListener('click', (event) => {
-		const c = event.target.closest('[data-fk]');
-		if (c) {
-			const k = c.dataset.fk;
-			const v = c.dataset.fv;
-			transactionFilters[k] = transactionFilters[k].includes(v)
-				? transactionFilters[k].filter((x) => x != v)
-				: [...transactionFilters[k], v];
-			c.classList.toggle('on');
-		}
-		const r = event.target.closest('[data-rng]');
-		if (r) {
-			const [f, t] = r.dataset.rng.split('|');
-			sheetBody.querySelector('#ff').value = f;
-			sheetBody.querySelector('#ft').value = t;
-		}
+/** Reads the date and amount inputs into the draft. */
+function txReadDraftInputs(sheetBody, draft) {
+	draft.from = sheetBody.querySelector('#ff').value;
+	draft.to = sheetBody.querySelector('#ft').value;
+	draft.min = sheetBody.querySelector('#fmin').value;
+	draft.max = sheetBody.querySelector('#fmax').value;
+}
+
+/** Updates the highlighted date shortcut and the "Show N" button from the draft. */
+function txRefreshFilterSheet(sheetBody, overlay, draft) {
+	txReadDraftInputs(sheetBody, draft);
+	sheetBody.querySelectorAll('[data-rng]').forEach((chip) => {
+		const [from, to] = chip.dataset.rng.split('|');
+		chip.classList.toggle('on', draft.from === from && draft.to === to);
 	});
+	const count = txFilter(draft).length;
+	overlay.querySelector('[data-x=ok]').textContent = 'Show ' + count.toLocaleString('en-IN');
+}
+
+/** Chip taps toggle a value in the draft; date shortcuts fill the two date inputs. */
+function txFilterWireChips(sheetBody, overlay, draft) {
+	sheetBody.addEventListener('click', (event) => {
+		const chip = event.target.closest('[data-fk]');
+		if (chip) {
+			const key = chip.dataset.fk;
+			const value = chip.dataset.fv;
+			draft[key] = draft[key].includes(value)
+				? draft[key].filter((x) => x !== value)
+				: [...draft[key], value];
+			chip.classList.toggle('on');
+		}
+		const range = event.target.closest('[data-rng]');
+		if (range) {
+			const [from, to] = range.dataset.rng.split('|');
+			const alreadyOn = draft.from === from && draft.to === to;
+			sheetBody.querySelector('#ff').value = alreadyOn ? '' : from;
+			sheetBody.querySelector('#ft').value = alreadyOn ? '' : to;
+		}
+		txRefreshFilterSheet(sheetBody, overlay, draft);
+	});
+	sheetBody.addEventListener('input', () => txRefreshFilterSheet(sheetBody, overlay, draft));
 }
 
 /** The sheet's Cancel button is relabelled Reset: it clears every filter. */
 function txFilterWireReset(overlay) {
 	overlay.querySelector('[data-x=cancel]').addEventListener('click', () => {
-		transactionFilters.cats = [];
-		transactionFilters.meths = [];
-		transactionFilters.accts = [];
-		transactionFilters.from = '';
-		transactionFilters.to = '';
+		txClearFilters(transactionFilters);
 		rerender();
 	});
 }
 
+/** The problem with the dates or amounts in the draft, or an empty string. */
+function txFilterDraftError(draft) {
+	if (draft.from && draft.to && draft.from > draft.to)
+		return 'The start date is after the end date.';
+	if (draft.min && draft.max && +draft.min > +draft.max)
+		return 'The minimum amount is more than the maximum.';
+	return '';
+}
+
 actions.txfilt = () => {
+	const draft = txFilterDraft();
 	sheet({
 		title: 'Filters',
-		ok: 'Apply',
+		ok: 'Show ' + txFilter(draft).length.toLocaleString('en-IN'),
 		cancel: 'Reset',
-		body: txFilterBody(),
+		body: txFilterBody(draft),
 		mount(sheetBody, overlay) {
-			txFilterWireChips(sheetBody);
+			txFilterWireChips(sheetBody, overlay, draft);
 			txFilterWireReset(overlay);
 		},
 		onOk(sheetBody) {
-			transactionFilters.from = fieldValue(sheetBody, '#ff');
-			transactionFilters.to = fieldValue(sheetBody, '#ft');
-			transactionFilters.lim = 60;
+			txReadDraftInputs(sheetBody, draft);
+			const problem = txFilterDraftError(draft);
+			if (problem) return showFormError(sheetBody, problem);
+			Object.assign(transactionFilters, {
+				cats: draft.cats,
+				meths: draft.meths,
+				accts: draft.accts,
+				tags: draft.tags,
+				from: draft.from,
+				to: draft.to,
+				min: draft.min,
+				max: draft.max,
+				lim: 60,
+			});
 			rerender();
 		},
 	});
@@ -13955,8 +14183,60 @@ function txAmountRow(t) {
 			`<input class="amtin num" id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${t.amt || ''}" aria-label="Amount" autofocus>`,
 			`</div>`,
 		].join(''),
+		`<div class="amt-preview" id="fap" aria-live="polite"></div>`,
 		`<div class="err" style="display:none"></div>`,
 	].join('');
+}
+
+/** The expense categories used most in the last six months (up to six), for one-tap picking. */
+function frequentCategories(type) {
+	if (type !== 'expense') return [];
+	const since = addDays(TODAY_KEY, -180);
+	const counts = {};
+	appState.txns.forEach((transaction) => {
+		if (transaction.type !== 'expense' || transaction.date < since) return;
+		const main = mainCategoryOfTx(transaction);
+		counts[main] = (counts[main] || 0) + 1;
+	});
+	return Object.keys(counts)
+		.filter((name) => EXPENSE_CATEGORIES.includes(name))
+		.sort((a, b) => counts[b] - counts[a])
+		.slice(0, 6);
+}
+
+/** Chips for the most used categories, with the chosen one switched on. */
+function txQuickCategoryChips(type, selected) {
+	return frequentCategories(type)
+		.map(
+			(name) =>
+				`<button type="button" class="chip ${name === selected ? 'on' : ''}" data-qc="${escapeHtml(name)}">${escapeHtml(name)}</button>`,
+		)
+		.join('');
+}
+
+/** The row that holds those chips (refilled when the type or the category changes). */
+function txQuickCategoryRow(t, type) {
+	const selected = type === 'expense' ? mainCategoryOf(t.cat) : '';
+	return `<div class="chips wrap" id="fcqw">${txQuickCategoryChips(type, selected)}</div>`;
+}
+
+/** Titles used before (most used first), offered while typing the title. */
+function txMerchantSuggestions() {
+	const counts = {};
+	const names = {};
+	appState.txns.forEach((transaction) => {
+		if (transaction.type === 'transfer' || !transaction.mer) return;
+		const key = normaliseMerchant(transaction.mer);
+		counts[key] = (counts[key] || 0) + 1;
+		if (!names[key]) names[key] = transaction.mer;
+	});
+	const options = Object.keys(counts)
+		.filter((key) => key)
+		.sort((a, b) => counts[b] - counts[a])
+		.slice(0, 40)
+		.map((key) => `<option value="${escapeHtml(names[key])}"></option>`)
+		.join('');
+	return `<datalist id="fml">${options}</datalist>`;
 }
 
 /** Title and category fields with the line that shows the suggested category. Opens the .form wrapper. */
@@ -13967,8 +14247,9 @@ function txTitleGroup(t, type) {
 			`<div class="fl">`,
 			`<label>`,
 			`<span>Title</span>`,
-			`<input id="fm" placeholder="Swiggy, Rent, Salary" value="${escapeHtml(t.mer)}" maxlength="60">`,
+			`<input id="fm" list="fml" autocomplete="off" placeholder="Swiggy, Rent, Salary" value="${escapeHtml(t.mer)}" maxlength="60">`,
 			`</label>`,
+			txMerchantSuggestions(),
 		].join(''),
 		`<label><span>Category</span><select id="fc">${catOpts(type, t.cat)}</select></label>`,
 		`<div class="hint" id="fsug" style="margin:0;padding:0 14px 8px"></div></div>`,
@@ -14001,9 +14282,23 @@ function txAccountGroup(t, type) {
 	].join('');
 }
 
+/** Today / Yesterday shortcuts above the date field. */
+function txDateShortcuts(date) {
+	const days = [
+		['Today', TODAY_KEY],
+		['Yesterday', addDays(TODAY_KEY, -1)],
+	];
+	const chips = days.map(
+		([label, value]) =>
+			`<button type="button" class="chip ${date === value ? 'on' : ''}" data-dq="${value}">${label}</button>`,
+	);
+	return `<div class="chips wrap" id="fdq">${chips.join('')}</div>`;
+}
+
 /** Date and time fields. */
 function txDateGroup(t) {
 	return [
+		txDateShortcuts(t.date),
 		[
 			`<div class="fl">`,
 			`<label>`,
@@ -14081,17 +14376,24 @@ function txReceiptNote(t) {
 		: '';
 }
 
+/** "Save & add another": saves the entry and keeps the form open for the next one (new entries only). */
+function txAddAnotherButton() {
+	return `<button type="button" class="btn sec" id="fsm" style="margin-top:14px">Save &amp; add another</button>`;
+}
+
 /** Sheet body of the transaction form. */
 function txFormBody(t, isNew, type) {
 	// The sections are joined with a newline and a space, exactly as the old single template did.
 	return [
 		txTypeSwitch(type),
 		txAmountRow(t),
+		txQuickCategoryRow(t, type),
 		txTitleGroup(t, type),
 		txAccountGroup(t, type),
 		txDateGroup(t),
 		txExtraGroup(t, isNew),
 		txReceiptNote(t),
+		isNew ? txAddAnotherButton() : '',
 	].join('\n ');
 }
 
@@ -14108,14 +14410,22 @@ function txForm(t, label) {
 		ok: 'Save',
 		full: true,
 		body: txFormBody(t, isNew, state.type),
-		mount(sheetBody) {
+		mount(sheetBody, overlay) {
 			txWireTypeSwitch(sheetBody, state);
 			txWireCategory(sheetBody, state);
 			txWireTitleSuggestion(sheetBody, state);
 			txWireAccountMethod(sheetBody);
 			txWireAmountError(sheetBody);
+			txWireAmountPreview(sheetBody);
+			txWireQuickCategories(sheetBody, state);
+			txWireDateShortcuts(sheetBody);
+			if (!isNew) return;
+			txWireMerchantAutofill(sheetBody, state);
+			txWireSaveAndAddAnother(sheetBody, overlay, state);
 		},
 		onOk(sheetBody) {
+			state.keepOpen = state.addAnother;
+			state.addAnother = false;
 			return submitTxForm(sheetBody, t, isNew, state);
 		},
 	});
@@ -14149,7 +14459,8 @@ function budgetAlert(t) {
  * Transaction form behaviour
  *
  * Live behaviour of the open form: type switch, category picker, title suggestions, account
- * and method rules and amount errors.
+ * and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the
+ * last entry with the same title, and "Save & add another".
  */
 
 /** Switching Expense / Income / Transfer reloads the categories and shows or hides "To". */
@@ -14223,6 +14534,129 @@ function txWireAccountMethod(sheetBody) {
 /** Typing in the amount clears any error message. */
 function txWireAmountError(sheetBody) {
 	sheetBody.querySelector('#fa').addEventListener('input', () => showFormError(sheetBody, ''));
+}
+
+/** From ₹1,000 up, shows the amount with Indian grouping under the box, so an extra zero is easy to spot. */
+function txWireAmountPreview(sheetBody) {
+	const amount = sheetBody.querySelector('#fa');
+	const preview = sheetBody.querySelector('#fap');
+	const show = () => {
+		const value = Math.round(parseFloat(amount.value));
+		preview.textContent = value >= 1000 ? formatMoney(value, { show: true }) : '';
+	};
+	amount.addEventListener('input', show);
+	show();
+}
+
+/** One-tap chips for the most used categories: tapping one picks it, as if chosen in the list. */
+function txWireQuickCategories(sheetBody, state) {
+	const holder = sheetBody.querySelector('#fcqw');
+	const select = sheetBody.querySelector('#fc');
+	const refresh = () => {
+		holder.innerHTML = txQuickCategoryChips(state.type, select.value);
+	};
+	holder.addEventListener('click', (event) => {
+		const chip = event.target.closest('[data-qc]');
+		if (!chip) return;
+		select.value = chip.dataset.qc;
+		select.dispatchEvent(new Event('change'));
+	});
+	select.addEventListener('change', refresh);
+	sheetBody.querySelector('#fm').addEventListener('input', refresh);
+	sheetBody.querySelector('#tt').addEventListener('click', refresh);
+}
+
+/** Today / Yesterday set the date; the chips follow whatever the date field holds. */
+function txWireDateShortcuts(sheetBody) {
+	const field = sheetBody.querySelector('#fd');
+	const holder = sheetBody.querySelector('#fdq');
+	const refresh = () =>
+		holder
+			.querySelectorAll('[data-dq]')
+			.forEach((chip) => chip.classList.toggle('on', chip.dataset.dq === field.value));
+	holder.addEventListener('click', (event) => {
+		const chip = event.target.closest('[data-dq]');
+		if (!chip) return;
+		field.value = chip.dataset.dq;
+		refresh();
+	});
+	field.addEventListener('input', refresh);
+	field.addEventListener('change', refresh);
+}
+
+/** The most recent entry of this type with the same title, or undefined. */
+function lastEntryWithTitle(type, title) {
+	const key = normaliseMerchant(title);
+	if (!key) return undefined;
+	return appState.txns.find(
+		(transaction) => transaction.type === type && normaliseMerchant(transaction.mer) === key,
+	);
+}
+
+/** Sets a select to a value only when it has that option. */
+function setSelectIfPresent(select, value) {
+	if ([...select.options].some((option) => option.value === value)) select.value = value;
+}
+
+/**
+ * Leaving the title field after typing or picking one used before fills what is still empty or
+ * untouched from the last entry with that title: amount, category, account and payment method.
+ */
+function txWireMerchantAutofill(sheetBody, state) {
+	const title = sheetBody.querySelector('#fm');
+	const account = sheetBody.querySelector('#fac');
+	const method = sheetBody.querySelector('#fme');
+	account.addEventListener('change', () => (account.dataset.touched = '1'));
+	method.addEventListener('change', () => (method.dataset.touched = '1'));
+	title.addEventListener('change', () => {
+		if (state.type === 'transfer') return;
+		const last = lastEntryWithTitle(state.type, title.value);
+		if (!last) return;
+		const amount = sheetBody.querySelector('#fa');
+		if (!amount.value && last.amt) amount.value = last.amt;
+		amount.dispatchEvent(new Event('input'));
+		const category = sheetBody.querySelector('#fc');
+		if (!state.catTouched) {
+			setSelectIfPresent(
+				category,
+				state.type === 'income' ? 'Income' : mainCategoryOfTx(last),
+			);
+			category.dispatchEvent(new Event('change'));
+			category.dataset.eng = last.cat;
+			state.catTouched = false;
+		}
+		if (!account.dataset.touched) setSelectIfPresent(account, last.acct);
+		if (!method.dataset.touched) setSelectIfPresent(method, last.method);
+		sheetBody.querySelector('#fsug').textContent =
+			'Filled from your last ' + last.mer + ' entry';
+	});
+}
+
+/** "Save & add another" saves through the normal Save path, then clears the form instead of closing it. */
+function txWireSaveAndAddAnother(sheetBody, overlay, state) {
+	state.resetForm = () => {
+		['#fa', '#fm', '#fn', '#ftg'].forEach((selector) => {
+			sheetBody.querySelector(selector).value = '';
+		});
+		sheetBody.querySelector('#fsug').textContent = '';
+		sheetBody.querySelector('#fap').textContent = '';
+		const oneTime = sheetBody.querySelector('#fot');
+		if (oneTime) oneTime.checked = false;
+		const repeat = sheetBody.querySelector('#frp');
+		if (repeat) repeat.value = 'Never';
+		state.catTouched = false;
+		state.keepOpen = false;
+		delete sheetBody.querySelector('#fc').dataset.eng;
+		sheetBody.querySelector('#fcqw').innerHTML = txQuickCategoryChips(
+			state.type,
+			sheetBody.querySelector('#fc').value,
+		);
+		sheetBody.querySelector('#fa').focus();
+	};
+	sheetBody.querySelector('#fsm').addEventListener('click', () => {
+		state.addAnother = true;
+		overlay.querySelector('[data-x=ok]').click();
+	});
 }
 
 /**
@@ -14395,14 +14829,15 @@ function scheduleRepeat(rp, type, o, inp) {
 	}
 }
 
-/** Adds the new transaction to the ledger, closes the sheet and offers undo. */
-function commitNewTx(rp, t, type, inp, o, n) {
+/** Adds the new transaction to the ledger and offers undo. Closes the sheet, or clears it for the next entry. */
+function commitNewTx(rp, t, type, inp, o, n, state) {
 	scheduleRepeat(rp, type, o, inp);
 	appState.txns.unshift(n);
 	appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 	logAudit('Added transaction', n.mer + ' ' + n.amt);
 	saveState();
-	closeSheet();
+	if (state.keepOpen) state.resetForm();
+	else closeSheet();
 	rerender();
 	toast(
 		(type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense') +
@@ -14419,11 +14854,11 @@ function commitNewTx(rp, t, type, inp, o, n) {
 }
 
 /** Saves a new entry, asking first when it looks like a duplicate of an existing one. */
-function saveNewTx(sheetBody, t, type, inp, o) {
+function saveNewTx(sheetBody, t, type, inp, o, state) {
 	const n = newTxRecord(t, o);
 	const dupe = findTxDuplicate(t, type, inp, o, n);
 	const rp = fieldValue(sheetBody, '#frp');
-	const commit = () => commitNewTx(rp, t, type, inp, o, n);
+	const commit = () => commitNewTx(rp, t, type, inp, o, n, state);
 	if (dupe) {
 		confirmDialog(
 			dupe.lvl === 'possible' ? 'Looks similar to an existing record' : 'Possible duplicate',
@@ -14461,7 +14896,7 @@ function submitTxForm(sheetBody, t, isNew, state) {
 	if (isNew && state.type === 'expense' && isOneTimeChecked(sheetBody))
 		applyOneTimePurchase(o, inp);
 	if (isNew) {
-		saveNewTx(sheetBody, t, state.type, inp, o);
+		saveNewTx(sheetBody, t, state.type, inp, o, state);
 		return false;
 	}
 	saveEditedTx(t, o);
@@ -14878,7 +15313,11 @@ actions.gqs = (dataset) => {
 
 actions.catGo = (dataset) => {
 	if (openSheets.length) closeSheet();
-	transactionFilters = { ...transactionFilters, cats: [dataset.c], type: 'all', q: '' };
+	transactionFilters = {
+		...blankTransactionFilters(),
+		sort: transactionFilters.sort,
+		cats: [dataset.c],
+	};
 	goToTab('txns', 'txns');
 };
 
@@ -18052,6 +18491,9 @@ actions.acctFilter = (dataset) => {
 		...transactionFilters,
 		accts: [dataset.id],
 		cats: [],
+		tags: [],
+		min: '',
+		max: '',
 		type: 'all',
 		q: '',
 	};
@@ -21913,7 +22355,7 @@ screens.reminders = () => ({
 	right: `<button class="nbtn" data-act="addRem" aria-label="Add reminder">${iconSvg('plus')}</button>`,
 	// The sections are joined with a newline and a space (a blank line before the last), exactly as the old single template did.
 	body:
-		[remindersNext45Days(), remindersAutomatic(), remindersOwnList()].join('\n ') +
+		[remindersNext45Days(), remindersAddedForYou(), remindersOwnList()].join('\n ') +
 		'\n\n ' +
 		remindersCalendarLink(),
 });
@@ -21944,8 +22386,8 @@ function remindersNext45Days() {
 	return `<div class="sh">Next 45 days</div><div class="list">${rows}</div>`;
 }
 
-/** Reminders Finora works out itself (salary day, PPF deadline): each can be switched off or changed. */
-function remindersAutomatic() {
+/** Entries Finora adds to Home and the Calendar itself (salary day, PPF deadline): each can be switched off or changed. */
+function remindersAddedForYou() {
 	const salaryDay = salaryExpectedDay();
 	const rows = [
 		listItem({
@@ -21970,7 +22412,7 @@ function remindersAutomatic() {
 		);
 	}
 	return [
-		`<div class="sh"><span>Automatic reminders</span></div>`,
+		`<div class="sh"><span>Added for you</span></div>`,
 		`<div class="list">${rows.join('')}</div>`,
 	].join('');
 }
@@ -23018,7 +23460,7 @@ function analyticsLifeInvestments(h) {
 		`<div class="sh">Investment growth</div><div class="card">${chart}`,
 		[
 			`<div`,
-			` class="tiny sub">Mutual funds, gold, FDs, PPF, EPF, stocks and NPS at month end. NAVs and gold history are simulated.</div>`,
+			` class="tiny sub">Mutual funds, gold, FDs, PPF, EPF, stocks and NPS at month end. ${isDemo() ? 'NAVs and gold history are simulated.' : 'Past months use the NAVs, prices and gold rate you last entered.'}</div>`,
 			`</div>`,
 		].join(''),
 	].join('');
@@ -23165,6 +23607,9 @@ actions.anOpen = (dataset) => {
 		cats: analyticsState.cats.slice(),
 		meths: [],
 		accts: [],
+		tags: [],
+		min: '',
+		max: '',
 		q: '',
 		from,
 		to,
@@ -23324,7 +23769,9 @@ function snapshot() {
 		}),
 		safeToSpend: Math.round(safeToSpend().safeToday),
 		healthScore: healthReport().score,
-		note: 'All data is demo data. Mutual fund NAVs and gold rate are simulated.',
+		note: isDemo()
+			? 'All data is demo data. Mutual fund NAVs and gold rate are simulated.'
+			: 'Mutual fund NAVs, stock prices and the gold rate are the values the owner entered.',
 	};
 }
 
@@ -23428,7 +23875,7 @@ function aiNetWorth({ S$ }) {
 	return [
 		`Your net worth is ${S$(n.net)}: assets ${S$(n.A)} minus liabilities ${S$(n.L)}.\n\n`,
 		`Biggest groups: ${groups}.\n\n`,
-		`This is an actual value from the balances and valuations recorded in Finora (market values are manual or simulated).`,
+		`This is an actual value from the balances and valuations recorded in Finora (market values are the NAVs, prices and gold rate you entered).`,
 	].join('');
 }
 
@@ -23496,7 +23943,7 @@ function aiInvestments({ S$ }) {
 	return [
 		`You’ve invested ${S$(ti)} that is now valued at ${S$(tv)} (${gain}).\n${lines}\n`,
 		`PPF ${S$(ppfBalance())} and EPF ${S$(epfBalance())} are tracked separately because they have no purchase cost.\n\n`,
-		`Values use manual or simulated prices, not live market data.`,
+		`Values use the NAVs and prices you entered, not live market data.`,
 	].join('');
 }
 
@@ -25617,17 +26064,7 @@ actions.impGo = () => {
 };
 
 actions.impReview = () => {
-	transactionFilters = {
-		q: '',
-		type: 'all',
-		cats: [],
-		meths: [],
-		accts: [],
-		sort: 'new',
-		from: '',
-		to: '',
-		lim: 60,
-	};
+	transactionFilters = blankTransactionFilters();
 	transactionFilters.q = 'Imported from';
 	importState = { step: 1 };
 	goToTab('txns', 'txns');

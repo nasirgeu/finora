@@ -168,14 +168,15 @@ function scheduleRepeat(rp, type, o, inp) {
 	}
 }
 
-/** Adds the new transaction to the ledger, closes the sheet and offers undo. */
-function commitNewTx(rp, t, type, inp, o, n) {
+/** Adds the new transaction to the ledger and offers undo. Closes the sheet, or clears it for the next entry. */
+function commitNewTx(rp, t, type, inp, o, n, state) {
 	scheduleRepeat(rp, type, o, inp);
 	appState.txns.unshift(n);
 	appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 	logAudit('Added transaction', n.mer + ' ' + n.amt);
 	saveState();
-	closeSheet();
+	if (state.keepOpen) state.resetForm();
+	else closeSheet();
 	rerender();
 	toast(
 		(type === 'income' ? 'Income' : type === 'transfer' ? 'Transfer' : 'Expense') +
@@ -192,11 +193,11 @@ function commitNewTx(rp, t, type, inp, o, n) {
 }
 
 /** Saves a new entry, asking first when it looks like a duplicate of an existing one. */
-function saveNewTx(sheetBody, t, type, inp, o) {
+function saveNewTx(sheetBody, t, type, inp, o, state) {
 	const n = newTxRecord(t, o);
 	const dupe = findTxDuplicate(t, type, inp, o, n);
 	const rp = fieldValue(sheetBody, '#frp');
-	const commit = () => commitNewTx(rp, t, type, inp, o, n);
+	const commit = () => commitNewTx(rp, t, type, inp, o, n, state);
 	if (dupe) {
 		confirmDialog(
 			dupe.lvl === 'possible' ? 'Looks similar to an existing record' : 'Possible duplicate',
@@ -234,7 +235,7 @@ function submitTxForm(sheetBody, t, isNew, state) {
 	if (isNew && state.type === 'expense' && isOneTimeChecked(sheetBody))
 		applyOneTimePurchase(o, inp);
 	if (isNew) {
-		saveNewTx(sheetBody, t, state.type, inp, o);
+		saveNewTx(sheetBody, t, state.type, inp, o, state);
 		return false;
 	}
 	saveEditedTx(t, o);

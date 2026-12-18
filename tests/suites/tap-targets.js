@@ -376,7 +376,7 @@ async function switchTapChecks(page) {
 	const remindersBefore = await page.evaluate(() =>
 		JSON.stringify(FIN.state().reminders.map((r) => r.on)),
 	);
-	const remSwitch = await centre('.scr:last-child .tg');
+	const remSwitch = await centre('.scr:last-child .tg:has([data-act="remOn"])');
 	await page.touchscreen.tap(remSwitch.x, remSwitch.y);
 	await page.waitForTimeout(250);
 	ok(

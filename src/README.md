@@ -236,10 +236,10 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 |---|---|
 | `list.js` | **Transactions list.** List and timeline views with filters and pagination. |
 | `bulk-edit.js` | **Bulk edit.** Select several transactions to recategorise, tag, change method or delete. |
-| `filters.js` | **Search and filters.** Text search, type chips and sort options for the list. |
+| `filters.js` | **Search and filters.** Text search, type chips, active-filter chips, sort options and the Filters sheet. |
 | `detail.js` | **Transaction detail.** One transaction: edit, duplicate, delete with undo, create a rule from it. |
 | `form.js` | **Add and edit transaction form.** The form layout: one function per group of fields, the form body and the sheet that opens it. |
-| `form-wiring.js` | **Transaction form behaviour.** Live behaviour of the open form: type switch, category picker, title suggestions, account and method rules and amount errors. |
+| `form-wiring.js` | **Transaction form behaviour.** Live behaviour of the open form: type switch, category picker, title suggestions, account and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the last entry with the same title, and "Save & add another". |
 | `form-submit.js` | **Transaction form saving.** Reads and validates the form, checks for duplicates, saves a new or edited transaction and schedules repeats. |
 | `receipt.js` | **Receipt photo.** Attach a downscaled receipt photo to a transaction. The photo is kept in IndexedDB under the key 'rc:<id>' and `transaction.receipt` holds that key, so photos never use up the small localStorage space the rest of Finora needs. Older versions stored the photo itself ('data:' URL) in the transaction: every reader accepts both, and moveReceiptsToStorage() moves the old ones across. Backups carry the photos inline (stateWithReceiptPhotos), so a backup file is self-contained. |
 

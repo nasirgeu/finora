@@ -87,7 +87,7 @@ function aiNetWorth({ S$ }) {
 	return [
 		`Your net worth is ${S$(n.net)}: assets ${S$(n.A)} minus liabilities ${S$(n.L)}.\n\n`,
 		`Biggest groups: ${groups}.\n\n`,
-		`This is an actual value from the balances and valuations recorded in Finora (market values are manual or simulated).`,
+		`This is an actual value from the balances and valuations recorded in Finora (market values are the NAVs, prices and gold rate you entered).`,
 	].join('');
 }
 
@@ -155,7 +155,7 @@ function aiInvestments({ S$ }) {
 	return [
 		`You’ve invested ${S$(ti)} that is now valued at ${S$(tv)} (${gain}).\n${lines}\n`,
 		`PPF ${S$(ppfBalance())} and EPF ${S$(epfBalance())} are tracked separately because they have no purchase cost.\n\n`,
-		`Values use manual or simulated prices, not live market data.`,
+		`Values use the NAVs and prices you entered, not live market data.`,
 	].join('');
 }
 

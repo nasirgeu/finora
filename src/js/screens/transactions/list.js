@@ -4,57 +4,90 @@
  * List and timeline views with filters and pagination.
  */
 
-let transactionFilters = {
-	q: '',
-	type: 'all',
-	cats: [],
-	meths: [],
-	accts: [],
-	sort: 'new',
-	from: '',
-	to: '',
-	lim: 60,
-};
+/** A filter state with nothing applied. */
+function blankTransactionFilters() {
+	return {
+		q: '',
+		type: 'all',
+		cats: [],
+		meths: [],
+		accts: [],
+		tags: [],
+		sort: 'new',
+		from: '',
+		to: '',
+		min: '',
+		max: '',
+		lim: 60,
+	};
+}
 
-/** Transactions that match the search, type, category, method, account and date filters, in the chosen order. */
-function txFilter() {
-	const q = transactionFilters.q.toLowerCase();
-	let r = appState.txns.filter(
-		(transaction) =>
-			(transactionFilters.type === 'all' || transaction.type == transactionFilters.type) &&
-			(!transactionFilters.cats.length ||
-				transactionFilters.cats.includes(mainCategoryOfTx(transaction))) &&
-			(!transactionFilters.meths.length ||
-				transactionFilters.meths.includes(transaction.method)) &&
-			(!transactionFilters.accts.length ||
-				transactionFilters.accts.includes(transaction.acct)) &&
-			(!transactionFilters.from || transaction.date >= transactionFilters.from) &&
-			(!transactionFilters.to || transaction.date <= transactionFilters.to) &&
-			(!q ||
-				(
-					transaction.mer +
-					' ' +
-					mainCategoryOfTx(transaction) +
-					' ' +
-					transaction.cat +
-					' ' +
-					transaction.note +
-					' ' +
-					transaction.method +
-					' ' +
-					(transaction.tags || []).join(' ') +
-					' ' +
-					transaction.amt +
-					' ' +
-					(transaction.ref || '')
-				)
-					.toLowerCase()
-					.includes(q)),
+let transactionFilters = blankTransactionFilters();
+
+/** True when a transaction passes the type, category, method, account, tag, date and amount filters. */
+function txMatchesFilters(transaction, f) {
+	const tags = f.tags || [];
+	return (
+		(f.type === 'all' || transaction.type == f.type) &&
+		(!f.cats.length || f.cats.includes(mainCategoryOfTx(transaction))) &&
+		(!f.meths.length || f.meths.includes(transaction.method)) &&
+		(!f.accts.length ||
+			f.accts.includes(transaction.acct) ||
+			f.accts.includes(transaction.to)) &&
+		(!tags.length || (transaction.tags || []).some((tag) => tags.includes(tag))) &&
+		(!f.from || transaction.date >= f.from) &&
+		(!f.to || transaction.date <= f.to) &&
+		(!f.min || transaction.amt >= +f.min) &&
+		(!f.max || transaction.amt <= +f.max)
 	);
-	if (transactionFilters.sort === 'old') r = r.slice().reverse();
-	if (transactionFilters.sort === 'hi') r = r.slice().sort((a, b) => b.amt - a.amt);
-	if (transactionFilters.sort === 'lo') r = r.slice().sort((a, b) => a.amt - b.amt);
+}
+
+/** True when the search text appears in the merchant, category, note, method, tags, amount or reference. */
+function txMatchesSearch(transaction, q) {
+	if (!q) return true;
+	return (
+		transaction.mer +
+		' ' +
+		mainCategoryOfTx(transaction) +
+		' ' +
+		transaction.cat +
+		' ' +
+		transaction.note +
+		' ' +
+		transaction.method +
+		' ' +
+		(transaction.tags || []).join(' ') +
+		' ' +
+		transaction.amt +
+		' ' +
+		(transaction.ref || '')
+	)
+		.toLowerCase()
+		.includes(q);
+}
+
+/** Transactions that match the search and the filters (the applied ones unless a draft is given), in the chosen order. */
+function txFilter(f = transactionFilters) {
+	const q = f.q.toLowerCase();
+	let r = appState.txns.filter(
+		(transaction) => txMatchesFilters(transaction, f) && txMatchesSearch(transaction, q),
+	);
+	if (f.sort === 'old') r = r.slice().reverse();
+	if (f.sort === 'hi') r = r.slice().sort((a, b) => b.amt - a.amt);
+	if (f.sort === 'lo') r = r.slice().sort((a, b) => a.amt - b.amt);
 	return r;
+}
+
+/** How many filters are applied (a date range or an amount range counts as one each). */
+function txActiveFilterCount(f) {
+	return (
+		f.cats.length +
+		f.meths.length +
+		f.accts.length +
+		(f.tags || []).length +
+		(f.from || f.to ? 1 : 0) +
+		(f.min || f.max ? 1 : 0)
+	);
 }
 
 /** "Today", "Yesterday" or a short date, shown above one day's transactions. */
@@ -110,7 +143,7 @@ function txSummaryRow(r, s) {
 	return [
 		`<div class="flex small sub" style="justify-content:space-between;margin:2px 4px 6px">`,
 		`<span>`,
-		`${r.length.toLocaleString('en-IN')} transactions</span>`,
+		`${r.length.toLocaleString('en-IN')} ${r.length === 1 ? 'transaction' : 'transactions'}</span>`,
 		`<span>In <b class="pos">${formatMoneyShort(s.inc)}</b> · Out <b>${formatMoneyShort(s.exp)}</b>`,
 		`</span>`,
 		`</div>`,
@@ -331,17 +364,14 @@ function txListView(nf) {
 	return [
 		txSearchBox(),
 		txTypeChips(nf),
+		txActiveFilterChips(transactionFilters),
 		txSelectBar(),
 		`<div id="txl">${txListHTML()}</div>${txBulkBar()}`,
 	].join('\n ');
 }
 
 screens.txns = () => {
-	const nf =
-		transactionFilters.cats.length +
-		transactionFilters.meths.length +
-		transactionFilters.accts.length +
-		(transactionFilters.from || transactionFilters.to ? 1 : 0);
+	const nf = txActiveFilterCount(transactionFilters);
 	const nm = appState.inbox.filter((message) => message.st === 'new').length;
 	const switcher = segmentedControl(
 		'txv',

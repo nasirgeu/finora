@@ -222,17 +222,7 @@ actions.impGo = () => {
 };
 
 actions.impReview = () => {
-	transactionFilters = {
-		q: '',
-		type: 'all',
-		cats: [],
-		meths: [],
-		accts: [],
-		sort: 'new',
-		from: '',
-		to: '',
-		lim: 60,
-	};
+	transactionFilters = blankTransactionFilters();
 	transactionFilters.q = 'Imported from';
 	importState = { step: 1 };
 	goToTab('txns', 'txns');

@@ -218,6 +218,9 @@ actions.acctFilter = (dataset) => {
 		...transactionFilters,
 		accts: [dataset.id],
 		cats: [],
+		tags: [],
+		min: '',
+		max: '',
 		type: 'all',
 		q: '',
 	};

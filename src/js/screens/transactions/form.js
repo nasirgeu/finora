@@ -104,8 +104,60 @@ function txAmountRow(t) {
 			`<input class="amtin num" id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${t.amt || ''}" aria-label="Amount" autofocus>`,
 			`</div>`,
 		].join(''),
+		`<div class="amt-preview" id="fap" aria-live="polite"></div>`,
 		`<div class="err" style="display:none"></div>`,
 	].join('');
+}
+
+/** The expense categories used most in the last six months (up to six), for one-tap picking. */
+function frequentCategories(type) {
+	if (type !== 'expense') return [];
+	const since = addDays(TODAY_KEY, -180);
+	const counts = {};
+	appState.txns.forEach((transaction) => {
+		if (transaction.type !== 'expense' || transaction.date < since) return;
+		const main = mainCategoryOfTx(transaction);
+		counts[main] = (counts[main] || 0) + 1;
+	});
+	return Object.keys(counts)
+		.filter((name) => EXPENSE_CATEGORIES.includes(name))
+		.sort((a, b) => counts[b] - counts[a])
+		.slice(0, 6);
+}
+
+/** Chips for the most used categories, with the chosen one switched on. */
+function txQuickCategoryChips(type, selected) {
+	return frequentCategories(type)
+		.map(
+			(name) =>
+				`<button type="button" class="chip ${name === selected ? 'on' : ''}" data-qc="${escapeHtml(name)}">${escapeHtml(name)}</button>`,
+		)
+		.join('');
+}
+
+/** The row that holds those chips (refilled when the type or the category changes). */
+function txQuickCategoryRow(t, type) {
+	const selected = type === 'expense' ? mainCategoryOf(t.cat) : '';
+	return `<div class="chips wrap" id="fcqw">${txQuickCategoryChips(type, selected)}</div>`;
+}
+
+/** Titles used before (most used first), offered while typing the title. */
+function txMerchantSuggestions() {
+	const counts = {};
+	const names = {};
+	appState.txns.forEach((transaction) => {
+		if (transaction.type === 'transfer' || !transaction.mer) return;
+		const key = normaliseMerchant(transaction.mer);
+		counts[key] = (counts[key] || 0) + 1;
+		if (!names[key]) names[key] = transaction.mer;
+	});
+	const options = Object.keys(counts)
+		.filter((key) => key)
+		.sort((a, b) => counts[b] - counts[a])
+		.slice(0, 40)
+		.map((key) => `<option value="${escapeHtml(names[key])}"></option>`)
+		.join('');
+	return `<datalist id="fml">${options}</datalist>`;
 }
 
 /** Title and category fields with the line that shows the suggested category. Opens the .form wrapper. */
@@ -116,8 +168,9 @@ function txTitleGroup(t, type) {
 			`<div class="fl">`,
 			`<label>`,
 			`<span>Title</span>`,
-			`<input id="fm" placeholder="Swiggy, Rent, Salary" value="${escapeHtml(t.mer)}" maxlength="60">`,
+			`<input id="fm" list="fml" autocomplete="off" placeholder="Swiggy, Rent, Salary" value="${escapeHtml(t.mer)}" maxlength="60">`,
 			`</label>`,
+			txMerchantSuggestions(),
 		].join(''),
 		`<label><span>Category</span><select id="fc">${catOpts(type, t.cat)}</select></label>`,
 		`<div class="hint" id="fsug" style="margin:0;padding:0 14px 8px"></div></div>`,
@@ -150,9 +203,23 @@ function txAccountGroup(t, type) {
 	].join('');
 }
 
+/** Today / Yesterday shortcuts above the date field. */
+function txDateShortcuts(date) {
+	const days = [
+		['Today', TODAY_KEY],
+		['Yesterday', addDays(TODAY_KEY, -1)],
+	];
+	const chips = days.map(
+		([label, value]) =>
+			`<button type="button" class="chip ${date === value ? 'on' : ''}" data-dq="${value}">${label}</button>`,
+	);
+	return `<div class="chips wrap" id="fdq">${chips.join('')}</div>`;
+}
+
 /** Date and time fields. */
 function txDateGroup(t) {
 	return [
+		txDateShortcuts(t.date),
 		[
 			`<div class="fl">`,
 			`<label>`,
@@ -230,17 +297,24 @@ function txReceiptNote(t) {
 		: '';
 }
 
+/** "Save & add another": saves the entry and keeps the form open for the next one (new entries only). */
+function txAddAnotherButton() {
+	return `<button type="button" class="btn sec" id="fsm" style="margin-top:14px">Save &amp; add another</button>`;
+}
+
 /** Sheet body of the transaction form. */
 function txFormBody(t, isNew, type) {
 	// The sections are joined with a newline and a space, exactly as the old single template did.
 	return [
 		txTypeSwitch(type),
 		txAmountRow(t),
+		txQuickCategoryRow(t, type),
 		txTitleGroup(t, type),
 		txAccountGroup(t, type),
 		txDateGroup(t),
 		txExtraGroup(t, isNew),
 		txReceiptNote(t),
+		isNew ? txAddAnotherButton() : '',
 	].join('\n ');
 }
 
@@ -257,14 +331,22 @@ function txForm(t, label) {
 		ok: 'Save',
 		full: true,
 		body: txFormBody(t, isNew, state.type),
-		mount(sheetBody) {
+		mount(sheetBody, overlay) {
 			txWireTypeSwitch(sheetBody, state);
 			txWireCategory(sheetBody, state);
 			txWireTitleSuggestion(sheetBody, state);
 			txWireAccountMethod(sheetBody);
 			txWireAmountError(sheetBody);
+			txWireAmountPreview(sheetBody);
+			txWireQuickCategories(sheetBody, state);
+			txWireDateShortcuts(sheetBody);
+			if (!isNew) return;
+			txWireMerchantAutofill(sheetBody, state);
+			txWireSaveAndAddAnother(sheetBody, overlay, state);
 		},
 		onOk(sheetBody) {
+			state.keepOpen = state.addAnother;
+			state.addAnother = false;
 			return submitTxForm(sheetBody, t, isNew, state);
 		},
 	});

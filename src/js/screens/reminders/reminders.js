@@ -10,7 +10,7 @@ screens.reminders = () => ({
 	right: `<button class="nbtn" data-act="addRem" aria-label="Add reminder">${iconSvg('plus')}</button>`,
 	// The sections are joined with a newline and a space (a blank line before the last), exactly as the old single template did.
 	body:
-		[remindersNext45Days(), remindersAutomatic(), remindersOwnList()].join('\n ') +
+		[remindersNext45Days(), remindersAddedForYou(), remindersOwnList()].join('\n ') +
 		'\n\n ' +
 		remindersCalendarLink(),
 });
@@ -41,8 +41,8 @@ function remindersNext45Days() {
 	return `<div class="sh">Next 45 days</div><div class="list">${rows}</div>`;
 }
 
-/** Reminders Finora works out itself (salary day, PPF deadline): each can be switched off or changed. */
-function remindersAutomatic() {
+/** Entries Finora adds to Home and the Calendar itself (salary day, PPF deadline): each can be switched off or changed. */
+function remindersAddedForYou() {
 	const salaryDay = salaryExpectedDay();
 	const rows = [
 		listItem({
@@ -67,7 +67,7 @@ function remindersAutomatic() {
 		);
 	}
 	return [
-		`<div class="sh"><span>Automatic reminders</span></div>`,
+		`<div class="sh"><span>Added for you</span></div>`,
 		`<div class="list">${rows.join('')}</div>`,
 	].join('');
 }

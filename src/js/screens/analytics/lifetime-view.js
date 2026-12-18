@@ -216,7 +216,7 @@ function analyticsLifeInvestments(h) {
 		`<div class="sh">Investment growth</div><div class="card">${chart}`,
 		[
 			`<div`,
-			` class="tiny sub">Mutual funds, gold, FDs, PPF, EPF, stocks and NPS at month end. NAVs and gold history are simulated.</div>`,
+			` class="tiny sub">Mutual funds, gold, FDs, PPF, EPF, stocks and NPS at month end. ${isDemo() ? 'NAVs and gold history are simulated.' : 'Past months use the NAVs, prices and gold rate you last entered.'}</div>`,
 			`</div>`,
 		].join(''),
 	].join('');

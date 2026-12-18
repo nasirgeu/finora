@@ -263,6 +263,10 @@ actions.gqs = (dataset) => {
 
 actions.catGo = (dataset) => {
 	if (openSheets.length) closeSheet();
-	transactionFilters = { ...transactionFilters, cats: [dataset.c], type: 'all', q: '' };
+	transactionFilters = {
+		...blankTransactionFilters(),
+		sort: transactionFilters.sort,
+		cats: [dataset.c],
+	};
 	goToTab('txns', 'txns');
 };

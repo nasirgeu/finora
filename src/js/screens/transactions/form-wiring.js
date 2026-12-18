@@ -2,7 +2,8 @@
  * Transaction form behaviour
  *
  * Live behaviour of the open form: type switch, category picker, title suggestions, account
- * and method rules and amount errors.
+ * and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the
+ * last entry with the same title, and "Save & add another".
  */
 
 /** Switching Expense / Income / Transfer reloads the categories and shows or hides "To". */
@@ -76,4 +77,127 @@ function txWireAccountMethod(sheetBody) {
 /** Typing in the amount clears any error message. */
 function txWireAmountError(sheetBody) {
 	sheetBody.querySelector('#fa').addEventListener('input', () => showFormError(sheetBody, ''));
+}
+
+/** From ₹1,000 up, shows the amount with Indian grouping under the box, so an extra zero is easy to spot. */
+function txWireAmountPreview(sheetBody) {
+	const amount = sheetBody.querySelector('#fa');
+	const preview = sheetBody.querySelector('#fap');
+	const show = () => {
+		const value = Math.round(parseFloat(amount.value));
+		preview.textContent = value >= 1000 ? formatMoney(value, { show: true }) : '';
+	};
+	amount.addEventListener('input', show);
+	show();
+}
+
+/** One-tap chips for the most used categories: tapping one picks it, as if chosen in the list. */
+function txWireQuickCategories(sheetBody, state) {
+	const holder = sheetBody.querySelector('#fcqw');
+	const select = sheetBody.querySelector('#fc');
+	const refresh = () => {
+		holder.innerHTML = txQuickCategoryChips(state.type, select.value);
+	};
+	holder.addEventListener('click', (event) => {
+		const chip = event.target.closest('[data-qc]');
+		if (!chip) return;
+		select.value = chip.dataset.qc;
+		select.dispatchEvent(new Event('change'));
+	});
+	select.addEventListener('change', refresh);
+	sheetBody.querySelector('#fm').addEventListener('input', refresh);
+	sheetBody.querySelector('#tt').addEventListener('click', refresh);
+}
+
+/** Today / Yesterday set the date; the chips follow whatever the date field holds. */
+function txWireDateShortcuts(sheetBody) {
+	const field = sheetBody.querySelector('#fd');
+	const holder = sheetBody.querySelector('#fdq');
+	const refresh = () =>
+		holder
+			.querySelectorAll('[data-dq]')
+			.forEach((chip) => chip.classList.toggle('on', chip.dataset.dq === field.value));
+	holder.addEventListener('click', (event) => {
+		const chip = event.target.closest('[data-dq]');
+		if (!chip) return;
+		field.value = chip.dataset.dq;
+		refresh();
+	});
+	field.addEventListener('input', refresh);
+	field.addEventListener('change', refresh);
+}
+
+/** The most recent entry of this type with the same title, or undefined. */
+function lastEntryWithTitle(type, title) {
+	const key = normaliseMerchant(title);
+	if (!key) return undefined;
+	return appState.txns.find(
+		(transaction) => transaction.type === type && normaliseMerchant(transaction.mer) === key,
+	);
+}
+
+/** Sets a select to a value only when it has that option. */
+function setSelectIfPresent(select, value) {
+	if ([...select.options].some((option) => option.value === value)) select.value = value;
+}
+
+/**
+ * Leaving the title field after typing or picking one used before fills what is still empty or
+ * untouched from the last entry with that title: amount, category, account and payment method.
+ */
+function txWireMerchantAutofill(sheetBody, state) {
+	const title = sheetBody.querySelector('#fm');
+	const account = sheetBody.querySelector('#fac');
+	const method = sheetBody.querySelector('#fme');
+	account.addEventListener('change', () => (account.dataset.touched = '1'));
+	method.addEventListener('change', () => (method.dataset.touched = '1'));
+	title.addEventListener('change', () => {
+		if (state.type === 'transfer') return;
+		const last = lastEntryWithTitle(state.type, title.value);
+		if (!last) return;
+		const amount = sheetBody.querySelector('#fa');
+		if (!amount.value && last.amt) amount.value = last.amt;
+		amount.dispatchEvent(new Event('input'));
+		const category = sheetBody.querySelector('#fc');
+		if (!state.catTouched) {
+			setSelectIfPresent(
+				category,
+				state.type === 'income' ? 'Income' : mainCategoryOfTx(last),
+			);
+			category.dispatchEvent(new Event('change'));
+			category.dataset.eng = last.cat;
+			state.catTouched = false;
+		}
+		if (!account.dataset.touched) setSelectIfPresent(account, last.acct);
+		if (!method.dataset.touched) setSelectIfPresent(method, last.method);
+		sheetBody.querySelector('#fsug').textContent =
+			'Filled from your last ' + last.mer + ' entry';
+	});
+}
+
+/** "Save & add another" saves through the normal Save path, then clears the form instead of closing it. */
+function txWireSaveAndAddAnother(sheetBody, overlay, state) {
+	state.resetForm = () => {
+		['#fa', '#fm', '#fn', '#ftg'].forEach((selector) => {
+			sheetBody.querySelector(selector).value = '';
+		});
+		sheetBody.querySelector('#fsug').textContent = '';
+		sheetBody.querySelector('#fap').textContent = '';
+		const oneTime = sheetBody.querySelector('#fot');
+		if (oneTime) oneTime.checked = false;
+		const repeat = sheetBody.querySelector('#frp');
+		if (repeat) repeat.value = 'Never';
+		state.catTouched = false;
+		state.keepOpen = false;
+		delete sheetBody.querySelector('#fc').dataset.eng;
+		sheetBody.querySelector('#fcqw').innerHTML = txQuickCategoryChips(
+			state.type,
+			sheetBody.querySelector('#fc').value,
+		);
+		sheetBody.querySelector('#fa').focus();
+	};
+	sheetBody.querySelector('#fsm').addEventListener('click', () => {
+		state.addAnother = true;
+		overlay.querySelector('[data-x=ok]').click();
+	});
 }

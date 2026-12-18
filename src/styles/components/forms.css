@@ -91,6 +91,20 @@
 	color: var(--neg);
 }
 
+/* The title field offers earlier titles while typing; the browser's own arrow is not needed. */
+#fm::-webkit-calendar-picker-indicator {
+	display: none !important;
+}
+
+.amt-preview {
+	min-height: 18px;
+	margin: -8px 0 6px;
+	font-size: 13px;
+	font-weight: 500;
+	text-align: center;
+	color: var(--sub);
+}
+
 .hint {
 	padding: 0 4px;
 	margin: -6px 0 14px;

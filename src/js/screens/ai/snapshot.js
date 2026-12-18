@@ -82,7 +82,9 @@ function snapshot() {
 		}),
 		safeToSpend: Math.round(safeToSpend().safeToday),
 		healthScore: healthReport().score,
-		note: 'All data is demo data. Mutual fund NAVs and gold rate are simulated.',
+		note: isDemo()
+			? 'All data is demo data. Mutual fund NAVs and gold rate are simulated.'
+			: 'Mutual fund NAVs, stock prices and the gold rate are the values the owner entered.',
 	};
 }
 
