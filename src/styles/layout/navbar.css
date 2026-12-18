@@ -7,8 +7,8 @@
 	display: flex;
 	align-items: center;
 	gap: 4px;
-	min-height: 96px;
-	padding: 52px 8px 6px;
+	min-height: calc(var(--nb-top) + 44px);
+	padding: var(--nb-top) 8px 6px;
 	background: var(--bg);
 }
 

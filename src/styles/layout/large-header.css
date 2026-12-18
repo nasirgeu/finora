@@ -5,7 +5,7 @@
 .nb.hd {
 	gap: 4px;
 	min-height: 0;
-	padding: 52px 16px 4px;
+	padding: var(--nb-top) 16px 4px;
 }
 
 .nb.hd .lt {

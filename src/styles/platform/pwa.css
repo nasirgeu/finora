@@ -3,12 +3,12 @@
    Loaded in the first <style> block, before the app styles, exactly as the old build injected it. */
 
 body.full .tabbar {
-	height: calc(64px + env(safe-area-inset-bottom));
+	height: calc(var(--tab-h) + env(safe-area-inset-bottom));
 	padding-bottom: env(safe-area-inset-bottom);
 }
 
 body.full .toast {
-	bottom: calc(80px + env(safe-area-inset-bottom));
+	bottom: calc(var(--tab-h) + 16px + env(safe-area-inset-bottom));
 }
 
 body.full .sheet .sb {

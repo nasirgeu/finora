@@ -3,7 +3,7 @@
 
 /* Keyboard open (body.kb): app shell follows the visible viewport; tab bar + Create button step aside */
 body.full {
-	--tbh: calc(64px + env(safe-area-inset-bottom));
+	--tbh: calc(var(--tab-h) + env(safe-area-inset-bottom));
 }
 
 body.kb {

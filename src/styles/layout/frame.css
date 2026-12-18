@@ -31,6 +31,12 @@ body.desk .sbar {
 	display: none !important;
 }
 
+/* A real phone: headers clear the status bar / Dynamic Island by the measured inset (--sat is 0 in Safari,
+   where the browser's own bar is outside the page, and 59 on a Home Screen app on iPhone 15) */
+body.full .phone {
+	--nb-top: max(8px, calc(var(--sat, 0px) - 6px));
+}
+
 body.full .phone {
 	position: fixed;
 	top: 0;
@@ -59,11 +65,11 @@ body.full.short {
 }
 
 body.full.short {
-	--tbh: 64px;
+	--tbh: var(--tab-h);
 }
 
 body.full.short .tabbar {
-	height: 64px;
+	height: var(--tab-h);
 	padding-bottom: 0;
 	background: light-dark(#f7f7fa, #151e2e);
 }
@@ -73,7 +79,7 @@ body.full.short .sheet .sb {
 }
 
 body.full.short .toast {
-	bottom: 76px;
+	bottom: calc(var(--tab-h) + 12px);
 }
 
 body.framed .vbtn {

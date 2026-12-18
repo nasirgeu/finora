@@ -6,6 +6,77 @@ const ok = (c, m) => {
 	console.log((c ? 'ok   ' : 'FAIL ') + m);
 	if (!c) bad++;
 };
+/** Opens the demo app and returns the page; `standalone` mocks a Home Screen app, `sat` the top safe-area inset. */
+async function openDemo(b, { w, h, standalone, sat, desktop }) {
+	const ctx = await b.newContext({
+		viewport: { width: w, height: h },
+		screen: { width: w, height: h },
+		deviceScaleFactor: 2,
+		isMobile: !desktop,
+		hasTouch: !desktop,
+	});
+	if (standalone)
+		await ctx.addInitScript(() =>
+			Object.defineProperty(navigator, 'standalone', { value: true }),
+		);
+	const p = await ctx.newPage();
+	await p.goto('file://' + process.cwd() + '/index.html#demo');
+	await p.waitForTimeout(500);
+	for (let i = 0; i < 3; i++) await p.click('#obn', { timeout: 1500 }).catch(() => {});
+	// the launch re-measures (300 ms, 1.2 s, 3 s) would reset a mocked inset: let them finish first
+	await p.waitForTimeout(3300);
+	await p.evaluate((top) => document.documentElement.style.setProperty('--sat', top + 'px'), sat);
+	await p.waitForTimeout(100);
+	return p;
+}
+
+/** Header gap and tab bar in Safari, on a Home Screen app, on a small phone and in the desktop frame. */
+async function headerAndTabBarChecks(b) {
+	const cases = [
+		[
+			'Safari (browser bars outside the page)',
+			{ w: 393, h: 760, standalone: false, sat: 0 },
+			8,
+		],
+		[
+			'Home Screen app, iPhone 15 (inset 59)',
+			{ w: 393, h: 852, standalone: true, sat: 59 },
+			53,
+		],
+		[
+			'Home Screen app, small phone (inset 20)',
+			{ w: 375, h: 667, standalone: true, sat: 20 },
+			14,
+		],
+		['desktop iPhone frame', { w: 1280, h: 900, standalone: false, sat: 0, desktop: true }, 52],
+	];
+	for (const [label, opts, gap] of cases) {
+		const p = await openDemo(b, opts);
+		const r = await p.evaluate(() => {
+			const header = document.querySelector('.scr:last-child .nb');
+			const bar = document.querySelector('.tabbar').getBoundingClientRect();
+			const labels = [...document.querySelectorAll('.tabbar .tab span')].map(
+				(e) => e.getBoundingClientRect().bottom,
+			);
+			return {
+				pad: parseFloat(getComputedStyle(header).paddingTop),
+				barH: Math.round(bar.height),
+				labelsInside: Math.max(...labels) <= bar.bottom,
+			};
+		});
+		ok(
+			Math.abs(r.pad - gap) <= 1,
+			label + ': header top gap is ' + r.pad + ' (expected ' + gap + ')',
+		);
+		if (!opts.desktop)
+			ok(
+				r.barH === 56 && r.labelsInside,
+				label + ': tab bar is 56 tall and holds its labels',
+			);
+		await p.context().close();
+	}
+}
+
 (async () => {
 	const b = await chromium.launch();
 	for (const [w, h, label] of [
@@ -100,6 +171,7 @@ const ok = (c, m) => {
 			await ctx.close();
 		}
 	}
+	await headerAndTabBarChecks(b);
 	await b.close();
 	console.log(bad ? 'IPHONE CHECKS FAILED' : 'ALL IPHONE CHECKS PASSED');
 	process.exit(bad ? 1 : 0);

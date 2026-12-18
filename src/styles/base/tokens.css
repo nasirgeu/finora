@@ -1,6 +1,11 @@
 /* Design tokens
    The only place brand and semantic colours, radii and the gradient are defined. Light and dark mode. */
 
+/* Height of the tab bar's own row (icons and labels), without the home-indicator inset */
+:root {
+	--tab-h: 56px;
+}
+
 .phone {
 	/* Finora design tokens — the only place brand/semantic colours are defined */
 	--bg: light-dark(#f2f2f7, #0b1220);
@@ -28,6 +33,8 @@
 	--r-ctl: 12px;
 	--r-hero: 20px;
 	--r-sheet: 24px;
+	/* Space above every header: the fake status bar of the desktop frame; real phones override it in frame.css */
+	--nb-top: 52px;
 	--grad: linear-gradient(135deg, #5145cd, #6d63e8);
 	position: relative;
 	overflow: hidden;

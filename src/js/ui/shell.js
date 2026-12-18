@@ -163,7 +163,12 @@ function wireLayoutListeners() {
 	initKeyboard();
 	addEventListener('pageshow', setLayout);
 	addEventListener('orientationchange', () => setTimeout(setLayout, 300));
-	[300, 1200, 3000].forEach((t) => setTimeout(fitInsets, t));
+	/* iOS can report a short window or a zero safe area for the first moments after a cold launch, and again on
+	   resume: measure again a few times and whenever the app becomes visible */
+	[300, 1200, 3000].forEach((t) => setTimeout(setLayout, t));
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'visible') setLayout();
+	});
 	document.querySelector('.vbtn').onclick = () => {
 		appState.set.view = 'auto';
 		saveState();
@@ -263,6 +268,19 @@ function applyTheme() {
 		phoneElement.dataset.mode = t;
 		r.dataset.theme = t;
 	}
+	syncThemeColor(t);
+}
+
+/**
+ * Colour of the browser toolbar / status strip. The page offers one colour per phone setting (light / dark);
+ * when the app's own theme is set, both are set to it, so a Light app on a dark phone is not framed in navy.
+ */
+function syncThemeColor(theme) {
+	document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+		const forDark = meta.getAttribute('media') === '(prefers-color-scheme: dark)';
+		const dark = theme === 'system' ? forDark : theme === 'dark';
+		meta.setAttribute('content', dark ? '#0B1220' : '#F2F2F7');
+	});
 }
 
 actions.tab = (dataset) => switchTab(dataset.t);

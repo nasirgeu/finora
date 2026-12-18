@@ -82,9 +82,12 @@ function screenCheckText() {
 			navigator.standalone || matchMedia('(display-mode: standalone)').matches
 				? 'Home Screen app'
 				: 'browser';
+		const top =
+			parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
 		return [
 			`window ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height}`,
-			` · app ${Math.round(r.height)} · bottom inset ${sb} · ${mode}`,
+			` · app ${Math.round(r.height)} · top inset ${top} · bottom inset ${sb}`,
+			` · ${document.body.classList.contains('short') ? 'short window' : 'full window'} · ${mode}`,
 		].join('');
 	} catch (error) {
 		return 'unavailable';
