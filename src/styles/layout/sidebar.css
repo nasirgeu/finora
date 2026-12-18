@@ -152,21 +152,17 @@ body.desk .toast {
 	width: 380px;
 }
 
-/* No tab bar in the sidebar layout, and its .body has its own bottom padding. */
-body.desk .body:has(.bulk) {
-	padding-bottom: 0;
-}
-
-body.desk .bulk {
-	bottom: 16px;
-	margin-bottom: 16px;
-}
-
 @media (min-width: 1180px) {
 	body.desk .wrap.wide,
 	body.desk .dgrid {
 		max-width: 1100px;
 	}
+}
+
+/* The sidebar layout's .body has its own bottom padding; the selection bar (a card, no tab bar)
+   leaves its own room below instead. */
+body.desk .body:has(.bulk) {
+	padding-bottom: 0;
 }
 
 .dgrid {

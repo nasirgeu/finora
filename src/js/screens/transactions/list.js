@@ -317,7 +317,7 @@ function txSelectBar() {
 function txBulkBar() {
 	if (!selectMode) return '';
 	return [
-		`<div class="bulk" id="bulk"><b class="small" style="margin-right:auto">${selectedIds.size} selected</b>`,
+		`<div class="bulk" id="bulk"><b class="small bulk-count"><span>${selectedIds.size}</span> selected</b>`,
 		`<button class="btn sm sec" data-act="bulkCat">${iconSvg('tag')}Category</button>`,
 		`<button class="btn sm sec" data-act="bulkTag">${iconSvg('hash')}Tag</button>`,
 		`<button class="btn sm sec" data-act="bulkMeth">${iconSvg('credit-card')}Method</button>`,

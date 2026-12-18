@@ -408,9 +408,10 @@ async function linkChecks(page) {
 }
 
 /**
- * Transactions › select: the "N selected" bar stays just above the tab bar (clear of the Create
- * button) wherever the list is scrolled, never floating mid-screen over the rows, and the last row
- * is not hidden behind it. (It used to float 216 px up: the sticky offset was added to .body's padding.)
+ * Transactions › select: on the phone layouts the "N selected" bar is docked flush on the tab bar,
+ * edge to edge and in one row, wherever the list is scrolled, with the Create button hidden; in the
+ * sidebar layout it is a card at the bottom. The last row is never hidden behind it. (It used to
+ * float 216 px up: the sticky offset was added to .body's padding.)
  */
 async function selectionBarChecks(browser) {
 	const setups = [
@@ -475,9 +476,11 @@ async function selectionBarChecks(browser) {
 								tabbar: document.body.classList.contains('desk')
 									? null
 									: rect(document.querySelector('.tabbar')),
-								fab: document.body.classList.contains('desk')
-									? null
-									: rect(document.querySelector('.fab')),
+								fabVisible:
+									!document.body.classList.contains('desk') &&
+									getComputedStyle(document.querySelector('.fab')).visibility !==
+										'hidden',
+								screen: rect(document.querySelector('.phone')),
 								lastRow: rect(lastRow),
 								selected: bar.textContent.trim().slice(0, 10),
 							}),
@@ -490,10 +493,19 @@ async function selectionBarChecks(browser) {
 			if (m.tabbar) {
 				const gap = m.tabbar.top - m.bar.bottom;
 				ok(
-					gap >= 36 && gap <= 44,
-					`${at}: the bar sits ${Math.round(gap)} px above the tab bar (not mid-screen)`,
+					Math.abs(gap) <= 1,
+					`${at}: the bar is docked on the tab bar (gap ${Math.round(gap)} px)`,
 				);
-				ok(m.bar.bottom <= m.fab.top, `${at}: the bar is clear of the Create button`);
+				ok(!m.fabVisible, `${at}: the Create button is hidden while selecting`);
+				ok(
+					m.bar.height <= 70,
+					`${at}: the bar is one row (${Math.round(m.bar.height)} px)`,
+				);
+				ok(
+					Math.abs(m.bar.left - m.screen.left) <= 1 &&
+						Math.abs(m.bar.right - m.screen.right) <= 1,
+					`${at}: the bar spans the screen width`,
+				);
 			} else {
 				const gap = m.body.bottom - m.bar.bottom;
 				ok(
