@@ -2,45 +2,45 @@
    The indigo iOS-style switch. */
 
 .tg {
-    display: inline-block;
-    vertical-align: middle;
     position: relative;
+    display: inline-block;
+    flex: none;
     width: 51px;
     height: 31px;
-    flex: none;
+    vertical-align: middle;
 }
 
 /* The real checkbox is invisible and reaches 6-8 px past the drawn switch, so a finger always hits it */
 .tg input {
-    opacity: 0;
     position: absolute;
     inset: -6px -8px;
+    z-index: 1;
     width: calc(100% + 16px);
     height: calc(100% + 12px);
     margin: 0;
+    opacity: 0;
     cursor: pointer;
-    z-index: 1;
 }
 
 .tg i {
     position: absolute;
     inset: 0;
-    border-radius: 16px;
     background: light-dark(#d0d5dd, #3b4a63);
+    border-radius: 16px;
     transition: background-color 0.2s;
 }
 
 .tg i::after {
-    content: '';
     position: absolute;
     left: 2px;
     top: 2px;
     width: 27px;
     height: 27px;
-    border-radius: 50%;
     background: #fff;
+    border-radius: 50%;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
     transition: 0.2s;
+    content: '';
 }
 
 .tg input:checked + i {

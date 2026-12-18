@@ -7,8 +7,8 @@
    COLOUR and TYPE: iOS greys, one deep teal accent, Inter tuned like SF Pro
    LAYOUT: device frame centred; full-bleed app on phones */
 :root {
-    color-scheme: light dark;
     --page: light-dark(#dfe3e3, #060707);
+    color-scheme: light dark;
 }
 
 :root[data-theme='light'] {
@@ -39,17 +39,17 @@ body {
 }
 
 body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
     margin: 0;
-    background: var(--page);
     font:
         15px/1.4 Inter,
         -apple-system,
         'SF Pro Text',
         system-ui,
         sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
     -webkit-font-smoothing: antialiased;
+    background: var(--page);
 }

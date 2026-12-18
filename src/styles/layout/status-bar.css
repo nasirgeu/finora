@@ -6,11 +6,11 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 50px;
     z-index: 40;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    height: 50px;
     padding: 6px 30px 0 34px;
     font-weight: 600;
     font-size: 15px;

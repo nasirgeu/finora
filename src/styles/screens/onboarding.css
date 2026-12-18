@@ -5,19 +5,19 @@
     position: absolute;
     inset: 0;
     z-index: 95;
-    background: var(--bg);
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    padding: calc(var(--sat, 0px) + 24px) 24px calc(20px + max(env(safe-area-inset-bottom), 12px));
     -webkit-overflow-scrolling: touch;
+    padding: calc(var(--sat, 0px) + 24px) 24px calc(20px + max(env(safe-area-inset-bottom), 12px));
+    background: var(--bg);
 }
 
 .ob .art {
     flex: 1 1 auto;
-    min-height: 150px;
     display: grid;
     place-items: center;
+    min-height: 150px;
 }
 
 .ob h1 {

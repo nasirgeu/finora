@@ -6,16 +6,16 @@
     position: absolute;
     inset: 0;
     z-index: 100;
-    background:
-        radial-gradient(120% 52% at 50% 0%, rgba(99, 91, 255, 0.4), transparent 72%), #0a0f1f;
-    color: #f5f6ff;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 14px;
-    text-align: center;
     padding: 30px;
+    text-align: center;
+    background:
+        radial-gradient(120% 52% at 50% 0%, rgba(99, 91, 255, 0.4), transparent 72%), #0a0f1f;
+    color: #f5f6ff;
     transition: opacity 0.22s;
 }
 
@@ -36,30 +36,30 @@ html:has(#ph > .lock) {
 
 .pkh {
     align-self: stretch;
-    height: 32px;
     display: flex;
     justify-content: flex-start;
+    height: 32px;
 }
 
 .pkh .lnk {
+    font: inherit;
+    font-size: 16px;
     color: #a5a0ff;
     background: none;
     border: 0;
-    font: inherit;
-    font-size: 16px;
     cursor: pointer;
 }
 
 .pkl {
-    width: 64px;
-    height: 64px;
-    border-radius: 20px;
-    background: rgba(165, 160, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    color: #a5a0ff;
     display: grid;
     place-items: center;
+    width: 64px;
+    height: 64px;
     margin: 14px 0 18px;
+    background: rgba(165, 160, 255, 0.14);
+    color: #a5a0ff;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .pkl svg {
@@ -76,11 +76,11 @@ html:has(#ph > .lock) {
 
 .pks {
     min-height: 40px;
-    font-size: 15px;
-    color: #98a2c8;
-    margin: 6px 0 4px;
     max-width: 290px;
+    margin: 6px 0 4px;
+    font-size: 15px;
     line-height: 1.35;
+    color: #98a2c8;
 }
 
 .lock .dots {
@@ -91,11 +91,11 @@ html:has(#ph > .lock) {
 }
 
 .lock .dots i {
+    display: block;
     width: 14px;
     height: 14px;
     border-radius: 50%;
     border: 1.5px solid rgba(245, 246, 255, 0.45);
-    display: block;
     transition:
         background 0.12s,
         border-color 0.12s;
@@ -128,9 +128,9 @@ html:has(#ph > .lock) {
 
 .pke {
     min-height: 20px;
+    margin: 12px 0 8px;
     font-size: 13px;
     color: #ff8a80;
-    margin: 12px 0 8px;
 }
 
 .keys {
@@ -141,20 +141,20 @@ html:has(#ph > .lock) {
 }
 
 .keys button {
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    background: rgba(255, 255, 255, 0.06);
-    color: #f5f6ff;
-    font: inherit;
-    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    width: 78px;
+    height: 78px;
     padding: 0;
+    font: inherit;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f5f6ff;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.09);
     transition: background 0.08s;
+    cursor: pointer;
 }
 
 .keys button b {
@@ -164,11 +164,11 @@ html:has(#ph > .lock) {
 }
 
 .keys button small {
+    height: 11px;
+    margin-top: 2px;
     font-size: 11px;
     letter-spacing: 2px;
     color: #98a2c8;
-    height: 11px;
-    margin-top: 2px;
 }
 
 .keys button:active {
@@ -192,14 +192,14 @@ html:has(#ph > .lock) {
 
 .lock.pk .fg {
     margin-top: auto;
-    color: #a5a0ff;
-    background: none;
-    border: 0;
+    padding: 10px;
     font: inherit;
     font-size: 15px;
     font-weight: 500;
+    color: #a5a0ff;
+    background: none;
+    border: 0;
     cursor: pointer;
-    padding: 10px;
 }
 
 body.full .lock.pk {
@@ -257,14 +257,14 @@ body.full .lock.pk {
 }
 
 .lock .fid {
-    width: 96px;
-    height: 96px;
-    border-radius: 26px;
-    border: 2px solid rgba(255, 255, 255, 0.55);
     display: grid;
     place-items: center;
-    cursor: pointer;
+    width: 96px;
+    height: 96px;
     background: rgba(255, 255, 255, 0.06);
+    border-radius: 26px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    cursor: pointer;
 }
 
 .lock .fid .ic {

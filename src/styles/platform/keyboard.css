@@ -21,8 +21,8 @@ body.kb .phone {
 }
 
 body.kb .tabbar {
-    transform: translateY(120%);
     opacity: 0;
+    transform: translateY(120%);
     pointer-events: none;
 }
 

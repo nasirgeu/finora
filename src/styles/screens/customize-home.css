@@ -3,9 +3,9 @@
 
 /* Customize Home: compact rows, small reorder controls */
 .cz .li {
+    gap: 6px;
     min-height: 52px;
     padding: 5px 12px 5px 16px;
-    gap: 6px;
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -20,18 +20,18 @@
 }
 
 .cz .mv {
-    width: 36px;
-    height: 36px;
-    border-radius: 18px;
-    border: 0;
-    background: var(--fill);
-    color: var(--acc);
     display: grid;
     place-items: center;
-    padding: 0;
-    cursor: pointer;
     flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
     margin-right: 2px;
+    background: var(--fill);
+    color: var(--acc);
+    border-radius: 18px;
+    border: 0;
+    cursor: pointer;
 }
 
 .cz .mv .ic {

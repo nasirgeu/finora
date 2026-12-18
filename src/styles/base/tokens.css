@@ -30,17 +30,17 @@
     --r-sheet: 24px;
     --grad: linear-gradient(135deg, #5145cd, #6d63e8);
     position: relative;
+    overflow: hidden;
+    isolation: isolate;
     width: 390px;
     height: min(844px, calc(100dvh - 32px));
     background: var(--bg);
     color: var(--ink);
     border-radius: 50px;
-    overflow: hidden;
     box-shadow:
         0 0 0 10px light-dark(#16181a, #2a2c2e),
         0 0 0 11px light-dark(#3a3d40, #45484b),
         0 30px 80px rgba(0, 0, 0, 0.3);
-    isolation: isolate;
 }
 
 .phone[data-mode='light'] {

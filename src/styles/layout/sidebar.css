@@ -6,36 +6,36 @@ body.desk {
 }
 
 body.desk .side {
-    display: flex;
-    flex-direction: column;
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
     width: 248px;
     padding: 18px 12px;
-    border-right: 0.5px solid var(--line);
     background: var(--card);
-    overflow-y: auto;
-    z-index: 5;
+    border-right: 0.5px solid var(--line);
 }
 
 .side .logo {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 19px;
     padding: 2px 8px 14px;
+    font-size: 19px;
 }
 
 .side .lg {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--grad);
-    color: #fff;
     display: grid;
     place-items: center;
+    width: 34px;
+    height: 34px;
+    background: var(--grad);
+    color: #fff;
+    border-radius: 10px;
 }
 
 .side .lg .ic {
@@ -46,23 +46,23 @@ body.desk .side {
 .side nav {
     display: flex;
     flex-direction: column;
-    gap: 1px;
     flex: 1;
+    gap: 1px;
 }
 
 .sn {
     display: flex;
     align-items: center;
     gap: 11px;
-    border: 0;
-    background: none;
+    padding: 8px 10px;
     font: inherit;
     font-size: 14.5px;
+    text-align: left;
+    background: none;
     color: var(--ink);
-    padding: 8px 10px;
+    border: 0;
     border-radius: 10px;
     cursor: pointer;
-    text-align: left;
 }
 
 .sn .ic {
@@ -76,9 +76,9 @@ body.desk .side {
 }
 
 .sn.on {
+    font-weight: 600;
     background: var(--acc2);
     color: var(--acc);
-    font-weight: 600;
 }
 
 .sn.on .ic {
@@ -86,11 +86,11 @@ body.desk .side {
 }
 
 .sfoot {
-    border-top: 0.5px solid var(--line);
-    padding-top: 8px;
-    margin-top: 8px;
     display: flex;
     flex-direction: column;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 0.5px solid var(--line);
 }
 
 body.desk .phone-in {
@@ -102,8 +102,8 @@ body.desk .tabbar {
 }
 
 body.desk .nb {
-    padding: 16px 24px 6px;
     min-height: 66px;
+    padding: 16px 24px 6px;
 }
 
 body.desk .nb .t {
@@ -133,8 +133,8 @@ body.desk .ov {
 
 body.desk .sheet {
     max-width: 560px;
-    border-radius: 18px;
     max-height: 88%;
+    border-radius: 18px;
 }
 
 body.desk .sheet.full {

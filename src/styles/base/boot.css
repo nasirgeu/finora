@@ -9,11 +9,11 @@ html {
     position: fixed;
     inset: 0;
     z-index: 999;
-    background: #0b1220;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    background: #0b1220;
     transition:
         opacity 0.45s ease,
         transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
@@ -27,26 +27,26 @@ html {
 
 #boot .lg {
     position: relative;
-    width: 112px;
-    height: 112px;
-    border-radius: 32px;
-    background: linear-gradient(135deg, #5145cd, #6d63e8);
     display: grid;
     place-items: center;
-    box-shadow: 0 18px 50px rgba(81, 69, 205, 0.35);
     overflow: visible;
+    width: 112px;
+    height: 112px;
+    background: linear-gradient(135deg, #5145cd, #6d63e8);
+    border-radius: 32px;
+    box-shadow: 0 18px 50px rgba(81, 69, 205, 0.35);
     animation: bpop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
 #boot .lg::before,
 #boot .lg::after {
-    content: '';
     position: absolute;
     inset: -2px;
+    opacity: 0;
     border-radius: 34px;
     border: 2px solid rgba(143, 134, 255, 0.55);
-    opacity: 0;
     animation: bring 2s ease-out 0.5s infinite;
+    content: '';
 }
 
 #boot .lg::after {
@@ -56,23 +56,24 @@ html {
 #boot .lg i.sh {
     position: absolute;
     inset: 0;
-    border-radius: 32px;
     overflow: hidden;
+    border-radius: 32px;
 }
 
 #boot .lg i.sh::after {
-    content: '';
     position: absolute;
     top: -20%;
     bottom: -20%;
-    width: 40%;
     left: -60%;
+    width: 40%;
     background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-    transform: skewX(-18deg);
     animation: bshine 1.1s ease-in-out 0.7s 1 both;
+    content: '';
+    transform: skewX(-18deg);
 }
 
 #boot svg {
+    position: relative;
     width: 54px;
     height: 54px;
     fill: none;
@@ -80,11 +81,10 @@ html {
     stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
-    position: relative;
 }
 
 #boot b {
-    color: #fff;
+    margin-top: 22px;
     font:
         700 34px/1 -apple-system,
         'SF Pro Display',
@@ -92,19 +92,19 @@ html {
         Arial,
         sans-serif;
     letter-spacing: -0.5px;
-    margin-top: 22px;
+    color: #fff;
     animation: bup 0.7s ease 0.25s both;
 }
 
 #boot em {
-    color: #8b95a7;
+    margin-top: 10px;
     font:
         400 15px/1 -apple-system,
         Inter,
         Arial,
         sans-serif;
     font-style: normal;
-    margin-top: 10px;
+    color: #8b95a7;
     animation: bup 0.7s ease 0.45s both;
 }
 

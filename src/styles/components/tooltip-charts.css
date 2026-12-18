@@ -4,28 +4,28 @@
 .tip {
     position: absolute;
     z-index: 70;
-    pointer-events: none;
+    display: none;
+    padding: 6px 9px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     background: light-dark(#1d1d20, #eee);
     color: light-dark(#fff, #111);
-    font-size: 12px;
-    padding: 6px 9px;
     border-radius: 8px;
-    white-space: nowrap;
+    pointer-events: none;
     transform: translate(-50%, -110%);
-    display: none;
-    font-variant-numeric: tabular-nums;
 }
 
 .ch {
-    width: 100%;
     display: block;
     overflow: visible;
+    width: 100%;
 }
 
 .ch text {
     font-family: inherit;
-    fill: var(--sub);
     font-size: 10px;
+    fill: var(--sub);
 }
 
 .ch .gl {

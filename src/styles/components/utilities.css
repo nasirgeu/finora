@@ -60,9 +60,9 @@
 }
 
 .stat {
+    padding: 11px 13px;
     background: var(--card);
     border-radius: var(--r-card);
-    padding: 11px 13px;
     box-shadow: var(--shadow);
 }
 
@@ -72,12 +72,12 @@
 }
 
 .stat .v {
+    overflow: hidden;
+    margin-top: 2px;
     font-size: 17px;
     font-weight: 600;
-    margin-top: 2px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    overflow: hidden;
     text-overflow: ellipsis;
 }
 

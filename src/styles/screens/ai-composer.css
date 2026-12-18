@@ -10,8 +10,8 @@
     position: sticky;
     bottom: var(--tbh, 84px);
     z-index: 5;
-    background: var(--bg);
     padding: 6px 0 40px;
+    background: var(--bg);
 }
 
 .cfoc .chips {
@@ -20,8 +20,8 @@
     gap: 8px;
     overflow-x: auto;
     padding: 2px 0 8px;
-    scrollbar-width: none;
     margin: 0;
+    scrollbar-width: none;
 }
 
 .cfoc .chips::-webkit-scrollbar {
@@ -36,44 +36,44 @@
     display: flex;
     align-items: flex-end;
     gap: 8px;
+    padding: 4px 4px 4px 16px;
     background: var(--card);
     border: 0.5px solid var(--line);
     border-radius: 22px;
-    padding: 4px 4px 4px 16px;
     box-shadow: var(--shadow);
 }
 
 .cfoc textarea {
     flex: 1;
+    overflow-y: auto;
     min-width: 0;
-    border: 0;
-    background: none;
+    min-height: 40px;
+    max-height: 112px;
+    padding: 9px 0;
     font: inherit;
     font-size: 16px;
     line-height: 22px;
+    background: none;
     color: var(--ink);
-    resize: none;
+    border: 0;
     outline: 0;
-    padding: 9px 0;
-    min-height: 40px;
-    max-height: 112px;
-    overflow-y: auto;
+    resize: none;
 }
 
 .cfoc .snd {
-    width: 36px;
-    height: 36px;
-    border-radius: 18px;
-    border: 0;
-    background: var(--acc);
-    color: var(--on);
     display: grid;
     place-items: center;
     flex: none;
+    width: 36px;
+    height: 36px;
     margin: 2px 0;
     padding: 0;
-    cursor: pointer;
+    background: var(--acc);
+    color: var(--on);
+    border-radius: 18px;
+    border: 0;
     transition: opacity 0.15s;
+    cursor: pointer;
 }
 
 .cfoc .snd:disabled {

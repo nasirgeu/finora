@@ -39,8 +39,8 @@
 .chartnone {
     padding: 22px 8px;
     text-align: center;
-    color: var(--sub);
     font-size: 13px;
+    color: var(--sub);
 }
 
 .empty + .btn,

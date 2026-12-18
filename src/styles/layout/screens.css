@@ -29,15 +29,15 @@
 
 @keyframes sin {
     from {
-        transform: translateX(100%);
         box-shadow: -10px 0 30px rgba(0, 0, 0, 0.12);
+        transform: translateX(100%);
     }
 }
 
 @keyframes sback {
     from {
-        transform: translateX(-25%);
         opacity: 0.6;
+        transform: translateX(-25%);
     }
 }
 
@@ -55,7 +55,7 @@
 
 @keyframes pop {
     from {
-        transform: scale(1.1);
         opacity: 0;
+        transform: scale(1.1);
     }
 }

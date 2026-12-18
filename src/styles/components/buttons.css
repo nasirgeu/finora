@@ -2,21 +2,21 @@
    Primary, secondary, plain, danger and small buttons; focus ring. */
 
 .btn {
-    height: 46px;
-    border-radius: var(--r-ctl);
-    border: 0;
-    background: var(--acc);
-    color: var(--on);
-    font: inherit;
-    font-weight: 600;
-    font-size: 16px;
-    padding: 0 16px;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
+    height: 46px;
     width: 100%;
+    padding: 0 16px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    background: var(--acc);
+    color: var(--on);
+    border-radius: var(--r-ctl);
+    border: 0;
+    cursor: pointer;
 }
 
 .btn.sec {
@@ -36,10 +36,10 @@
 
 .btn.sm {
     height: 34px;
-    font-size: 14px;
-    border-radius: 10px;
     width: auto;
     padding: 0 12px;
+    font-size: 14px;
+    border-radius: 10px;
 }
 
 .btn .ic {

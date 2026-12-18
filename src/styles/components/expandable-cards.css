@@ -8,9 +8,9 @@
     gap: 6px;
     margin: 6px 0 14px;
     padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
     font-size: 12.5px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
 }
 
 .nwchg span:first-child {
@@ -35,15 +35,15 @@
     left: 100%;
     top: 0;
     bottom: 0;
-    width: 160px;
-    background: var(--neg);
-    color: #fff;
     display: flex;
     align-items: center;
-    padding-left: 18px;
     gap: 8px;
+    width: 160px;
+    padding-left: 18px;
     font-weight: 600;
     font-size: 15px;
+    background: var(--neg);
+    color: #fff;
 }
 
 .swd .ic {

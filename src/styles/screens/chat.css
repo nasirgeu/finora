@@ -10,10 +10,10 @@
 .bub {
     max-width: 88%;
     padding: 10px 13px;
-    border-radius: 18px;
     font-size: 14.5px;
     line-height: 1.45;
     white-space: pre-wrap;
+    border-radius: 18px;
 }
 
 .bub.me {
