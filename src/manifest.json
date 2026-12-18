@@ -43,6 +43,7 @@
   },
   "scripts": {
     "boot": ["js/inline/boot.js"],
+    "theme": ["js/inline/theme-color.js"],
     "app": [
       "js/core/icons.js",
       "js/core/dates.js",

@@ -12,10 +12,9 @@ html {
 	transition: background-color 0.45s ease;
 }
 
-/* While the launch screen is up, the page behind it is navy too. iOS paints the strip below a short Home Screen
-   window and tints the soft edge under the status bar from the page background, so a light page colour showed
-   as a white band and a grey gradient around the navy launch screen. When the screen fades out, the page
-   colour fades back to the app's own colour with it (the transition above). */
+/* While the launch screen is up, the page behind it is navy too, so no light edge shows around it (iOS paints
+   anything the page does not cover from the page background). When the screen fades out, the page colour
+   fades back to the app's own colour with it (the transition above). */
 html:has(#boot:not(.out)),
 html:has(#boot:not(.out)) body {
 	background: #0b1220;
@@ -241,9 +240,29 @@ a {
 		<!-- default = an opaque status bar above the app (the page starts below it). black-translucent drew the app under the bar with a blurred fade, and iOS left the window 59 pt short of the bottom -->
 		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="apple-mobile-web-app-title" content="Finora" />
-		<!-- Navy while the launch screen is up (both tags); the app sets the real colour when the launch screen fades out -->
-		<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: light)" />
+		<!-- Status bar colour: light or dark by the phone's setting; the script below applies a Light / Dark choice made in the app before first paint -->
+		<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+		<script>
+/**
+ * Status bar colour at first paint
+ *
+ * Runs as its own <script> in the page head, right after the theme-color tags. iOS takes the colour of the
+ * Home Screen app's status bar when the page loads, so a Light or Dark choice made in Settings has to be
+ * applied here, before the app bundle runs. With "System" the tags keep their light / dark values.
+ * The choice is saved by applyTheme() under the small key finora.theme (not part of the financial data).
+ */
+(function () {
+	try {
+		const theme = localStorage.getItem('finora.theme');
+		if (theme !== 'light' && theme !== 'dark') return;
+		const colour = theme === 'dark' ? '#0B1220' : '#F2F2F7';
+		document.querySelectorAll('meta[name="theme-color"]').forEach((tag) => {
+			tag.setAttribute('content', colour);
+		});
+	} catch (error) {}
+})();
+</script>
 		<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 		<link rel="icon" type="image/png" href="icon-192.png" />
 		<title>Finora</title>
@@ -9518,9 +9537,6 @@ function shell() {
 	});
 }
 
-/** True from page load until the launch screen starts to fade out (the colour behind it stays navy meanwhile). */
-let launchScreenUp = true;
-
 function applyTheme() {
 	const t = appState.set.theme;
 	const r = document.documentElement;
@@ -9532,6 +9548,9 @@ function applyTheme() {
 		r.dataset.theme = t;
 	}
 	syncThemeColor(t);
+	try {
+		localStorage.setItem('finora.theme', t);
+	} catch (error) {}
 }
 
 /**
@@ -9541,7 +9560,7 @@ function applyTheme() {
 function syncThemeColor(theme) {
 	document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
 		const forDark = meta.getAttribute('media') === '(prefers-color-scheme: dark)';
-		const dark = launchScreenUp || (theme === 'system' ? forDark : theme === 'dark');
+		const dark = theme === 'system' ? forDark : theme === 'dark';
 		meta.setAttribute('content', dark ? '#0B1220' : '#F2F2F7');
 	});
 }
@@ -29914,7 +29933,6 @@ async function initApp() {
 	const savedJson = appState ? JSON.stringify(appState) : null;
 	if (!appState) startWithFreshState();
 	const launchScreen = document.getElementById('boot');
-	launchScreenUp = !!launchScreen;
 
 	appState = migrate(appState);
 	takeStartupSnapshots(savedJson, savedJson !== null && JSON.stringify(appState) !== savedJson);
@@ -30025,8 +30043,6 @@ function dismissLaunchScreen(launchScreen) {
 	const wait = Math.max(0, minimum - alreadyShownFor);
 	setTimeout(() => {
 		launchScreen.classList.add('out');
-		launchScreenUp = false;
-		syncThemeColor(appState.set.theme);
 		setTimeout(() => launchScreen.remove(), LAUNCH_SCREEN_FADE_MS);
 	}, wait);
 }

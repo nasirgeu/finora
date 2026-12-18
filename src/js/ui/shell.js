@@ -277,9 +277,6 @@ function shell() {
 	});
 }
 
-/** True from page load until the launch screen starts to fade out (the colour behind it stays navy meanwhile). */
-let launchScreenUp = true;
-
 function applyTheme() {
 	const t = appState.set.theme;
 	const r = document.documentElement;
@@ -291,6 +288,9 @@ function applyTheme() {
 		r.dataset.theme = t;
 	}
 	syncThemeColor(t);
+	try {
+		localStorage.setItem('finora.theme', t);
+	} catch (error) {}
 }
 
 /**
@@ -300,7 +300,7 @@ function applyTheme() {
 function syncThemeColor(theme) {
 	document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
 		const forDark = meta.getAttribute('media') === '(prefers-color-scheme: dark)';
-		const dark = launchScreenUp || (theme === 'system' ? forDark : theme === 'dark');
+		const dark = theme === 'system' ? forDark : theme === 'dark';
 		meta.setAttribute('content', dark ? '#0B1220' : '#F2F2F7');
 	});
 }

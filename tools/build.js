@@ -60,6 +60,7 @@ function buildPlaceholders(manifest) {
 		'{{styles:boot}}': styleBlock(manifest.styles.boot),
 		'{{styles:app}}': styleBlock(manifest.styles.app),
 		'{{script:boot}}': scriptBlock(manifest.scripts.boot),
+		'{{script:theme}}': scriptBlock(manifest.scripts.theme),
 		'{{script:app}}': appScriptBlock(manifest.scripts.app),
 		'{{script:pwa}}': scriptBlock(manifest.scripts.pwa),
 	};

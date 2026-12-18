@@ -14,9 +14,10 @@
 		<!-- default = an opaque status bar above the app (the page starts below it). black-translucent drew the app under the bar with a blurred fade, and iOS left the window 59 pt short of the bottom -->
 		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 		<meta name="apple-mobile-web-app-title" content="Finora" />
-		<!-- Navy while the launch screen is up (both tags); the app sets the real colour when the launch screen fades out -->
-		<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: light)" />
+		<!-- Status bar colour: light or dark by the phone's setting; the script below applies a Light / Dark choice made in the app before first paint -->
+		<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+		{{script:theme}}
 		<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 		<link rel="icon" type="image/png" href="icon-192.png" />
 		<title>Finora</title>
