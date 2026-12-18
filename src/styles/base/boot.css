@@ -8,8 +8,10 @@ html {
 	background: light-dark(#f2f2f7, #0b1220);
 }
 
+/* Absolute, not fixed: iOS 26 colours the status bar from a fixed element at the top of the page, and a navy fixed
+   launch screen made a light app start with a navy bar. The page never scrolls, so it covers the window just the same. */
 #boot {
-	position: fixed;
+	position: absolute;
 	inset: 0;
 	z-index: 999;
 	display: flex;

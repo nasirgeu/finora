@@ -84,10 +84,16 @@ function screenCheckText() {
 				: 'browser';
 		const top =
 			parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
+		const tags = [...document.querySelectorAll('meta[name="theme-color"]')]
+			.map((tag) => tag.content)
+			.join(' / ');
+		const page = getComputedStyle(document.documentElement).backgroundColor;
+		const theme = document.documentElement.dataset.theme || 'system';
 		return [
 			`window ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height}`,
 			` · app ${Math.round(r.height)} · top inset ${top} · bottom inset ${sb}`,
 			` · ${document.body.classList.contains('short') ? 'short window' : 'full window'} · ${mode}`,
+			` · bar colour tags ${tags} · page ${page} · theme ${theme}`,
 		].join('');
 	} catch (error) {
 		return 'unavailable';

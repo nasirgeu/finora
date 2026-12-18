@@ -7,7 +7,7 @@
  * tools/build.js rewrites CACHE_NAME on every build. A new name makes the browser install this
  * worker again and delete the old cache, which is how an update reaches the phone.
  */
-const CACHE_NAME = 'finora-v1797606000';
+const CACHE_NAME = 'finora-v1797606311';
 
 /** Files cached when the worker is installed, so the app opens without a connection. */
 const PRECACHED_FILES = [

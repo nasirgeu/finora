@@ -14,8 +14,10 @@ html {
 	background: light-dark(#f2f2f7, #0b1220);
 }
 
+/* Absolute, not fixed: iOS 26 colours the status bar from a fixed element at the top of the page, and a navy fixed
+   launch screen made a light app start with a navy bar. The page never scrolls, so it covers the window just the same. */
 #boot {
-	position: fixed;
+	position: absolute;
 	inset: 0;
 	z-index: 999;
 	display: flex;
@@ -28987,10 +28989,16 @@ function screenCheckText() {
 				: 'browser';
 		const top =
 			parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
+		const tags = [...document.querySelectorAll('meta[name="theme-color"]')]
+			.map((tag) => tag.content)
+			.join(' / ');
+		const page = getComputedStyle(document.documentElement).backgroundColor;
+		const theme = document.documentElement.dataset.theme || 'system';
 		return [
 			`window ${innerWidth}×${innerHeight} · screen ${screen.width}×${screen.height}`,
 			` · app ${Math.round(r.height)} · top inset ${top} · bottom inset ${sb}`,
 			` · ${document.body.classList.contains('short') ? 'short window' : 'full window'} · ${mode}`,
+			` · bar colour tags ${tags} · page ${page} · theme ${theme}`,
 		].join('');
 	} catch (error) {
 		return 'unavailable';
