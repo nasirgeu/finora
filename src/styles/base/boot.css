@@ -1,17 +1,11 @@
 /* Launch screen
    Painted before anything else loads, so there is never a blank or black screen. */
 
+/* The page colour is the app's own from the very first paint (light in light mode, navy in dark mode). iOS
+   takes the colour of the Home Screen status bar from the page as it loads, so a navy page here gave a light
+   app a navy bar. The launch screen below is navy by itself and covers the window. */
 html {
-	background: #0b1220;
-	transition: background-color 0.45s ease;
-}
-
-/* While the launch screen is up, the page behind it is navy too, so no light edge shows around it (iOS paints
-   anything the page does not cover from the page background). When the screen fades out, the page colour
-   fades back to the app's own colour with it (the transition above). */
-html:has(#boot:not(.out)),
-html:has(#boot:not(.out)) body {
-	background: #0b1220;
+	background: light-dark(#f2f2f7, #0b1220);
 }
 
 #boot {
