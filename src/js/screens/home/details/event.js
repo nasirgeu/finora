@@ -56,6 +56,12 @@ function eventActionButtons(e) {
 		e.kind === 'FD maturity'
 			? `<button class="btn sec" ${navAttrs('fd')}>View deposits</button>`
 			: '',
+		e.kind === 'Salary'
+			? `<button class="btn sec" data-act="editSalRem">${iconSvg('calendar')} Change salary day</button>`
+			: '',
+		e.kind === 'Salary'
+			? `<button class="btn danger" data-act="salRemOff" style="margin-top:8px">${iconSvg('bell-off')} Turn off this reminder</button>`
+			: '',
 		e.kind === 'SIP'
 			? `<button class="btn sec" ${navAttrs('mf')}>View mutual funds</button>`
 			: '',

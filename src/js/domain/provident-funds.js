@@ -4,6 +4,17 @@
  * Balances grown at the entered rate, with an optional manual override.
  */
 
+/** True when there is a PPF balance, a manual balance or a deposit to track. */
+function ppfInUse() {
+	const ppf = appState.ppf;
+	return (
+		!!ppf &&
+		(ppf.bal0 > 0 ||
+			!!ppf.manual ||
+			appState.txns.some((transaction) => transaction.to === 'ppf'))
+	);
+}
+
 function calculatePpf() {
 	const p = appState.ppf;
 	const fy0 = financialYearOf(monthKeyOf(p.asOf));

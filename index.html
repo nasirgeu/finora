@@ -6122,6 +6122,17 @@ function fdSummary() {
  * Balances grown at the entered rate, with an optional manual override.
  */
 
+/** True when there is a PPF balance, a manual balance or a deposit to track. */
+function ppfInUse() {
+	const ppf = appState.ppf;
+	return (
+		!!ppf &&
+		(ppf.bal0 > 0 ||
+			!!ppf.manual ||
+			appState.txns.some((transaction) => transaction.to === 'ppf'))
+	);
+}
+
 function calculatePpf() {
 	const p = appState.ppf;
 	const fy0 = financialYearOf(monthKeyOf(p.asOf));
@@ -6357,6 +6368,33 @@ function salaryNet(payslip) {
 		payslip.pt -
 		(payslip.od || 0)
 	);
+}
+
+/** The day of the month the salary usually arrives: the most common day in the last six credits (0 when there are none). */
+function usualSalaryDay() {
+	const credits = appState.txns.filter(isSalaryTransaction).slice(0, 6);
+	const counts = {};
+	credits.forEach((transaction) => {
+		const day = +transaction.date.slice(8);
+		counts[day] = (counts[day] || 0) + 1;
+	});
+	let best = 0;
+	credits.forEach((transaction) => {
+		const day = +transaction.date.slice(8);
+		if (counts[day] > (counts[best] || 0)) best = day;
+	});
+	return best;
+}
+
+/**
+ * The day of the month the salary reminder is shown on. The owner's choice (`set.salaryDay`, 0 = off)
+ * wins; otherwise it follows the usual day of the recent credits, and there is no reminder until
+ * there are credits to learn it from.
+ */
+function salaryExpectedDay() {
+	const chosen = appState.set.salaryDay;
+	if (chosen !== undefined && chosen !== null) return +chosen || 0;
+	return usualSalaryDay();
 }
 
 function salaryGross(payslip) {
@@ -7042,11 +7080,22 @@ function upcomingFdEvents(k, within) {
 	return ev;
 }
 
-/** The salary credit expected on the 1st of month k, paid when a payslip or salary entry exists. */
+/**
+ * The salary credit expected in month k, on the day set in Reminders (or the usual day of the recent
+ * credits). A past month only appears once the salary actually arrived; nothing is shown when the
+ * reminder is off or there is no day to go on yet.
+ */
 function upcomingSalaryEvents(k, within) {
 	const ev = [];
-	const d = dateInMonth(k, 1);
-	if (within(d))
+	const day = salaryExpectedDay();
+	if (!day) return ev;
+	const d = dateInMonth(k, day);
+	const paid =
+		appState.sal.some((payslip) => payslip.m == k) ||
+		appState.txns.some(
+			(transaction) => isSalaryTransaction(transaction) && monthKeyOf(transaction.date) == k,
+		);
+	if (within(d) && (paid || d >= TODAY_KEY))
 		ev.push({
 			d,
 			kind: 'Salary',
@@ -7054,12 +7103,7 @@ function upcomingSalaryEvents(k, within) {
 			amt: lastSalaryNet(),
 			ic: 'briefcase',
 			inflow: true,
-			paid:
-				appState.sal.some((payslip) => payslip.m == k) ||
-				appState.txns.some(
-					(transaction) =>
-						isSalaryTransaction(transaction) && monthKeyOf(transaction.date) == k,
-				),
+			paid,
 		});
 	return ev;
 }
@@ -7067,7 +7111,7 @@ function upcomingSalaryEvents(k, within) {
 /** The PPF deposit deadline, on 31 March. */
 function upcomingPpfEvents(k, within) {
 	const ev = [];
-	if (+k.slice(5) === 3) {
+	if (+k.slice(5) === 3 && ppfInUse() && appState.set.ppfRem !== false) {
 		const d = dateInMonth(k, 31);
 		if (within(d))
 			ev.push({
@@ -12495,6 +12539,12 @@ function eventActionButtons(e) {
 			: '',
 		e.kind === 'FD maturity'
 			? `<button class="btn sec" ${navAttrs('fd')}>View deposits</button>`
+			: '',
+		e.kind === 'Salary'
+			? `<button class="btn sec" data-act="editSalRem">${iconSvg('calendar')} Change salary day</button>`
+			: '',
+		e.kind === 'Salary'
+			? `<button class="btn danger" data-act="salRemOff" style="margin-top:8px">${iconSvg('bell-off')} Turn off this reminder</button>`
 			: '',
 		e.kind === 'SIP'
 			? `<button class="btn sec" ${navAttrs('mf')}>View mutual funds</button>`
@@ -19137,6 +19187,12 @@ function salaryFormBody(payslip, isNew) {
 	].join('\n ');
 }
 
+/** The date offered for a new salary credit: this month's usual salary day (or the 1st), never in the future. */
+function salaryCreditDefaultDate() {
+	const date = dateInMonth(CURRENT_MONTH_KEY, salaryExpectedDay() || 1);
+	return date > TODAY_KEY ? TODAY_KEY : date;
+}
+
 /** For a new payslip: a switch to also add the salary credit, and the account it goes to. */
 function salaryCreditOption() {
 	const banksFirst = appState.accounts
@@ -19149,7 +19205,7 @@ function salaryCreditOption() {
 			`<div class="li noic">`,
 			`<div class="mid">`,
 			`<div class="t1">Also add salary credit</div>`,
-			`<div class="t2">Income transaction on the 1st</div>`,
+			`<div class="t2">Adds an income transaction on the date below</div>`,
 			`</div>`,
 		].join(''),
 		`<span class="tg"><input type="checkbox" id="scr" checked><i></i></span></div></div>`,
@@ -19159,6 +19215,10 @@ function salaryCreditOption() {
 			`<label>`,
 			`<span>Credit to account</span>`,
 			`<select id="sac">${accounts}</select>`,
+			`</label>`,
+			`<label>`,
+			`<span>Credited on</span>`,
+			`<input id="scd" type="date" value="${salaryCreditDefaultDate()}">`,
 			`</label>`,
 			`</div>`,
 			`</div>`,
@@ -19186,7 +19246,7 @@ function salaryFormMount(sheetBody) {
 	upd();
 }
 
-/** Adds a new payslip and, if asked, its income transaction on the 1st of the month. */
+/** Adds a new payslip and, if asked, its income transaction on the date chosen (the 1st of the payslip month if none). */
 function addPayslip(m, v, sheetBody) {
 	const r = { id: 'sal' + m, m, ...v };
 	appState.sal.push(r);
@@ -19199,13 +19259,15 @@ function addPayslip(m, v, sheetBody) {
 			id: generateId('t'),
 			type: 'income',
 			amt: salaryNet(r),
-			mer: 'Northwind Technologies · Salary',
+			mer: 'Salary',
 			cat: 'Salary',
 			acct: fieldValue(sheetBody, '#sac') || defaultAccountId(),
 			to: '',
 			method: 'Bank transfer',
-			date: dateInMonth(m, 1),
-			time: '09:12',
+			date: isValidDate(fieldValue(sheetBody, '#scd'))
+				? fieldValue(sheetBody, '#scd')
+				: dateInMonth(m, 1),
+			time: '09:00',
 			tags: [],
 			note: '',
 			ref: '',
@@ -21851,14 +21913,14 @@ screens.reminders = () => ({
 	right: `<button class="nbtn" data-act="addRem" aria-label="Add reminder">${iconSvg('plus')}</button>`,
 	// The sections are joined with a newline and a space (a blank line before the last), exactly as the old single template did.
 	body:
-		[remindersNext45Days(), remindersOwnList()].join('\n ') + '\n\n ' + remindersCalendarLink(),
+		[remindersNext45Days(), remindersAutomatic(), remindersOwnList()].join('\n ') +
+		'\n\n ' +
+		remindersCalendarLink(),
 });
 
 /** Commitments and reminders due in the next 45 days (at most 14), or "Nothing due". */
 function remindersNext45Days() {
-	const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 45)).filter(
-		(e) => !e.paid && e.kind !== 'Salary',
-	);
+	const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 45)).filter((e) => !e.paid);
 	const rows = ev.length
 		? ev
 				.slice(0, 14)
@@ -21880,6 +21942,37 @@ function remindersNext45Days() {
 				.join('')
 		: emptyView('bell', 'Nothing due');
 	return `<div class="sh">Next 45 days</div><div class="list">${rows}</div>`;
+}
+
+/** Reminders Finora works out itself (salary day, PPF deadline): each can be switched off or changed. */
+function remindersAutomatic() {
+	const salaryDay = salaryExpectedDay();
+	const rows = [
+		listItem({
+			icon: dataChip('briefcase', 'var(--pos)'),
+			t1: 'Salary credit',
+			t2: salaryDay
+				? 'Expected on the ' + salaryDay + ordinalSuffix(salaryDay) + ' of each month'
+				: 'Off. Tap to choose the day your salary arrives',
+			rt: toggleSwitch('salRemOn', salaryDay > 0),
+			act: 'editSalRem',
+		}),
+	];
+	if (ppfInUse()) {
+		rows.push(
+			listItem({
+				icon: dataChip('shield-check', '#5F6BD8'),
+				t1: 'PPF deposit deadline',
+				t2: '31 March every year',
+				rt: toggleSwitch('ppfRemOn', appState.set.ppfRem !== false),
+				cls: 'noic',
+			}),
+		);
+	}
+	return [
+		`<div class="sh"><span>Automatic reminders</span></div>`,
+		`<div class="list">${rows.join('')}</div>`,
+	].join('');
 }
 
 /** The owner's own reminders with an on/off switch each. */
@@ -22001,11 +22094,7 @@ function remForm(x) {
 			else Object.assign(findById(appState.reminders, x.id), o);
 			saveState();
 			rerender();
-			toast(
-				'Reminder scheduled for 9:00 AM on ' + dateLabel(o.date) + ' (simulated)',
-				null,
-				'bell',
-			);
+			toast('Reminder saved for ' + dateLabel(o.date), null, 'bell');
 		},
 	});
 }
@@ -22021,6 +22110,94 @@ actions.delRem = async (dataset) => {
 	closeSheet();
 	rerender();
 	toast('Reminder deleted');
+};
+
+actions.salRemOn = (dataset, element, event) => {
+	event.stopPropagation();
+	if (!element.checked) {
+		appState.set.salaryDay = 0;
+		saveState();
+		rerender();
+		toast('Salary reminder off', null, 'bell-off');
+	} else if (usualSalaryDay()) {
+		delete appState.set.salaryDay;
+		saveState();
+		rerender();
+		toast('Salary reminder on', null, 'bell');
+	} else {
+		rerender();
+		salaryReminderSheet();
+	}
+};
+
+actions.ppfRemOn = (dataset, element, event) => {
+	event.stopPropagation();
+	appState.set.ppfRem = element.checked;
+	saveState();
+	toast(
+		element.checked ? 'PPF reminder on' : 'PPF reminder off',
+		null,
+		element.checked ? 'bell' : 'bell-off',
+	);
+};
+
+/** Options for the day of the month, 1st to 31st, with one selected. */
+function monthDayOptions(selected) {
+	return Array.from(
+		{ length: 31 },
+		(_, i) =>
+			`<option value="${i + 1}" ${i + 1 == selected ? 'selected' : ''}>${i + 1}${ordinalSuffix(i + 1)}</option>`,
+	).join('');
+}
+
+/** Sheet to choose the day the salary arrives, switch back to the usual day, or turn the reminder off. */
+function salaryReminderSheet() {
+	const usual = usualSalaryDay();
+	const auto =
+		usual && appState.set.salaryDay !== undefined
+			? `<button class="btn sec" data-act="salRemAuto">Use my usual day (the ${usual}${ordinalSuffix(usual)})</button>`
+			: '';
+	const off = salaryExpectedDay()
+		? `<button class="btn danger" data-act="salRemOff">Turn off this reminder</button>`
+		: '';
+	sheet({
+		title: 'Salary credit day',
+		ok: 'Save',
+		body: [
+			`<div class="form"><div class="fl"><label><span>Day of month</span>`,
+			`<select id="srd">${monthDayOptions(salaryExpectedDay() || usual || 1)}</select></label></div></div>`,
+			`<p class="hint" style="margin:6px 4px 12px">Shown on Home and in the Calendar as the day your salary is expected. Months with fewer days use the last day.</p>`,
+			auto,
+			off,
+		].join(''),
+		onOk(sheetBody) {
+			appState.set.salaryDay = +fieldValue(sheetBody, '#srd') || 0;
+			saveState();
+			rerender();
+			toast('Salary reminder saved', null, 'bell');
+		},
+	});
+}
+
+actions.editSalRem = () => {
+	closeSheet(); // when opened from an event sheet, replace it
+	salaryReminderSheet();
+};
+
+actions.salRemAuto = () => {
+	delete appState.set.salaryDay;
+	saveState();
+	closeSheet();
+	rerender();
+	toast('Following your usual salary day', null, 'bell');
+};
+
+actions.salRemOff = () => {
+	appState.set.salaryDay = 0;
+	saveState();
+	closeSheet();
+	rerender();
+	toast('Salary reminder off', null, 'bell-off');
 };
 
 /**
@@ -29192,6 +29369,10 @@ function exposeTestHooks() {
 			budgetPeriod,
 			fingerprintOf,
 			goalInfo,
+			upcoming,
+			salaryExpectedDay,
+			usualSalaryDay,
+			ppfInUse,
 		},
 	};
 }

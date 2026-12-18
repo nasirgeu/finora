@@ -176,11 +176,22 @@ function upcomingFdEvents(k, within) {
 	return ev;
 }
 
-/** The salary credit expected on the 1st of month k, paid when a payslip or salary entry exists. */
+/**
+ * The salary credit expected in month k, on the day set in Reminders (or the usual day of the recent
+ * credits). A past month only appears once the salary actually arrived; nothing is shown when the
+ * reminder is off or there is no day to go on yet.
+ */
 function upcomingSalaryEvents(k, within) {
 	const ev = [];
-	const d = dateInMonth(k, 1);
-	if (within(d))
+	const day = salaryExpectedDay();
+	if (!day) return ev;
+	const d = dateInMonth(k, day);
+	const paid =
+		appState.sal.some((payslip) => payslip.m == k) ||
+		appState.txns.some(
+			(transaction) => isSalaryTransaction(transaction) && monthKeyOf(transaction.date) == k,
+		);
+	if (within(d) && (paid || d >= TODAY_KEY))
 		ev.push({
 			d,
 			kind: 'Salary',
@@ -188,12 +199,7 @@ function upcomingSalaryEvents(k, within) {
 			amt: lastSalaryNet(),
 			ic: 'briefcase',
 			inflow: true,
-			paid:
-				appState.sal.some((payslip) => payslip.m == k) ||
-				appState.txns.some(
-					(transaction) =>
-						isSalaryTransaction(transaction) && monthKeyOf(transaction.date) == k,
-				),
+			paid,
 		});
 	return ev;
 }
@@ -201,7 +207,7 @@ function upcomingSalaryEvents(k, within) {
 /** The PPF deposit deadline, on 31 March. */
 function upcomingPpfEvents(k, within) {
 	const ev = [];
-	if (+k.slice(5) === 3) {
+	if (+k.slice(5) === 3 && ppfInUse() && appState.set.ppfRem !== false) {
 		const d = dateInMonth(k, 31);
 		if (within(d))
 			ev.push({

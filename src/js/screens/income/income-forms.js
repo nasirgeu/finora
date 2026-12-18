@@ -105,6 +105,12 @@ function salaryFormBody(payslip, isNew) {
 	].join('\n ');
 }
 
+/** The date offered for a new salary credit: this month's usual salary day (or the 1st), never in the future. */
+function salaryCreditDefaultDate() {
+	const date = dateInMonth(CURRENT_MONTH_KEY, salaryExpectedDay() || 1);
+	return date > TODAY_KEY ? TODAY_KEY : date;
+}
+
 /** For a new payslip: a switch to also add the salary credit, and the account it goes to. */
 function salaryCreditOption() {
 	const banksFirst = appState.accounts
@@ -117,7 +123,7 @@ function salaryCreditOption() {
 			`<div class="li noic">`,
 			`<div class="mid">`,
 			`<div class="t1">Also add salary credit</div>`,
-			`<div class="t2">Income transaction on the 1st</div>`,
+			`<div class="t2">Adds an income transaction on the date below</div>`,
 			`</div>`,
 		].join(''),
 		`<span class="tg"><input type="checkbox" id="scr" checked><i></i></span></div></div>`,
@@ -127,6 +133,10 @@ function salaryCreditOption() {
 			`<label>`,
 			`<span>Credit to account</span>`,
 			`<select id="sac">${accounts}</select>`,
+			`</label>`,
+			`<label>`,
+			`<span>Credited on</span>`,
+			`<input id="scd" type="date" value="${salaryCreditDefaultDate()}">`,
 			`</label>`,
 			`</div>`,
 			`</div>`,
@@ -154,7 +164,7 @@ function salaryFormMount(sheetBody) {
 	upd();
 }
 
-/** Adds a new payslip and, if asked, its income transaction on the 1st of the month. */
+/** Adds a new payslip and, if asked, its income transaction on the date chosen (the 1st of the payslip month if none). */
 function addPayslip(m, v, sheetBody) {
 	const r = { id: 'sal' + m, m, ...v };
 	appState.sal.push(r);
@@ -167,13 +177,15 @@ function addPayslip(m, v, sheetBody) {
 			id: generateId('t'),
 			type: 'income',
 			amt: salaryNet(r),
-			mer: 'Northwind Technologies · Salary',
+			mer: 'Salary',
 			cat: 'Salary',
 			acct: fieldValue(sheetBody, '#sac') || defaultAccountId(),
 			to: '',
 			method: 'Bank transfer',
-			date: dateInMonth(m, 1),
-			time: '09:12',
+			date: isValidDate(fieldValue(sheetBody, '#scd'))
+				? fieldValue(sheetBody, '#scd')
+				: dateInMonth(m, 1),
+			time: '09:00',
 			tags: [],
 			note: '',
 			ref: '',

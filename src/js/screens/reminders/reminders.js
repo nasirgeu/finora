@@ -10,14 +10,14 @@ screens.reminders = () => ({
 	right: `<button class="nbtn" data-act="addRem" aria-label="Add reminder">${iconSvg('plus')}</button>`,
 	// The sections are joined with a newline and a space (a blank line before the last), exactly as the old single template did.
 	body:
-		[remindersNext45Days(), remindersOwnList()].join('\n ') + '\n\n ' + remindersCalendarLink(),
+		[remindersNext45Days(), remindersAutomatic(), remindersOwnList()].join('\n ') +
+		'\n\n ' +
+		remindersCalendarLink(),
 });
 
 /** Commitments and reminders due in the next 45 days (at most 14), or "Nothing due". */
 function remindersNext45Days() {
-	const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 45)).filter(
-		(e) => !e.paid && e.kind !== 'Salary',
-	);
+	const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 45)).filter((e) => !e.paid);
 	const rows = ev.length
 		? ev
 				.slice(0, 14)
@@ -39,6 +39,37 @@ function remindersNext45Days() {
 				.join('')
 		: emptyView('bell', 'Nothing due');
 	return `<div class="sh">Next 45 days</div><div class="list">${rows}</div>`;
+}
+
+/** Reminders Finora works out itself (salary day, PPF deadline): each can be switched off or changed. */
+function remindersAutomatic() {
+	const salaryDay = salaryExpectedDay();
+	const rows = [
+		listItem({
+			icon: dataChip('briefcase', 'var(--pos)'),
+			t1: 'Salary credit',
+			t2: salaryDay
+				? 'Expected on the ' + salaryDay + ordinalSuffix(salaryDay) + ' of each month'
+				: 'Off. Tap to choose the day your salary arrives',
+			rt: toggleSwitch('salRemOn', salaryDay > 0),
+			act: 'editSalRem',
+		}),
+	];
+	if (ppfInUse()) {
+		rows.push(
+			listItem({
+				icon: dataChip('shield-check', '#5F6BD8'),
+				t1: 'PPF deposit deadline',
+				t2: '31 March every year',
+				rt: toggleSwitch('ppfRemOn', appState.set.ppfRem !== false),
+				cls: 'noic',
+			}),
+		);
+	}
+	return [
+		`<div class="sh"><span>Automatic reminders</span></div>`,
+		`<div class="list">${rows.join('')}</div>`,
+	].join('');
 }
 
 /** The owner's own reminders with an on/off switch each. */
@@ -160,11 +191,7 @@ function remForm(x) {
 			else Object.assign(findById(appState.reminders, x.id), o);
 			saveState();
 			rerender();
-			toast(
-				'Reminder scheduled for 9:00 AM on ' + dateLabel(o.date) + ' (simulated)',
-				null,
-				'bell',
-			);
+			toast('Reminder saved for ' + dateLabel(o.date), null, 'bell');
 		},
 	});
 }
@@ -180,4 +207,92 @@ actions.delRem = async (dataset) => {
 	closeSheet();
 	rerender();
 	toast('Reminder deleted');
+};
+
+actions.salRemOn = (dataset, element, event) => {
+	event.stopPropagation();
+	if (!element.checked) {
+		appState.set.salaryDay = 0;
+		saveState();
+		rerender();
+		toast('Salary reminder off', null, 'bell-off');
+	} else if (usualSalaryDay()) {
+		delete appState.set.salaryDay;
+		saveState();
+		rerender();
+		toast('Salary reminder on', null, 'bell');
+	} else {
+		rerender();
+		salaryReminderSheet();
+	}
+};
+
+actions.ppfRemOn = (dataset, element, event) => {
+	event.stopPropagation();
+	appState.set.ppfRem = element.checked;
+	saveState();
+	toast(
+		element.checked ? 'PPF reminder on' : 'PPF reminder off',
+		null,
+		element.checked ? 'bell' : 'bell-off',
+	);
+};
+
+/** Options for the day of the month, 1st to 31st, with one selected. */
+function monthDayOptions(selected) {
+	return Array.from(
+		{ length: 31 },
+		(_, i) =>
+			`<option value="${i + 1}" ${i + 1 == selected ? 'selected' : ''}>${i + 1}${ordinalSuffix(i + 1)}</option>`,
+	).join('');
+}
+
+/** Sheet to choose the day the salary arrives, switch back to the usual day, or turn the reminder off. */
+function salaryReminderSheet() {
+	const usual = usualSalaryDay();
+	const auto =
+		usual && appState.set.salaryDay !== undefined
+			? `<button class="btn sec" data-act="salRemAuto">Use my usual day (the ${usual}${ordinalSuffix(usual)})</button>`
+			: '';
+	const off = salaryExpectedDay()
+		? `<button class="btn danger" data-act="salRemOff">Turn off this reminder</button>`
+		: '';
+	sheet({
+		title: 'Salary credit day',
+		ok: 'Save',
+		body: [
+			`<div class="form"><div class="fl"><label><span>Day of month</span>`,
+			`<select id="srd">${monthDayOptions(salaryExpectedDay() || usual || 1)}</select></label></div></div>`,
+			`<p class="hint" style="margin:6px 4px 12px">Shown on Home and in the Calendar as the day your salary is expected. Months with fewer days use the last day.</p>`,
+			auto,
+			off,
+		].join(''),
+		onOk(sheetBody) {
+			appState.set.salaryDay = +fieldValue(sheetBody, '#srd') || 0;
+			saveState();
+			rerender();
+			toast('Salary reminder saved', null, 'bell');
+		},
+	});
+}
+
+actions.editSalRem = () => {
+	closeSheet(); // when opened from an event sheet, replace it
+	salaryReminderSheet();
+};
+
+actions.salRemAuto = () => {
+	delete appState.set.salaryDay;
+	saveState();
+	closeSheet();
+	rerender();
+	toast('Following your usual salary day', null, 'bell');
+};
+
+actions.salRemOff = () => {
+	appState.set.salaryDay = 0;
+	saveState();
+	closeSheet();
+	rerender();
+	toast('Salary reminder off', null, 'bell-off');
 };

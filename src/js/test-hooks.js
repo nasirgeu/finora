@@ -58,6 +58,10 @@ function exposeTestHooks() {
 			budgetPeriod,
 			fingerprintOf,
 			goalInfo,
+			upcoming,
+			salaryExpectedDay,
+			usualSalaryDay,
+			ppfInUse,
 		},
 	};
 }
