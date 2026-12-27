@@ -96,12 +96,16 @@ function txTypeSwitch(type) {
 	return `<div class="seg" id="tt">${buttons}</div>`;
 }
 
-/** Big amount input and the inline error line under it. */
+/**
+ * Big amount input and the inline error line under it. On a touch screen nothing is focused by itself, so
+ * the keyboard opens only when the amount is tapped.
+ */
 function txAmountRow(t) {
+	const focus = matchMedia('(pointer: coarse)').matches ? '' : ' autofocus';
 	return [
 		[
 			`<div style="text-align:center;margin:6px 0 14px">`,
-			`<input class="amtin num" id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${t.amt || ''}" aria-label="Amount" autofocus>`,
+			`<input class="amtin num" id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${t.amt || ''}" aria-label="Amount"${focus}>`,
 			`</div>`,
 		].join(''),
 		`<div class="amt-preview" id="fap" aria-live="polite"></div>`,

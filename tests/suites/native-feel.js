@@ -38,7 +38,7 @@ const ok = (c, m) => {
 		await p.evaluate(() => !document.getElementById('boot')),
 		'boot screen is gone once the app has drawn',
 	);
-	for (let i = 0; i < 2; i++) {
+	for (let i = 0; i < 3; i++) {
 		await p.click('#obn').catch(() => {});
 		await p.waitForTimeout(80);
 	}
@@ -134,7 +134,7 @@ const ok = (c, m) => {
 	const q = await c2.newPage();
 	await q.goto('file://' + process.cwd() + '/index.html#demo');
 	await q.waitForTimeout(500);
-	for (let i = 0; i < 2; i++) {
+	for (let i = 0; i < 3; i++) {
 		await q.click('#obn').catch(() => {});
 		await q.waitForTimeout(80);
 	}

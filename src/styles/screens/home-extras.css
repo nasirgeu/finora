@@ -1,0 +1,31 @@
+/* Home extras
+   Quick-add pills and the one-time new-look note. */
+
+.chips.qa .chip {
+	white-space: nowrap;
+}
+
+.newlook {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 10px;
+	padding-left: 14px;
+	font-size: 14px;
+	font-weight: 600;
+	background: var(--acc2);
+	color: var(--acc);
+	border-radius: var(--r-ctl);
+}
+
+.newlook button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	background: none;
+	color: inherit;
+	border: 0;
+	cursor: pointer;
+}

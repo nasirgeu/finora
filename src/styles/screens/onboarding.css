@@ -37,30 +37,3 @@
 		animation: none;
 	}
 }
-
-.obmark {
-	display: grid;
-	place-items: center;
-	width: 92px;
-	height: 92px;
-	margin: 0 auto;
-	background: var(--acc2);
-	color: var(--acc);
-	border-radius: 26px;
-}
-
-.obmark .ic {
-	width: 44px;
-	height: 44px;
-}
-
-.obtext {
-	margin: 0 0 18px;
-	text-align: center;
-}
-
-.ob .amtin {
-	width: 100%;
-	margin-bottom: 18px;
-	text-align: center;
-}

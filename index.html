@@ -73,16 +73,6 @@
 	--frame-rim: light-dark(#3a3d40, #45484b);
 	--card-face: #0a0f1a; /* where a credit card face fades to */
 
-	/* Net worth card (deep blue in both modes) */
-	--h1: light-dark(#0a2458, #0b2250);
-	--h2: light-dark(#1553a8, #134890);
-	--hero-sub: #dbe7ff;
-	--hero-pos: #8cf2b4;
-	--hero-neg: #ffc2bd;
-	--hero-cash: #bfd4ff;
-	--hero-inv: #5eead4;
-	--hero-oth: #fde68a;
-
 	/* Passcode screen (dark in both modes) */
 	--lock-bg: #0a0f1f;
 	--lock-ink: #f5f6ff;
@@ -466,7 +456,6 @@ body {
 	--shadow: light-dark(0 1px 2px rgba(16, 24, 40, 0.06), none);
 	--r-card: 16px;
 	--r-ctl: 12px;
-	--r-hero: 20px;
 	--r-sheet: 24px;
 	/* Space above every header: the fake status bar of the desktop frame; real phones override it in frame.css */
 	--nb-top: 52px;
@@ -2303,134 +2292,81 @@ select:focus-visible,
 	cursor: pointer;
 }
 
-/* Hero card
-   The gradient net-worth card on Home. */
+/* Net worth card
+   A card like the others: the figure, this month's change and the parts that add up to it. */
 
-.hero {
+.nwcard {
 	position: relative;
-	overflow: hidden;
-	padding: 18px;
-	margin-bottom: 12px;
-	color: var(--on-solid);
-	background: linear-gradient(150deg, var(--h1), var(--h2));
-	border-radius: var(--r-hero);
-	box-shadow:
-		light-dark(
-			0 12px 28px -14px color-mix(in srgb, var(--h1) 55%, transparent),
-			0 10px 28px -14px color-mix(in srgb, var(--h2) 50%, transparent)
-		),
-		0 1px 2px color-mix(in srgb, var(--h1) 25%, transparent);
+	padding-bottom: 6px;
 }
 
-.hero::after {
-	position: absolute;
-	right: -60px;
-	top: -70px;
-	width: 220px;
-	height: 220px;
-	background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent 70%);
-	border-radius: 50%;
-	content: '';
-}
-
-.hero .l,
-.hero .small,
-.hero .sub,
-.hero .t2 {
-	color: var(--hero-sub);
-	opacity: 1;
-}
-
-.hero .l {
+.nwlabel {
 	font-size: 13px;
+	color: var(--sub);
 }
 
-.hero .big {
-	color: var(--on-solid);
+.nwfig {
+	margin: 2px 0;
+	font-size: 30px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
 }
 
-.hero .eye {
+.nwcard .eye {
 	position: absolute;
-	right: 12px;
-	top: 12px;
-	z-index: 2;
+	top: 6px;
+	right: 6px;
 	display: grid;
 	place-items: center;
-	width: 36px;
-	height: 36px;
-	background: rgba(255, 255, 255, 0.14);
-	color: var(--on-solid);
-	border-radius: 18px;
+	width: 44px;
+	height: 44px;
+	background: none;
+	color: var(--sub);
 	border: 0;
 	cursor: pointer;
 }
 
-.hero .row {
-	border-color: rgba(255, 255, 255, 0.15);
-}
-
-/* What the net worth is made of: a bar of the assets and one row per part.
-   The rows sit above the card's corner glow (.hero::after) so it never takes their taps. */
-.nwbar {
-	display: flex;
-	gap: 2px;
-	height: 6px;
-	margin: 2px 0 6px;
-}
-
-.nwbar span {
-	border-radius: 3px;
-}
-
 .nwrows {
-	position: relative;
-	z-index: 1;
+	display: grid;
+	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+	column-gap: 10px;
+	margin-top: 10px;
+	border-top: 0.5px solid var(--line);
 }
 
 .nwrow {
 	display: flex;
-	align-items: center;
-	gap: 9px;
-	width: 100%;
-	min-height: 44px;
-	padding: 0;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+	min-height: 52px;
+	padding: 9px 0 6px;
 	font: inherit;
-	font-size: 14px;
 	text-align: left;
-	color: var(--on-solid);
-	background: transparent;
+	background: none;
+	color: var(--ink);
 	border: 0;
 	cursor: pointer;
 }
 
-.nwrow + .nwrow {
-	border-top: 1px solid rgba(255, 255, 255, 0.16);
+.nwrow small {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11.5px;
+	color: var(--sub);
 }
 
 .nwrow i {
 	flex: none;
-	width: 8px;
-	height: 8px;
+	width: 7px;
+	height: 7px;
 	border-radius: 50%;
 }
 
-.nwrow span {
-	flex: 1;
-}
-
 .nwrow b {
+	font-size: 16px;
 	font-weight: 600;
-}
-
-.nwrow b.owed {
-	color: var(--hero-neg);
-}
-
-.nwrow .ic {
-	flex: none;
-	width: 16px;
-	height: 16px;
-	opacity: 0.6;
 }
 
 /* The Overall progress row under the card */
@@ -3003,33 +2939,6 @@ body.full .lock.pk {
 	}
 }
 
-.obmark {
-	display: grid;
-	place-items: center;
-	width: 92px;
-	height: 92px;
-	margin: 0 auto;
-	background: var(--acc2);
-	color: var(--acc);
-	border-radius: 26px;
-}
-
-.obmark .ic {
-	width: 44px;
-	height: 44px;
-}
-
-.obtext {
-	margin: 0 0 18px;
-	text-align: center;
-}
-
-.ob .amtin {
-	width: 100%;
-	margin-bottom: 18px;
-	text-align: center;
-}
-
 /* Accessibility and inputs
    Reduced motion, focus rings, caret and number-field spinners, tap feedback on cards. */
 
@@ -3341,14 +3250,10 @@ body.kb .cfoc .chips {
 
 /* tap-to-expand cards */
 .nwchg {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	gap: 6px;
-	margin: 6px 0 14px;
-	padding: 5px 11px;
 	font-size: 12.5px;
-	background: rgba(255, 255, 255, 0.12);
-	border-radius: 999px;
 }
 
 .nwchg span:first-child {
@@ -3522,134 +3427,8 @@ body.kb .cfoc .chips {
 	pointer-events: none;
 }
 
-/* Home hero
-   The month's headline figure, budget bar with pace marker, quick add and the new-look note. */
-
-.monthpick {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	min-height: 44px;
-	padding: 0 4px;
-	font: inherit;
-	font-size: 16px;
-	font-weight: 700;
-	white-space: nowrap;
-	background: none;
-	color: var(--ink);
-	border: 0;
-	cursor: pointer;
-}
-
-.monthpick .ic {
-	width: 14px;
-	height: 14px;
-	color: var(--sub);
-	transform: rotate(90deg);
-}
-
-.heroamt {
-	display: block;
-	min-height: 44px;
-	padding: 0;
-	font: inherit;
-	font-size: 34px;
-	font-weight: 700;
-	letter-spacing: -0.5px;
-	text-align: left;
-	background: none;
-	color: var(--ink);
-	border: 0;
-	cursor: pointer;
-}
-
-.bud {
-	display: block;
-	width: 100%;
-	min-height: 44px;
-	padding: 6px 0;
-	font: inherit;
-	text-align: left;
-	background: none;
-	color: inherit;
-	border: 0;
-	cursor: pointer;
-}
-
-.budbar,
-.usualbar {
-	position: relative;
-	display: block;
-	height: 10px;
-	background: var(--track);
-	border-radius: 5px;
-}
-
-.usualbar {
-	margin: 8px 0 6px;
-}
-
-.budbar i,
-.usualbar i {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: 0;
-	background: var(--acc);
-	border-radius: 5px;
-	transform-origin: left;
-}
-
-.budbar i.warn {
-	background: var(--warn);
-}
-
-.budbar i.over {
-	background: var(--over);
-}
-
-/* today's pace: where spending would be if it were even across the period */
-.budbar b {
-	position: absolute;
-	top: -3px;
-	bottom: -3px;
-	width: 2px;
-	margin-left: -1px;
-	background: var(--ink);
-	border-radius: 1px;
-}
-
-.budline {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	align-items: center;
-	gap: 4px 8px;
-	margin-top: 8px;
-}
-
-/* on a narrow phone the two sides stack instead of running into each other */
-.budline > span {
-	white-space: normal;
-}
-
-.hero-month > .flex > span:last-child {
-	white-space: nowrap;
-}
-
-.overb {
-	padding: 1px 8px;
-	font-style: normal;
-	font-weight: 700;
-	background: color-mix(in srgb, var(--over) 12%, transparent);
-	color: var(--over);
-	border-radius: 10px;
-}
-
-.budset {
-	min-height: 36px;
-	padding: 0;
-}
+/* Home extras
+   Quick-add pills and the one-time new-look note. */
 
 .chips.qa .chip {
 	white-space: nowrap;
@@ -3680,57 +3459,8 @@ body.kb .cfoc .chips {
 	cursor: pointer;
 }
 
-/* Amount keypad and the transaction sheet's live touches
-   The docked number pad, the sliding type switch, the dimmed Save and the nudge on a bad amount. */
-
-.kpad {
-	flex: none;
-	padding: 0 6px max(8px, env(safe-area-inset-bottom));
-	background: var(--card2);
-	border-top: 0.5px solid var(--line);
-}
-
-body.kb .kpad {
-	display: none;
-}
-
-.kpbar {
-	display: flex;
-	justify-content: flex-end;
-}
-
-.kpbar button {
-	min-height: 36px;
-	padding: 0 10px;
-	font-size: 16px;
-	font-weight: 600;
-}
-
-.kpkeys {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 6px;
-}
-
-.kpkeys button {
-	height: 46px;
-	font: inherit;
-	font-size: 23px;
-	font-variant-numeric: tabular-nums;
-	background: var(--card);
-	color: var(--ink);
-	border: 0;
-	border-radius: 10px;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
-	cursor: pointer;
-	touch-action: manipulation;
-	user-select: none;
-	-webkit-user-select: none;
-}
-
-.kpkeys button:active {
-	background: var(--fill);
-}
+/* The transaction sheet's live touches
+   The sliding type switch, the dimmed Save, the chip bounce and the nudge on a bad amount. */
 
 /* The type switch: one pill that slides, and the type's colour on its label and on the amount */
 #tt {
@@ -3818,7 +3548,7 @@ body.kb .kpad {
    The cold-start settle, the pulse on Create before the first transaction, the privacy blur and their
    reduced-motion forms. Loaded last. */
 
-/* Cold start only: the screen settles from 96%, the hero rises, the budget bar sweeps, recent rows fade in */
+/* Cold start only: the screen settles from 96%, the month card rises, its bar sweeps, recent rows fade in */
 .phone.entering .stage {
 	animation: settle 0.28s ease-out both;
 }
@@ -3827,8 +3557,8 @@ body.kb .kpad {
 	animation: rise 0.35s ease-out both;
 }
 
-.phone.entering .budbar i,
 .phone.entering .usualbar i {
+	transform-origin: left;
 	animation: sweep 0.45s cubic-bezier(0.34, 1.3, 0.64, 1) 0.12s both;
 }
 
@@ -3912,7 +3642,6 @@ body.kb .kpad {
 	}
 
 	.phone.entering .hero-month,
-	.phone.entering .budbar i,
 	.phone.entering .usualbar i,
 	.phone.entering .recent,
 	.phone:has(.sh.gs) .fab {
@@ -7567,39 +7296,6 @@ function budgetInfo(b, pp) {
 		left: lim - spent,
 		pct,
 		lvl: pct > 100 ? 3 : pct >= 90 ? 2 : pct >= 75 ? 1 : 0,
-	};
-}
-
-/**
- * The budget for the whole period: the overall amount the owner set (against all spending), or else the
- * category budgets added together (against spending in those categories). Null when there is neither.
- * `pct` is how much is used and `pace` how much of the period has gone, both 0 to 100 and beyond.
- */
-function overallBudget() {
-	const period = budgetPeriod();
-	const own = appState.set.monthBudget || 0;
-	let limit = own;
-	let spent = 0;
-	if (own) {
-		const expenses = transactionsBetween(period.s, period.e, (t) => t.type === 'expense');
-		spent = sumBy(expenses, (t) => t.amt);
-	} else {
-		appState.budgets.forEach((budget) => {
-			const info = budgetInfo(budget, period);
-			limit += info.lim;
-			spent += info.spent;
-		});
-	}
-	if (!limit) return null;
-	const elapsed = period.days - period.left + 1;
-	return {
-		period,
-		limit,
-		spent,
-		left: limit - spent,
-		pct: (spent / limit) * 100,
-		pace: (elapsed / period.days) * 100,
-		own: !!own,
 	};
 }
 
@@ -11690,74 +11386,74 @@ actions.bkNow = () => backupNudge(true);
 /**
  * Onboarding
  *
- * The two welcome steps on a first launch: what Finora is, then an optional monthly budget.
+ * The welcome pages shown on first launch.
  */
 
-/** The icon tile, heading and text at the top of a step. */
-function onboardingIntro(icon, title, text) {
+/** One welcome page: icon, title, text, progress dots and the Continue / Skip buttons. */
+function onboardingPage(p, i, count) {
+	const dots = Array.from(
+		{ length: count },
+		(_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`,
+	).join('');
 	return [
-		`<div class="art"><div class="obmark">${iconSvg(icon, '')}</div></div>`,
-		`<h1 class="lt" style="text-align:center">${title}</h1>`,
-		`<p class="sub obtext">${text}</p>`,
+		[
+			`<div class="art">`,
+			`<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:var(--on-solid)">${iconSvg(p[0], '')}</div>`,
+			`</div>`,
+		].join(''),
+		`<h1 class="lt" style="text-align:center">${p[1]}</h1>`,
+		[
+			`<p class="sub" style="text-align:center;font-size:16px;line-height:1.5;margin:0 0 28px">${p[2]}</p>`,
+		].join(''),
+		`<div class="steps" style="width:80px;margin:0 auto 22px">${dots}</div>`,
+		`<button class="btn" id="obn">${i < 2 ? 'Continue' : 'Start using Finora'}</button>`,
+		[
+			`<button class="btn plain" id="obs" style="margin-top:8px;background:none">${i < 2 ? 'Skip' : ''}</button>`,
+		].join(''),
 	].join('');
 }
-
-/** Progress dots and the main and secondary buttons. */
-function onboardingButtons(step, main, other) {
-	const dots = [0, 1].map((i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('');
-	return [
-		`<div class="steps" style="width:52px;margin:0 auto 18px">${dots}</div>`,
-		`<button class="btn" id="obn">${main}</button>`,
-		`<button class="btn plain" id="obs" style="margin-top:8px;background:none">${other}</button>`,
-	].join('');
-}
-
-const ONBOARDING_STEPS = [
-	() =>
-		[
-			onboardingIntro(
-				'wallet',
-				'Welcome to Finora',
-				'Your salary, spending, investments and loans in one private place. No account and no sign-up: everything stays on this device, and removing the app deletes it, so back up now and then.',
-			),
-			'<div class="list"><div class="li"><div class="mid"><div class="t1">Currency</div></div><div class="rt">₹ Indian rupee</div></div></div>',
-			onboardingButtons(0, 'Continue', 'Skip'),
-		].join(''),
-	() =>
-		[
-			onboardingIntro(
-				'gauge',
-				'A monthly budget?',
-				'Optional. Home shows how you are pacing against it, and you can change it any time.',
-			),
-			'<input class="amtin num" id="obb" type="number" inputmode="numeric" min="0" step="1" placeholder="₹0" aria-label="Monthly budget">',
-			onboardingButtons(1, 'Get started', 'Skip for now'),
-		].join(''),
-];
 
 function onboard() {
-	let step = 0;
+	const pages = [
+		[
+			'wallet',
+			'Welcome to Finora',
+			'Your salary, spending, investments and loans in one private place, in rupees.',
+		],
+		[
+			'shield-check',
+			'Private by design',
+			'Everything stays on this device — no bank logins, no servers, no ads. Removing the app deletes its data, so Finora will remind you to back up.',
+		],
+		[
+			'file-up',
+			'Start with your own data',
+			'Import a bank, Paytm or card statement (PDF, Excel or CSV), or add your first transaction. Nothing is pre-filled.',
+		],
+	];
+	let i = 0;
 	const d = document.createElement('div');
 	d.className = 'ob';
 	phoneElement.appendChild(d);
-	const finish = (budget) => {
+	const draw = () => {
+		const p = pages[i];
+		d.innerHTML = onboardingPage(p, i, pages.length);
+		d.querySelector('.art svg') &&
+			(d.querySelector('.art svg').style.cssText = 'width:56px;height:56px;stroke-width:1.6');
+		d.querySelector('#obn').onclick = () => {
+			if (i < 2) {
+				i++;
+				draw();
+			} else fin();
+		};
+		d.querySelector('#obs').onclick = fin;
+	};
+	const fin = () => {
 		appState.set.onboarded = true;
 		appState.set.seenLook = true;
-		if (budget >= 1) appState.set.monthBudget = Math.round(budget);
 		saveState();
 		d.remove();
-		rerender();
 		setTimeout(backupNudge, 700);
-	};
-	const draw = () => {
-		d.innerHTML = ONBOARDING_STEPS[step]();
-		d.querySelector('#obn').onclick = () => {
-			if (step === 0) {
-				step = 1;
-				draw();
-			} else finish(parseFloat(d.querySelector('#obb').value) || 0);
-		};
-		d.querySelector('#obs').onclick = () => finish(0);
 	};
 	draw();
 }
@@ -12008,13 +11704,12 @@ function homeSpentSection() {
 	const cnt = appState.txns.filter(
 		(transaction) => transaction.type === 'expense' && monthKeyOf(transaction.date) == k,
 	).length;
-	const budget = cur ? overallBudget() : null;
 	// The parts are joined with a newline and two spaces, exactly as the old single template did.
 	return [
 		homeMonthSwitch(k, cur),
 		homeSpentHead(b, cur),
-		budget ? homeBudgetBar(budget) : homeSpentBar(pct),
-		homeSpentCaption(cur, nd, usual, cnt, cur && !budget),
+		homeSpentBar(pct),
+		homeSpentCaption(cur, nd, usual, cnt),
 		homeIncomeSavedTiles(c, b, k),
 	].join('\n  ');
 }
@@ -12030,13 +11725,12 @@ function homeMonthSwitch(k, cur) {
 		[
 			`<button class="nbtn" data-act="hmk" data-d="-1" aria-label="Previous month">${iconSvg('chevron-left')}</button>`,
 		].join(''),
-		`<button class="monthpick" data-act="hmkPick" aria-label="Choose month, ${monthLabelLong(k)}">${monthLabelLong(k)}${iconSvg('chevron-right')}</button>`,
+		`<b style="font-size:16px">${monthLabelLong(k)}</b>`,
 		[
 			`<button class="nbtn" data-act="hmk" data-d="1" aria-label="Next month" ${cur ? 'disabled style="opacity:.3"' : ''}>`,
 			iconSvg('chevron-right'),
 			`</button>`,
 			`</div>`,
-			`<button class="nbtn" data-act="hide" aria-pressed="${!!appState.set.hide}" aria-label="${appState.set.hide ? 'Show amounts' : 'Hide amounts'}">${iconSvg(appState.set.hide ? 'eye-off' : 'eye')}</button>`,
 			`</div>`,
 		].join(''),
 	].join('');
@@ -12049,17 +11743,24 @@ function homeSpentHead(b, cur) {
 			`<div class="card tap hero-month" data-act="spDet" style="margin:0 0 10px;position:relative">`,
 			`<span class="exp">${iconSvg('chevron-right')}</span>`,
 		].join(''),
-		homeHeroFigure(b, cur),
+		`<div class="tiny sub">Spent ${cur ? 'this month' : 'in the month'}</div>`,
+		`<div class="num" style="font-size:30px;font-weight:700;margin:2px 0">${formatMoney(b.exp)}</div>`,
 	].join('');
 }
 
 /** The thin bar showing the month's spending against a usual month. */
 function homeSpentBar(pct) {
-	return [`<div class="usualbar">`, `<i style="width:${pct}%">`, `</i>`, `</div>`].join('');
+	return [
+		`<div class="usualbar"`,
+		` style="height:6px;margin:8px 0 6px;background:var(--line);border-radius:3px;overflow:hidden">`,
+		`<i style="display:block;height:100%;width:${pct}%;background:var(--acc)">`,
+		`</i>`,
+		`</div>`,
+	].join('');
 }
 
 /** Closes the Spent card: days in, the usual month and the transaction count. */
-function homeSpentCaption(cur, nd, usual, cnt, offerBudget) {
+function homeSpentCaption(cur, nd, usual, cnt) {
 	const days = cur ? nd + ' days in · ' : '';
 	const compare = usual ? 'usual month ' + formatMoneyShort(usual) : 'no earlier months yet';
 	const plural = cnt == 1 ? '' : 's';
@@ -12072,9 +11773,6 @@ function homeSpentCaption(cur, nd, usual, cnt, offerBudget) {
 		`${cnt} transaction${plural}`,
 		`</span>`,
 		`</div>`,
-		offerBudget
-			? '<button class="lnk tiny budset" data-act="monthBud">Set a monthly budget</button>'
-			: '',
 		`</div>`,
 	].join('');
 }
@@ -12164,7 +11862,7 @@ function homeTopRow(n, v, mx) {
 /**
  * Home sections: net worth and overview
  *
- * The net worth card (the figure, this month's change and the rows that add up to it) with the
+ * The net worth card (the figure, this month's change and the parts that add up to it) with the
  * Overall progress row under it, and the overview with totals and rates.
  */
 
@@ -12186,11 +11884,11 @@ function homeNetWorthSection(ctx) {
 function homeNetWorthHead(N) {
 	const hidden = appState.set.hide;
 	return [
-		`<div class="hero tap" ${navAttrs('networth')}>`,
+		`<div class="card tap nwcard" ${navAttrs('networth')}>`,
 		`<button class="eye" data-act="hide" aria-label="${hidden ? 'Show' : 'Hide'} amounts">`,
 		iconSvg(hidden ? 'eye-off' : 'eye'),
 		`</button>`,
-		`<div class="l">Net worth</div><div class="big" style="margin:4px 0 2px">${formatMoney(N.net)}</div>`,
+		`<div class="nwlabel">Net worth</div><div class="nwfig num">${formatMoney(N.net)}</div>`,
 	].join('');
 }
 
@@ -12202,49 +11900,47 @@ function homeNetWorthChange(chg, prev) {
 		: '';
 	return [
 		[
-			`<div class="nwchg" style="color:${chg >= 0 ? 'var(--hero-pos)' : 'var(--hero-neg)'}">`,
+			`<div class="nwchg ${chg >= 0 ? 'pos' : 'neg'}">`,
 			`<span>${chg >= 0 ? '▲' : '▼'}</span>`,
 			`<b>${formatMoneyShort(Math.abs(chg))}</b>`,
 		].join(''),
-		`<span style="color:var(--hero-sub)">${pct}this month</span></div>`,
+		`<span class="sub">${pct}this month</span></div>`,
 	].join('');
 }
 
-/** What the figure is made of: a bar of the assets, a row for each and one for what is owed. */
+/** What the figure is made of, side by side: each asset and what is owed. */
 function homeNetWorthParts(N, savings) {
 	const invTab = 'data-act="goTab" data-t="inv" data-s="inv" data-p="{}"';
-	const assets = [
-		['Bank & Cash', savings.cash, 'var(--hero-cash)', navAttrs('accounts')],
-		['Investments', savings.inv, 'var(--hero-inv)', invTab],
+	const parts = [
+		['Bank & Cash', formatMoneyShort(savings.cash), 'var(--c-blue)', navAttrs('accounts')],
+		['Investments', formatMoneyShort(savings.inv), 'var(--c-teal)', invTab],
 	];
 	if (savings.oth)
-		assets.push(['Other assets', savings.oth, 'var(--hero-oth)', navAttrs('networth')]);
-	const rows = assets.map(([label, amount, colour, link]) =>
-		homeNetWorthRow(label, formatMoneyShort(amount), colour, link),
-	);
+		parts.push([
+			'Other assets',
+			formatMoneyShort(savings.oth),
+			'var(--c-amber)',
+			navAttrs('networth'),
+		]);
 	if (N.L > 0)
-		rows.push(
-			homeNetWorthRow(
-				'Loans and dues',
-				'−' + formatMoneyShort(N.L),
-				'var(--hero-neg)',
-				navAttrs(homeDebtScreen(N)),
-				'owed',
-			),
-		);
-	const bar = assets.some((part) => part[1] > 0)
-		? `<div class="nwbar" aria-hidden="true">${savedSegments(assets)}</div>`
-		: '';
-	return `${bar}<div class="nwrows">${rows.join('')}</div>`;
+		parts.push([
+			'Loans and dues',
+			'−' + formatMoneyShort(N.L),
+			'var(--neg)',
+			navAttrs(homeDebtScreen(N)),
+		]);
+	// four parts make two rows of two; otherwise they share one row
+	const columns = parts.length === 4 ? 2 : parts.length;
+	const cells = parts.map((part) => homeNetWorthCell(...part)).join('');
+	return `<div class="nwrows" style="--cols:${columns}">${cells}</div>`;
 }
 
-/** One tappable line of the card: colour dot, label, amount and a chevron. */
-function homeNetWorthRow(label, amount, colour, link, tone) {
+/** One tappable part of the card: colour dot and label over the amount. */
+function homeNetWorthCell(label, amount, colour, link) {
 	return [
 		`<button type="button" class="nwrow" ${link}>`,
-		`<i style="background:${colour}"></i><span>${label}</span>`,
-		`<b class="num${tone ? ' ' + tone : ''}">${amount}</b>`,
-		iconSvg('chevron-right'),
+		`<small><i style="background:${colour}"></i><span>${label}</span></small>`,
+		`<b class="num">${amount}</b>`,
 		`</button>`,
 	].join('');
 }
@@ -12847,65 +12543,10 @@ function homeSafeDueList(s) {
 }
 
 /**
- * Home hero
+ * Home quick add
  *
- * The headline figure (spent, income, or income minus spending), the budget bar with today's pace marker,
- * the month picker, one-tap quick add, the budget sheet and the one-time new-look note.
+ * Pills for the usual expenses and the one-time new-look note.
  */
-
-let homeHeroMode = 'spent';
-
-/** What the big figure can show, in the order a tap moves through them. */
-const HERO_MODES = {
-	spent: { next: 'income', label: 'Spent', value: (month) => month.exp },
-	income: { next: 'net', label: 'Income', value: (month) => month.inc },
-	net: { next: 'spent', label: 'Income minus spending', value: (month) => month.inc - month.exp },
-};
-
-/** The big figure with its label. A tap shows the next one. */
-function homeHeroFigure(month, isCurrent) {
-	const mode = HERO_MODES[homeHeroMode];
-	const label = `${mode.label} ${isCurrent ? 'this month' : 'in the month'}`;
-	const value = mode.value(month);
-	const hint = `Show ${HERO_MODES[mode.next].label.toLowerCase()}`;
-	return [
-		`<div class="tiny sub">${label}</div>`,
-		`<button class="heroamt num${value < 0 ? ' neg' : ''}" data-act="heroMode" aria-label="${label} ${formatMoney(value)}. ${hint}">`,
-		`${formatMoney(value)}</button>`,
-	].join('');
-}
-
-/** Under 75% is calm, 75% to 99% is a warning, 100% and more is over. */
-function budgetLevel(pct) {
-	if (pct >= 100) return 'over';
-	if (pct >= 75) return 'warn';
-	return 'ok';
-}
-
-/** The budget bar: spent against the budget, today's pace marker and what is left. A tap opens the details. */
-function homeBudgetBar(budget) {
-	const rest =
-		budget.left < 0
-			? `<em class="overb">+${formatMoney(-budget.left)} over</em>`
-			: `<span class="num">${formatMoney(budget.left)} left</span>`;
-	const name = budget.own ? 'budget' : 'category budgets';
-	const since = budget.period.s.endsWith('-01')
-		? ''
-		: ` since ${dateLabelShort(budget.period.s)}`;
-	const summary = `Budget ${Math.round(budget.pct)}% used, ${Math.round(budget.pace)}% of the period gone. Open budget details`;
-	return [
-		`<button class="bud" data-act="monthBud" aria-label="${summary}">`,
-		`<span class="budbar">`,
-		`<i class="${budgetLevel(budget.pct)}" style="width:${Math.min(100, budget.pct)}%"></i>`,
-		`<b style="left:${Math.min(100, budget.pace)}%"></b>`,
-		`</span>`,
-		`<span class="budline tiny sub">`,
-		`<span class="num">${formatMoney(budget.spent)} of ${formatMoney(budget.limit)} ${name}${since}</span>`,
-		rest,
-		`</span>`,
-		`</button>`,
-	].join('');
-}
 
 /** The three expenses entered most often in the last 90 days (three times or more), each with its latest entry. */
 function quickAddPicks() {
@@ -12962,98 +12603,11 @@ actions.seenLook = () => {
 	rerender();
 };
 
-actions.heroMode = () => {
-	homeHeroMode = HERO_MODES[homeHeroMode].next;
-	haptic();
-	rerender();
-};
-
 actions.quickPick = (dataset) => {
 	const pick = quickAddPicks().find((group) => group.key === dataset.k);
 	if (!pick) return;
 	const { mer, amt, cat, sub, acct, method } = pick.last;
 	txForm({ ...blankTxDraft(), mer, amt, cat, sub, acct, method });
-};
-
-actions.hmkPick = () => {
-	const months = monthlyAggregates();
-	const rows = months.keys
-		.slice()
-		.reverse()
-		.map((key) =>
-			listItem({
-				t1: monthLabelLong(key),
-				rt: formatMoney(months.by[key].exp),
-				act: 'hmkSet',
-				ds: `data-k="${key}"`,
-				cls: 'noic',
-			}),
-		)
-		.join('');
-	sheet({
-		title: 'Choose month',
-		body: `<div class="sh">Spent in each month</div><div class="list">${rows}</div>`,
-	});
-};
-
-actions.hmkSet = (dataset) => {
-	homeMonthPick = dataset.k === CURRENT_MONTH_KEY ? null : dataset.k;
-	closeSheet();
-	rerender();
-};
-
-/** Spent, budget, what is left and what that allows per day. */
-function monthBudgetFigures(budget) {
-	const perDay = budget.left > 0 ? Math.floor(budget.left / budget.period.left) : 0;
-	const rows = [
-		['Spent', formatMoney(budget.spent)],
-		['Budget', formatMoney(budget.limit)],
-		[budget.left < 0 ? 'Over budget' : 'Left', formatMoney(Math.abs(budget.left))],
-		['Per day from now', `${formatMoney(perDay)} for ${budget.period.left} days`],
-	];
-	const lines = rows.map(
-		([label, value]) =>
-			`<div class="row"><span>${label}</span><b class="num">${value}</b></div>`,
-	);
-	return `<div class="card">${lines.join('')}</div>`;
-}
-
-function monthBudgetBody(budget) {
-	const figures = budget
-		? monthBudgetFigures(budget)
-		: noteBox('Set one amount for all spending, or add budgets for single categories.', 'info');
-	return [
-		figures,
-		'<div class="form"><div class="fl"><label><span>Monthly amount</span>',
-		`<input id="mb" type="number" inputmode="numeric" min="0" step="1" value="${appState.set.monthBudget || ''}" placeholder="Not set">`,
-		'</label></div></div>',
-		'<div class="err" style="display:none"></div>',
-		'<p class="hint">One amount for all spending. Leave empty to use your category budgets added together.</p>',
-		`<button class="btn sec" ${navAttrs('budgets')}>Category budgets</button>`,
-	].join('');
-}
-
-function saveMonthBudget(sheetBody) {
-	const raw = fieldValue(sheetBody, '#mb');
-	const error = raw ? amountError(raw, 'Amount', { dec: 0 }) : '';
-	if (error) return showFormError(sheetBody, error);
-	if (raw) appState.set.monthBudget = Math.round(+raw);
-	else delete appState.set.monthBudget;
-	const what = raw ? 'Monthly budget saved' : 'Monthly budget removed';
-	logAudit('Budget', what);
-	saveState();
-	rerender();
-	toast(what);
-	return true;
-}
-
-actions.monthBud = () => {
-	sheet({
-		title: 'Monthly budget',
-		ok: 'Save',
-		body: monthBudgetBody(overallBudget()),
-		onOk: saveMonthBudget,
-	});
 };
 
 /**
@@ -15332,87 +14886,6 @@ actions.ruleFrom = (dataset) => {
 };
 
 /**
- * Amount keypad
- *
- * A number pad docked under the transaction sheet on touch screens: whole rupees, no system keyboard.
- * It writes into the same amount field the form reads, so validation and previews work as before.
- */
-
-const KEYPAD_MAX_DIGITS = 9;
-const KEYPAD_CLEAR_MS = 500;
-const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'];
-
-/** True on phones and tablets; a desktop keeps typing on its own keyboard. */
-function usesKeypad() {
-	return matchMedia('(pointer: coarse)').matches;
-}
-
-/** The amount after a key press: at most nine digits and no leading zero. */
-function keypadValue(value, key) {
-	if (key === 'del') return value.slice(0, -1);
-	const next = (value + key).replace(/^0+/, '');
-	return next.length > KEYPAD_MAX_DIGITS ? value : next;
-}
-
-function keypadMarkup() {
-	const keys = KEYPAD_KEYS.map((key) =>
-		key === 'del'
-			? '<button type="button" data-n="del" aria-label="Delete. Hold to clear">⌫</button>'
-			: `<button type="button" data-n="${key}">${key}</button>`,
-	).join('');
-	return [
-		'<div class="kpbar"><button type="button" class="lnk" data-n="done">Done</button></div>',
-		`<div class="kpkeys">${keys}</div>`,
-	].join('');
-}
-
-/** Puts the pad under the sheet. It shows while the amount is in use and hides for any other field. */
-function attachKeypad(sheetElement, sheetBody, field) {
-	if (!usesKeypad()) return;
-	field.setAttribute('inputmode', 'none');
-	const pad = document.createElement('div');
-	pad.className = 'kpad';
-	pad.setAttribute('role', 'group');
-	pad.setAttribute('aria-label', 'Amount keypad');
-	pad.innerHTML = keypadMarkup();
-	sheetElement.appendChild(pad);
-	const write = (value) => {
-		field.value = value;
-		field.dispatchEvent(new Event('input', { bubbles: true }));
-	};
-	let hold = 0;
-	const release = () => clearTimeout(hold);
-	pad.addEventListener('pointerdown', (event) => {
-		const key = event.target.closest('[data-n]');
-		if (!key) return;
-		event.preventDefault(); // the amount field keeps the focus
-		if (key.dataset.n !== 'del') return;
-		hold = setTimeout(() => {
-			write('');
-			haptic();
-		}, KEYPAD_CLEAR_MS);
-	});
-	['pointerup', 'pointerleave', 'pointercancel'].forEach((type) =>
-		pad.addEventListener(type, release),
-	);
-	pad.addEventListener('click', (event) => {
-		const key = event.target.closest('[data-n]');
-		if (!key) return;
-		if (key.dataset.n === 'done') {
-			pad.hidden = true;
-			return;
-		}
-		haptic();
-		write(keypadValue(field.value, key.dataset.n));
-	});
-	sheetBody.addEventListener('focusin', (event) => {
-		if (event.target === field) pad.hidden = false;
-		else if (event.target.matches('input, textarea, select')) pad.hidden = true;
-	});
-	field.addEventListener('click', () => (pad.hidden = false));
-}
-
-/**
  * Add and edit transaction form
  *
  * The form layout: one function per group of fields, the form body and the sheet that opens
@@ -15510,12 +14983,16 @@ function txTypeSwitch(type) {
 	return `<div class="seg" id="tt">${buttons}</div>`;
 }
 
-/** Big amount input and the inline error line under it. */
+/**
+ * Big amount input and the inline error line under it. On a touch screen nothing is focused by itself, so
+ * the keyboard opens only when the amount is tapped.
+ */
 function txAmountRow(t) {
+	const focus = matchMedia('(pointer: coarse)').matches ? '' : ' autofocus';
 	return [
 		[
 			`<div style="text-align:center;margin:6px 0 14px">`,
-			`<input class="amtin num" id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${t.amt || ''}" aria-label="Amount" autofocus>`,
+			`<input class="amtin num" id="fa" type="number" inputmode="decimal" min="0" step="0.01" placeholder="₹0" value="${t.amt || ''}" aria-label="Amount"${focus}>`,
 			`</div>`,
 		].join(''),
 		`<div class="amt-preview" id="fap" aria-live="polite"></div>`,
@@ -15801,7 +15278,7 @@ function budgetAlert(t) {
  *
  * Live behaviour of the open form: type switch, category picker, title suggestions, account
  * and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the
- * last entry with the same title, "Save & add another", the keypad and what counts as a change.
+ * last entry with the same title, "Save & add another" and what counts as a change.
  */
 
 /** Everything the owner can change in the form, as one string. */
@@ -15813,7 +15290,7 @@ function txFormSnapshot(sheetBody) {
 	return JSON.stringify([type && type.dataset.tv, fields]);
 }
 
-/** The amount keypad, and a Save that looks inactive until there is an amount (a tap then says why). */
+/** A Save that looks inactive until there is an amount (a tap then says why). */
 function txWireAmountEntry(sheetBody, overlay) {
 	const amount = sheetBody.querySelector('#fa');
 	const save = overlay.querySelector('[data-x=ok]');
@@ -15824,7 +15301,6 @@ function txWireAmountEntry(sheetBody, overlay) {
 	};
 	amount.addEventListener('input', dim);
 	dim();
-	attachKeypad(overlay.querySelector('.sheet'), sheetBody, amount);
 }
 
 /** Shakes the amount when Save is tapped without a usable one. */
@@ -16027,7 +15503,8 @@ function txWireSaveAndAddAnother(sheetBody, overlay, state) {
 			sheetBody.querySelector('#fc').value,
 		);
 		state.baseline = txFormSnapshot(sheetBody);
-		sheetBody.querySelector('#fa').focus();
+		// on a touch screen focusing would open the keyboard by itself
+		if (!matchMedia('(pointer: coarse)').matches) sheetBody.querySelector('#fa').focus();
 	};
 	sheetBody.querySelector('#fsm').addEventListener('click', () => {
 		state.addAnother = true;
@@ -30426,7 +29903,7 @@ function settingsSecuritySection(s) {
 		settingRow(
 			'Haptics',
 			toggleSwitch('setTg', s.haptics !== false, 'data-k="haptics"'),
-			'A light tap on keys and buttons, where the iPhone allows it',
+			'A light tap on buttons, where the iPhone allows it',
 		),
 		listItem({
 			t1: s.pinSet ? 'Change passcode' : 'Set a passcode',

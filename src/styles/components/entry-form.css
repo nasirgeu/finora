@@ -1,54 +1,5 @@
-/* Amount keypad and the transaction sheet's live touches
-   The docked number pad, the sliding type switch, the dimmed Save and the nudge on a bad amount. */
-
-.kpad {
-	flex: none;
-	padding: 0 6px max(8px, env(safe-area-inset-bottom));
-	background: var(--card2);
-	border-top: 0.5px solid var(--line);
-}
-
-body.kb .kpad {
-	display: none;
-}
-
-.kpbar {
-	display: flex;
-	justify-content: flex-end;
-}
-
-.kpbar button {
-	min-height: 36px;
-	padding: 0 10px;
-	font-size: 16px;
-	font-weight: 600;
-}
-
-.kpkeys {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 6px;
-}
-
-.kpkeys button {
-	height: 46px;
-	font: inherit;
-	font-size: 23px;
-	font-variant-numeric: tabular-nums;
-	background: var(--card);
-	color: var(--ink);
-	border: 0;
-	border-radius: 10px;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
-	cursor: pointer;
-	touch-action: manipulation;
-	user-select: none;
-	-webkit-user-select: none;
-}
-
-.kpkeys button:active {
-	background: var(--fill);
-}
+/* The transaction sheet's live touches
+   The sliding type switch, the dimmed Save, the chip bounce and the nudge on a bad amount. */
 
 /* The type switch: one pill that slides, and the type's colour on its label and on the amount */
 #tt {

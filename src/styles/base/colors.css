@@ -67,16 +67,6 @@
 	--frame-rim: light-dark(#3a3d40, #45484b);
 	--card-face: #0a0f1a; /* where a credit card face fades to */
 
-	/* Net worth card (deep blue in both modes) */
-	--h1: light-dark(#0a2458, #0b2250);
-	--h2: light-dark(#1553a8, #134890);
-	--hero-sub: #dbe7ff;
-	--hero-pos: #8cf2b4;
-	--hero-neg: #ffc2bd;
-	--hero-cash: #bfd4ff;
-	--hero-inv: #5eead4;
-	--hero-oth: #fde68a;
-
 	/* Passcode screen (dark in both modes) */
 	--lock-bg: #0a0f1f;
 	--lock-ink: #f5f6ff;

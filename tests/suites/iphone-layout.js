@@ -22,7 +22,7 @@ async function openDemo(b, { w, h, standalone, sat, desktop }) {
 	const p = await ctx.newPage();
 	await p.goto('file://' + process.cwd() + '/index.html#demo');
 	await p.waitForTimeout(500);
-	for (let i = 0; i < 2; i++) await p.click('#obn', { timeout: 1500 }).catch(() => {});
+	for (let i = 0; i < 3; i++) await p.click('#obn', { timeout: 1500 }).catch(() => {});
 	// the launch re-measures (300 ms, 1.2 s, 3 s) would reset a mocked inset: let them finish first
 	await p.waitForTimeout(3300);
 	await p.evaluate((top) => document.documentElement.style.setProperty('--sat', top + 'px'), sat);

@@ -11,7 +11,7 @@ How Finora looks, moves and behaves, and what a native iOS version should copy. 
 | **Proposed** | Not built. It changes a money rule, your data or a feature, so it needs your yes |
 | **Native only** | A web app cannot do it on iPhone. It belongs to the SwiftUI app |
 
-**Not verified on a real iPhone:** haptics, launch images in light and dark, Face ID asking by itself, the keypad and swipes under a real finger. Those were checked with a simulated phone in a desktop browser.
+**Not verified on a real iPhone:** haptics, launch images in light and dark, Face ID asking by itself, the keyboard and swipes under a real finger. Those were checked with a simulated phone in a desktop browser.
 
 ---
 
@@ -29,7 +29,7 @@ The launch picture and the first web frame are the same: the app mark (112 pt ti
 | T | Launch screen fades out | ease-out, 280 ms | Built |
 | T + 0 | Screen settles from 96% to 100% | ease-out, 280 ms | Built |
 | T + 0 | Month card rises 8 pt and fades in | ease-out, 350 ms | Built |
-| T + 120 | Budget bar sweeps from 0 to its value | spring-like `cubic-bezier(.34,1.3,.64,1)`, 450 ms | Built |
+| T + 120 | Usual-month bar sweeps from 0 to its value | spring-like `cubic-bezier(.34,1.3,.64,1)`, 450 ms | Built |
 | T + 180 | Recent transactions fade in | ease-out, 300 ms | Built |
 | T + 900 | The entrance class is removed; later renders do not animate | — | Built |
 
@@ -44,7 +44,7 @@ The launch picture and the first web frame are the same: the app mark (112 pt ti
 | Away for | Behaviour | Status |
 |---|---|---|
 | Under 60 s | Same screen, same scroll, a half-typed form stays. Nothing redraws | Already there |
-| 60 s or more, same day | The current screen redraws, so the pace marker and "days left" are right. Skipped while a form is open | Built |
+| 60 s or more, same day | The current screen redraws, so the day count and totals are right. Skipped while a form is open | Built |
 | 60 s or more, date changed | The app reloads on the new date. Skipped while a form is open | Built |
 | iOS has closed the app | This is a cold start. A half-typed form is lost | Limit |
 | Longer than the Auto-lock time | The lock screen appears first (Immediately, 30 s, 1, 5 or 15 min) | Already there |
@@ -70,12 +70,13 @@ VoiceOver hears "Locked. Authenticate with Face ID to view expenses." (or "Enter
 
 | Step | Content | Buttons |
 |---|---|---|
-| 1 of 2 | "Welcome to Finora", what it keeps, that removing the app deletes data, currency row "₹ Indian rupee" | Continue · Skip |
-| 2 of 2 | "A monthly budget?" with a whole-rupee field | Get started · Skip for now |
+| 1 of 3 | "Welcome to Finora": what it keeps | Continue · Skip |
+| 2 of 3 | How your data stays on the device | Continue · Skip |
+| 3 of 3 | Getting started | Start using Finora |
 
 - Home then shows **Get started** (add bank account, add a transaction, import, restore) and the **+** button pulses (2 s loop) until the first transaction. No carousels. **Built.**
 - People who already use Finora see a one-time banner, "Fresh new look · Same data", with a dismiss button. Data is untouched. **Built.**
-- Choosing another currency is **Proposed**: every calculation and format assumes rupees.
+- Choosing another currency and a budget step in setup are **Proposed**: every format assumes rupees, and budgets stay on the Budgets screen by your choice.
 
 ### 1.5 Entry points
 
@@ -94,11 +95,11 @@ VoiceOver hears "Locked. Authenticate with Face ID to view expenses." (or "Enter
 
 | Feature | Verdict | Friction today | Change | Daily benefit | Status |
 |---|---|---|---|---|---|
-| Add expense | Simplify | System keyboard hides half the form | Amount keypad, dimmed Save, type colours | Amount, title, Save | Built |
+| Add expense | Simplify | — | System keyboard only when you tap the amount; dimmed Save, type colours | See the whole form first | Built |
 | Repeat purchases | Add | Typing the same coffee again | Up to 3 quick-add pills | Two taps: pill, Save | Built |
 | Smart category | Keep | — | Learns corrections; fills from the last entry with that title | Fewer picks | Already there |
-| Budgets | Merge into Home | Four taps away under Profile | Bar with pace on the month card; details sheet | See pace at a glance | Built |
-| Month switching | Simplify | One month per tap | Tap the month name to pick any month | Jump back in two taps | Built |
+| Budgets | Keep on their own screen | Budget figures on Home were too much | Home keeps the simple usual-month card | Home reads at a glance | Already there |
+| Month switching | Keep | — | Previous and next arrows | Familiar | Already there |
 | Row actions | Add | Delete only | Swipe for Edit / Delete, swipe right to Duplicate | Fix a row without opening it | Built |
 | Closing a form | Add | A stray swipe lost the entry | "Discard changes?" only when changed | No lost typing | Built |
 | Search and filters | Merge | Global search and list filters are separate | One search with filter chips | One place to learn | Proposed |
@@ -127,7 +128,7 @@ A cool near-white or deep navy canvas, one blue for anything you can touch, and 
 - **Emerald** marks money in. **Amber** says "look", not "stop".
 - **Colour is never the only signal:** amounts carry + and −, budget states carry words ("₹11,854 left", "+₹500 over"), categories carry icon and name.
 
-**60-30-10:** about 60% canvas, 30% cards and text, 10% accent and state colour. The one larger blue block, the net worth card, is the single "hero" moment.
+**60-30-10:** about 60% canvas, 30% cards and text, 10% accent and state colour. Cards share one surface; no block of colour competes with the figures.
 
 ### 3.2 Tokens
 
@@ -137,7 +138,7 @@ A cool near-white or deep navy canvas, one blue for anything you can touch, and 
 |---|---|---|---|---|
 | `backgroundPrimary` | `--bg` | `#F2F2F7` | `#0B1220` | canvas, launch background, sheet background |
 | `surface` | `--card` | `#FFFFFF` | `#151E2E` | cards, grouped lists |
-| `surfaceRaised` | `--card2` | `#F4F5F9` | `#1B2739` | keypad tray, nested blocks |
+| `surfaceRaised` | `--card2` | `#F4F5F9` | `#1B2739` | nested blocks |
 
 **Surfaces and lines**
 
@@ -256,12 +257,12 @@ Text, accent and state pairs in both alternatives are at least 5.4 : 1.
 
 ### 4.1 Type
 
-The web app uses Inter and falls back to SF Pro. A native app should use SF Pro with the Dynamic Type styles shown. All amounts, percentages and keypad digits use tabular figures (`.monospacedDigit()`).
+The web app uses Inter and falls back to SF Pro. A native app should use SF Pro with the Dynamic Type styles shown. All amounts and percentages use tabular figures (`.monospacedDigit()`).
 
 | Role | Web size / weight | Line | SwiftUI |
 |---|---|---|---|
-| Hero balance | 34 / 700, −0.5 tracking | 1.1 | `.largeTitle.bold()` |
-| Net worth figure | 34 / 700 | 1.1 | `.largeTitle.bold()` |
+| Spending figure | 30 / 700 | 1.1 | `.largeTitle.bold()` |
+| Net worth figure | 30 / 700 | 1.1 | `.largeTitle.bold()` |
 | Screen title | 30 to 32 / 700 | 1.1 | `.largeTitle.bold()` |
 | Sheet title | 17 / 600 | 1.3 | `.headline` |
 | Section header | 13 / 500, secondary | 1.3 | `.footnote.weight(.medium)` |
@@ -270,7 +271,6 @@ The web app uses Inter and falls back to SF Pro. A native app should use SF Pro 
 | Row amount | 15 / 400, tabular, right aligned, never wraps | 1.4 | `.subheadline` |
 | Metadata | 12.5 / 400, secondary | 1.35 | `.caption` |
 | Micro label | 11.5 / 400 (nothing below 10) | 1.4 | `.caption2` |
-| Keypad digit | 23 / 400 | 1.0 | `.title2` |
 | Amount entry | 44 / 700 | 1.1 | `.system(size: 44, weight: .bold)` scaled |
 
 **Dynamic Type:** the web app uses fixed sizes and does not follow the iPhone text-size setting. Support up to XXXL is **Native only**; rows already wrap instead of truncating.
@@ -289,10 +289,8 @@ The web app uses Inter and falls back to SF Pro. A native app should use SF Pro 
 | Header top | safe area (53 pt on iPhone 15 Home Screen), 8 pt in Safari |
 | Radius: card | 16 |
 | Radius: control, input | 12 |
-| Radius: hero card | 20 |
 | Radius: sheet (top) | 24 |
 | Radius: chip | pill |
-| Radius: keypad key | 10 |
 | Radius: icon tile | 10 |
 | Elevation: card | 0 1 2 pt at 6% black in light; none in dark (the surface colour separates it) |
 | Elevation: sheet | 0 −10 32 pt at 20% |
@@ -326,7 +324,6 @@ Labels are 10.5 pt. No badges on tabs. Selecting a tab gives a light tap. **+** 
 | Sheet Save | accent text, semibold | 82% opacity | — | 40% opacity, **still tappable**: shakes the amount and says why | sheet closes; a second tap is ignored |
 | Chip | card fill | scale 97.5% | accent fill, small bounce | — | — |
 | Segment (Expense / Income / Transfer) | plain | — | sliding pill; label in the type colour | — | — |
-| Keypad key | card fill, 46 pt | `fill` colour | — | — | — |
 | Tab | secondary text | scale 97.5% | accent | — | — |
 | **+** | accent circle | scale 92% | — | — | — |
 | Switch | grey track | — | accent track | 40% opacity | — |
@@ -335,29 +332,28 @@ Labels are 10.5 pt. No badges on tabs. Selecting a tab gives a light tap. **+** 
 
 ### 5.3 Screen A: Home
 
-**Order:** greeting header (search, customise) → one-time banner → quick links → month switcher and eye → month card → Income and Saved tiles → quick-add pills → net worth card → Where it went → Recent transactions. Sections can be reordered and hidden in Customise.
+**Order:** greeting header (search, customise) → one-time banner → quick links → month switcher → spending card → Income and Saved tiles → quick-add pills → net worth card → Where it went → Recent transactions. Sections can be reordered and hidden in Customise.
 
 | Element | Tap | Other | Haptic |
 |---|---|---|---|
 | ‹ › | previous / next month (next is disabled in the current month) | — | — |
-| Month name | sheet listing every month with its spending | swipe the sheet down to close | — |
-| Eye | hide or show every amount | — | — |
-| Big figure | Spent → Income → Income minus spending | — | light |
-| Month card elsewhere | spending breakdown sheet | — | — |
-| Budget bar | Monthly budget sheet | — | — |
+| Spending card | spending breakdown sheet | — | — |
 | Income / Saved tiles | their detail sheets | — | — |
 | Quick-add pill | Add sheet filled with that entry; nothing saves until Save | row scrolls sideways | — |
 | Recent row | detail | swipes, below | on release |
+| Net worth columns | Accounts, Investments or what is owed | the rest of the card opens Net worth; the eye hides amounts | — |
 
-**Budget bar:** 10 pt pill on `track`. Fill: accent under 75%, amber 75 to 99%, coral from 100% with a "+₹X over" badge; the fill never passes 100%. A 2 pt mark shows where even spending would be today. The budget is your monthly amount (all spending) or, without one, your category budgets added together (spending in those categories). Shown for the current period only.
+**Spending card:** "Spent this month", the amount, a 6 pt bar against your usual month, then days gone, the usual month and the number of transactions. No budget figures.
+
+**Net worth card:** a surface card like the others. Figure, change this month, a hairline, then one column each for Bank and Cash, Investments, Other assets (when any) and Loans and dues; four make two rows. No gradient.
 
 | State | What shows |
 |---|---|
-| No transactions | Get started list; no month card |
-| No budget | thin usual-month bar and "Set a monthly budget" |
-| Past month | usual-month bar; label "Spent in the month" |
+| No transactions | Get started list; no spending card |
+| Past month | label "Spent in the month" |
 | No earlier months | "no earlier months yet" |
 | Fewer than 3 repeats | no quick-add pills |
+| Nothing owed | no Loans and dues column |
 | Amounts hidden | masked figures everywhere |
 | Loading | none: data is on the device |
 
@@ -376,11 +372,11 @@ Month-to-month swiping on the whole screen is **Proposed**: it would clash with 
 
 ### 5.4 Screen B: Add or edit transaction
 
-**Order:** Cancel · title · Save → type switch → amount → quick categories → title and category → account and method → Today / Yesterday, date, time → one-time, repeats, tags, note → receipt → Save and add another → keypad.
+**Order:** Cancel · title · Save → type switch → amount → quick categories → title and category → account and method → Today / Yesterday, date, time → one-time, repeats, tags, note → receipt → Save and add another.
 
 | Part | Rules | Status |
 |---|---|---|
-| Keypad | 1 to 9, 00, 0, delete; whole rupees; at most 9 digits; no leading zero; hold delete 500 ms to clear; Done hides it; hides for other fields; touch devices only | Built |
+| Keyboard | the system number keyboard; on a phone nothing is focused when the form opens, so it appears only when you tap the amount | Built |
 | Amount | Indian grouping shown under it from ₹1,000; type colour for income and transfer | Built |
 | Category | up to 6 most used as chips, plus the full list and "New category…"; suggested from the title | Already there |
 | Title | required; offers titles used before and fills from the last one without overwriting what you typed | Already there |
@@ -427,7 +423,7 @@ Live search across merchant, category, amount and tag. Filter sheet: type, date 
 | Haptics | on / off | Built |
 | Money | number format, financial year, budget start day, savings target | Already there |
 | Categories | add with icon and colour, rename, delete with confirmation | Already there |
-| Budgets | per category, carry-over, suggestions; monthly amount | Built (monthly amount) |
+| Budgets | per category, carry-over, suggestions | Already there |
 | Data | backup and restore, export CSV / Excel / JSON, error log | Already there |
 | Delete all data | two confirmations | Already there |
 
@@ -437,7 +433,7 @@ Live search across merchant, category, amount and tag. Filter sheet: type, date 
 
 | Chart | Look | Interaction |
 |---|---|---|
-| Budget bar | 10 pt pill; accent, amber, coral; today mark; sweeps in on launch | tap for details |
+| Usual-month bar | 6 pt pill in the accent; sweeps in on launch | tap the card for details |
 | Donut | 18 pt ring, 2.5 pt gaps, centre total; past 7 entries, the 6 largest plus a neutral "Everything else" | tap a slice or legend row: it grows to 24 pt, others dim to 30%, light tap |
 | Bars | 6 pt rounded tops, dashed gridlines; on Home, budget and investment history, earlier months at 50%; coral when over budget | tap shows a tooltip; where the chart filters, others dim to 30% |
 | Line | 2 pt smooth curve that never overshoots, 15% → 0% fill, 6 pt end dot, dashed comparison line | tap a point for a tooltip |
@@ -470,7 +466,7 @@ Live search across merchant, category, amount and tag. Filter sheet: type, date 
 
 ### 7.2 Haptics
 
-Light taps on tabs, **+**, switches, segments, back, category and date chips, chart slices, keypad keys, the hero figure, unlock, a committed swipe, a sheet dismissed by drag and a refused Save. A web app can only ask for one light tap, through a switch control, and iOS may ignore it. Named types (selection, success, warning) are **Native only**. Settings → Haptics turns them off.
+Light taps on tabs, **+**, switches, segments, back, category and date chips, chart slices, unlock, a committed swipe, a sheet dismissed by drag and a refused Save. A web app can only ask for one light tap, through a switch control, and iOS may ignore it. Named types (selection, success, warning) are **Native only**. Settings → Haptics turns them off.
 
 ### 7.3 Toasts
 
@@ -482,9 +478,9 @@ Above the tab bar. Plain: 2.6 s. With Undo: 5 s, and only the button acts. Updat
 |---|---|---|
 | Offline | everything works; the app is cached and data is local. No banner | Already there |
 | Double tap on Save | the sheet stops taking touches as it closes | Built |
-| Very large amounts | entry stops at 9 digits; large figures can show as L or Cr | Built / already there |
+| Very large amounts | large figures can show as L or Cr; absurd values are refused | Already there |
 | Long titles and notes | titles wrap to two lines; notes wrap fully | Already there |
-| Keyboard open | the sheet shrinks above it; keypad, tab bar and + hide | Already there / built |
+| Keyboard open | the sheet shrinks above it; tab bar and + hide | Already there |
 | Storage full | a message stays up and opens Backup | Already there |
 | Midnight while open | picked up when you next return after 60 s away | Built |
 | Pull to refresh | redraws and checks for an app update | Already there |
@@ -496,7 +492,7 @@ Above the tab bar. Plain: 2.6 s. With Undo: 5 s, and only the button acts. Updat
 ### 8.1 Asset naming
 
 - One colour set per token, named exactly as the Swift constant: `backgroundPrimary`, `textSecondary`, `categoryFood`.
-- Group folders **without** namespaces: `Surface/`, `Text/`, `Accent/`, `Money/`, `State/`, `Category/`, `Data/`, `Hero/`.
+- Group folders **without** namespaces: `Surface/`, `Text/`, `Accent/`, `Money/`, `State/`, `Category/`, `Data/`.
 - Each set has an **Any** (light) and a **Dark** value in sRGB. Add High Contrast variants later.
 - Views use names only. No hex in a view.
 - Icon circles: the category colour at `.opacity(0.14)`.
@@ -605,14 +601,6 @@ extension Color {
     static let categoryFun = dynamic(light: 0x913FDC, dark: 0xB996E3)
     static let categoryNeutral = dynamic(light: 0x5F6776, dark: 0xA0A9B8)
 
-    // MARK: Net worth card
-    static let heroStart = dynamic(light: 0x0A2458, dark: 0x0B2250)
-    static let heroEnd = dynamic(light: 0x1553A8, dark: 0x134890)
-    static let heroText = fixed(0xFFFFFF)
-    static let heroTextSecondary = fixed(0xDBE7FF)
-    static let heroPositive = fixed(0x8CF2B4)
-    static let heroNegative = fixed(0xFFC2BD)
-
     // MARK: Data identity (categories, asset classes, chart slices)
     static let dataBlue = dynamic(light: 0x2F6FD0, dark: 0x6EA8FE)
     static let dataIndigo = dynamic(light: 0x4F46E5, dark: 0x9AA0FF)
@@ -641,13 +629,6 @@ extension LinearGradient {
     /// The brand gradient: app logo, profile avatar.
     static let brand = LinearGradient(
         colors: [Color(uiColor: UIColor(rgb: 0x1A4DAE)), Color(uiColor: UIColor(rgb: 0x2E6FD6))],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    /// The net worth card.
-    static let netWorth = LinearGradient(
-        colors: [.heroStart, .heroEnd],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )

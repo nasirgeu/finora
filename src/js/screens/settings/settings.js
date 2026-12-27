@@ -251,7 +251,7 @@ function settingsSecuritySection(s) {
 		settingRow(
 			'Haptics',
 			toggleSwitch('setTg', s.haptics !== false, 'data-k="haptics"'),
-			'A light tap on keys and buttons, where the iPhone allows it',
+			'A light tap on buttons, where the iPhone allows it',
 		),
 		listItem({
 			t1: s.pinSet ? 'Change passcode' : 'Set a passcode',

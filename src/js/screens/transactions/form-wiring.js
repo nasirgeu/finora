@@ -3,7 +3,7 @@
  *
  * Live behaviour of the open form: type switch, category picker, title suggestions, account
  * and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the
- * last entry with the same title, "Save & add another", the keypad and what counts as a change.
+ * last entry with the same title, "Save & add another" and what counts as a change.
  */
 
 /** Everything the owner can change in the form, as one string. */
@@ -15,7 +15,7 @@ function txFormSnapshot(sheetBody) {
 	return JSON.stringify([type && type.dataset.tv, fields]);
 }
 
-/** The amount keypad, and a Save that looks inactive until there is an amount (a tap then says why). */
+/** A Save that looks inactive until there is an amount (a tap then says why). */
 function txWireAmountEntry(sheetBody, overlay) {
 	const amount = sheetBody.querySelector('#fa');
 	const save = overlay.querySelector('[data-x=ok]');
@@ -26,7 +26,6 @@ function txWireAmountEntry(sheetBody, overlay) {
 	};
 	amount.addEventListener('input', dim);
 	dim();
-	attachKeypad(overlay.querySelector('.sheet'), sheetBody, amount);
 }
 
 /** Shakes the amount when Save is tapped without a usable one. */
@@ -229,7 +228,8 @@ function txWireSaveAndAddAnother(sheetBody, overlay, state) {
 			sheetBody.querySelector('#fc').value,
 		);
 		state.baseline = txFormSnapshot(sheetBody);
-		sheetBody.querySelector('#fa').focus();
+		// on a touch screen focusing would open the keyboard by itself
+		if (!matchMedia('(pointer: coarse)').matches) sheetBody.querySelector('#fa').focus();
 	};
 	sheetBody.querySelector('#fsm').addEventListener('click', () => {
 		state.addAnother = true;

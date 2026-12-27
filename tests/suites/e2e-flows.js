@@ -46,7 +46,7 @@ const near = (a, b) => Math.abs(a - b) < 1;
 		});
 	await p.goto(url);
 	await p.waitForTimeout(500);
-	for (let i = 0; i < 2; i++) {
+	for (let i = 0; i < 3; i++) {
 		await p.click('#obn');
 		await p.waitForTimeout(80);
 	}

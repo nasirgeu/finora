@@ -97,14 +97,6 @@ extension Color {
     static let categoryFun = dynamic(light: 0x913FDC, dark: 0xB996E3)
     static let categoryNeutral = dynamic(light: 0x5F6776, dark: 0xA0A9B8)
 
-    // MARK: Net worth card
-    static let heroStart = dynamic(light: 0x0A2458, dark: 0x0B2250)
-    static let heroEnd = dynamic(light: 0x1553A8, dark: 0x134890)
-    static let heroText = fixed(0xFFFFFF)
-    static let heroTextSecondary = fixed(0xDBE7FF)
-    static let heroPositive = fixed(0x8CF2B4)
-    static let heroNegative = fixed(0xFFC2BD)
-
     // MARK: Data identity (categories, asset classes, chart slices)
     static let dataBlue = dynamic(light: 0x2F6FD0, dark: 0x6EA8FE)
     static let dataIndigo = dynamic(light: 0x4F46E5, dark: 0x9AA0FF)
@@ -133,13 +125,6 @@ extension LinearGradient {
     /// The brand gradient: app logo, profile avatar.
     static let brand = LinearGradient(
         colors: [Color(uiColor: UIColor(rgb: 0x1A4DAE)), Color(uiColor: UIColor(rgb: 0x2E6FD6))],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    /// The net worth card.
-    static let netWorth = LinearGradient(
-        colors: [.heroStart, .heroEnd],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )

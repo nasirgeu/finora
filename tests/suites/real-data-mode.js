@@ -24,7 +24,7 @@ const ok = (c, m) => {
 	const url = 'file://' + process.cwd() + '/index.html';
 	await p.goto(url);
 	await p.waitForTimeout(800);
-	for (let i = 0; i < 2; i++) {
+	for (let i = 0; i < 4; i++) {
 		await p.click('#obn').catch(() => {});
 		await p.waitForTimeout(90);
 	}
@@ -443,7 +443,7 @@ const ok = (c, m) => {
 	const q = await ctx2.newPage();
 	await q.goto(url + '#demo');
 	await q.waitForTimeout(800);
-	for (let i = 0; i < 2; i++) {
+	for (let i = 0; i < 3; i++) {
 		await q.click('#obn').catch(() => {});
 		await q.waitForTimeout(80);
 	}

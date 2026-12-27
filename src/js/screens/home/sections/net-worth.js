@@ -1,7 +1,7 @@
 /**
  * Home sections: net worth and overview
  *
- * The net worth card (the figure, this month's change and the rows that add up to it) with the
+ * The net worth card (the figure, this month's change and the parts that add up to it) with the
  * Overall progress row under it, and the overview with totals and rates.
  */
 
@@ -23,11 +23,11 @@ function homeNetWorthSection(ctx) {
 function homeNetWorthHead(N) {
 	const hidden = appState.set.hide;
 	return [
-		`<div class="hero tap" ${navAttrs('networth')}>`,
+		`<div class="card tap nwcard" ${navAttrs('networth')}>`,
 		`<button class="eye" data-act="hide" aria-label="${hidden ? 'Show' : 'Hide'} amounts">`,
 		iconSvg(hidden ? 'eye-off' : 'eye'),
 		`</button>`,
-		`<div class="l">Net worth</div><div class="big" style="margin:4px 0 2px">${formatMoney(N.net)}</div>`,
+		`<div class="nwlabel">Net worth</div><div class="nwfig num">${formatMoney(N.net)}</div>`,
 	].join('');
 }
 
@@ -39,49 +39,47 @@ function homeNetWorthChange(chg, prev) {
 		: '';
 	return [
 		[
-			`<div class="nwchg" style="color:${chg >= 0 ? 'var(--hero-pos)' : 'var(--hero-neg)'}">`,
+			`<div class="nwchg ${chg >= 0 ? 'pos' : 'neg'}">`,
 			`<span>${chg >= 0 ? '▲' : '▼'}</span>`,
 			`<b>${formatMoneyShort(Math.abs(chg))}</b>`,
 		].join(''),
-		`<span style="color:var(--hero-sub)">${pct}this month</span></div>`,
+		`<span class="sub">${pct}this month</span></div>`,
 	].join('');
 }
 
-/** What the figure is made of: a bar of the assets, a row for each and one for what is owed. */
+/** What the figure is made of, side by side: each asset and what is owed. */
 function homeNetWorthParts(N, savings) {
 	const invTab = 'data-act="goTab" data-t="inv" data-s="inv" data-p="{}"';
-	const assets = [
-		['Bank & Cash', savings.cash, 'var(--hero-cash)', navAttrs('accounts')],
-		['Investments', savings.inv, 'var(--hero-inv)', invTab],
+	const parts = [
+		['Bank & Cash', formatMoneyShort(savings.cash), 'var(--c-blue)', navAttrs('accounts')],
+		['Investments', formatMoneyShort(savings.inv), 'var(--c-teal)', invTab],
 	];
 	if (savings.oth)
-		assets.push(['Other assets', savings.oth, 'var(--hero-oth)', navAttrs('networth')]);
-	const rows = assets.map(([label, amount, colour, link]) =>
-		homeNetWorthRow(label, formatMoneyShort(amount), colour, link),
-	);
+		parts.push([
+			'Other assets',
+			formatMoneyShort(savings.oth),
+			'var(--c-amber)',
+			navAttrs('networth'),
+		]);
 	if (N.L > 0)
-		rows.push(
-			homeNetWorthRow(
-				'Loans and dues',
-				'−' + formatMoneyShort(N.L),
-				'var(--hero-neg)',
-				navAttrs(homeDebtScreen(N)),
-				'owed',
-			),
-		);
-	const bar = assets.some((part) => part[1] > 0)
-		? `<div class="nwbar" aria-hidden="true">${savedSegments(assets)}</div>`
-		: '';
-	return `${bar}<div class="nwrows">${rows.join('')}</div>`;
+		parts.push([
+			'Loans and dues',
+			'−' + formatMoneyShort(N.L),
+			'var(--neg)',
+			navAttrs(homeDebtScreen(N)),
+		]);
+	// four parts make two rows of two; otherwise they share one row
+	const columns = parts.length === 4 ? 2 : parts.length;
+	const cells = parts.map((part) => homeNetWorthCell(...part)).join('');
+	return `<div class="nwrows" style="--cols:${columns}">${cells}</div>`;
 }
 
-/** One tappable line of the card: colour dot, label, amount and a chevron. */
-function homeNetWorthRow(label, amount, colour, link, tone) {
+/** One tappable part of the card: colour dot and label over the amount. */
+function homeNetWorthCell(label, amount, colour, link) {
 	return [
 		`<button type="button" class="nwrow" ${link}>`,
-		`<i style="background:${colour}"></i><span>${label}</span>`,
-		`<b class="num${tone ? ' ' + tone : ''}">${amount}</b>`,
-		iconSvg('chevron-right'),
+		`<small><i style="background:${colour}"></i><span>${label}</span></small>`,
+		`<b class="num">${amount}</b>`,
 		`</button>`,
 	].join('');
 }

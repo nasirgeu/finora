@@ -22,7 +22,7 @@ const ok = (c, m) => {
 			(t.match(/demo|sample data/i) || [''])[0] +
 			')',
 	);
-	for (let i = 0; i < 2; i++) {
+	for (let i = 0; i < 3; i++) {
 		await p.click('#obn').catch(() => {});
 		await p.waitForTimeout(100);
 	}

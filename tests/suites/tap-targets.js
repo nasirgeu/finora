@@ -25,7 +25,7 @@ async function openDemo(browser) {
 	page.on('console', (m) => m.type() == 'error' && errors.push(m.text()));
 	await page.goto('file://' + process.cwd() + '/index.html#demo');
 	await page.waitForTimeout(500);
-	for (let i = 0; i < 2; i++) {
+	for (let i = 0; i < 3; i++) {
 		await page.click('#obn').catch(() => {});
 		await page.waitForTimeout(80);
 	}
@@ -430,7 +430,7 @@ async function selectionBarChecks(browser) {
 		const page = await context.newPage();
 		await page.goto('file://' + process.cwd() + '/index.html#demo');
 		await page.waitForTimeout(500);
-		for (let i = 0; i < 2; i++) {
+		for (let i = 0; i < 3; i++) {
 			await page.click('#obn').catch(() => {});
 			await page.waitForTimeout(60);
 		}
