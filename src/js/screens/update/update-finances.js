@@ -47,7 +47,7 @@ function updateRecent() {
 		hist
 			.map((a) =>
 				listItem({
-					icon: actionChip('history', '#8E8E93'),
+					icon: actionChip('history'),
 					t1: escapeHtml(a.a),
 					t2: escapeHtml(a.d) + ' · ' + escapeHtml(a.at),
 				}),

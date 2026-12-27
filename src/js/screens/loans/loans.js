@@ -86,7 +86,7 @@ function loanCard(loan) {
 			`<span class="sub">`,
 			`${loan.paid}/${loan.sc.length} EMIs paid</span>`,
 			`</div>`,
-			progressBar(loan.pct, '#8C6A3B'),
+			progressBar(loan.pct, 'var(--c-brown)'),
 		].join(''),
 		[
 			`<div class="tiny sub" style="margin-top:5px">`,

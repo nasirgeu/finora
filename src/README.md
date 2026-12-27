@@ -141,6 +141,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 
 | File | What it does |
 |---|---|
+| `colors.js` | **Saved colours.** Colours that are kept in saved data (your own categories, funds and cards) and how a saved colour is drawn. |
 | `categories.js` | **Category system.** The 12 user-facing categories, engine tags, user-made categories and the helpers that map between them. |
 | `reference.js` | **Reference lists.** Fine-grained category lists, payment methods, sample funds, subcategories, account types and gold types. |
 | `tax.js` | **Tax rules.** Versioned income-tax rules (FY April–March) and slab calculators. Used by the capital gains page. |

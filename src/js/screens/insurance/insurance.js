@@ -72,7 +72,6 @@ function insuranceRenewals() {
 			listItem({
 				icon: actionChip(
 					p.type === 'Health' ? 'heart-pulse' : p.type === 'Vehicle' ? 'car' : 'shield',
-					'#4C7A9A',
 				),
 				t1: escapeHtml(p.provider),
 				t2:

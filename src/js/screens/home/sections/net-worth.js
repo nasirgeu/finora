@@ -39,11 +39,11 @@ function homeNetWorthChange(chg, prev) {
 		: '';
 	return [
 		[
-			`<div class="nwchg" style="color:${chg >= 0 ? '#8CF2B4' : '#FFB4AE'}">`,
+			`<div class="nwchg" style="color:${chg >= 0 ? 'var(--hero-pos)' : 'var(--hero-neg)'}">`,
 			`<span>${chg >= 0 ? '▲' : '▼'}</span>`,
 			`<b>${formatMoneyShort(Math.abs(chg))}</b>`,
 		].join(''),
-		`<span style="color:#DBE7FF">${pct}this month</span></div>`,
+		`<span style="color:var(--hero-sub)">${pct}this month</span></div>`,
 	].join('');
 }
 
@@ -51,10 +51,11 @@ function homeNetWorthChange(chg, prev) {
 function homeNetWorthParts(N, savings) {
 	const invTab = 'data-act="goTab" data-t="inv" data-s="inv" data-p="{}"';
 	const assets = [
-		['Bank & Cash', savings.cash, '#BFD4FF', navAttrs('accounts')],
-		['Investments', savings.inv, '#5EEAD4', invTab],
+		['Bank & Cash', savings.cash, 'var(--hero-cash)', navAttrs('accounts')],
+		['Investments', savings.inv, 'var(--hero-inv)', invTab],
 	];
-	if (savings.oth) assets.push(['Other assets', savings.oth, '#FDE68A', navAttrs('networth')]);
+	if (savings.oth)
+		assets.push(['Other assets', savings.oth, 'var(--hero-oth)', navAttrs('networth')]);
 	const rows = assets.map(([label, amount, colour, link]) =>
 		homeNetWorthRow(label, formatMoneyShort(amount), colour, link),
 	);
@@ -63,7 +64,7 @@ function homeNetWorthParts(N, savings) {
 			homeNetWorthRow(
 				'Loans and dues',
 				'−' + formatMoneyShort(N.L),
-				'#FFC2BD',
+				'var(--hero-neg)',
 				navAttrs(homeDebtScreen(N)),
 				'owed',
 			),

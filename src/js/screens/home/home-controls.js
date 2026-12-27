@@ -84,7 +84,7 @@ function homeSafeDueList(s) {
 	const rows = s.up
 		.map((e) =>
 			listItem({
-				icon: actionChip(e.ic, '#8E8E93'),
+				icon: actionChip(e.ic),
 				t1: escapeHtml(e.name),
 				t2: relativeDayLabel(e.d),
 				rt: formatMoney(e.amt),

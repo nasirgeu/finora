@@ -76,7 +76,7 @@ function privacyHeroCard() {
 	return [
 		[
 			`<div class="card" style="text-align:center">`,
-			`<span class="ib" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px;background:#635BFF">${iconSvg('shield-check')}</span>`,
+			`<span class="ib" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px;background:var(--grad)">${iconSvg('shield-check')}</span>`,
 		].join(''),
 		`<b style="font-size:17px">Your data stays with you</b>`,
 		[
@@ -95,13 +95,13 @@ function privacyList(title, rows) {
 /** Lock now and hide balances. */
 function privacyControls() {
 	const lock = listItem({
-		icon: actionChip('lock', '#1b3a6b'),
+		icon: actionChip('lock'),
 		t1: 'Lock now',
 		act: 'lockNow',
 		chev: 1,
 	});
 	const hide = listItem({
-		icon: actionChip('eye-off', '#8E8E93'),
+		icon: actionChip('eye-off'),
 		t1: 'Hide balances',
 		rt: toggleSwitch('setTg', appState.set.hide, 'data-k="hide"'),
 		cls: '',

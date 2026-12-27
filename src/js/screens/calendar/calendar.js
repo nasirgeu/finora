@@ -9,14 +9,14 @@ let calendarDay = TODAY_KEY;
 
 /** Dot colour for each kind of event. */
 const CALENDAR_KIND_COLORS = {
-	Bill: '#5F6BD8',
-	SIP: '#635BFF',
-	EMI: '#8C6A3B',
-	'Card bill': '#c8352c',
-	Insurance: '#4C7A9A',
-	'FD maturity': '#16803f',
-	Salary: '#16803f',
-	PPF: '#5F6BD8',
+	Bill: 'var(--c-periwinkle)',
+	SIP: 'var(--c-indigo)',
+	EMI: 'var(--c-brown)',
+	'Card bill': 'var(--neg)',
+	Insurance: 'var(--c-steel)',
+	'FD maturity': 'var(--pos)',
+	Salary: 'var(--pos)',
+	PPF: 'var(--c-periwinkle)',
 };
 
 screens.calendar = () => {

@@ -5,7 +5,7 @@
  */
 
 const BUDGET_LEVEL_LABELS = ['', 'Warning · 75%', 'Alert · 90%', 'Exceeded'];
-const BUDGET_LEVEL_COLORS = ['var(--acc)', '#D9A100', '#E0673A', 'var(--neg)'];
+const BUDGET_LEVEL_COLORS = ['var(--acc)', 'var(--warn)', 'var(--c-orange)', 'var(--neg)'];
 
 screens.budgets = () => {
 	const p = budgetPeriod();

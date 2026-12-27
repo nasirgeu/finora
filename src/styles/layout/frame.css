@@ -59,14 +59,14 @@ body.full.kb .phone {
 
 html:has(body.full),
 body.full {
-	background: light-dark(#f2f2f7, #0b1220);
+	background: var(--bg);
 }
 
 /* iOS Home Screen app whose window stops short of the bottom edge: the unpainted strip becomes part of the tab bar (same colour), the bar sits at the real window bottom */
 /* iPhone window shorter than the screen: flat full-width tab bar; the strip iOS leaves below it is painted the same colour so bar + strip read as one bar (home indicator sits in it) */
 html:has(body.full.short),
 body.full.short {
-	background: light-dark(#f7f7fa, #151e2e);
+	background: var(--bar);
 }
 
 body.full.short {
@@ -76,7 +76,7 @@ body.full.short {
 body.full.short .tabbar {
 	height: var(--tab-h);
 	padding-bottom: 0;
-	background: light-dark(#f7f7fa, #151e2e);
+	background: var(--bar);
 }
 
 body.full.short .sheet .sb {
@@ -98,8 +98,8 @@ body.framed .vbtn {
 	padding: 9px 14px;
 	font: inherit;
 	font-weight: 600;
-	background: light-dark(#fff, #151e2e);
-	color: light-dark(#635bff, #8178ff);
+	background: var(--card);
+	color: var(--acc);
 	border: 0;
 	border-radius: 12px;
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);

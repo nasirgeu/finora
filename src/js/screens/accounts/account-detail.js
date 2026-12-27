@@ -106,7 +106,7 @@ function accountSummaryCard(a, tx) {
 	);
 	const chart = lineChart({
 		labels: ks.map(monthLabel),
-		series: [{ name: 'Balance', col: '#3A7BD5', vals: bs, area: true }],
+		series: [{ name: 'Balance', col: 'var(--c-blue)', vals: bs, area: true }],
 		h: 120,
 	});
 	return [

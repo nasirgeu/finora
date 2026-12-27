@@ -71,10 +71,7 @@ function accountGroups(grp) {
 
 function accountRow(a) {
 	return listItem({
-		icon: actionChip(
-			a.kind === 'Cash' ? 'wallet' : 'landmark',
-			a.kind === 'Cash' ? '#8E8E93' : '#3A7BD5',
-		),
+		icon: actionChip(a.kind === 'Cash' ? 'wallet' : 'landmark'),
 		t1: escapeHtml(a.name),
 		t2:
 			escapeHtml((a.provider || a.type || '') + (a.last ? ' · ••' + a.last : '')) +
@@ -96,7 +93,7 @@ function cardAccountsList() {
 			.map((card) => {
 				const ci = cardInfo(card);
 				return listItem({
-					icon: actionChip('credit-card', card.color || '#1b3a6b'),
+					icon: actionChip('credit-card'),
 					t1: escapeHtml(card.name),
 					t2:
 						escapeHtml(card.bank) +
@@ -122,7 +119,7 @@ function cardAccountsList() {
 function investmentAccountsList(m) {
 	const demat = appState.stocks.length
 		? listItem({
-				icon: actionChip('trending-up', '#3A7BD5'),
+				icon: actionChip('trending-up'),
 				t1: 'Demat · stocks and ETFs',
 				t2: appState.stocks.length + ' holdings',
 				rt: formatMoney(sumBy(appState.stocks, (s) => s.qty * s.price)),
@@ -132,7 +129,7 @@ function investmentAccountsList(m) {
 	return [
 		`<div class="sh">Investment accounts</div><div class="list">`,
 		listItem({
-			icon: actionChip('chart-line', '#635BFF'),
+			icon: actionChip('chart-line'),
 			t1: 'Groww',
 			t2: 'Mutual funds · ' + m.fs.length + ' funds',
 			rt: formatMoney(m.val),
@@ -140,14 +137,14 @@ function investmentAccountsList(m) {
 		}),
 		demat,
 		listItem({
-			icon: actionChip('shield-check', '#5F6BD8'),
+			icon: actionChip('shield-check'),
 			t1: 'PPF',
 			t2: 'Linked to ' + accountName(appState.ppf.acct),
 			rt: formatMoney(ppfBalance()),
 			go: 'ppf',
 		}),
 		listItem({
-			icon: actionChip('building-2', '#D14D86'),
+			icon: actionChip('building-2'),
 			t1: 'EPF',
 			t2: 'UAN ' + escapeHtml(appState.epf.uan),
 			rt: formatMoney(epfBalance()),

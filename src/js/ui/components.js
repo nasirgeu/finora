@@ -89,14 +89,14 @@ function accountOptions(selectedId, accounts = appState.accounts) {
 }
 
 const CHART_PALETTE = [
-	'#635BFF',
-	'#E0673A',
-	'#3A7BD5',
-	'#D9A100',
-	'#A25BD0',
-	'#3E9B5B',
-	'#D14D86',
-	'#8C6A3B',
-	'#2C8FBF',
-	'#8E8E93',
+	'var(--c-blue)',
+	'var(--c-orange)',
+	'var(--c-teal)',
+	'var(--c-gold)',
+	'var(--c-purple)',
+	'var(--c-green)',
+	'var(--c-pink)',
+	'var(--c-brown)',
+	'var(--c-indigo)',
+	'var(--c-slate)',
 ];

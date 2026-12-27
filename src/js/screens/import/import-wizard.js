@@ -31,21 +31,21 @@ function importProgress(s) {
 
 /** Icon and colour of a sample file row. */
 function sampleFileIcon(kind) {
-	if (kind === 'pdf') return ['file-text', '#00b9f1'];
-	if (kind === 'card') return ['credit-card', '#232f3e'];
-	return ['file-spreadsheet', '#1b3a6b'];
+	if (kind === 'pdf') return 'file-text';
+	if (kind === 'card') return 'credit-card';
+	return 'file-spreadsheet';
 }
 
 /** One sample file row (demo mode); marked when the same rows were imported before. */
 function importSampleRow(f, i) {
-	const [icon, color] = sampleFileIcon(f.kind);
+	const icon = sampleFileIcon(f.kind);
 	const before = appState.files.some(
 		(importedFile) => importedFile.hash == hashString(JSON.stringify(f.rows)),
 	)
 		? ' · imported before'
 		: '';
 	return listItem({
-		icon: actionChip(icon, color),
+		icon: actionChip(icon),
 		t1: escapeHtml(f.name),
 		t2: f.desc + before,
 		act: 'impPick',
@@ -88,7 +88,7 @@ function importHistory() {
 				.slice(0, 20)
 				.map((f) =>
 					listItem({
-						icon: actionChip('file-check', '#16803f'),
+						icon: actionChip('file-check'),
 						t1: escapeHtml(f.name),
 						t2:
 							dateLabel(f.at) +

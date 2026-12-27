@@ -44,7 +44,7 @@ function loanSummaryCard(l, li2) {
 	return [
 		[
 			`<div class="card flex" style="gap:14px">`,
-			progressRing(li2.pct, 84, '#8C6A3B', 9),
+			progressRing(li2.pct, 84, 'var(--c-brown)', 9),
 			`<div class="grow">`,
 			`<div class="tiny sub">Outstanding principal</div>`,
 		].join(''),
@@ -131,8 +131,8 @@ function loanActionButtons(l, li2) {
 /** Stacked bar of principal paid, interest paid and principal left, with the interest totals. */
 function loanInterestSplit(li2) {
 	const bars = stackBar([
-		{ label: 'Principal paid', val: li2.prinPaid, col: '#635BFF' },
-		{ label: 'Interest paid', val: li2.intPaid, col: '#E0673A' },
+		{ label: 'Principal paid', val: li2.prinPaid, col: 'var(--c-indigo)' },
+		{ label: 'Interest paid', val: li2.intPaid, col: 'var(--c-orange)' },
 		{ label: 'Principal left', val: li2.out, col: 'var(--fill)' },
 	]);
 	return [
@@ -156,7 +156,9 @@ function loanInterestSplit(li2) {
 function loanBalanceChart(li2) {
 	const chart = lineChart({
 		labels: li2.sc.map((s) => monthLabel(monthKeyOf(s.date))),
-		series: [{ name: 'Balance', col: '#8C6A3B', vals: li2.sc.map((s) => s.bal), area: true }],
+		series: [
+			{ name: 'Balance', col: 'var(--c-brown)', vals: li2.sc.map((s) => s.bal), area: true },
+		],
 		h: 120,
 	});
 	return `<div class="sh">Outstanding balance</div><div class="card">${chart}</div>`;

@@ -28,19 +28,6 @@ const CATICONS = [
 	'piggy-bank',
 ];
 
-const CATCOLS = [
-	'#E0673A',
-	'#2C8FBF',
-	'#D9A100',
-	'#6E5BD6',
-	'#C2872B',
-	'#D9443B',
-	'#178A4A',
-	'#0FA3B1',
-	'#C2185B',
-	'#5C6BC0',
-];
-
 const CAT_PROTECTED = [
 	'Income',
 	'Transfers',
@@ -94,7 +81,7 @@ function catColourChip(x, c) {
 	return [
 		`<button type="button" class="chip ${x == c.color ? 'on' : ''}" data-c="${x}" aria-label="Colour" `,
 		[
-			`style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};border:3px solid ${border}">`,
+			`style="width:36px;height:36px;padding:0;border-radius:18px;background:${paletteColor(x)};border:3px solid ${border}">`,
 			`</button>`,
 		].join(''),
 	].join('');
@@ -124,7 +111,7 @@ function catFormBody(c, isNew) {
 		].join(''),
 		[
 			`<div class="sh">Colour</div>`,
-			`<div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATCOLS.map((x) => catColourChip(x, c)).join('')}</div>`,
+			`<div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATEGORY_SWATCHES.map((x) => catColourChip(x, c)).join('')}</div>`,
 			`${remove}`,
 		].join(''),
 	].join('');
@@ -202,7 +189,7 @@ function catPicked(sheetBody, sel, key, fallback) {
 
 function catForm(c, done) {
 	const isNew = !c;
-	c = c || { name: '', icon: CATICONS[0], color: CATCOLS[0] };
+	c = c || { name: '', icon: CATICONS[0], color: CATEGORY_SWATCHES[0] };
 	sheet({
 		title: isNew ? 'New category' : 'Edit category',
 		ok: isNew ? 'Add category' : 'Save',
@@ -259,7 +246,7 @@ function catRow(c) {
 	return [
 		[
 			`<div class="li tap" data-act="catEdit" data-n="${escapeHtml(c.name)}">`,
-			`<span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">`,
+			`<span class="ib" style="background:color-mix(in srgb,${paletteColor(c.color)} 16%,transparent);color:${paletteColor(c.color)}">`,
 			iconSvg(c.icon),
 			`</span>`,
 		].join(''),

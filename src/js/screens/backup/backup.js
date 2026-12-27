@@ -18,7 +18,7 @@ function backupSummaryCard() {
 		[
 			`<div class="card">`,
 			`<div class="flex" style="gap:12px">`,
-			actionChip('database-backup', '#3E9B5B'),
+			actionChip('database-backup'),
 			`<div class="grow">`,
 			`<b>Full backup</b>`,
 		].join(''),
@@ -129,7 +129,7 @@ const BACKUP_CSV_PIECES = [
 function backupExportPieces() {
 	const csv = BACKUP_CSV_PIECES.map(([k, n]) =>
 		listItem({
-			icon: actionChip('file-spreadsheet', '#3A7BD5'),
+			icon: actionChip('file-spreadsheet'),
 			t1: n,
 			act: 'expCSV',
 			ds: `data-k="${k}"`,
@@ -137,7 +137,7 @@ function backupExportPieces() {
 		}),
 	).join('');
 	const goals = listItem({
-		icon: actionChip('target', '#A25BD0'),
+		icon: actionChip('target'),
 		t1: 'Goals (JSON)',
 		act: 'expGoals',
 		chev: 1,

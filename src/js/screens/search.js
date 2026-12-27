@@ -65,7 +65,7 @@ function searchAccounts(m) {
 			.filter((card) => m(card.name) || m(card.bank))
 			.map((c) =>
 				listItem({
-					icon: actionChip('credit-card', '#1b3a6b'),
+					icon: actionChip('credit-card'),
 					t1: escapeHtml(c.name),
 					go: 'cards',
 				}),
@@ -103,7 +103,7 @@ function searchInvestments(m) {
 			.filter((goldHolding) => m(goldHolding.type) || m('gold'))
 			.map((g) =>
 				listItem({
-					icon: actionChip('gem', '#C2872B'),
+					icon: actionChip('gem'),
 					t1: escapeHtml(g.type) + ' · ' + g.g + ' g',
 					go: 'gold',
 				}),
@@ -112,7 +112,7 @@ function searchInvestments(m) {
 			.filter((fixedDeposit) => m(fixedDeposit.bank) || m('fd') || m('fixed'))
 			.map((f) =>
 				listItem({
-					icon: actionChip('piggy-bank', '#3E9B5B'),
+					icon: actionChip('piggy-bank'),
 					t1: escapeHtml(f.bank) + ' FD',
 					go: 'fd',
 				}),
@@ -129,7 +129,7 @@ function searchLoans(m) {
 		.filter((loan) => m(loan.name) || m(loan.lender) || m('loan') || m('emi'))
 		.map((loan) =>
 			listItem({
-				icon: actionChip('landmark', '#8C6A3B'),
+				icon: actionChip('landmark'),
 				t1: escapeHtml(loan.name),
 				t2: escapeHtml(loan.lender),
 				go: 'loan',
@@ -192,7 +192,7 @@ function searchInsurance(m) {
 		)
 		.map((p) =>
 			listItem({
-				icon: actionChip('shield', '#4C7A9A'),
+				icon: actionChip('shield'),
 				t1: escapeHtml(p.provider + ' · ' + p.type),
 				go: 'insurance',
 			}),

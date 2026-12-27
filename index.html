@@ -4,6 +4,103 @@
 		<meta charset="utf-8" />
 		<!-- Launch screen styles + iOS Home Screen rules (inlined by tools/build.js) -->
 		<style>
+/* Colours
+   The only place colours are defined, for light and dark mode. Each one is light-dark(light, dark) and is
+   resolved where it is used, so the app's own Light / Dark choice applies. Text colours meet WCAG AA (4.5:1) on
+   the surfaces they are used on. These styles load with the launch screen, before the rest of the app. */
+
+:root {
+	/* Surfaces */
+	/* --bg is also written out in index.html, theme-color.js and shell.js (status bar colour) */
+	--bg: light-dark(#f2f2f7, #0b1220);
+	--bg2: light-dark(#ebebf0, #111827);
+	--card: light-dark(#ffffff, #151e2e);
+	--card2: light-dark(#f4f5f9, #1b2739);
+	--fill: light-dark(#e9ebf0, #1e2a3d);
+	--line: light-dark(#e2e4ea, #26334a);
+	--div: light-dark(#ebebf0, #1e293b);
+	--bar: light-dark(#f7f7fa, #151e2e);
+	--page: light-dark(#dfe3ea, #060707); /* around the phone frame on desktop */
+
+	/* Text */
+	--ink: light-dark(#0f172a, #f1f5f9);
+	--sub: light-dark(#4b5568, #a3aec0);
+	--mute: light-dark(#667085, #8793a8);
+
+	/* Primary accent: buttons, active tabs, key highlights */
+	--acc: light-dark(#1f5fd1, #6ea8ff);
+	--accp: light-dark(#1b52b8, #8cbbff); /* pressed */
+	--acc2: light-dark(#e7eefc, #17264a); /* soft tint */
+	--acc-solid: light-dark(#1f5fd1, #3b82f6); /* solid fill under a white glyph */
+	--on: light-dark(#ffffff, #0b1220); /* text on --acc */
+	--grad1: #1a4dae;
+	--grad2: #2e6fd6;
+	--grad: linear-gradient(135deg, var(--grad1), var(--grad2));
+
+	/* Secondary accent: badges and subtle highlights */
+	--sec: light-dark(#0f6e66, #4fd1c5);
+	--sec2: light-dark(#ddf1ef, #103234);
+
+	/* States */
+	--pos: light-dark(#137333, #4ade80);
+	--warn: light-dark(#8c4b00, #fbbf24);
+	--neg: light-dark(#b91c1c, #f87171);
+	--info: light-dark(#0369a1, #38bdf8);
+	--neg-solid: light-dark(#b91c1c, #cf3f3f); /* solid fill under white text */
+
+	/* Controls and floating surfaces */
+	--on-solid: #ffffff; /* text and glyphs on a solid dark fill */
+	--switch-off: light-dark(#c9ced8, #3b4a63);
+	--inverse: light-dark(#1d1d20, #e9e9ee); /* toast and chart tooltip */
+	--on-inverse: light-dark(#ffffff, #111111);
+	--inverse-acc: light-dark(#a9c8ff, #1b52b8);
+	--notch: #000000;
+	--frame-edge: light-dark(#16181a, #2a2c2e); /* the drawn iPhone on desktop */
+	--frame-rim: light-dark(#3a3d40, #45484b);
+	--card-face: #0a0f1a; /* where a credit card face fades to */
+
+	/* Net worth card (deep blue in both modes) */
+	--h1: light-dark(#0a2458, #0b2250);
+	--h2: light-dark(#1553a8, #134890);
+	--hero-sub: #dbe7ff;
+	--hero-pos: #8cf2b4;
+	--hero-neg: #ffc2bd;
+	--hero-cash: #bfd4ff;
+	--hero-inv: #5eead4;
+	--hero-oth: #fde68a;
+
+	/* Passcode screen (dark in both modes) */
+	--lock-bg: #0a0f1f;
+	--lock-ink: #f5f6ff;
+	--lock-sub: #98a2c8;
+	--lock-acc: #8cbbff;
+	--lock-err: #ff8a80;
+	--lock-ok: #7fe0d3;
+
+	/* Data identity: category, asset class and event icons, chart slices (3:1 or better on cards) */
+	--c-blue: light-dark(#2f6fd0, #6ea8fe);
+	--c-indigo: light-dark(#4f46e5, #9aa0ff);
+	--c-periwinkle: light-dark(#5c6bc0, #aab4f0);
+	--c-violet: light-dark(#6e56cf, #b4a0f5);
+	--c-lavender: light-dark(#8257b5, #c9a8f0);
+	--c-purple: light-dark(#9b47b8, #d693ea);
+	--c-pink: light-dark(#c2397a, #f58dbb);
+	--c-rose: light-dark(#a9507f, #e8a0c8);
+	--c-red: light-dark(#c8352c, #ff8a80);
+	--c-orange: light-dark(#c2541f, #ff9b6a);
+	--c-amber: light-dark(#a96a12, #e8b15c);
+	--c-gold: light-dark(#96720a, #f0c43c);
+	--c-brown: light-dark(#8c6a3b, #cfa873);
+	--c-taupe: light-dark(#7c7262, #bdb3a2);
+	--c-green: light-dark(#2f7d46, #7bd694);
+	--c-emerald: light-dark(#12804a, #4ade9a);
+	--c-teal: light-dark(#0e7c86, #4fd1c5);
+	--c-cyan: light-dark(#1f7499, #63c3ee);
+	--c-steel: light-dark(#46708e, #8fb7d3);
+	--c-navy: light-dark(#27457a, #8fb0ea);
+	--c-slate: light-dark(#6b7280, #a0a9b8);
+}
+
 /* Launch screen
    Painted before anything else loads, so there is never a blank or black screen. */
 
@@ -11,7 +108,7 @@
    takes the colour of the Home Screen status bar from the page as it loads, so a navy page here gave a light
    app a navy bar. The launch screen below is navy by itself and covers the window. */
 html {
-	background: light-dark(#f2f2f7, #0b1220);
+	background: var(--bg);
 }
 
 /* Absolute, not fixed: iOS 26 colours the status bar from a fixed element at the top of the page, and a navy fixed
@@ -24,7 +121,7 @@ html {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	background: light-dark(#f2f2f7, #0b1220);
+	background: var(--bg);
 	transition:
 		opacity 0.45s ease,
 		transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
@@ -43,9 +140,9 @@ html {
 	overflow: visible;
 	width: 112px;
 	height: 112px;
-	background: linear-gradient(135deg, #5145cd, #6d63e8);
+	background: var(--grad);
 	border-radius: 32px;
-	box-shadow: 0 18px 50px rgba(81, 69, 205, 0.35);
+	box-shadow: 0 18px 50px color-mix(in srgb, var(--grad1) 35%, transparent);
 	animation: bpop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
@@ -55,7 +152,7 @@ html {
 	inset: -2px;
 	opacity: 0;
 	border-radius: 34px;
-	border: 2px solid light-dark(rgba(81, 69, 205, 0.35), rgba(143, 134, 255, 0.55));
+	border: 2px solid color-mix(in srgb, var(--acc) 45%, transparent);
 	animation: bring 2s ease-out 0.5s infinite;
 	content: '';
 }
@@ -88,7 +185,7 @@ html {
 	width: 54px;
 	height: 54px;
 	fill: none;
-	stroke: #fff;
+	stroke: var(--on-solid);
 	stroke-width: 1.7;
 	stroke-linecap: round;
 	stroke-linejoin: round;
@@ -103,7 +200,7 @@ html {
 		Arial,
 		sans-serif;
 	letter-spacing: -0.5px;
-	color: light-dark(#0b1220, #fff);
+	color: var(--ink);
 	animation: bup 0.7s ease 0.25s both;
 }
 
@@ -115,7 +212,7 @@ html {
 		Arial,
 		sans-serif;
 	font-style: normal;
-	color: light-dark(#6b7280, #8b95a7);
+	color: var(--sub);
 	animation: bup 0.7s ease 0.45s both;
 }
 
@@ -355,7 +452,6 @@ a {
    COLOUR and TYPE: iOS greys, one deep teal accent, Inter tuned like SF Pro
    LAYOUT: device frame centred; full-bleed app on phones */
 :root {
-	--page: light-dark(#dfe3e3, #060707);
 	color-scheme: light dark;
 }
 
@@ -403,7 +499,7 @@ body {
 }
 
 /* Design tokens
-   The only place brand and semantic colours, radii and the gradient are defined. Light and dark mode. */
+   Radii, shadow, header space and the phone frame. Colours are in colors.css. */
 
 /* Height of the tab bar's own row (icons and labels), without the home-indicator inset */
 :root {
@@ -411,27 +507,6 @@ body {
 }
 
 .phone {
-	/* Finora design tokens — the only place brand/semantic colours are defined */
-	--bg: light-dark(#f2f2f7, #0b1220);
-	--bg2: light-dark(#ebebf0, #111827);
-	--card: light-dark(#ffffff, #151e2e);
-	--card2: light-dark(#f4f4f8, #1b2739);
-	--h1: light-dark(#0a2458, #0b2250);
-	--h2: light-dark(#1553a8, #134890);
-	--ink: light-dark(#101828, #f9fafb);
-	--sub: light-dark(#596275, #98a2b3);
-	--mute: light-dark(#98a2b3, #667085);
-	--line: light-dark(#e3e3e8, #253247);
-	--div: light-dark(#ebebf0, #1e293b);
-	--acc: light-dark(#635bff, #8178ff);
-	--accp: light-dark(#5145e5, #6d64f2);
-	--acc2: light-dark(#eeedff, #1e2147);
-	--on: light-dark(#fff, #0b1220);
-	--pos: light-dark(#16a34a, #4ade80);
-	--neg: light-dark(#dc2626, #f87171);
-	--warn: light-dark(#d97706, #fbbf24);
-	--info: light-dark(#0ea5e9, #38bdf8);
-	--fill: light-dark(#eaecf0, #1b2739);
 	--shadow: light-dark(0 1px 2px rgba(16, 24, 40, 0.06), none);
 	--r-card: 16px;
 	--r-ctl: 12px;
@@ -439,7 +514,6 @@ body {
 	--r-sheet: 24px;
 	/* Space above every header: the fake status bar of the desktop frame; real phones override it in frame.css */
 	--nb-top: 52px;
-	--grad: linear-gradient(135deg, #5145cd, #6d63e8);
 	position: relative;
 	/* clip, not hidden: the browser may not scroll the shell to reveal a focused field (that pushed a sheet's header off the top in landscape) */
 	overflow: hidden;
@@ -451,8 +525,8 @@ body {
 	color: var(--ink);
 	border-radius: 50px;
 	box-shadow:
-		0 0 0 10px light-dark(#16181a, #2a2c2e),
-		0 0 0 11px light-dark(#3a3d40, #45484b),
+		0 0 0 10px var(--frame-edge),
+		0 0 0 11px var(--frame-rim),
 		0 30px 80px rgba(0, 0, 0, 0.3);
 }
 
@@ -525,14 +599,14 @@ body.full.kb .phone {
 
 html:has(body.full),
 body.full {
-	background: light-dark(#f2f2f7, #0b1220);
+	background: var(--bg);
 }
 
 /* iOS Home Screen app whose window stops short of the bottom edge: the unpainted strip becomes part of the tab bar (same colour), the bar sits at the real window bottom */
 /* iPhone window shorter than the screen: flat full-width tab bar; the strip iOS leaves below it is painted the same colour so bar + strip read as one bar (home indicator sits in it) */
 html:has(body.full.short),
 body.full.short {
-	background: light-dark(#f7f7fa, #151e2e);
+	background: var(--bar);
 }
 
 body.full.short {
@@ -542,7 +616,7 @@ body.full.short {
 body.full.short .tabbar {
 	height: var(--tab-h);
 	padding-bottom: 0;
-	background: light-dark(#f7f7fa, #151e2e);
+	background: var(--bar);
 }
 
 body.full.short .sheet .sb {
@@ -564,8 +638,8 @@ body.framed .vbtn {
 	padding: 9px 14px;
 	font: inherit;
 	font-weight: 600;
-	background: light-dark(#fff, #151e2e);
-	color: light-dark(#635bff, #8178ff);
+	background: var(--card);
+	color: var(--acc);
 	border: 0;
 	border-radius: 12px;
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
@@ -608,7 +682,7 @@ body.desk .side {
 	width: 34px;
 	height: 34px;
 	background: var(--grad);
-	color: #fff;
+	color: var(--on-solid);
 	border-radius: 10px;
 }
 
@@ -917,7 +991,7 @@ body.framed .bulk .btn .ic {
 	width: 120px;
 	height: 34px;
 	margin-left: -60px;
-	background: #000;
+	background: var(--notch);
 	border-radius: 20px;
 }
 
@@ -1100,8 +1174,8 @@ i.ic {
 	padding: 0 3px;
 	font-size: 10px;
 	font-weight: 700;
-	background: var(--neg);
-	color: #fff;
+	background: var(--neg-solid);
+	color: var(--on-solid);
 	border-radius: 8px;
 }
 
@@ -1363,7 +1437,7 @@ a[data-act]::after {
 	flex: none;
 	width: 34px;
 	height: 34px;
-	color: #fff;
+	color: var(--on-solid);
 	border-radius: 10px;
 }
 
@@ -1374,7 +1448,7 @@ a[data-act]::after {
 
 .ib[style*='--c:'] {
 	background: color-mix(in srgb, var(--c) 14%, transparent);
-	color: light-dark(var(--c), color-mix(in srgb, var(--c) 60%, #fff));
+	color: var(--c);
 }
 
 .ib.soft {
@@ -1662,8 +1736,8 @@ select:focus-visible,
 }
 
 .pill.a {
-	background: var(--acc2);
-	color: var(--acc);
+	background: var(--sec2);
+	color: var(--sec);
 }
 
 .bar {
@@ -1920,7 +1994,7 @@ select:focus-visible,
 .tg i {
 	position: absolute;
 	inset: 0;
-	background: light-dark(#d0d5dd, #3b4a63);
+	background: var(--switch-off);
 	border-radius: 16px;
 	transition: background-color 0.2s;
 }
@@ -1931,7 +2005,7 @@ select:focus-visible,
 	top: 2px;
 	width: 27px;
 	height: 27px;
-	background: #fff;
+	background: var(--on-solid);
 	border-radius: 50%;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 	transition: 0.2s;
@@ -1939,7 +2013,7 @@ select:focus-visible,
 }
 
 .tg input:checked + i {
-	background: var(--acc);
+	background: var(--acc-solid);
 }
 
 .tg input:focus-visible + i {
@@ -2192,8 +2266,8 @@ select:focus-visible,
 	gap: 10px;
 	padding: 12px 14px;
 	font-size: 14px;
-	background: light-dark(#1d1d20, #e9e9ee);
-	color: light-dark(#fff, #111);
+	background: var(--inverse);
+	color: var(--on-inverse);
 	border-radius: 14px;
 	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 	animation: up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -2211,7 +2285,7 @@ select:focus-visible,
 	font: inherit;
 	font-weight: 700;
 	background: none;
-	color: #e0deff;
+	color: var(--inverse-acc);
 	border: 0;
 	cursor: pointer;
 }
@@ -2233,8 +2307,8 @@ select:focus-visible,
 	font-size: 12px;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
-	background: light-dark(#1d1d20, #eee);
-	color: light-dark(#fff, #111);
+	background: var(--inverse);
+	color: var(--on-inverse);
 	border-radius: 8px;
 	pointer-events: none;
 	transform: translate(-50%, -110%);
@@ -2269,15 +2343,15 @@ select:focus-visible,
 	overflow: hidden;
 	padding: 18px;
 	margin-bottom: 12px;
-	color: #fff;
+	color: var(--on-solid);
 	background: linear-gradient(150deg, var(--h1), var(--h2));
 	border-radius: var(--r-hero);
 	box-shadow:
 		light-dark(
-			0 12px 28px -14px rgba(10, 36, 88, 0.55),
-			0 10px 28px -14px rgba(19, 72, 144, 0.5)
+			0 12px 28px -14px color-mix(in srgb, var(--h1) 55%, transparent),
+			0 10px 28px -14px color-mix(in srgb, var(--h2) 50%, transparent)
 		),
-		0 1px 2px rgba(10, 36, 88, 0.25);
+		0 1px 2px color-mix(in srgb, var(--h1) 25%, transparent);
 }
 
 .hero::after {
@@ -2295,7 +2369,7 @@ select:focus-visible,
 .hero .small,
 .hero .sub,
 .hero .t2 {
-	color: #dbe7ff;
+	color: var(--hero-sub);
 	opacity: 1;
 }
 
@@ -2304,7 +2378,7 @@ select:focus-visible,
 }
 
 .hero .big {
-	color: #fff;
+	color: var(--on-solid);
 }
 
 .hero .eye {
@@ -2317,7 +2391,7 @@ select:focus-visible,
 	width: 36px;
 	height: 36px;
 	background: rgba(255, 255, 255, 0.14);
-	color: #fff;
+	color: var(--on-solid);
 	border-radius: 18px;
 	border: 0;
 	cursor: pointer;
@@ -2355,7 +2429,7 @@ select:focus-visible,
 	font: inherit;
 	font-size: 14px;
 	text-align: left;
-	color: #fff;
+	color: var(--on-solid);
 	background: transparent;
 	border: 0;
 	cursor: pointer;
@@ -2381,7 +2455,7 @@ select:focus-visible,
 }
 
 .nwrow b.owed {
-	color: #ffc2bd;
+	color: var(--hero-neg);
 }
 
 .nwrow .ic {
@@ -2588,8 +2662,13 @@ table.tb {
 	padding: 30px;
 	text-align: center;
 	background:
-		radial-gradient(120% 52% at 50% 0%, rgba(99, 91, 255, 0.4), transparent 72%), #0a0f1f;
-	color: #f5f6ff;
+		radial-gradient(
+			120% 52% at 50% 0%,
+			color-mix(in srgb, var(--grad2) 45%, transparent),
+			transparent 72%
+		),
+		var(--lock-bg);
+	color: var(--lock-ink);
 	transition: opacity 0.22s;
 }
 
@@ -2599,7 +2678,7 @@ table.tb {
 }
 
 html:has(#ph > .lock) {
-	background: #0a0f1f !important;
+	background: var(--lock-bg) !important;
 }
 
 .lock.pk {
@@ -2618,7 +2697,7 @@ html:has(#ph > .lock) {
 .pkh .lnk {
 	font: inherit;
 	font-size: 16px;
-	color: #a5a0ff;
+	color: var(--lock-acc);
 	background: none;
 	border: 0;
 	cursor: pointer;
@@ -2630,8 +2709,8 @@ html:has(#ph > .lock) {
 	width: 64px;
 	height: 64px;
 	margin: 14px 0 18px;
-	background: rgba(165, 160, 255, 0.14);
-	color: #a5a0ff;
+	background: color-mix(in srgb, var(--lock-acc) 14%, transparent);
+	color: var(--lock-acc);
 	border-radius: 20px;
 	border: 1px solid rgba(255, 255, 255, 0.09);
 }
@@ -2654,7 +2733,7 @@ html:has(#ph > .lock) {
 	margin: 6px 0 4px;
 	font-size: 15px;
 	line-height: 1.35;
-	color: #98a2c8;
+	color: var(--lock-sub);
 }
 
 .lock .dots {
@@ -2676,13 +2755,13 @@ html:has(#ph > .lock) {
 }
 
 .lock .dots i.on {
-	background: #f5f6ff;
-	border-color: #f5f6ff;
+	background: var(--lock-ink);
+	border-color: var(--lock-ink);
 }
 
 .lock .dots.bad i {
-	background: #ff8a80;
-	border-color: #ff8a80;
+	background: var(--lock-err);
+	border-color: var(--lock-err);
 }
 
 .lock .dots.shake {
@@ -2704,7 +2783,7 @@ html:has(#ph > .lock) {
 	min-height: 20px;
 	margin: 12px 0 8px;
 	font-size: 13px;
-	color: #ff8a80;
+	color: var(--lock-err);
 }
 
 .keys {
@@ -2724,7 +2803,7 @@ html:has(#ph > .lock) {
 	padding: 0;
 	font: inherit;
 	background: rgba(255, 255, 255, 0.06);
-	color: #f5f6ff;
+	color: var(--lock-ink);
 	border-radius: 50%;
 	border: 1px solid rgba(255, 255, 255, 0.09);
 	transition: background 0.08s;
@@ -2742,7 +2821,7 @@ html:has(#ph > .lock) {
 	margin-top: 2px;
 	font-size: 11px;
 	letter-spacing: 2px;
-	color: #98a2c8;
+	color: var(--lock-sub);
 }
 
 .keys button:active {
@@ -2770,7 +2849,7 @@ html:has(#ph > .lock) {
 	font: inherit;
 	font-size: 15px;
 	font-weight: 500;
-	color: #a5a0ff;
+	color: var(--lock-acc);
 	background: none;
 	border: 0;
 	cursor: pointer;
@@ -2853,7 +2932,7 @@ body.full .lock.pk {
 
 @keyframes scan {
 	50% {
-		border-color: #7fe0d3;
+		border-color: var(--lock-ok);
 		box-shadow: 0 0 0 8px rgba(127, 224, 211, 0.2);
 	}
 }
@@ -3304,8 +3383,8 @@ body.kb .cfoc .chips {
 	padding-left: 18px;
 	font-weight: 600;
 	font-size: 15px;
-	background: var(--neg);
-	color: #fff;
+	background: var(--neg-solid);
+	color: var(--on-solid);
 }
 
 .swd .ic {
@@ -3839,6 +3918,65 @@ const findById = (a, id) => a.find((x) => x.id == id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /**
+ * Saved colours
+ *
+ * Colours that are kept in saved data (your own categories, funds and cards) and how a saved colour is drawn.
+ */
+
+// These values are written into saved data: keep them as they are, add new ones at the end.
+const CATEGORY_SWATCHES = [
+	'#E0673A',
+	'#2C8FBF',
+	'#D9A100',
+	'#6E5BD6',
+	'#C2872B',
+	'#D9443B',
+	'#178A4A',
+	'#0FA3B1',
+	'#C2185B',
+	'#5C6BC0',
+];
+const FUND_SWATCHES = ['#635BFF', '#3A7BD5', '#E0673A', '#3E9B5B', '#C2872B'];
+
+// A card face keeps its saved colour in both modes; each of these is dark enough for white text.
+const CARD_SWATCHES = [
+	'#1F5FD1',
+	'#C2541F',
+	'#0E7C86',
+	'#8C6A3B',
+	'#9B47B8',
+	'#2F7D46',
+	'#C2397A',
+	'#27457A',
+	'#1F7499',
+	'#6B7280',
+];
+const DEFAULT_CARD_COLOR = '#1B3A6B';
+
+// The theme token each saved swatch is drawn with, so icons and charts suit light and dark mode.
+const SAVED_COLOR_TOKENS = {
+	'#E0673A': '--c-orange',
+	'#2C8FBF': '--c-cyan',
+	'#D9A100': '--c-gold',
+	'#6E5BD6': '--c-violet',
+	'#C2872B': '--c-amber',
+	'#D9443B': '--c-red',
+	'#178A4A': '--c-emerald',
+	'#0FA3B1': '--c-teal',
+	'#C2185B': '--c-pink',
+	'#5C6BC0': '--c-periwinkle',
+	'#635BFF': '--c-indigo',
+	'#3A7BD5': '--c-blue',
+	'#3E9B5B': '--c-green',
+};
+
+/** The colour to draw for a saved colour: its theme token, or the saved value if it has none. */
+function paletteColor(saved) {
+	const token = SAVED_COLOR_TOKENS[String(saved).toUpperCase()];
+	return token ? `var(${token})` : saved;
+}
+
+/**
  * Category system
  *
  * The 12 user-facing categories, engine tags, user-made categories and the helpers that
@@ -3846,52 +3984,52 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
  */
 
 const CATS = {
-	Rent: ['house', '#6E5BD6'],
-	Food: ['utensils', '#E0673A'],
-	Groceries: ['shopping-basket', '#3E9B5B'],
-	Travel: ['car', '#2C8FBF'],
-	Fuel: ['fuel', '#C2872B'],
-	Shopping: ['shopping-bag', '#D14D86'],
-	Electricity: ['zap', '#D9A100'],
-	Internet: ['wifi', '#3A7BD5'],
-	'Mobile recharge': ['smartphone', '#5F6BD8'],
-	Healthcare: ['heart-pulse', '#D9443B'],
-	Gym: ['dumbbell', '#1F9A8A'],
-	Entertainment: ['clapperboard', '#A25BD0'],
-	Insurance: ['shield', '#4C7A9A'],
-	EMI: ['landmark', '#8C6A3B'],
-	Investment: ['trending-up', '#635BFF'],
-	Education: ['graduation-cap', '#3B6FB6'],
-	Household: ['sofa', '#8A7F6E'],
-	'Personal care': ['sparkles', '#C76B9E'],
-	Subscriptions: ['repeat', '#7A62C9'],
-	Miscellaneous: ['ellipsis', '#8E8E93'],
-	Salary: ['briefcase', '#178A4A'],
-	Bonus: ['gift', '#178A4A'],
-	Freelance: ['laptop', '#178A4A'],
-	Interest: ['percent', '#178A4A'],
-	Dividends: ['coins', '#178A4A'],
-	Cashback: ['badge-percent', '#178A4A'],
-	Refunds: ['undo-2', '#178A4A'],
-	'Other income': ['circle-plus', '#178A4A'],
-	Transfer: ['arrow-left-right', '#8E8E93'],
-	'Card payment': ['credit-card', '#8E8E93'],
-	'Loan prepayment': ['hand-coins', '#8E8E93'],
-	'Food & Dining': ['utensils', '#E0673A'],
-	Transport: ['car', '#2C8FBF'],
-	Bills: ['plug-zap', '#D9A100'],
-	Housing: ['house', '#6E5BD6'],
-	'Family & Personal': ['users', '#C2872B'],
-	Health: ['heart-pulse', '#D9443B'],
-	Financial: ['landmark', '#8C6A3B'],
-	Other: ['ellipsis', '#8E8E93'],
-	Income: ['briefcase', '#178A4A'],
-	Transfers: ['arrow-left-right', '#8E8E93'],
-	Transportation: ['bus', '#2C8FBF'],
-	Utilities: ['plug-zap', '#D9A100'],
-	Family: ['users', '#C2872B'],
-	'Variable pay': ['chart-no-axes-combined', '#178A4A'],
-	'Rental income': ['key-round', '#178A4A'],
+	Rent: ['house', 'var(--c-violet)'],
+	Food: ['utensils', 'var(--c-orange)'],
+	Groceries: ['shopping-basket', 'var(--c-green)'],
+	Travel: ['car', 'var(--c-cyan)'],
+	Fuel: ['fuel', 'var(--c-amber)'],
+	Shopping: ['shopping-bag', 'var(--c-pink)'],
+	Electricity: ['zap', 'var(--c-gold)'],
+	Internet: ['wifi', 'var(--c-blue)'],
+	'Mobile recharge': ['smartphone', 'var(--c-periwinkle)'],
+	Healthcare: ['heart-pulse', 'var(--c-red)'],
+	Gym: ['dumbbell', 'var(--c-teal)'],
+	Entertainment: ['clapperboard', 'var(--c-purple)'],
+	Insurance: ['shield', 'var(--c-steel)'],
+	EMI: ['landmark', 'var(--c-brown)'],
+	Investment: ['trending-up', 'var(--c-indigo)'],
+	Education: ['graduation-cap', 'var(--c-blue)'],
+	Household: ['sofa', 'var(--c-taupe)'],
+	'Personal care': ['sparkles', 'var(--c-rose)'],
+	Subscriptions: ['repeat', 'var(--c-lavender)'],
+	Miscellaneous: ['ellipsis', 'var(--c-slate)'],
+	Salary: ['briefcase', 'var(--c-emerald)'],
+	Bonus: ['gift', 'var(--c-emerald)'],
+	Freelance: ['laptop', 'var(--c-emerald)'],
+	Interest: ['percent', 'var(--c-emerald)'],
+	Dividends: ['coins', 'var(--c-emerald)'],
+	Cashback: ['badge-percent', 'var(--c-emerald)'],
+	Refunds: ['undo-2', 'var(--c-emerald)'],
+	'Other income': ['circle-plus', 'var(--c-emerald)'],
+	Transfer: ['arrow-left-right', 'var(--c-slate)'],
+	'Card payment': ['credit-card', 'var(--c-slate)'],
+	'Loan prepayment': ['hand-coins', 'var(--c-slate)'],
+	'Food & Dining': ['utensils', 'var(--c-orange)'],
+	Transport: ['car', 'var(--c-cyan)'],
+	Bills: ['plug-zap', 'var(--c-gold)'],
+	Housing: ['house', 'var(--c-violet)'],
+	'Family & Personal': ['users', 'var(--c-amber)'],
+	Health: ['heart-pulse', 'var(--c-red)'],
+	Financial: ['landmark', 'var(--c-brown)'],
+	Other: ['ellipsis', 'var(--c-slate)'],
+	Income: ['briefcase', 'var(--c-emerald)'],
+	Transfers: ['arrow-left-right', 'var(--c-slate)'],
+	Transportation: ['bus', 'var(--c-cyan)'],
+	Utilities: ['plug-zap', 'var(--c-gold)'],
+	Family: ['users', 'var(--c-amber)'],
+	'Variable pay': ['chart-no-axes-combined', 'var(--c-emerald)'],
+	'Rental income': ['key-round', 'var(--c-emerald)'],
 };
 
 /* ===== ONE simple category system: 11 expense mains + Income + Transfers =====
@@ -3984,7 +4122,7 @@ function syncCats() {
 		customCategoryNames.add(c.name);
 		if (!MAINCATS.includes(c.name))
 			MAINCATS.splice(Math.max(0, MAINCATS.indexOf('Other')), 0, c.name);
-		CATS[c.name] = [c.icon || 'tag', c.color || '#6E5BD6'];
+		CATS[c.name] = [c.icon || 'tag', c.color ? paletteColor(c.color) : 'var(--c-violet)'];
 	});
 }
 
@@ -4044,7 +4182,7 @@ const FUND_DEFINITIONS = [
 		n0: 42.1,
 		mu: 0.15,
 		sd: 0.035,
-		col: '#635BFF',
+		col: 'var(--c-indigo)',
 	},
 	{
 		id: 'uti',
@@ -4055,7 +4193,7 @@ const FUND_DEFINITIONS = [
 		n0: 104.6,
 		mu: 0.11,
 		sd: 0.04,
-		col: '#3A7BD5',
+		col: 'var(--c-blue)',
 	},
 	{
 		id: 'mosl',
@@ -4066,7 +4204,7 @@ const FUND_DEFINITIONS = [
 		n0: 37.8,
 		mu: 0.2,
 		sd: 0.055,
-		col: '#E0673A',
+		col: 'var(--c-orange)',
 	},
 ];
 
@@ -6030,7 +6168,7 @@ function syncFunds() {
 			plan: customFund.plan || 'Direct · Growth',
 			cat: customFund.cat || 'Other',
 			amc: customFund.amc || '',
-			col: customFund.col || '#635BFF',
+			col: paletteColor(customFund.col || FUND_SWATCHES[0]),
 			custom: true,
 			n0: 1,
 			mu: 0,
@@ -8309,7 +8447,7 @@ const navAttrs = (s, p) =>
  */
 
 function categoryIcon(c) {
-	return CATS[mainCategoryOf(c)] || CATS[c] || ['circle', '#8E8E93'];
+	return CATS[mainCategoryOf(c)] || CATS[c] || ['circle', 'var(--c-slate)'];
 }
 
 // Icon chips — one style everywhere: soft tint + coloured glyph.
@@ -8324,11 +8462,7 @@ function dataChip(n, c) {
 }
 
 function actionChip(n, c) {
-	const k = /^var\(--(pos|neg|warn|info)\)$/.test(c || '')
-		? c
-		: /^#(c8352c|dc2626|e5484d)$/i.test(c || '')
-			? 'var(--neg)'
-			: 'var(--acc)';
+	const k = /^var\(--(pos|neg|warn|info)\)$/.test(c || '') ? c : 'var(--acc)';
 	return `<span class="ib" style="--c:${k}">${iconSvg(n)}</span>`;
 }
 
@@ -8500,16 +8634,16 @@ function accountOptions(selectedId, accounts = appState.accounts) {
 }
 
 const CHART_PALETTE = [
-	'#635BFF',
-	'#E0673A',
-	'#3A7BD5',
-	'#D9A100',
-	'#A25BD0',
-	'#3E9B5B',
-	'#D14D86',
-	'#8C6A3B',
-	'#2C8FBF',
-	'#8E8E93',
+	'var(--c-blue)',
+	'var(--c-orange)',
+	'var(--c-teal)',
+	'var(--c-gold)',
+	'var(--c-purple)',
+	'var(--c-green)',
+	'var(--c-pink)',
+	'var(--c-brown)',
+	'var(--c-indigo)',
+	'var(--c-slate)',
 ];
 
 /**
@@ -10839,7 +10973,7 @@ function backupNudgeBody(days) {
 	return [
 		[
 			`<div style="text-align:center;margin:6px 0 14px">`,
-			`<span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:#c8352c">${iconSvg('triangle-alert')}</span>`,
+			`<span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:var(--neg-solid)">${iconSvg('triangle-alert')}</span>`,
 			`<div class="mid2">${when}</div>`,
 			`</div>`,
 		].join(''),
@@ -10891,7 +11025,7 @@ function onboardingPage(p, i, count) {
 	return [
 		[
 			`<div class="art">`,
-			`<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:#fff">${iconSvg(p[0], '')}</div>`,
+			`<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:var(--on-solid)">${iconSvg(p[0], '')}</div>`,
 			`</div>`,
 		].join(''),
 		`<h1 class="lt" style="text-align:center">${p[1]}</h1>`,
@@ -11163,7 +11297,7 @@ function homeBackupCard() {
 			` style="gap:12px;border:1px solid color-mix(in srgb,var(--neg) 35%,transparent)"`,
 			` data-act="bkNow">`,
 		].join(''),
-		`<span class="ib" style="background:#c8352c">${iconSvg('database-backup')}</span>`,
+		`<span class="ib" style="background:var(--neg-solid)">${iconSvg('database-backup')}</span>`,
 		[
 			`<div class="grow">`,
 			`<b>Back up your data</b>`,
@@ -11390,11 +11524,11 @@ function homeNetWorthChange(chg, prev) {
 		: '';
 	return [
 		[
-			`<div class="nwchg" style="color:${chg >= 0 ? '#8CF2B4' : '#FFB4AE'}">`,
+			`<div class="nwchg" style="color:${chg >= 0 ? 'var(--hero-pos)' : 'var(--hero-neg)'}">`,
 			`<span>${chg >= 0 ? '▲' : '▼'}</span>`,
 			`<b>${formatMoneyShort(Math.abs(chg))}</b>`,
 		].join(''),
-		`<span style="color:#DBE7FF">${pct}this month</span></div>`,
+		`<span style="color:var(--hero-sub)">${pct}this month</span></div>`,
 	].join('');
 }
 
@@ -11402,10 +11536,11 @@ function homeNetWorthChange(chg, prev) {
 function homeNetWorthParts(N, savings) {
 	const invTab = 'data-act="goTab" data-t="inv" data-s="inv" data-p="{}"';
 	const assets = [
-		['Bank & Cash', savings.cash, '#BFD4FF', navAttrs('accounts')],
-		['Investments', savings.inv, '#5EEAD4', invTab],
+		['Bank & Cash', savings.cash, 'var(--hero-cash)', navAttrs('accounts')],
+		['Investments', savings.inv, 'var(--hero-inv)', invTab],
 	];
-	if (savings.oth) assets.push(['Other assets', savings.oth, '#FDE68A', navAttrs('networth')]);
+	if (savings.oth)
+		assets.push(['Other assets', savings.oth, 'var(--hero-oth)', navAttrs('networth')]);
 	const rows = assets.map(([label, amount, colour, link]) =>
 		homeNetWorthRow(label, formatMoneyShort(amount), colour, link),
 	);
@@ -11414,7 +11549,7 @@ function homeNetWorthParts(N, savings) {
 			homeNetWorthRow(
 				'Loans and dues',
 				'−' + formatMoneyShort(N.L),
-				'#FFC2BD',
+				'var(--hero-neg)',
 				navAttrs(homeDebtScreen(N)),
 				'owed',
 			),
@@ -11627,7 +11762,7 @@ function homeEmergencyFundCard(liq, efT, efP, hs2) {
 			`</span>`,
 			`</div>`,
 		].join(''),
-		`<div style="margin:7px 0 3px">${progressBar(efP, efP >= 100 ? 'var(--pos)' : '#3A7BD5')}</div>`,
+		`<div style="margin:7px 0 3px">${progressBar(efP, efP >= 100 ? 'var(--pos)' : 'var(--c-blue)')}</div>`,
 		`<div class="tiny sub">${months}</div></div>`,
 	].join('');
 }
@@ -11741,7 +11876,7 @@ function homeCategoriesSection(ctx) {
 	const it = Object.entries(o).sort((a, b) => b[1] - a[1]);
 	const top = it.slice(0, 6).map(([k, v]) => ({ label: k, val: v, col: categoryIcon(k)[1] }));
 	const rest = sumBy(it.slice(6), (e) => e[1]);
-	if (rest) top.push({ label: 'Other', val: rest, col: '#b9b9be' });
+	if (rest) top.push({ label: 'Other', val: rest, col: 'var(--c-slate)' });
 	const body = top.length
 		? homeCategoryDonut(top, ps)
 		: emptyView('chart-pie', 'No expenses in this period');
@@ -11877,12 +12012,12 @@ function homeEventColor(e) {
 	return e.inflow
 		? 'var(--pos)'
 		: e.kind === 'EMI'
-			? '#8C6A3B'
+			? 'var(--c-brown)'
 			: e.kind === 'SIP'
-				? '#635BFF'
+				? 'var(--c-indigo)'
 				: e.kind === 'Reminder'
-					? '#D97706'
-					: '#5F6BD8';
+					? 'var(--warn)'
+					: 'var(--c-periwinkle)';
 }
 
 /** One upcoming event row; tapping it opens the event sheet. */
@@ -12022,7 +12157,7 @@ function homeSafeDueList(s) {
 	const rows = s.up
 		.map((e) =>
 			listItem({
-				icon: actionChip(e.ic, '#8E8E93'),
+				icon: actionChip(e.ic),
 				t1: escapeHtml(e.name),
 				t2: relativeDayLabel(e.d),
 				rt: formatMoney(e.amt),
@@ -12099,7 +12234,7 @@ function insightFoodPace(c, l12, k, dn) {
 	return [
 		{
 			ic: 'utensils',
-			col: '#E0673A',
+			col: 'var(--c-orange)',
 			t: `You’ve spent ${formatMoneyShort(food)} on food so far — ahead of your monthly average of ${formatMoneyShort(foodAvg)} for this point in the month.`,
 			go: 'an',
 		},
@@ -12129,7 +12264,7 @@ function insightEmergencyFund(avgE) {
 	return [
 		{
 			ic: 'umbrella',
-			col: '#3A7BD5',
+			col: 'var(--c-blue)',
 			t: `Your emergency fund (bank balances and FDs) covers ${(liq / avgE).toFixed(1)} months of expenses${liq / avgE < 6 ? ' — aim for 6' : ''}.`,
 		},
 	];
@@ -12199,7 +12334,7 @@ function insightLoanPayoff() {
 	return [
 		{
 			ic: 'hand-coins',
-			col: '#8C6A3B',
+			col: 'var(--c-brown)',
 			t: `Paying ₹10,000 extra a month could close your ${car.name.toLowerCase()} ${li.left - faster.months} months earlier and save about ${formatMoneyShort(save)} in interest.`,
 			go: 'loan',
 			p: { id: car.id },
@@ -12215,7 +12350,7 @@ function insightGoalBehind() {
 		.slice(0, 1)
 		.map((g) => ({
 			ic: 'target',
-			col: '#A25BD0',
+			col: 'var(--c-purple)',
 			t: `${g.name} is behind: ${formatMoneyShort(g.left)} to go — about ${formatMoneyShort(g.need)} a month would reach it by ${monthLabel(monthKeyOf(g.date))}.`,
 			go: 'goals',
 		}));
@@ -12339,7 +12474,7 @@ function insightSubscriptions(pk) {
 	return [
 		{
 			ic: 'repeat',
-			col: '#7A62C9',
+			col: 'var(--c-lavender)',
 			t: `Subscriptions cost you ${formatMoney(subs)} last month, ${formatMoneyShort(subs * 12)} a year.`,
 			go: 'recurring',
 		},
@@ -12391,7 +12526,7 @@ function usualOf(c) {
 
 /** Colour of a category, grey when it is unknown. */
 function categoryColour(n) {
-	return (CATS[n] || [0, '#8E8E93'])[1];
+	return (CATS[n] || [0, 'var(--c-slate)'])[1];
 }
 
 /** Bars of spending per day of the month, with the days still to come greyed out. */
@@ -12742,14 +12877,19 @@ function savedNote(b) {
 /** Where the saving went: put aside, debt repaid and kept in the bank. */
 function savedWhereList(b) {
 	const rows = [
-		savedWhereRow('#635BFF', 'Put aside', 'SIPs, gold, FDs and other investments', b.inv),
+		savedWhereRow('var(--acc)', 'Put aside', 'SIPs, gold, FDs and other investments', b.inv),
 		savedWhereRow(
-			'#0FA3B1',
+			'var(--c-teal)',
 			'Debt repaid',
 			'Loan principal paid (interest is a cost, not saving)',
 			b.debt,
 		),
-		savedWhereRow('#9AA3B2', 'Kept in the bank', 'Everything else you did not spend', b.kept),
+		savedWhereRow(
+			'var(--c-slate)',
+			'Kept in the bank',
+			'Everything else you did not spend',
+			b.kept,
+		),
 	].join('');
 	return `<div class="sh">Where it went</div><div class="list">${rows}</div>`;
 }
@@ -12800,14 +12940,21 @@ function progressSheetBody(v) {
 /** One row per part of the total, each opening its screen. */
 function progressRows(v) {
 	return [
-		['Actual savings', 'Everything you own today', v.actual, 'scale', '#635BFF', 'networth'],
-		['Family savings', 'Money given to family as saving', v.fam, 'users', '#EC4899', 'given'],
+		['Actual savings', 'Everything you own today', v.actual, 'scale', 'var(--acc)', 'networth'],
+		[
+			'Family savings',
+			'Money given to family as saving',
+			v.fam,
+			'users',
+			'var(--c-pink)',
+			'given',
+		],
 		[
 			'Debt reduction',
 			'Loan principal you have repaid',
 			v.debt,
 			'hand-coins',
-			'#0FA3B1',
+			'var(--c-teal)',
 			'loans',
 		],
 	]
@@ -12921,9 +13068,9 @@ actions.hmk = (dataset) => {
 function savedTile(b) {
 	if (b.exp > b.inc) return savedTileOverspent(b);
 	const parts = [
-		['Put aside', b.inv, '#635BFF'],
-		['Debt', b.debt, '#0FA3B1'],
-		['In bank', b.kept, '#9AA3B2'],
+		['Put aside', b.inv, 'var(--acc)'],
+		['Debt', b.debt, 'var(--c-teal)'],
+		['In bank', b.kept, 'var(--c-slate)'],
 	];
 	const legend = parts.map(savedTileLegendRow).join('');
 	// The parts are joined with a newline and a space, exactly as the old single template did.
@@ -15333,7 +15480,7 @@ function searchAccounts(m) {
 			.filter((card) => m(card.name) || m(card.bank))
 			.map((c) =>
 				listItem({
-					icon: actionChip('credit-card', '#1b3a6b'),
+					icon: actionChip('credit-card'),
 					t1: escapeHtml(c.name),
 					go: 'cards',
 				}),
@@ -15371,7 +15518,7 @@ function searchInvestments(m) {
 			.filter((goldHolding) => m(goldHolding.type) || m('gold'))
 			.map((g) =>
 				listItem({
-					icon: actionChip('gem', '#C2872B'),
+					icon: actionChip('gem'),
 					t1: escapeHtml(g.type) + ' · ' + g.g + ' g',
 					go: 'gold',
 				}),
@@ -15380,7 +15527,7 @@ function searchInvestments(m) {
 			.filter((fixedDeposit) => m(fixedDeposit.bank) || m('fd') || m('fixed'))
 			.map((f) =>
 				listItem({
-					icon: actionChip('piggy-bank', '#3E9B5B'),
+					icon: actionChip('piggy-bank'),
 					t1: escapeHtml(f.bank) + ' FD',
 					go: 'fd',
 				}),
@@ -15397,7 +15544,7 @@ function searchLoans(m) {
 		.filter((loan) => m(loan.name) || m(loan.lender) || m('loan') || m('emi'))
 		.map((loan) =>
 			listItem({
-				icon: actionChip('landmark', '#8C6A3B'),
+				icon: actionChip('landmark'),
 				t1: escapeHtml(loan.name),
 				t2: escapeHtml(loan.lender),
 				go: 'loan',
@@ -15460,7 +15607,7 @@ function searchInsurance(m) {
 		)
 		.map((p) =>
 			listItem({
-				icon: actionChip('shield', '#4C7A9A'),
+				icon: actionChip('shield'),
 				t1: escapeHtml(p.provider + ' · ' + p.type),
 				go: 'insurance',
 			}),
@@ -15555,7 +15702,7 @@ function invMfClass(m) {
 		name: 'Mutual funds',
 		sub: m.fs.length + ' funds · Groww',
 		ic: 'chart-line',
-		col: '#635BFF',
+		col: 'var(--c-indigo)',
 		inv: m.inv,
 		val: m.val,
 		kind: isDemo() ? 'Market value (simulated NAV)' : 'Market value (NAV you entered)',
@@ -15570,7 +15717,7 @@ function invGoldClass(g) {
 		name: 'Gold',
 		sub: g.g.toFixed(1) + ' g',
 		ic: 'gem',
-		col: '#C2872B',
+		col: 'var(--c-amber)',
 		inv: g.inv,
 		val: g.val,
 		kind: 'Estimated value',
@@ -15585,7 +15732,7 @@ function invFdClass(f) {
 		name: 'Fixed deposits',
 		sub: appState.fds.length + ' deposits',
 		ic: 'piggy-bank',
-		col: '#3E9B5B',
+		col: 'var(--c-green)',
 		inv: f.inv,
 		val: f.val,
 		kind: 'Calculated value',
@@ -15606,7 +15753,7 @@ function invPpfClass(balance) {
 		name: 'PPF',
 		sub: 'Matures ' + monthLabel(monthKeyOf(appState.ppf.maturity)),
 		ic: 'shield-check',
-		col: '#0FA3B1',
+		col: 'var(--c-teal)',
 		inv: invested,
 		val: balance,
 		kind: appState.ppf.manual ? 'Manually entered' : 'Calculated value',
@@ -15622,7 +15769,7 @@ function invEpfClass(balance) {
 		name: 'EPF',
 		sub: 'From payslips',
 		ic: 'building-2',
-		col: '#D14D86',
+		col: 'var(--c-pink)',
 		inv: invested,
 		val: balance,
 		kind: appState.epf.manual ? 'Manually entered' : 'Calculated value',
@@ -15641,7 +15788,7 @@ function invStocksClass() {
 		name: 'Stocks and ETFs',
 		sub: appState.stocks.length ? appState.stocks.length + ' holdings' : 'None yet',
 		ic: 'trending-up',
-		col: '#3A7BD5',
+		col: 'var(--c-blue)',
 		inv: sumBy(st, (x) => x.inv),
 		val: sumBy(st, (x) => x.val),
 		kind: isDemo() ? 'Simulated prices' : 'Prices you entered',
@@ -15658,7 +15805,7 @@ function invOtherClass(o) {
 		name: o.name,
 		sub: (o.type || 'Other') + growth,
 		ic: isNps ? 'landmark' : 'box',
-		col: isNps ? '#8C6A3B' : '#8E8E93',
+		col: isNps ? 'var(--c-brown)' : 'var(--c-slate)',
 		inv: o.cost || o.val,
 		val: o.val,
 		kind: 'Manually entered',
@@ -15842,7 +15989,7 @@ function invHistoryCard() {
 	);
 	const chart = barChart({
 		labels: ks.map((k) => MONTH_SHORT_NAMES[+k.slice(5) - 1][0]),
-		series: [{ name: 'Invested', col: '#635BFF', vals }],
+		series: [{ name: 'Invested', col: 'var(--c-indigo)', vals }],
 		h: 120,
 		maxLabels: 12,
 	});
@@ -16059,7 +16206,7 @@ function mfSipRow(sip) {
 	const f = findById(FUND_DEFINITIONS, sip.fund);
 	const next = sip.on ? relativeDayLabel(nextDate(sip.day)) : 'paused';
 	return listItem({
-		icon: actionChip('calendar-clock', sip.on ? '#635BFF' : '#8E8E93'),
+		icon: actionChip('calendar-clock'),
 		t1: escapeHtml(f.name),
 		t2: sip.freq + ' on ' + sip.day + ordinalSuffix(sip.day) + ' · next ' + next,
 		rt: formatMoney(sip.amt),
@@ -16082,7 +16229,7 @@ function mfCasRow() {
 			? 'Last import ' + dateLabel(appState.mf.lastCas) + ' · units since then are estimates'
 			: 'Not imported yet';
 	const row = listItem({
-		icon: actionChip('file-up', '#0FA3B1'),
+		icon: actionChip('file-up'),
 		t1: 'Import CAS or Groww statement',
 		t2: last,
 		act: 'casImport',
@@ -16518,9 +16665,7 @@ function fundForm(c) {
 				appState.cfunds.push({
 					id,
 					...o,
-					col: ['#635BFF', '#3A7BD5', '#E0673A', '#3E9B5B', '#C2872B'][
-						appState.cfunds.length % 5
-					],
+					col: FUND_SWATCHES[appState.cfunds.length % FUND_SWATCHES.length],
 				});
 				appState.mf.nav[id] = nav;
 			} else {
@@ -16771,7 +16916,7 @@ function goldRateRows(rateSet) {
 /** One holding row: type, weight and purity, purchase details, value and return. */
 function goldHoldingRow(goldHolding) {
 	return listItem({
-		icon: actionChip('gem', '#C2872B'),
+		icon: actionChip('gem'),
 		t1:
 			escapeHtml(goldHolding.type) +
 			' · ' +
@@ -17024,7 +17169,7 @@ function fdMaturityRow(x) {
 			? 'Matures ' + dateLabel(x.mat) + ' · in ' + x.left + ' days'
 			: 'Matured ' + dateLabel(x.mat);
 	return listItem({
-		icon: actionChip('piggy-bank', '#3E9B5B'),
+		icon: actionChip('piggy-bank'),
 		t1: escapeHtml(x.bank) + ' · ' + x.rate + '% · ' + tenure + ' yrs',
 		t2: when + ' · ' + x.type + (x.remind ? ' · reminder on' : ''),
 		rt: `<span class="num">${formatMoney(x.val)}</span>`,
@@ -17592,7 +17737,12 @@ function epfBalanceChart(c) {
 	const chart = lineChart({
 		labels: c.hist.map((h) => financialYearLabel(h.fy).replace('FY ', '')),
 		series: [
-			{ name: 'EPF balance', col: '#D14D86', vals: c.hist.map((h) => h.close), area: true },
+			{
+				name: 'EPF balance',
+				col: 'var(--c-pink)',
+				vals: c.hist.map((h) => h.close),
+				area: true,
+			},
 		],
 		h: 120,
 	});
@@ -17669,7 +17819,7 @@ function stockRow(holding) {
 		? ' · CAGR ' + formatPercent(cagr(holding.inv, holding.val, holding.date))
 		: '';
 	return listItem({
-		icon: actionChip('trending-up', holding.type === 'ETF' ? '#0FA3B1' : '#3A7BD5'),
+		icon: actionChip('trending-up'),
 		t1: escapeHtml(holding.name) + ' <span class="pill">' + holding.type + '</span>',
 		t2:
 			holding.qty +
@@ -18164,10 +18314,10 @@ function allocationDonutCard(items, t) {
 function allocationRiskCard(eq, debt, gold, cash, t) {
 	const bars = horizontalBars(
 		[
-			{ label: 'Equity (mutual funds)', val: eq, col: '#635BFF' },
-			{ label: 'Fixed income (FD, PPF, EPF)', val: debt, col: '#0FA3B1' },
-			{ label: 'Gold', val: gold, col: '#C2872B' },
-			{ label: 'Cash and bank', val: cash, col: '#8E8E93' },
+			{ label: 'Equity (mutual funds)', val: eq, col: 'var(--c-indigo)' },
+			{ label: 'Fixed income (FD, PPF, EPF)', val: debt, col: 'var(--c-teal)' },
+			{ label: 'Gold', val: gold, col: 'var(--c-amber)' },
+			{ label: 'Cash and bank', val: cash, col: 'var(--c-slate)' },
 		],
 		{ fmt: (i) => Math.round((i.val / t) * 100) + '%' },
 	);
@@ -18236,11 +18386,11 @@ let netWorthRange = '24';
 
 /** Chip colours for the asset groups. */
 const NET_WORTH_GROUP_COLORS = {
-	'Bank accounts': '#3A7BD5',
-	Cash: '#8E8E93',
-	Investments: '#635BFF',
-	Retirement: '#5F6BD8',
-	'Other assets': '#8A7F6E',
+	'Bank accounts': 'var(--c-blue)',
+	Cash: 'var(--c-slate)',
+	Investments: 'var(--c-indigo)',
+	Retirement: 'var(--c-periwinkle)',
+	'Other assets': 'var(--c-taupe)',
 };
 
 /** The order the asset groups are listed in. */
@@ -18253,7 +18403,13 @@ const NET_WORTH_GROUP_ORDER = [
 ];
 
 /** Colours for the segments of the liability breakdown bar, used in turn. */
-const NET_WORTH_LIABILITY_COLORS = ['#c8352c', '#E0673A', '#D9A100', '#8C6A3B', '#A25BD0'];
+const NET_WORTH_LIABILITY_COLORS = [
+	'var(--neg)',
+	'var(--c-orange)',
+	'var(--c-gold)',
+	'var(--c-brown)',
+	'var(--c-purple)',
+];
 
 screens.networth = () => {
 	const N = netWorth();
@@ -18362,7 +18518,7 @@ function netWorthAllocationCard(gsum) {
 	const items = Object.entries(gsum).map(([g, v]) => ({
 		label: g,
 		val: v,
-		col: NET_WORTH_GROUP_COLORS[g] || '#888',
+		col: NET_WORTH_GROUP_COLORS[g] || 'var(--c-slate)',
 	}));
 	return [
 		`<div class="card">`,
@@ -18400,7 +18556,7 @@ function netWorthLiabilitiesSection(N) {
 	const rows = N.lp
 		.map((p) =>
 			listItem({
-				icon: actionChip(p.ic, '#c8352c'),
+				icon: actionChip(p.ic, 'var(--neg)'),
 				t1: escapeHtml(p.name),
 				t2: p.grp,
 				rt: `<span class="num neg">${formatMoney(p.val)}</span>`,
@@ -18460,17 +18616,17 @@ function netWorthAddMenu() {
 		[
 			`<div class="list">`,
 			listItem({
-				icon: actionChip('landmark', '#3A7BD5'),
+				icon: actionChip('landmark'),
 				t1: 'Bank account or wallet',
 				act: 'addAcct',
 				chev: 1,
 			}),
 		].join(''),
-		`${listItem({ icon: actionChip('box', '#8A7F6E'), t1: 'Other asset (NPS, bonds, property…)', act: 'addOther', chev: 1 })}`,
-		`${listItem({ icon: actionChip('file-minus', '#c8352c'), t1: 'Other debt', act: 'addOL', chev: 1 })}`,
+		`${listItem({ icon: actionChip('box'), t1: 'Other asset (NPS, bonds, property…)', act: 'addOther', chev: 1 })}`,
+		`${listItem({ icon: actionChip('file-minus', 'var(--neg)'), t1: 'Other debt', act: 'addOL', chev: 1 })}`,
 		[
 			listItem({
-				icon: actionChip('landmark', '#8C6A3B'),
+				icon: actionChip('landmark'),
 				t1: 'Loan with EMI schedule',
 				act: 'addLoan',
 				chev: 1,
@@ -18597,7 +18753,7 @@ function accountSummaryCard(a, tx) {
 	);
 	const chart = lineChart({
 		labels: ks.map(monthLabel),
-		series: [{ name: 'Balance', col: '#3A7BD5', vals: bs, area: true }],
+		series: [{ name: 'Balance', col: 'var(--c-blue)', vals: bs, area: true }],
 		h: 120,
 	});
 	return [
@@ -18791,10 +18947,7 @@ function accountGroups(grp) {
 
 function accountRow(a) {
 	return listItem({
-		icon: actionChip(
-			a.kind === 'Cash' ? 'wallet' : 'landmark',
-			a.kind === 'Cash' ? '#8E8E93' : '#3A7BD5',
-		),
+		icon: actionChip(a.kind === 'Cash' ? 'wallet' : 'landmark'),
 		t1: escapeHtml(a.name),
 		t2:
 			escapeHtml((a.provider || a.type || '') + (a.last ? ' · ••' + a.last : '')) +
@@ -18816,7 +18969,7 @@ function cardAccountsList() {
 			.map((card) => {
 				const ci = cardInfo(card);
 				return listItem({
-					icon: actionChip('credit-card', card.color || '#1b3a6b'),
+					icon: actionChip('credit-card'),
 					t1: escapeHtml(card.name),
 					t2:
 						escapeHtml(card.bank) +
@@ -18842,7 +18995,7 @@ function cardAccountsList() {
 function investmentAccountsList(m) {
 	const demat = appState.stocks.length
 		? listItem({
-				icon: actionChip('trending-up', '#3A7BD5'),
+				icon: actionChip('trending-up'),
 				t1: 'Demat · stocks and ETFs',
 				t2: appState.stocks.length + ' holdings',
 				rt: formatMoney(sumBy(appState.stocks, (s) => s.qty * s.price)),
@@ -18852,7 +19005,7 @@ function investmentAccountsList(m) {
 	return [
 		`<div class="sh">Investment accounts</div><div class="list">`,
 		listItem({
-			icon: actionChip('chart-line', '#635BFF'),
+			icon: actionChip('chart-line'),
 			t1: 'Groww',
 			t2: 'Mutual funds · ' + m.fs.length + ' funds',
 			rt: formatMoney(m.val),
@@ -18860,14 +19013,14 @@ function investmentAccountsList(m) {
 		}),
 		demat,
 		listItem({
-			icon: actionChip('shield-check', '#5F6BD8'),
+			icon: actionChip('shield-check'),
 			t1: 'PPF',
 			t2: 'Linked to ' + accountName(appState.ppf.acct),
 			rt: formatMoney(ppfBalance()),
 			go: 'ppf',
 		}),
 		listItem({
-			icon: actionChip('building-2', '#D14D86'),
+			icon: actionChip('building-2'),
 			t1: 'EPF',
 			t2: 'UAN ' + escapeHtml(appState.epf.uan),
 			rt: formatMoney(epfBalance()),
@@ -19007,13 +19160,13 @@ function cardPanel(c) {
 function cardFace(c, ci) {
 	return [
 		[
-			`<div style="border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,${c.color},#0a0f1a);margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between">`,
+			`<div style="border-radius:18px;padding:16px;color:var(--on-solid);background:linear-gradient(135deg,${c.color},var(--card-face));margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between">`,
 		].join(''),
 		`<div class="flex" style="justify-content:space-between"><b>${escapeHtml(c.bank)}</b>${iconSvg('nfc')}</div>`,
 		[
 			`<div>`,
 			`<div style="font-size:12px;opacity:.7">Outstanding</div>`,
-			`<div class="big num" style="color:#fff">${formatMoney(ci.out)}</div>`,
+			`<div class="big num" style="color:var(--on-solid)">${formatMoney(ci.out)}</div>`,
 			`</div>`,
 		].join(''),
 		[
@@ -19153,7 +19306,7 @@ function cardsSpendingChart() {
 		labels: ks.map((k) => MONTH_SHORT_NAMES[+k.slice(5) - 1]),
 		series: appState.cards.map((card, i) => ({
 			name: card.name,
-			col: i ? '#E0673A' : '#1b3a6b',
+			col: i ? 'var(--c-orange)' : 'var(--c-navy)',
 			vals: ks.map((k) =>
 				sumBy(
 					appState.txns.filter(
@@ -19315,7 +19468,7 @@ function cardForm(c) {
 		waive: 0,
 		rate: 0.01,
 		benefits: '',
-		color: '#1b3a6b',
+		color: DEFAULT_CARD_COLOR,
 	};
 	sheet({
 		title: isNew ? 'Add credit card' : 'Edit card',
@@ -19342,7 +19495,7 @@ function cardForm(c) {
 					id: generateId('c'),
 					...o,
 					open: 0,
-					color: CHART_PALETTE[appState.cards.length % CHART_PALETTE.length],
+					color: CARD_SWATCHES[appState.cards.length % CARD_SWATCHES.length],
 				});
 			else Object.assign(findById(appState.cards, c.id), o);
 			logAudit(isNew ? 'Added card' : 'Edited card', o.name);
@@ -19666,7 +19819,7 @@ function salaryIncrementsList() {
 			.reverse()
 			.map((x) =>
 				listItem({
-					icon: actionChip('trending-up', '#16803f'),
+					icon: actionChip('trending-up'),
 					t1: monthLabelLong(x.m),
 					t2: 'Gross ' + formatMoney(x.from) + ' → ' + formatMoney(x.to),
 					rt: `<span class="pos">${formatPercentSigned(((x.to - x.from) / x.from) * 100)}</span>`,
@@ -20102,7 +20255,7 @@ function loanCard(loan) {
 			`<span class="sub">`,
 			`${loan.paid}/${loan.sc.length} EMIs paid</span>`,
 			`</div>`,
-			progressBar(loan.pct, '#8C6A3B'),
+			progressBar(loan.pct, 'var(--c-brown)'),
 		].join(''),
 		[
 			`<div class="tiny sub" style="margin-top:5px">`,
@@ -20159,7 +20312,7 @@ function loanSummaryCard(l, li2) {
 	return [
 		[
 			`<div class="card flex" style="gap:14px">`,
-			progressRing(li2.pct, 84, '#8C6A3B', 9),
+			progressRing(li2.pct, 84, 'var(--c-brown)', 9),
 			`<div class="grow">`,
 			`<div class="tiny sub">Outstanding principal</div>`,
 		].join(''),
@@ -20246,8 +20399,8 @@ function loanActionButtons(l, li2) {
 /** Stacked bar of principal paid, interest paid and principal left, with the interest totals. */
 function loanInterestSplit(li2) {
 	const bars = stackBar([
-		{ label: 'Principal paid', val: li2.prinPaid, col: '#635BFF' },
-		{ label: 'Interest paid', val: li2.intPaid, col: '#E0673A' },
+		{ label: 'Principal paid', val: li2.prinPaid, col: 'var(--c-indigo)' },
+		{ label: 'Interest paid', val: li2.intPaid, col: 'var(--c-orange)' },
 		{ label: 'Principal left', val: li2.out, col: 'var(--fill)' },
 	]);
 	return [
@@ -20271,7 +20424,9 @@ function loanInterestSplit(li2) {
 function loanBalanceChart(li2) {
 	const chart = lineChart({
 		labels: li2.sc.map((s) => monthLabel(monthKeyOf(s.date))),
-		series: [{ name: 'Balance', col: '#8C6A3B', vals: li2.sc.map((s) => s.bal), area: true }],
+		series: [
+			{ name: 'Balance', col: 'var(--c-brown)', vals: li2.sc.map((s) => s.bal), area: true },
+		],
 		h: 120,
 	});
 	return `<div class="sh">Outstanding balance</div><div class="card">${chart}</div>`;
@@ -20879,7 +21034,7 @@ actions.prepayRec = (dataset) => {
  */
 
 const BUDGET_LEVEL_LABELS = ['', 'Warning · 75%', 'Alert · 90%', 'Exceeded'];
-const BUDGET_LEVEL_COLORS = ['var(--acc)', '#D9A100', '#E0673A', 'var(--neg)'];
+const BUDGET_LEVEL_COLORS = ['var(--acc)', 'var(--warn)', 'var(--c-orange)', 'var(--neg)'];
 
 screens.budgets = () => {
 	const p = budgetPeriod();
@@ -21536,14 +21691,14 @@ let calendarDay = TODAY_KEY;
 
 /** Dot colour for each kind of event. */
 const CALENDAR_KIND_COLORS = {
-	Bill: '#5F6BD8',
-	SIP: '#635BFF',
-	EMI: '#8C6A3B',
-	'Card bill': '#c8352c',
-	Insurance: '#4C7A9A',
-	'FD maturity': '#16803f',
-	Salary: '#16803f',
-	PPF: '#5F6BD8',
+	Bill: 'var(--c-periwinkle)',
+	SIP: 'var(--c-indigo)',
+	EMI: 'var(--c-brown)',
+	'Card bill': 'var(--neg)',
+	Insurance: 'var(--c-steel)',
+	'FD maturity': 'var(--pos)',
+	Salary: 'var(--pos)',
+	PPF: 'var(--c-periwinkle)',
 };
 
 screens.calendar = () => {
@@ -21826,7 +21981,7 @@ function recurringSubscriptionsChart(sheetBody) {
 	const bars = horizontalBars(
 		Object.entries(sheetBody)
 			.sort((a, b) => b[1] - a[1])
-			.map(([k, v]) => ({ label: k, val: v, col: '#7A62C9' })),
+			.map(([k, v]) => ({ label: k, val: v, col: 'var(--c-lavender)' })),
 	);
 	return `<div class="sh">Subscriptions by cost · 12 months</div><div class="card">${bars}</div>`;
 }
@@ -22105,7 +22260,6 @@ function insuranceRenewals() {
 			listItem({
 				icon: actionChip(
 					p.type === 'Health' ? 'heart-pulse' : p.type === 'Vehicle' ? 'car' : 'shield',
-					'#4C7A9A',
 				),
 				t1: escapeHtml(p.provider),
 				t2:
@@ -22588,7 +22742,11 @@ function remindersNext45Days() {
 					listItem({
 						icon: dataChip(
 							e.ic,
-							e.kind === 'Reminder' ? '#D97706' : e.inflow ? 'var(--pos)' : '#5F6BD8',
+							e.kind === 'Reminder'
+								? 'var(--warn)'
+								: e.inflow
+									? 'var(--pos)'
+									: 'var(--c-periwinkle)',
 						),
 						t1: escapeHtml(e.name),
 						t2: e.kind + ' · ' + relativeDayLabel(e.d) + ' · ' + dateLabel(e.d),
@@ -22621,7 +22779,7 @@ function remindersAddedForYou() {
 	if (ppfInUse()) {
 		rows.push(
 			listItem({
-				icon: dataChip('shield-check', '#5F6BD8'),
+				icon: dataChip('shield-check', 'var(--c-periwinkle)'),
 				t1: 'PPF deposit deadline',
 				t2: '31 March every year',
 				rt: toggleSwitch('ppfRemOn', appState.set.ppfRem !== false),
@@ -22641,7 +22799,7 @@ function remindersOwnList() {
 		(appState.reminders || [])
 			.map((reminder) =>
 				listItem({
-					icon: actionChip('bell', '#D9A100'),
+					icon: actionChip('bell'),
 					t1: escapeHtml(reminder.name),
 					t2:
 						(reminder.repeat === 'Once'
@@ -22672,7 +22830,7 @@ function remindersCalendarLink() {
 	return [
 		`<div class="list">`,
 		listItem({
-			icon: actionChip('calendar', '#c8352c'),
+			icon: actionChip('calendar', 'var(--neg)'),
 			t1: 'Open financial calendar',
 			go: 'calendar',
 		}),
@@ -22968,7 +23126,7 @@ function donutBlock(cats, total) {
 	const top = items.slice(0, 7);
 	const rest = sumBy(items.slice(7), (x) => x[1]);
 	const di = top.map(([k, v]) => ({ label: k, val: v, col: categoryIcon(k)[1] }));
-	if (rest) di.push({ label: 'Other', val: rest, col: '#b9b9be' });
+	if (rest) di.push({ label: 'Other', val: rest, col: 'var(--c-slate)' });
 	const donut = donutChart({
 		items: di,
 		size: 150,
@@ -23663,7 +23821,12 @@ function analyticsLifeInvestments(h) {
 	const chart = lineChart({
 		labels: h.map((x) => monthLabel(x.k)),
 		series: [
-			{ name: 'Investments', col: '#5F6BD8', vals: h.map((x) => x.inv), area: true },
+			{
+				name: 'Investments',
+				col: 'var(--c-periwinkle)',
+				vals: h.map((x) => x.inv),
+				area: true,
+			},
 			{
 				name: 'Money put in',
 				col: 'var(--sub)',
@@ -23692,7 +23855,7 @@ function analyticsLifeSpendingTrend(d) {
 		series: [
 			{
 				name: 'Spending',
-				col: '#E0673A',
+				col: 'var(--c-orange)',
 				vals: ks.map((k) =>
 					analyticsState.cats.length
 						? sumBy(
@@ -24743,7 +24906,7 @@ function healthTipsSection(h, weak) {
 		.slice(0, 3)
 		.map((c) =>
 			listItem({
-				icon: actionChip('lightbulb', '#a46400'),
+				icon: actionChip('lightbulb'),
 				t1: c.k,
 				t2: `<span style="white-space:normal">${tips[c.k]}</span>`,
 			}),
@@ -25524,21 +25687,21 @@ function importProgress(s) {
 
 /** Icon and colour of a sample file row. */
 function sampleFileIcon(kind) {
-	if (kind === 'pdf') return ['file-text', '#00b9f1'];
-	if (kind === 'card') return ['credit-card', '#232f3e'];
-	return ['file-spreadsheet', '#1b3a6b'];
+	if (kind === 'pdf') return 'file-text';
+	if (kind === 'card') return 'credit-card';
+	return 'file-spreadsheet';
 }
 
 /** One sample file row (demo mode); marked when the same rows were imported before. */
 function importSampleRow(f, i) {
-	const [icon, color] = sampleFileIcon(f.kind);
+	const icon = sampleFileIcon(f.kind);
 	const before = appState.files.some(
 		(importedFile) => importedFile.hash == hashString(JSON.stringify(f.rows)),
 	)
 		? ' · imported before'
 		: '';
 	return listItem({
-		icon: actionChip(icon, color),
+		icon: actionChip(icon),
 		t1: escapeHtml(f.name),
 		t2: f.desc + before,
 		act: 'impPick',
@@ -25581,7 +25744,7 @@ function importHistory() {
 				.slice(0, 20)
 				.map((f) =>
 					listItem({
-						icon: actionChip('file-check', '#16803f'),
+						icon: actionChip('file-check'),
 						t1: escapeHtml(f.name),
 						t2:
 							dateLabel(f.at) +
@@ -26928,7 +27091,7 @@ function reconcileMissingInApp(transaction, k, rv) {
 				`<button class="btn sm sec" data-act="rcAdd" data-m="${escapeHtml(transaction.mer)}" data-a="${transaction.amt}" data-d="${transaction.date}" data-t="${transaction.eff < 0 ? 'expense' : 'income'}">Add</button>`,
 			].join('');
 	return listItem({
-		icon: actionChip('file-plus', '#a46400'),
+		icon: actionChip('file-plus'),
 		t1: escapeHtml(transaction.mer),
 		t2:
 			dateLabelShort(transaction.date) +
@@ -27106,7 +27269,7 @@ function rulesDetectionsLink() {
 	return [
 		`<div class="list">`,
 		listItem({
-			icon: actionChip('scan-search', '#5F6BD8'),
+			icon: actionChip('scan-search'),
 			t1: 'Smart detections',
 			t2: 'Recurring, subscriptions, refunds, anomalies and more',
 			go: 'detect',
@@ -27441,8 +27604,8 @@ screens.more = () => {
 			`<div class="sh">${t}</div>`,
 			`<div class="list">`,
 			items
-				.map(([n, i, c, go, sub]) =>
-					listItem({ icon: actionChip(i, c), t1: n, t2: sub || '', go }),
+				.map(([n, i, go, sub]) =>
+					listItem({ icon: actionChip(i), t1: n, t2: sub || '', go }),
 				)
 				.join(''),
 			`</div>`,
@@ -27481,29 +27644,23 @@ screens.more = () => {
 			}),
 			`</div>\n `,
 			`${grp('Money', [
-				['Salary and income', 'briefcase', '#16803f', 'salary'],
-				[
-					'Family',
-					'hand-coins',
-					'#16803f',
-					'given',
-					'Given to family: as saving or as expense',
-				],
-				['Net worth', 'scale', '#635BFF', 'networth'],
-				['Accounts', 'landmark', '#3A7BD5', 'accounts', 'Banks, cash, wallets and cards'],
-				['Credit cards', 'credit-card', '#1b3a6b', 'cards'],
-				['Loans', 'hand-coins', '#8C6A3B', 'loans'],
+				['Salary and income', 'briefcase', 'salary'],
+				['Family', 'hand-coins', 'given', 'Given to family: as saving or as expense'],
+				['Net worth', 'scale', 'networth'],
+				['Accounts', 'landmark', 'accounts', 'Banks, cash, wallets and cards'],
+				['Credit cards', 'credit-card', 'cards'],
+				['Loans', 'hand-coins', 'loans'],
 			])}`,
 			`\n `,
-			`${grp('Import', [['Import center', 'file-up', '#3A7BD5', 'import', 'PDF, Excel, CSV, Paytm, cards']])}`,
+			`${grp('Import', [['Import center', 'file-up', 'import', 'PDF, Excel, CSV, Paytm, cards']])}`,
 			`\n `,
 			`${grp('Data', [
-				['Search everything', 'search', '#8E8E93', 'search'],
-				['Reports and export', 'file-chart-column', '#635BFF', 'reports'],
-				['Backup and restore', 'database-backup', '#3E9B5B', 'backup'],
-				['Audit history', 'history', '#8E8E93', 'audit'],
-				['Privacy and security', 'lock', '#1b3a6b', 'privacy'],
-				['Settings', 'settings', '#8E8E93', 'settings'],
+				['Search everything', 'search', 'search'],
+				['Reports and export', 'file-chart-column', 'reports'],
+				['Backup and restore', 'database-backup', 'backup'],
+				['Audit history', 'history', 'audit'],
+				['Privacy and security', 'lock', 'privacy'],
+				['Settings', 'settings', 'settings'],
 			])}`,
 			`\n <p class="tiny sub"`,
 			` style="text-align:center;margin-top:16px">Finora · built for personal use · no data leaves this device unless you export it</p>`,
@@ -27790,7 +27947,7 @@ const REPORTS = [
 
 /** One row of the reports list: icon, name, what it covers, and a link to the report. */
 function reportListRow([k, n, i, s]) {
-	return listItem({ icon: actionChip(i, '#635BFF'), t1: n, t2: s(), go: 'report', p: { k } });
+	return listItem({ icon: actionChip(i), t1: n, t2: s(), go: 'report', p: { k } });
 }
 
 screens.reports = () => ({
@@ -27998,7 +28155,7 @@ function backupSummaryCard() {
 		[
 			`<div class="card">`,
 			`<div class="flex" style="gap:12px">`,
-			actionChip('database-backup', '#3E9B5B'),
+			actionChip('database-backup'),
 			`<div class="grow">`,
 			`<b>Full backup</b>`,
 		].join(''),
@@ -28109,7 +28266,7 @@ const BACKUP_CSV_PIECES = [
 function backupExportPieces() {
 	const csv = BACKUP_CSV_PIECES.map(([k, n]) =>
 		listItem({
-			icon: actionChip('file-spreadsheet', '#3A7BD5'),
+			icon: actionChip('file-spreadsheet'),
 			t1: n,
 			act: 'expCSV',
 			ds: `data-k="${k}"`,
@@ -28117,7 +28274,7 @@ function backupExportPieces() {
 		}),
 	).join('');
 	const goals = listItem({
-		icon: actionChip('target', '#A25BD0'),
+		icon: actionChip('target'),
 		t1: 'Goals (JSON)',
 		act: 'expGoals',
 		chev: 1,
@@ -28648,7 +28805,7 @@ function snapshotsBody(snapshots) {
 /** The "Automatic snapshots" row on the Backup screen. */
 function backupSnapshotsRow() {
 	const row = listItem({
-		icon: actionChip('history', '#8E8E93'),
+		icon: actionChip('history'),
 		t1: 'Automatic snapshots',
 		t2: 'Copies Finora keeps on this phone',
 		act: 'openSnapshots',
@@ -28701,7 +28858,7 @@ screens.audit = () => ({
 			.slice(0, 150)
 			.map((a) =>
 				listItem({
-					icon: actionChip('history', '#8E8E93'),
+					icon: actionChip('history'),
 					t1: escapeHtml(a.a),
 					t2: escapeHtml(a.d) + ' · ' + escapeHtml(a.at),
 				}),
@@ -28739,19 +28896,6 @@ const CATICONS = [
 	'hand-coins',
 	'wallet',
 	'piggy-bank',
-];
-
-const CATCOLS = [
-	'#E0673A',
-	'#2C8FBF',
-	'#D9A100',
-	'#6E5BD6',
-	'#C2872B',
-	'#D9443B',
-	'#178A4A',
-	'#0FA3B1',
-	'#C2185B',
-	'#5C6BC0',
 ];
 
 const CAT_PROTECTED = [
@@ -28807,7 +28951,7 @@ function catColourChip(x, c) {
 	return [
 		`<button type="button" class="chip ${x == c.color ? 'on' : ''}" data-c="${x}" aria-label="Colour" `,
 		[
-			`style="width:36px;height:36px;padding:0;border-radius:18px;background:${x};border:3px solid ${border}">`,
+			`style="width:36px;height:36px;padding:0;border-radius:18px;background:${paletteColor(x)};border:3px solid ${border}">`,
 			`</button>`,
 		].join(''),
 	].join('');
@@ -28837,7 +28981,7 @@ function catFormBody(c, isNew) {
 		].join(''),
 		[
 			`<div class="sh">Colour</div>`,
-			`<div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATCOLS.map((x) => catColourChip(x, c)).join('')}</div>`,
+			`<div class="chips" id="cco" style="flex-wrap:wrap;margin:0">${CATEGORY_SWATCHES.map((x) => catColourChip(x, c)).join('')}</div>`,
 			`${remove}`,
 		].join(''),
 	].join('');
@@ -28915,7 +29059,7 @@ function catPicked(sheetBody, sel, key, fallback) {
 
 function catForm(c, done) {
 	const isNew = !c;
-	c = c || { name: '', icon: CATICONS[0], color: CATCOLS[0] };
+	c = c || { name: '', icon: CATICONS[0], color: CATEGORY_SWATCHES[0] };
 	sheet({
 		title: isNew ? 'New category' : 'Edit category',
 		ok: isNew ? 'Add category' : 'Save',
@@ -28972,7 +29116,7 @@ function catRow(c) {
 	return [
 		[
 			`<div class="li tap" data-act="catEdit" data-n="${escapeHtml(c.name)}">`,
-			`<span class="ib" style="background:color-mix(in srgb,${c.color} 16%,transparent);color:${c.color}">`,
+			`<span class="ib" style="background:color-mix(in srgb,${paletteColor(c.color)} 16%,transparent);color:${paletteColor(c.color)}">`,
 			iconSvg(c.icon),
 			`</span>`,
 		].join(''),
@@ -29133,7 +29277,7 @@ function settingsNameSection() {
 function settingsCategoriesSection() {
 	const n = (appState.catsX || []).length;
 	const row = listItem({
-		icon: actionChip('tag', '#5145CD'),
+		icon: actionChip('tag'),
 		t1: 'My categories',
 		t2: (n || 'None yet') + (n ? ' of your own' : ''),
 		go: 'cats',
@@ -29282,15 +29426,15 @@ function settingsDataSection() {
 	return [
 		`<div class="sh">Data</div><div class="list">`,
 		listItem({
-			icon: actionChip('database-backup', '#3E9B5B'),
+			icon: actionChip('database-backup'),
 			t1: 'Backup and restore',
 			go: 'backup',
 		}),
-		listItem({ icon: actionChip('file-down', '#3A7BD5'), t1: 'Export data', go: 'reports' }),
-		listItem({ icon: actionChip('history', '#8E8E93'), t1: 'Audit history', go: 'audit' }),
-		listItem({ icon: actionChip('wand-sparkles', '#A25BD0'), t1: 'Rules', go: 'rules' }),
+		listItem({ icon: actionChip('file-down'), t1: 'Export data', go: 'reports' }),
+		listItem({ icon: actionChip('history'), t1: 'Audit history', go: 'audit' }),
+		listItem({ icon: actionChip('wand-sparkles'), t1: 'Rules', go: 'rules' }),
 		listItem({
-			icon: actionChip('trash-2', '#c8352c'),
+			icon: actionChip('trash-2', 'var(--neg)'),
 			t1: '<span class="neg">Delete all data</span>',
 			act: 'delAll',
 		}),
@@ -29593,7 +29737,7 @@ function privacyHeroCard() {
 	return [
 		[
 			`<div class="card" style="text-align:center">`,
-			`<span class="ib" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px;background:#635BFF">${iconSvg('shield-check')}</span>`,
+			`<span class="ib" style="width:56px;height:56px;border-radius:16px;margin:0 auto 8px;background:var(--grad)">${iconSvg('shield-check')}</span>`,
 		].join(''),
 		`<b style="font-size:17px">Your data stays with you</b>`,
 		[
@@ -29612,13 +29756,13 @@ function privacyList(title, rows) {
 /** Lock now and hide balances. */
 function privacyControls() {
 	const lock = listItem({
-		icon: actionChip('lock', '#1b3a6b'),
+		icon: actionChip('lock'),
 		t1: 'Lock now',
 		act: 'lockNow',
 		chev: 1,
 	});
 	const hide = listItem({
-		icon: actionChip('eye-off', '#8E8E93'),
+		icon: actionChip('eye-off'),
 		t1: 'Hide balances',
 		rt: toggleSwitch('setTg', appState.set.hide, 'data-k="hide"'),
 		cls: '',
@@ -29819,7 +29963,7 @@ function updateRecent() {
 		hist
 			.map((a) =>
 				listItem({
-					icon: actionChip('history', '#8E8E93'),
+					icon: actionChip('history'),
 					t1: escapeHtml(a.a),
 					t2: escapeHtml(a.d) + ' · ' + escapeHtml(a.at),
 				}),

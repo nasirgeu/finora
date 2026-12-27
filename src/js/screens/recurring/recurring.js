@@ -126,7 +126,7 @@ function recurringSubscriptionsChart(sheetBody) {
 	const bars = horizontalBars(
 		Object.entries(sheetBody)
 			.sort((a, b) => b[1] - a[1])
-			.map(([k, v]) => ({ label: k, val: v, col: '#7A62C9' })),
+			.map(([k, v]) => ({ label: k, val: v, col: 'var(--c-lavender)' })),
 	);
 	return `<div class="sh">Subscriptions by cost · 12 months</div><div class="card">${bars}</div>`;
 }

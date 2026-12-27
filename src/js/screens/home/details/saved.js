@@ -78,14 +78,19 @@ function savedNote(b) {
 /** Where the saving went: put aside, debt repaid and kept in the bank. */
 function savedWhereList(b) {
 	const rows = [
-		savedWhereRow('#635BFF', 'Put aside', 'SIPs, gold, FDs and other investments', b.inv),
+		savedWhereRow('var(--acc)', 'Put aside', 'SIPs, gold, FDs and other investments', b.inv),
 		savedWhereRow(
-			'#0FA3B1',
+			'var(--c-teal)',
 			'Debt repaid',
 			'Loan principal paid (interest is a cost, not saving)',
 			b.debt,
 		),
-		savedWhereRow('#9AA3B2', 'Kept in the bank', 'Everything else you did not spend', b.kept),
+		savedWhereRow(
+			'var(--c-slate)',
+			'Kept in the bank',
+			'Everything else you did not spend',
+			b.kept,
+		),
 	].join('');
 	return `<div class="sh">Where it went</div><div class="list">${rows}</div>`;
 }

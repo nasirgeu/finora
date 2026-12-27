@@ -63,7 +63,7 @@ function snapshotsBody(snapshots) {
 /** The "Automatic snapshots" row on the Backup screen. */
 function backupSnapshotsRow() {
 	const row = listItem({
-		icon: actionChip('history', '#8E8E93'),
+		icon: actionChip('history'),
 		t1: 'Automatic snapshots',
 		t2: 'Copies Finora keeps on this phone',
 		act: 'openSnapshots',

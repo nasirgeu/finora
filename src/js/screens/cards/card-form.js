@@ -101,7 +101,7 @@ function cardForm(c) {
 		waive: 0,
 		rate: 0.01,
 		benefits: '',
-		color: '#1b3a6b',
+		color: DEFAULT_CARD_COLOR,
 	};
 	sheet({
 		title: isNew ? 'Add credit card' : 'Edit card',
@@ -128,7 +128,7 @@ function cardForm(c) {
 					id: generateId('c'),
 					...o,
 					open: 0,
-					color: CHART_PALETTE[appState.cards.length % CHART_PALETTE.length],
+					color: CARD_SWATCHES[appState.cards.length % CARD_SWATCHES.length],
 				});
 			else Object.assign(findById(appState.cards, c.id), o);
 			logAudit(isNew ? 'Added card' : 'Edited card', o.name);

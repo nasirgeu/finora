@@ -46,12 +46,12 @@ function homeEventColor(e) {
 	return e.inflow
 		? 'var(--pos)'
 		: e.kind === 'EMI'
-			? '#8C6A3B'
+			? 'var(--c-brown)'
 			: e.kind === 'SIP'
-				? '#635BFF'
+				? 'var(--c-indigo)'
 				: e.kind === 'Reminder'
-					? '#D97706'
-					: '#5F6BD8';
+					? 'var(--warn)'
+					: 'var(--c-periwinkle)';
 }
 
 /** One upcoming event row; tapping it opens the event sheet. */

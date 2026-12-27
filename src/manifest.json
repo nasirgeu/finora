@@ -1,7 +1,7 @@
 {
   "_comment": "Load order for the build (scripts/build.js). Add a new file here; order matters: a module may only use top-level values from modules above it at load time.",
   "styles": {
-    "boot": ["styles/base/boot.css", "styles/platform/pwa.css"],
+    "boot": ["styles/base/colors.css", "styles/base/boot.css", "styles/platform/pwa.css"],
     "app": [
       "styles/base/reset.css",
       "styles/base/tokens.css",
@@ -48,6 +48,7 @@
       "js/core/icons.js",
       "js/core/dates.js",
       "js/core/utils.js",
+      "js/data/colors.js",
       "js/data/categories.js",
       "js/data/reference.js",
       "js/data/tax.js",

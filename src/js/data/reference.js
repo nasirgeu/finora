@@ -30,7 +30,7 @@ const FUND_DEFINITIONS = [
 		n0: 42.1,
 		mu: 0.15,
 		sd: 0.035,
-		col: '#635BFF',
+		col: 'var(--c-indigo)',
 	},
 	{
 		id: 'uti',
@@ -41,7 +41,7 @@ const FUND_DEFINITIONS = [
 		n0: 104.6,
 		mu: 0.11,
 		sd: 0.04,
-		col: '#3A7BD5',
+		col: 'var(--c-blue)',
 	},
 	{
 		id: 'mosl',
@@ -52,7 +52,7 @@ const FUND_DEFINITIONS = [
 		n0: 37.8,
 		mu: 0.2,
 		sd: 0.055,
-		col: '#E0673A',
+		col: 'var(--c-orange)',
 	},
 ];
 

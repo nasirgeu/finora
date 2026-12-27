@@ -295,7 +295,7 @@ function salaryIncrementsList() {
 			.reverse()
 			.map((x) =>
 				listItem({
-					icon: actionChip('trending-up', '#16803f'),
+					icon: actionChip('trending-up'),
 					t1: monthLabelLong(x.m),
 					t2: 'Gross ' + formatMoney(x.from) + ' → ' + formatMoney(x.to),
 					rt: `<span class="pos">${formatPercentSigned(((x.to - x.from) / x.from) * 100)}</span>`,

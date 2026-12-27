@@ -73,9 +73,7 @@ function fundForm(c) {
 				appState.cfunds.push({
 					id,
 					...o,
-					col: ['#635BFF', '#3A7BD5', '#E0673A', '#3E9B5B', '#C2872B'][
-						appState.cfunds.length % 5
-					],
+					col: FUND_SWATCHES[appState.cfunds.length % FUND_SWATCHES.length],
 				});
 				appState.mf.nav[id] = nav;
 			} else {

@@ -29,8 +29,8 @@
 }
 
 .pill.a {
-	background: var(--acc2);
-	color: var(--acc);
+	background: var(--sec2);
+	color: var(--sec);
 }
 
 .bar {

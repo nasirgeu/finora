@@ -137,7 +137,7 @@ function reconcileMissingInApp(transaction, k, rv) {
 				`<button class="btn sm sec" data-act="rcAdd" data-m="${escapeHtml(transaction.mer)}" data-a="${transaction.amt}" data-d="${transaction.date}" data-t="${transaction.eff < 0 ? 'expense' : 'income'}">Add</button>`,
 			].join('');
 	return listItem({
-		icon: actionChip('file-plus', '#a46400'),
+		icon: actionChip('file-plus'),
 		t1: escapeHtml(transaction.mer),
 		t2:
 			dateLabelShort(transaction.date) +

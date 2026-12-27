@@ -115,7 +115,7 @@ function mfSipRow(sip) {
 	const f = findById(FUND_DEFINITIONS, sip.fund);
 	const next = sip.on ? relativeDayLabel(nextDate(sip.day)) : 'paused';
 	return listItem({
-		icon: actionChip('calendar-clock', sip.on ? '#635BFF' : '#8E8E93'),
+		icon: actionChip('calendar-clock'),
 		t1: escapeHtml(f.name),
 		t2: sip.freq + ' on ' + sip.day + ordinalSuffix(sip.day) + ' · next ' + next,
 		rt: formatMoney(sip.amt),
@@ -138,7 +138,7 @@ function mfCasRow() {
 			? 'Last import ' + dateLabel(appState.mf.lastCas) + ' · units since then are estimates'
 			: 'Not imported yet';
 	const row = listItem({
-		icon: actionChip('file-up', '#0FA3B1'),
+		icon: actionChip('file-up'),
 		t1: 'Import CAS or Groww statement',
 		t2: last,
 		act: 'casImport',

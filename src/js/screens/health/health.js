@@ -121,7 +121,7 @@ function healthTipsSection(h, weak) {
 		.slice(0, 3)
 		.map((c) =>
 			listItem({
-				icon: actionChip('lightbulb', '#a46400'),
+				icon: actionChip('lightbulb'),
 				t1: c.k,
 				t2: `<span style="white-space:normal">${tips[c.k]}</span>`,
 			}),

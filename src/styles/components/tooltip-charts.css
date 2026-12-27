@@ -9,8 +9,8 @@
 	font-size: 12px;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
-	background: light-dark(#1d1d20, #eee);
-	color: light-dark(#fff, #111);
+	background: var(--inverse);
+	color: var(--on-inverse);
 	border-radius: 8px;
 	pointer-events: none;
 	transform: translate(-50%, -110%);

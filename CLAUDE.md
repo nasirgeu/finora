@@ -27,6 +27,7 @@ vendor/                 Third-party libraries, loaded lazily and cached by sw.js
                           xlsx.mini.min.js (SheetJS, Apache-2.0): Excel import / export.
                           pdf.min.js, pdf.worker.min.js (pdf.js 3.11.174, Apache-2.0, see pdfjs-LICENSE.txt): PDF statements.
 splash/                 iOS launch images (regenerate with node tools/make-splash.js).
+swift/                  FinoraColors.swift: the same colours for the planned SwiftUI app (not part of the web build).
 src/                    SOURCE. Edit here. See src/README.md for naming rules and the module map.
   index.html              Page shell with {{placeholders}} for the generated style/script blocks.
   manifest.json           Ordered lists of stylesheets and scripts for the build.
@@ -170,10 +171,11 @@ Dates (`TODAY_KEY` = today `'YYYY-MM-DD'`, `CURRENT_MONTH_KEY` = `'YYYY-MM'`, `a
 
 ### Design system (one look everywhere)
 
-- **Tokens** live once on `.phone` in `src/styles/base/tokens.css`: colours (`--bg --card --ink --sub --line --acc --accp --acc2 --pos --neg --warn --info`), radii (`--r-card 16px`, `--r-ctl 12px`, `--r-hero 20px`, `--r-sheet 24px`) and the brand gradient `--grad` (#5145CD → #6D63E8). Don't hard-code colours or radii in screens.
-- **Icon chips:** soft tint + coloured glyph. `actionChip(icon,colour)` = navigation/action chip (always brand indigo; only `var(--pos|neg|warn|info)` or red keep their meaning). `dataChip(icon,colour)` = data identity colour (asset class, fund, event kind). `categoryChip(cat)` = category colour. Large status badges stay solid.
+- **Colours** live once, on `:root` in `src/styles/base/colors.css`, each as `light-dark(light, dark)`: surfaces (`--bg --card --card2 --fill --line --bar`), text (`--ink --sub --mute`), primary accent blue (`--acc --accp --acc2`, `--on` on top of it), secondary accent teal for badges (`--sec --sec2`), states (`--pos --warn --neg --info`), data identity colours (`--c-blue`, `--c-orange` … `--c-slate`), the brand gradient `--grad` and the net worth card and passcode screen sets. **Never write a hex colour in a screen or stylesheet;** use a token. Text colours meet WCAG AA (4.5:1). Colours kept in saved data (own categories, custom funds, cards) stay hex values (`src/js/data/colors.js`) and are drawn through `paletteColor()`. `--bg` is also written out in `src/index.html`, `js/inline/theme-color.js` and `syncThemeColor()` for the status bar: change all four together. `swift/FinoraColors.swift` holds the same values for the native app; update it when a colour changes.
+- **Sizes:** radii (`--r-card 16px`, `--r-ctl 12px`, `--r-hero 20px`, `--r-sheet 24px`) and the phone frame are in `src/styles/base/tokens.css`.
+- **Icon chips:** soft tint + coloured glyph. `actionChip(icon,colour)` = navigation/action chip (always the accent; only `var(--pos|neg|warn|info)` keep their meaning). `dataChip(icon,colour)` = data identity colour (asset class, fund, event kind). `categoryChip(cat)` = category colour. Large status badges stay solid.
 - **Headers:** top-level screens use one row (title left, actions right); pushed screens use back button + large title.
-- **Sheets:** `sheet()` is the only modal: 24px top corners, grab handle, centred title, fixed header, slide-down close. Switches (`toggleSwitch()`) are indigo.
+- **Sheets:** `sheet()` is the only modal: 24px top corners, grab handle, centred title, fixed header, slide-down close. Switches (`toggleSwitch()`) use the accent.
 - Green = positive money only, red = negative/destructive, amber = warning.
 
 ---

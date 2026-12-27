@@ -115,7 +115,7 @@ function settingsNameSection() {
 function settingsCategoriesSection() {
 	const n = (appState.catsX || []).length;
 	const row = listItem({
-		icon: actionChip('tag', '#5145CD'),
+		icon: actionChip('tag'),
 		t1: 'My categories',
 		t2: (n || 'None yet') + (n ? ' of your own' : ''),
 		go: 'cats',
@@ -264,15 +264,15 @@ function settingsDataSection() {
 	return [
 		`<div class="sh">Data</div><div class="list">`,
 		listItem({
-			icon: actionChip('database-backup', '#3E9B5B'),
+			icon: actionChip('database-backup'),
 			t1: 'Backup and restore',
 			go: 'backup',
 		}),
-		listItem({ icon: actionChip('file-down', '#3A7BD5'), t1: 'Export data', go: 'reports' }),
-		listItem({ icon: actionChip('history', '#8E8E93'), t1: 'Audit history', go: 'audit' }),
-		listItem({ icon: actionChip('wand-sparkles', '#A25BD0'), t1: 'Rules', go: 'rules' }),
+		listItem({ icon: actionChip('file-down'), t1: 'Export data', go: 'reports' }),
+		listItem({ icon: actionChip('history'), t1: 'Audit history', go: 'audit' }),
+		listItem({ icon: actionChip('wand-sparkles'), t1: 'Rules', go: 'rules' }),
 		listItem({
-			icon: actionChip('trash-2', '#c8352c'),
+			icon: actionChip('trash-2', 'var(--neg)'),
 			t1: '<span class="neg">Delete all data</span>',
 			act: 'delAll',
 		}),

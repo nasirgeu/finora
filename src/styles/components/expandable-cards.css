@@ -42,8 +42,8 @@
 	padding-left: 18px;
 	font-weight: 600;
 	font-size: 15px;
-	background: var(--neg);
-	color: #fff;
+	background: var(--neg-solid);
+	color: var(--on-solid);
 }
 
 .swd .ic {

@@ -16,12 +16,16 @@ const D = [
 	[414, 736, 3],
 	[375, 667, 2],
 ];
+// The logo uses the app's own gradient, read from the colour file
+const COLOURS = fs.readFileSync('src/styles/base/colors.css', 'utf8');
+const colour = (name) => COLOURS.match(new RegExp('--' + name + ': (#[0-9a-f]{6});'))[1];
+
 const SPLASH_CSS = [
 	'html, body { margin: 0; height: 100%; background: #0B1220 }',
 	'body { display: flex; flex-direction: column; align-items: center; justify-content: center;',
 	'  font-family: -apple-system, "SF Pro Display", Inter, Arial, sans-serif }',
 	'.lg { width: 112px; height: 112px; border-radius: 32px; display: grid; place-items: center;',
-	'  background: linear-gradient(135deg, #5145CD, #6D63E8); box-shadow: 0 18px 50px rgba(81, 69, 205, .35) }',
+	`  background: linear-gradient(135deg, ${colour('grad1')}, ${colour('grad2')}); box-shadow: 0 18px 50px ${colour('grad1')}59 }`,
 	'svg { width: 54px; height: 54px; fill: none; stroke: #fff; stroke-width: 1.7;',
 	'  stroke-linecap: round; stroke-linejoin: round }',
 	'h1 { color: #fff; font-size: 34px; font-weight: 700; letter-spacing: -.5px; margin: 22px 0 0 }',

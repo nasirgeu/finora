@@ -29,10 +29,10 @@ function allocationDonutCard(items, t) {
 function allocationRiskCard(eq, debt, gold, cash, t) {
 	const bars = horizontalBars(
 		[
-			{ label: 'Equity (mutual funds)', val: eq, col: '#635BFF' },
-			{ label: 'Fixed income (FD, PPF, EPF)', val: debt, col: '#0FA3B1' },
-			{ label: 'Gold', val: gold, col: '#C2872B' },
-			{ label: 'Cash and bank', val: cash, col: '#8E8E93' },
+			{ label: 'Equity (mutual funds)', val: eq, col: 'var(--c-indigo)' },
+			{ label: 'Fixed income (FD, PPF, EPF)', val: debt, col: 'var(--c-teal)' },
+			{ label: 'Gold', val: gold, col: 'var(--c-amber)' },
+			{ label: 'Cash and bank', val: cash, col: 'var(--c-slate)' },
 		],
 		{ fmt: (i) => Math.round((i.val / t) * 100) + '%' },
 	);

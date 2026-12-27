@@ -14,8 +14,13 @@
 	padding: 30px;
 	text-align: center;
 	background:
-		radial-gradient(120% 52% at 50% 0%, rgba(99, 91, 255, 0.4), transparent 72%), #0a0f1f;
-	color: #f5f6ff;
+		radial-gradient(
+			120% 52% at 50% 0%,
+			color-mix(in srgb, var(--grad2) 45%, transparent),
+			transparent 72%
+		),
+		var(--lock-bg);
+	color: var(--lock-ink);
 	transition: opacity 0.22s;
 }
 
@@ -25,7 +30,7 @@
 }
 
 html:has(#ph > .lock) {
-	background: #0a0f1f !important;
+	background: var(--lock-bg) !important;
 }
 
 .lock.pk {
@@ -44,7 +49,7 @@ html:has(#ph > .lock) {
 .pkh .lnk {
 	font: inherit;
 	font-size: 16px;
-	color: #a5a0ff;
+	color: var(--lock-acc);
 	background: none;
 	border: 0;
 	cursor: pointer;
@@ -56,8 +61,8 @@ html:has(#ph > .lock) {
 	width: 64px;
 	height: 64px;
 	margin: 14px 0 18px;
-	background: rgba(165, 160, 255, 0.14);
-	color: #a5a0ff;
+	background: color-mix(in srgb, var(--lock-acc) 14%, transparent);
+	color: var(--lock-acc);
 	border-radius: 20px;
 	border: 1px solid rgba(255, 255, 255, 0.09);
 }
@@ -80,7 +85,7 @@ html:has(#ph > .lock) {
 	margin: 6px 0 4px;
 	font-size: 15px;
 	line-height: 1.35;
-	color: #98a2c8;
+	color: var(--lock-sub);
 }
 
 .lock .dots {
@@ -102,13 +107,13 @@ html:has(#ph > .lock) {
 }
 
 .lock .dots i.on {
-	background: #f5f6ff;
-	border-color: #f5f6ff;
+	background: var(--lock-ink);
+	border-color: var(--lock-ink);
 }
 
 .lock .dots.bad i {
-	background: #ff8a80;
-	border-color: #ff8a80;
+	background: var(--lock-err);
+	border-color: var(--lock-err);
 }
 
 .lock .dots.shake {
@@ -130,7 +135,7 @@ html:has(#ph > .lock) {
 	min-height: 20px;
 	margin: 12px 0 8px;
 	font-size: 13px;
-	color: #ff8a80;
+	color: var(--lock-err);
 }
 
 .keys {
@@ -150,7 +155,7 @@ html:has(#ph > .lock) {
 	padding: 0;
 	font: inherit;
 	background: rgba(255, 255, 255, 0.06);
-	color: #f5f6ff;
+	color: var(--lock-ink);
 	border-radius: 50%;
 	border: 1px solid rgba(255, 255, 255, 0.09);
 	transition: background 0.08s;
@@ -168,7 +173,7 @@ html:has(#ph > .lock) {
 	margin-top: 2px;
 	font-size: 11px;
 	letter-spacing: 2px;
-	color: #98a2c8;
+	color: var(--lock-sub);
 }
 
 .keys button:active {
@@ -196,7 +201,7 @@ html:has(#ph > .lock) {
 	font: inherit;
 	font-size: 15px;
 	font-weight: 500;
-	color: #a5a0ff;
+	color: var(--lock-acc);
 	background: none;
 	border: 0;
 	cursor: pointer;
@@ -279,7 +284,7 @@ body.full .lock.pk {
 
 @keyframes scan {
 	50% {
-		border-color: #7fe0d3;
+		border-color: var(--lock-ok);
 		box-shadow: 0 0 0 8px rgba(127, 224, 211, 0.2);
 	}
 }

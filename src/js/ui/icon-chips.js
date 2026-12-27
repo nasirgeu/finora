@@ -5,7 +5,7 @@
  */
 
 function categoryIcon(c) {
-	return CATS[mainCategoryOf(c)] || CATS[c] || ['circle', '#8E8E93'];
+	return CATS[mainCategoryOf(c)] || CATS[c] || ['circle', 'var(--c-slate)'];
 }
 
 // Icon chips — one style everywhere: soft tint + coloured glyph.
@@ -20,10 +20,6 @@ function dataChip(n, c) {
 }
 
 function actionChip(n, c) {
-	const k = /^var\(--(pos|neg|warn|info)\)$/.test(c || '')
-		? c
-		: /^#(c8352c|dc2626|e5484d)$/i.test(c || '')
-			? 'var(--neg)'
-			: 'var(--acc)';
+	const k = /^var\(--(pos|neg|warn|info)\)$/.test(c || '') ? c : 'var(--acc)';
 	return `<span class="ib" style="--c:${k}">${iconSvg(n)}</span>`;
 }

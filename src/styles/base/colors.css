@@ -1,0 +1,96 @@
+/* Colours
+   The only place colours are defined, for light and dark mode. Each one is light-dark(light, dark) and is
+   resolved where it is used, so the app's own Light / Dark choice applies. Text colours meet WCAG AA (4.5:1) on
+   the surfaces they are used on. These styles load with the launch screen, before the rest of the app. */
+
+:root {
+	/* Surfaces */
+	/* --bg is also written out in index.html, theme-color.js and shell.js (status bar colour) */
+	--bg: light-dark(#f2f2f7, #0b1220);
+	--bg2: light-dark(#ebebf0, #111827);
+	--card: light-dark(#ffffff, #151e2e);
+	--card2: light-dark(#f4f5f9, #1b2739);
+	--fill: light-dark(#e9ebf0, #1e2a3d);
+	--line: light-dark(#e2e4ea, #26334a);
+	--div: light-dark(#ebebf0, #1e293b);
+	--bar: light-dark(#f7f7fa, #151e2e);
+	--page: light-dark(#dfe3ea, #060707); /* around the phone frame on desktop */
+
+	/* Text */
+	--ink: light-dark(#0f172a, #f1f5f9);
+	--sub: light-dark(#4b5568, #a3aec0);
+	--mute: light-dark(#667085, #8793a8);
+
+	/* Primary accent: buttons, active tabs, key highlights */
+	--acc: light-dark(#1f5fd1, #6ea8ff);
+	--accp: light-dark(#1b52b8, #8cbbff); /* pressed */
+	--acc2: light-dark(#e7eefc, #17264a); /* soft tint */
+	--acc-solid: light-dark(#1f5fd1, #3b82f6); /* solid fill under a white glyph */
+	--on: light-dark(#ffffff, #0b1220); /* text on --acc */
+	--grad1: #1a4dae;
+	--grad2: #2e6fd6;
+	--grad: linear-gradient(135deg, var(--grad1), var(--grad2));
+
+	/* Secondary accent: badges and subtle highlights */
+	--sec: light-dark(#0f6e66, #4fd1c5);
+	--sec2: light-dark(#ddf1ef, #103234);
+
+	/* States */
+	--pos: light-dark(#137333, #4ade80);
+	--warn: light-dark(#8c4b00, #fbbf24);
+	--neg: light-dark(#b91c1c, #f87171);
+	--info: light-dark(#0369a1, #38bdf8);
+	--neg-solid: light-dark(#b91c1c, #cf3f3f); /* solid fill under white text */
+
+	/* Controls and floating surfaces */
+	--on-solid: #ffffff; /* text and glyphs on a solid dark fill */
+	--switch-off: light-dark(#c9ced8, #3b4a63);
+	--inverse: light-dark(#1d1d20, #e9e9ee); /* toast and chart tooltip */
+	--on-inverse: light-dark(#ffffff, #111111);
+	--inverse-acc: light-dark(#a9c8ff, #1b52b8);
+	--notch: #000000;
+	--frame-edge: light-dark(#16181a, #2a2c2e); /* the drawn iPhone on desktop */
+	--frame-rim: light-dark(#3a3d40, #45484b);
+	--card-face: #0a0f1a; /* where a credit card face fades to */
+
+	/* Net worth card (deep blue in both modes) */
+	--h1: light-dark(#0a2458, #0b2250);
+	--h2: light-dark(#1553a8, #134890);
+	--hero-sub: #dbe7ff;
+	--hero-pos: #8cf2b4;
+	--hero-neg: #ffc2bd;
+	--hero-cash: #bfd4ff;
+	--hero-inv: #5eead4;
+	--hero-oth: #fde68a;
+
+	/* Passcode screen (dark in both modes) */
+	--lock-bg: #0a0f1f;
+	--lock-ink: #f5f6ff;
+	--lock-sub: #98a2c8;
+	--lock-acc: #8cbbff;
+	--lock-err: #ff8a80;
+	--lock-ok: #7fe0d3;
+
+	/* Data identity: category, asset class and event icons, chart slices (3:1 or better on cards) */
+	--c-blue: light-dark(#2f6fd0, #6ea8fe);
+	--c-indigo: light-dark(#4f46e5, #9aa0ff);
+	--c-periwinkle: light-dark(#5c6bc0, #aab4f0);
+	--c-violet: light-dark(#6e56cf, #b4a0f5);
+	--c-lavender: light-dark(#8257b5, #c9a8f0);
+	--c-purple: light-dark(#9b47b8, #d693ea);
+	--c-pink: light-dark(#c2397a, #f58dbb);
+	--c-rose: light-dark(#a9507f, #e8a0c8);
+	--c-red: light-dark(#c8352c, #ff8a80);
+	--c-orange: light-dark(#c2541f, #ff9b6a);
+	--c-amber: light-dark(#a96a12, #e8b15c);
+	--c-gold: light-dark(#96720a, #f0c43c);
+	--c-brown: light-dark(#8c6a3b, #cfa873);
+	--c-taupe: light-dark(#7c7262, #bdb3a2);
+	--c-green: light-dark(#2f7d46, #7bd694);
+	--c-emerald: light-dark(#12804a, #4ade9a);
+	--c-teal: light-dark(#0e7c86, #4fd1c5);
+	--c-cyan: light-dark(#1f7499, #63c3ee);
+	--c-steel: light-dark(#46708e, #8fb7d3);
+	--c-navy: light-dark(#27457a, #8fb0ea);
+	--c-slate: light-dark(#6b7280, #a0a9b8);
+}

@@ -38,13 +38,13 @@ function cardPanel(c) {
 function cardFace(c, ci) {
 	return [
 		[
-			`<div style="border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,${c.color},#0a0f1a);margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between">`,
+			`<div style="border-radius:18px;padding:16px;color:var(--on-solid);background:linear-gradient(135deg,${c.color},var(--card-face));margin-bottom:12px;aspect-ratio:1.7;display:flex;flex-direction:column;justify-content:space-between">`,
 		].join(''),
 		`<div class="flex" style="justify-content:space-between"><b>${escapeHtml(c.bank)}</b>${iconSvg('nfc')}</div>`,
 		[
 			`<div>`,
 			`<div style="font-size:12px;opacity:.7">Outstanding</div>`,
-			`<div class="big num" style="color:#fff">${formatMoney(ci.out)}</div>`,
+			`<div class="big num" style="color:var(--on-solid)">${formatMoney(ci.out)}</div>`,
 			`</div>`,
 		].join(''),
 		[
@@ -184,7 +184,7 @@ function cardsSpendingChart() {
 		labels: ks.map((k) => MONTH_SHORT_NAMES[+k.slice(5) - 1]),
 		series: appState.cards.map((card, i) => ({
 			name: card.name,
-			col: i ? '#E0673A' : '#1b3a6b',
+			col: i ? 'var(--c-orange)' : 'var(--c-navy)',
 			vals: ks.map((k) =>
 				sumBy(
 					appState.txns.filter(

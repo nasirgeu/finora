@@ -15,7 +15,7 @@ function homeCategoriesSection(ctx) {
 	const it = Object.entries(o).sort((a, b) => b[1] - a[1]);
 	const top = it.slice(0, 6).map(([k, v]) => ({ label: k, val: v, col: categoryIcon(k)[1] }));
 	const rest = sumBy(it.slice(6), (e) => e[1]);
-	if (rest) top.push({ label: 'Other', val: rest, col: '#b9b9be' });
+	if (rest) top.push({ label: 'Other', val: rest, col: 'var(--c-slate)' });
 	const body = top.length
 		? homeCategoryDonut(top, ps)
 		: emptyView('chart-pie', 'No expenses in this period');

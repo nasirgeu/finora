@@ -25,7 +25,11 @@ function remindersNext45Days() {
 					listItem({
 						icon: dataChip(
 							e.ic,
-							e.kind === 'Reminder' ? '#D97706' : e.inflow ? 'var(--pos)' : '#5F6BD8',
+							e.kind === 'Reminder'
+								? 'var(--warn)'
+								: e.inflow
+									? 'var(--pos)'
+									: 'var(--c-periwinkle)',
 						),
 						t1: escapeHtml(e.name),
 						t2: e.kind + ' · ' + relativeDayLabel(e.d) + ' · ' + dateLabel(e.d),
@@ -58,7 +62,7 @@ function remindersAddedForYou() {
 	if (ppfInUse()) {
 		rows.push(
 			listItem({
-				icon: dataChip('shield-check', '#5F6BD8'),
+				icon: dataChip('shield-check', 'var(--c-periwinkle)'),
 				t1: 'PPF deposit deadline',
 				t2: '31 March every year',
 				rt: toggleSwitch('ppfRemOn', appState.set.ppfRem !== false),
@@ -78,7 +82,7 @@ function remindersOwnList() {
 		(appState.reminders || [])
 			.map((reminder) =>
 				listItem({
-					icon: actionChip('bell', '#D9A100'),
+					icon: actionChip('bell'),
 					t1: escapeHtml(reminder.name),
 					t2:
 						(reminder.repeat === 'Once'
@@ -109,7 +113,7 @@ function remindersCalendarLink() {
 	return [
 		`<div class="list">`,
 		listItem({
-			icon: actionChip('calendar', '#c8352c'),
+			icon: actionChip('calendar', 'var(--neg)'),
 			t1: 'Open financial calendar',
 			go: 'calendar',
 		}),

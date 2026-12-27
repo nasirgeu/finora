@@ -6,15 +6,15 @@
 	overflow: hidden;
 	padding: 18px;
 	margin-bottom: 12px;
-	color: #fff;
+	color: var(--on-solid);
 	background: linear-gradient(150deg, var(--h1), var(--h2));
 	border-radius: var(--r-hero);
 	box-shadow:
 		light-dark(
-			0 12px 28px -14px rgba(10, 36, 88, 0.55),
-			0 10px 28px -14px rgba(19, 72, 144, 0.5)
+			0 12px 28px -14px color-mix(in srgb, var(--h1) 55%, transparent),
+			0 10px 28px -14px color-mix(in srgb, var(--h2) 50%, transparent)
 		),
-		0 1px 2px rgba(10, 36, 88, 0.25);
+		0 1px 2px color-mix(in srgb, var(--h1) 25%, transparent);
 }
 
 .hero::after {
@@ -32,7 +32,7 @@
 .hero .small,
 .hero .sub,
 .hero .t2 {
-	color: #dbe7ff;
+	color: var(--hero-sub);
 	opacity: 1;
 }
 
@@ -41,7 +41,7 @@
 }
 
 .hero .big {
-	color: #fff;
+	color: var(--on-solid);
 }
 
 .hero .eye {
@@ -54,7 +54,7 @@
 	width: 36px;
 	height: 36px;
 	background: rgba(255, 255, 255, 0.14);
-	color: #fff;
+	color: var(--on-solid);
 	border-radius: 18px;
 	border: 0;
 	cursor: pointer;
@@ -92,7 +92,7 @@
 	font: inherit;
 	font-size: 14px;
 	text-align: left;
-	color: #fff;
+	color: var(--on-solid);
 	background: transparent;
 	border: 0;
 	cursor: pointer;
@@ -118,7 +118,7 @@
 }
 
 .nwrow b.owed {
-	color: #ffc2bd;
+	color: var(--hero-neg);
 }
 
 .nwrow .ic {

@@ -8,11 +8,11 @@ let netWorthRange = '24';
 
 /** Chip colours for the asset groups. */
 const NET_WORTH_GROUP_COLORS = {
-	'Bank accounts': '#3A7BD5',
-	Cash: '#8E8E93',
-	Investments: '#635BFF',
-	Retirement: '#5F6BD8',
-	'Other assets': '#8A7F6E',
+	'Bank accounts': 'var(--c-blue)',
+	Cash: 'var(--c-slate)',
+	Investments: 'var(--c-indigo)',
+	Retirement: 'var(--c-periwinkle)',
+	'Other assets': 'var(--c-taupe)',
 };
 
 /** The order the asset groups are listed in. */
@@ -25,7 +25,13 @@ const NET_WORTH_GROUP_ORDER = [
 ];
 
 /** Colours for the segments of the liability breakdown bar, used in turn. */
-const NET_WORTH_LIABILITY_COLORS = ['#c8352c', '#E0673A', '#D9A100', '#8C6A3B', '#A25BD0'];
+const NET_WORTH_LIABILITY_COLORS = [
+	'var(--neg)',
+	'var(--c-orange)',
+	'var(--c-gold)',
+	'var(--c-brown)',
+	'var(--c-purple)',
+];
 
 screens.networth = () => {
 	const N = netWorth();
@@ -134,7 +140,7 @@ function netWorthAllocationCard(gsum) {
 	const items = Object.entries(gsum).map(([g, v]) => ({
 		label: g,
 		val: v,
-		col: NET_WORTH_GROUP_COLORS[g] || '#888',
+		col: NET_WORTH_GROUP_COLORS[g] || 'var(--c-slate)',
 	}));
 	return [
 		`<div class="card">`,
@@ -172,7 +178,7 @@ function netWorthLiabilitiesSection(N) {
 	const rows = N.lp
 		.map((p) =>
 			listItem({
-				icon: actionChip(p.ic, '#c8352c'),
+				icon: actionChip(p.ic, 'var(--neg)'),
 				t1: escapeHtml(p.name),
 				t2: p.grp,
 				rt: `<span class="num neg">${formatMoney(p.val)}</span>`,
@@ -232,17 +238,17 @@ function netWorthAddMenu() {
 		[
 			`<div class="list">`,
 			listItem({
-				icon: actionChip('landmark', '#3A7BD5'),
+				icon: actionChip('landmark'),
 				t1: 'Bank account or wallet',
 				act: 'addAcct',
 				chev: 1,
 			}),
 		].join(''),
-		`${listItem({ icon: actionChip('box', '#8A7F6E'), t1: 'Other asset (NPS, bonds, property…)', act: 'addOther', chev: 1 })}`,
-		`${listItem({ icon: actionChip('file-minus', '#c8352c'), t1: 'Other debt', act: 'addOL', chev: 1 })}`,
+		`${listItem({ icon: actionChip('box'), t1: 'Other asset (NPS, bonds, property…)', act: 'addOther', chev: 1 })}`,
+		`${listItem({ icon: actionChip('file-minus', 'var(--neg)'), t1: 'Other debt', act: 'addOL', chev: 1 })}`,
 		[
 			listItem({
-				icon: actionChip('landmark', '#8C6A3B'),
+				icon: actionChip('landmark'),
 				t1: 'Loan with EMI schedule',
 				act: 'addLoan',
 				chev: 1,

@@ -211,7 +211,7 @@ function homeBackupCard() {
 			` style="gap:12px;border:1px solid color-mix(in srgb,var(--neg) 35%,transparent)"`,
 			` data-act="bkNow">`,
 		].join(''),
-		`<span class="ib" style="background:#c8352c">${iconSvg('database-backup')}</span>`,
+		`<span class="ib" style="background:var(--neg-solid)">${iconSvg('database-backup')}</span>`,
 		[
 			`<div class="grow">`,
 			`<b>Back up your data</b>`,

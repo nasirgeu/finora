@@ -29,14 +29,21 @@ function progressSheetBody(v) {
 /** One row per part of the total, each opening its screen. */
 function progressRows(v) {
 	return [
-		['Actual savings', 'Everything you own today', v.actual, 'scale', '#635BFF', 'networth'],
-		['Family savings', 'Money given to family as saving', v.fam, 'users', '#EC4899', 'given'],
+		['Actual savings', 'Everything you own today', v.actual, 'scale', 'var(--acc)', 'networth'],
+		[
+			'Family savings',
+			'Money given to family as saving',
+			v.fam,
+			'users',
+			'var(--c-pink)',
+			'given',
+		],
 		[
 			'Debt reduction',
 			'Loan principal you have repaid',
 			v.debt,
 			'hand-coins',
-			'#0FA3B1',
+			'var(--c-teal)',
 			'loans',
 		],
 	]

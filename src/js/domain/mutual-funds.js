@@ -29,7 +29,7 @@ function syncFunds() {
 			plan: customFund.plan || 'Direct · Growth',
 			cat: customFund.cat || 'Other',
 			amc: customFund.amc || '',
-			col: customFund.col || '#635BFF',
+			col: paletteColor(customFund.col || FUND_SWATCHES[0]),
 			custom: true,
 			n0: 1,
 			mu: 0,

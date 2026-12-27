@@ -25,7 +25,7 @@
 .tg i {
 	position: absolute;
 	inset: 0;
-	background: light-dark(#d0d5dd, #3b4a63);
+	background: var(--switch-off);
 	border-radius: 16px;
 	transition: background-color 0.2s;
 }
@@ -36,7 +36,7 @@
 	top: 2px;
 	width: 27px;
 	height: 27px;
-	background: #fff;
+	background: var(--on-solid);
 	border-radius: 50%;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 	transition: 0.2s;
@@ -44,7 +44,7 @@
 }
 
 .tg input:checked + i {
-	background: var(--acc);
+	background: var(--acc-solid);
 }
 
 .tg input:focus-visible + i {

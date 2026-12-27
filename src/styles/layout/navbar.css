@@ -89,8 +89,8 @@
 	padding: 0 3px;
 	font-size: 10px;
 	font-weight: 700;
-	background: var(--neg);
-	color: #fff;
+	background: var(--neg-solid);
+	color: var(--on-solid);
 	border-radius: 8px;
 }
 

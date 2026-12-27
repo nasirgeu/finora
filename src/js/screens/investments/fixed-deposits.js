@@ -36,7 +36,7 @@ function fdMaturityRow(x) {
 			? 'Matures ' + dateLabel(x.mat) + ' · in ' + x.left + ' days'
 			: 'Matured ' + dateLabel(x.mat);
 	return listItem({
-		icon: actionChip('piggy-bank', '#3E9B5B'),
+		icon: actionChip('piggy-bank'),
 		t1: escapeHtml(x.bank) + ' · ' + x.rate + '% · ' + tenure + ' yrs',
 		t2: when + ' · ' + x.type + (x.remind ? ' · reminder on' : ''),
 		rt: `<span class="num">${formatMoney(x.val)}</span>`,

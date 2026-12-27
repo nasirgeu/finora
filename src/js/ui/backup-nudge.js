@@ -23,7 +23,7 @@ function backupNudgeBody(days) {
 	return [
 		[
 			`<div style="text-align:center;margin:6px 0 14px">`,
-			`<span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:#c8352c">${iconSvg('triangle-alert')}</span>`,
+			`<span class="ib" style="width:60px;height:60px;border-radius:18px;margin:0 auto 10px;background:var(--neg-solid)">${iconSvg('triangle-alert')}</span>`,
 			`<div class="mid2">${when}</div>`,
 			`</div>`,
 		].join(''),

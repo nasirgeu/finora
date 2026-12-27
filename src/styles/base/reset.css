@@ -7,7 +7,6 @@
    COLOUR and TYPE: iOS greys, one deep teal accent, Inter tuned like SF Pro
    LAYOUT: device frame centred; full-bleed app on phones */
 :root {
-	--page: light-dark(#dfe3e3, #060707);
 	color-scheme: light dark;
 }
 

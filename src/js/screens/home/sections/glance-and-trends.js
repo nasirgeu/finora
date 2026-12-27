@@ -31,7 +31,7 @@ function homeEmergencyFundCard(liq, efT, efP, hs2) {
 			`</span>`,
 			`</div>`,
 		].join(''),
-		`<div style="margin:7px 0 3px">${progressBar(efP, efP >= 100 ? 'var(--pos)' : '#3A7BD5')}</div>`,
+		`<div style="margin:7px 0 3px">${progressBar(efP, efP >= 100 ? 'var(--pos)' : 'var(--c-blue)')}</div>`,
 		`<div class="tiny sub">${months}</div></div>`,
 	].join('');
 }

@@ -65,7 +65,7 @@ function insightFoodPace(c, l12, k, dn) {
 	return [
 		{
 			ic: 'utensils',
-			col: '#E0673A',
+			col: 'var(--c-orange)',
 			t: `You’ve spent ${formatMoneyShort(food)} on food so far — ahead of your monthly average of ${formatMoneyShort(foodAvg)} for this point in the month.`,
 			go: 'an',
 		},
@@ -95,7 +95,7 @@ function insightEmergencyFund(avgE) {
 	return [
 		{
 			ic: 'umbrella',
-			col: '#3A7BD5',
+			col: 'var(--c-blue)',
 			t: `Your emergency fund (bank balances and FDs) covers ${(liq / avgE).toFixed(1)} months of expenses${liq / avgE < 6 ? ' — aim for 6' : ''}.`,
 		},
 	];
@@ -165,7 +165,7 @@ function insightLoanPayoff() {
 	return [
 		{
 			ic: 'hand-coins',
-			col: '#8C6A3B',
+			col: 'var(--c-brown)',
 			t: `Paying ₹10,000 extra a month could close your ${car.name.toLowerCase()} ${li.left - faster.months} months earlier and save about ${formatMoneyShort(save)} in interest.`,
 			go: 'loan',
 			p: { id: car.id },
@@ -181,7 +181,7 @@ function insightGoalBehind() {
 		.slice(0, 1)
 		.map((g) => ({
 			ic: 'target',
-			col: '#A25BD0',
+			col: 'var(--c-purple)',
 			t: `${g.name} is behind: ${formatMoneyShort(g.left)} to go — about ${formatMoneyShort(g.need)} a month would reach it by ${monthLabel(monthKeyOf(g.date))}.`,
 			go: 'goals',
 		}));
@@ -305,7 +305,7 @@ function insightSubscriptions(pk) {
 	return [
 		{
 			ic: 'repeat',
-			col: '#7A62C9',
+			col: 'var(--c-lavender)',
 			t: `Subscriptions cost you ${formatMoney(subs)} last month, ${formatMoneyShort(subs * 12)} a year.`,
 			go: 'recurring',
 		},

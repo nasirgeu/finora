@@ -38,7 +38,7 @@ function rulesDetectionsLink() {
 	return [
 		`<div class="list">`,
 		listItem({
-			icon: actionChip('scan-search', '#5F6BD8'),
+			icon: actionChip('scan-search'),
 			t1: 'Smart detections',
 			t2: 'Recurring, subscriptions, refunds, anomalies and more',
 			go: 'detect',

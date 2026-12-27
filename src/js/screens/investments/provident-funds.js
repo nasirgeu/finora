@@ -287,7 +287,12 @@ function epfBalanceChart(c) {
 	const chart = lineChart({
 		labels: c.hist.map((h) => financialYearLabel(h.fy).replace('FY ', '')),
 		series: [
-			{ name: 'EPF balance', col: '#D14D86', vals: c.hist.map((h) => h.close), area: true },
+			{
+				name: 'EPF balance',
+				col: 'var(--c-pink)',
+				vals: c.hist.map((h) => h.close),
+				area: true,
+			},
 		],
 		h: 120,
 	});

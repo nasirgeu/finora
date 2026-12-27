@@ -36,7 +36,7 @@ function stockRow(holding) {
 		? ' · CAGR ' + formatPercent(cagr(holding.inv, holding.val, holding.date))
 		: '';
 	return listItem({
-		icon: actionChip('trending-up', holding.type === 'ETF' ? '#0FA3B1' : '#3A7BD5'),
+		icon: actionChip('trending-up'),
 		t1: escapeHtml(holding.name) + ' <span class="pill">' + holding.type + '</span>',
 		t2:
 			holding.qty +

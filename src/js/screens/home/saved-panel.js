@@ -8,9 +8,9 @@
 function savedTile(b) {
 	if (b.exp > b.inc) return savedTileOverspent(b);
 	const parts = [
-		['Put aside', b.inv, '#635BFF'],
-		['Debt', b.debt, '#0FA3B1'],
-		['In bank', b.kept, '#9AA3B2'],
+		['Put aside', b.inv, 'var(--acc)'],
+		['Debt', b.debt, 'var(--c-teal)'],
+		['In bank', b.kept, 'var(--c-slate)'],
 	];
 	const legend = parts.map(savedTileLegendRow).join('');
 	// The parts are joined with a newline and a space, exactly as the old single template did.

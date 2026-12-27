@@ -201,7 +201,12 @@ function analyticsLifeInvestments(h) {
 	const chart = lineChart({
 		labels: h.map((x) => monthLabel(x.k)),
 		series: [
-			{ name: 'Investments', col: '#5F6BD8', vals: h.map((x) => x.inv), area: true },
+			{
+				name: 'Investments',
+				col: 'var(--c-periwinkle)',
+				vals: h.map((x) => x.inv),
+				area: true,
+			},
 			{
 				name: 'Money put in',
 				col: 'var(--sub)',
@@ -230,7 +235,7 @@ function analyticsLifeSpendingTrend(d) {
 		series: [
 			{
 				name: 'Spending',
-				col: '#E0673A',
+				col: 'var(--c-orange)',
 				vals: ks.map((k) =>
 					analyticsState.cats.length
 						? sumBy(

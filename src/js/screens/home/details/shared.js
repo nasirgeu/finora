@@ -20,7 +20,7 @@ function usualOf(c) {
 
 /** Colour of a category, grey when it is unknown. */
 function categoryColour(n) {
-	return (CATS[n] || [0, '#8E8E93'])[1];
+	return (CATS[n] || [0, 'var(--c-slate)'])[1];
 }
 
 /** Bars of spending per day of the month, with the days still to come greyed out. */

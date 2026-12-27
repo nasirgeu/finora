@@ -106,7 +106,7 @@ function donutBlock(cats, total) {
 	const top = items.slice(0, 7);
 	const rest = sumBy(items.slice(7), (x) => x[1]);
 	const di = top.map(([k, v]) => ({ label: k, val: v, col: categoryIcon(k)[1] }));
-	if (rest) di.push({ label: 'Other', val: rest, col: '#b9b9be' });
+	if (rest) di.push({ label: 'Other', val: rest, col: 'var(--c-slate)' });
 	const donut = donutChart({
 		items: di,
 		size: 150,

@@ -267,7 +267,7 @@ const REPORTS = [
 
 /** One row of the reports list: icon, name, what it covers, and a link to the report. */
 function reportListRow([k, n, i, s]) {
-	return listItem({ icon: actionChip(i, '#635BFF'), t1: n, t2: s(), go: 'report', p: { k } });
+	return listItem({ icon: actionChip(i), t1: n, t2: s(), go: 'report', p: { k } });
 }
 
 screens.reports = () => ({

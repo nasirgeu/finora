@@ -76,7 +76,7 @@ function goldRateRows(rateSet) {
 /** One holding row: type, weight and purity, purchase details, value and return. */
 function goldHoldingRow(goldHolding) {
 	return listItem({
-		icon: actionChip('gem', '#C2872B'),
+		icon: actionChip('gem'),
 		t1:
 			escapeHtml(goldHolding.type) +
 			' · ' +
