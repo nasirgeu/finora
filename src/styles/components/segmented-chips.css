@@ -46,6 +46,16 @@
 	margin: 0;
 }
 
+/* the transaction type row: a little closer, so Filters is not cut off */
+.chips.tight {
+	gap: 6px;
+}
+
+.chips.tight .chip {
+	padding-right: 10px;
+	padding-left: 10px;
+}
+
 .chips::-webkit-scrollbar {
 	display: none;
 }

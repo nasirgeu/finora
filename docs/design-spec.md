@@ -373,7 +373,7 @@ Month-to-month swiping on the whole screen is **Proposed**: it would clash with 
 
 ### 5.4 Screen B: Add or edit transaction
 
-**Order:** Cancel · title · Save → type switch → amount → quick categories → title and category → account and method → Today / Yesterday, date, time → one-time, repeats, tags, note → receipt → Save and add another.
+**Order:** Cancel · title → type switch → amount → quick categories → title and category → account and method → Today / Yesterday and date → **More details** (time, one-time, repeats, tags, note; open when the entry has tags or a note) → receipt. **Save** (and, for a new entry, Save and add another) stays in a bar at the bottom of the sheet.
 
 | Part | Rules | Status |
 |---|---|---|

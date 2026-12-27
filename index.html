@@ -1760,6 +1760,16 @@ select:focus-visible,
 	margin: 0;
 }
 
+/* the transaction type row: a little closer, so Filters is not cut off */
+.chips.tight {
+	gap: 6px;
+}
+
+.chips.tight .chip {
+	padding-right: 10px;
+	padding-left: 10px;
+}
+
 .chips::-webkit-scrollbar {
 	display: none;
 }
@@ -2121,7 +2131,7 @@ select:focus-visible,
 	bottom: 0;
 	z-index: 30;
 	display: grid;
-	grid-template-columns: 1.5fr 1.5fr 68px 1fr 1fr 1fr;
+	grid-template-columns: 1.5fr 1.5fr 68px 1.15fr 1fr 0.85fr;
 	align-items: start;
 	height: 84px;
 	padding: 6px 0 0;
@@ -3526,6 +3536,83 @@ body.kb .body {
 	80% {
 		transform: translateX(8px);
 	}
+}
+
+/* "More details": the rarely used fields */
+.morebtn {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	min-height: 48px;
+	margin-bottom: 14px;
+	padding: 0 14px;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	background: var(--card);
+	color: var(--acc);
+	border: 0;
+	border-radius: 14px;
+	cursor: pointer;
+}
+
+.morebtn .ic {
+	width: 17px;
+	height: 17px;
+	transition: transform 0.2s;
+}
+
+.morebtn[aria-expanded='true'] .ic {
+	transform: rotate(90deg);
+}
+
+.fold {
+	display: none;
+}
+
+.fold.open {
+	display: block;
+}
+
+/* The Save bar stays at the bottom of the sheet; it owns that space, so nothing scrolls past under it */
+.sheet .sb:has(.ffoot),
+body.full .sheet .sb:has(.ffoot),
+body.full.kb .sheet .sb:has(.ffoot) {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 0;
+}
+
+.sheet .sb:has(.ffoot) > * {
+	flex-shrink: 0;
+}
+
+.ffoot {
+	position: sticky;
+	bottom: 0;
+	z-index: 4;
+	display: flex;
+	gap: 8px;
+	margin: auto -16px 0;
+	padding: 14px 16px calc(12px + env(safe-area-inset-bottom));
+	background: linear-gradient(transparent, var(--bg) 14px);
+}
+
+.ffoot .btn {
+	flex: 1;
+	padding: 0 8px;
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+body.kb .ffoot {
+	padding-bottom: 8px;
+}
+
+/* the Undo message keeps clear of the Save bar */
+.phone:has(.ffoot) .toast.toast {
+	bottom: calc(86px + env(safe-area-inset-bottom));
 }
 
 /* Motion
@@ -13672,7 +13759,7 @@ function txTypeChips(nf) {
 		`</button>`,
 	].join('');
 	const sort = `<button class="chip" data-act="txsort">${iconSvg('arrow-down-up')}${TX_SORT_LABELS[transactionFilters.sort]}</button>`;
-	return `<div class="chips">${types}${filters}${sort}</div>`;
+	return `<div class="chips tight">${types}${filters}${sort}</div>`;
 }
 
 /** "N selected / Select all shown / Clear" line, only while selecting. */
@@ -14738,7 +14825,7 @@ function txDateShortcuts(date) {
 	return `<div class="chips wrap" id="fdq">${chips.join('')}</div>`;
 }
 
-/** Date and time fields. */
+/** The date shortcuts and the date field. */
 function txDateGroup(t) {
 	return [
 		txDateShortcuts(t.date),
@@ -14747,9 +14834,8 @@ function txDateGroup(t) {
 			`<label>`,
 			`<span>Date</span>`,
 			`<input id="fd" type="date" value="${t.date}" max="${addDays(TODAY_KEY, 365)}">`,
-			`</label>`,
+			`</label></div>`,
 		].join(''),
-		`<label><span>Time</span><input id="fti" type="time" value="${t.time}"></label></div>`,
 	].join('');
 }
 
@@ -14805,11 +14891,22 @@ function txTagsNote(t) {
 	].join('');
 }
 
-/** The optional rows (one-time, repeats), then tags and note; closes the .form wrapper. */
+/**
+ * The rarely used fields (time, one-time, repeats, tags, note), folded under "More details" and already
+ * open when the entry has tags or a note. Closes the .form wrapper.
+ */
 function txExtraGroup(t, isNew) {
+	const open = Boolean(t.note || (t.tags || []).length);
 	const oneTime = isNew ? txOneTimeSwitch() : '';
 	const repeats = isNew && !t.noRepeat ? txRepeatPicker() : '';
-	return oneTime + repeats + txTagsNote(t) + '</div>';
+	return [
+		`<button type="button" class="morebtn" id="fmore" aria-expanded="${open}">`,
+		`More details${iconSvg('chevron-right')}</button>`,
+		`<div class="fold${open ? ' open' : ''}" id="ffold">`,
+		`<div class="fl"><label><span>Time</span><input id="fti" type="time" value="${t.time}"></label></div>`,
+		oneTime + repeats + txTagsNote(t),
+		`</div></div>`,
+	].join('');
 }
 
 /** Note shown when the transaction already has a receipt photo. */
@@ -14821,7 +14918,7 @@ function txReceiptNote(t) {
 
 /** "Save & add another": saves the entry and keeps the form open for the next one (new entries only). */
 function txAddAnotherButton() {
-	return `<button type="button" class="btn sec" id="fsm" style="margin-top:14px">Save &amp; add another</button>`;
+	return `<button type="button" class="btn sec" id="fsm">Save &amp; add another</button>`;
 }
 
 /** Sheet body of the transaction form. */
@@ -14836,7 +14933,7 @@ function txFormBody(t, isNew, type) {
 		txDateGroup(t),
 		txExtraGroup(t, isNew),
 		txReceiptNote(t),
-		isNew ? txAddAnotherButton() : '',
+		`<div class="ffoot" id="ffoot">${isNew ? txAddAnotherButton() : ''}</div>`,
 	].join('\n ');
 }
 
@@ -14862,6 +14959,8 @@ function txForm(t, label) {
 			txWireAmountPreview(sheetBody);
 			txWireQuickCategories(sheetBody, state);
 			txWireDateShortcuts(sheetBody);
+			txWireMore(sheetBody);
+			txWireSaveBar(sheetBody, overlay);
 			txWireAmountEntry(sheetBody, overlay);
 			if (isNew) {
 				txWireMerchantAutofill(sheetBody, state);
@@ -14932,6 +15031,23 @@ function txWireAmountEntry(sheetBody, overlay) {
 	};
 	amount.addEventListener('input', dim);
 	dim();
+}
+
+/** "More details" opens and closes the rarely used fields. */
+function txWireMore(sheetBody) {
+	const button = sheetBody.querySelector('#fmore');
+	button.addEventListener('click', () => {
+		const open = sheetBody.querySelector('#ffold').classList.toggle('open');
+		button.setAttribute('aria-expanded', String(open));
+	});
+}
+
+/** Moves Save from the sheet's header to a bar at the bottom, where a thumb reaches it. */
+function txWireSaveBar(sheetBody, overlay) {
+	const save = overlay.querySelector('[data-x=ok]');
+	save.replaceWith(document.createElement('span'));
+	save.className = 'btn';
+	sheetBody.querySelector('#ffoot').append(save);
 }
 
 /** Shakes the amount when Save is tapped without a usable one. */

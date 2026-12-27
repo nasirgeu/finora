@@ -82,3 +82,80 @@
 		transform: translateX(8px);
 	}
 }
+
+/* "More details": the rarely used fields */
+.morebtn {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	min-height: 48px;
+	margin-bottom: 14px;
+	padding: 0 14px;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	background: var(--card);
+	color: var(--acc);
+	border: 0;
+	border-radius: 14px;
+	cursor: pointer;
+}
+
+.morebtn .ic {
+	width: 17px;
+	height: 17px;
+	transition: transform 0.2s;
+}
+
+.morebtn[aria-expanded='true'] .ic {
+	transform: rotate(90deg);
+}
+
+.fold {
+	display: none;
+}
+
+.fold.open {
+	display: block;
+}
+
+/* The Save bar stays at the bottom of the sheet; it owns that space, so nothing scrolls past under it */
+.sheet .sb:has(.ffoot),
+body.full .sheet .sb:has(.ffoot),
+body.full.kb .sheet .sb:has(.ffoot) {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 0;
+}
+
+.sheet .sb:has(.ffoot) > * {
+	flex-shrink: 0;
+}
+
+.ffoot {
+	position: sticky;
+	bottom: 0;
+	z-index: 4;
+	display: flex;
+	gap: 8px;
+	margin: auto -16px 0;
+	padding: 14px 16px calc(12px + env(safe-area-inset-bottom));
+	background: linear-gradient(transparent, var(--bg) 14px);
+}
+
+.ffoot .btn {
+	flex: 1;
+	padding: 0 8px;
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+body.kb .ffoot {
+	padding-bottom: 8px;
+}
+
+/* the Undo message keeps clear of the Save bar */
+.phone:has(.ffoot) .toast.toast {
+	bottom: calc(86px + env(safe-area-inset-bottom));
+}

@@ -317,6 +317,7 @@ const ok = (c, m) => {
 		await p.fill('#fa', '50000');
 		await p.fill('#fm', 'New phone');
 		await p.fill('#fd', '2026-12-08');
+		await p.click('#fmore');
 		await p.check('#fot');
 		await p.click('.sheet button:has-text("Save")');
 		await p.waitForTimeout(300);

@@ -28,6 +28,23 @@ function txWireAmountEntry(sheetBody, overlay) {
 	dim();
 }
 
+/** "More details" opens and closes the rarely used fields. */
+function txWireMore(sheetBody) {
+	const button = sheetBody.querySelector('#fmore');
+	button.addEventListener('click', () => {
+		const open = sheetBody.querySelector('#ffold').classList.toggle('open');
+		button.setAttribute('aria-expanded', String(open));
+	});
+}
+
+/** Moves Save from the sheet's header to a bar at the bottom, where a thumb reaches it. */
+function txWireSaveBar(sheetBody, overlay) {
+	const save = overlay.querySelector('[data-x=ok]');
+	save.replaceWith(document.createElement('span'));
+	save.className = 'btn';
+	sheetBody.querySelector('#ffoot').append(save);
+}
+
 /** Shakes the amount when Save is tapped without a usable one. */
 function txNudgeAmount(sheetBody) {
 	const amount = sheetBody.querySelector('#fa');

@@ -319,7 +319,7 @@ function txTypeChips(nf) {
 		`</button>`,
 	].join('');
 	const sort = `<button class="chip" data-act="txsort">${iconSvg('arrow-down-up')}${TX_SORT_LABELS[transactionFilters.sort]}</button>`;
-	return `<div class="chips">${types}${filters}${sort}</div>`;
+	return `<div class="chips tight">${types}${filters}${sort}</div>`;
 }
 
 /** "N selected / Select all shown / Clear" line, only while selecting. */

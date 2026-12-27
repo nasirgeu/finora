@@ -220,7 +220,7 @@ function txDateShortcuts(date) {
 	return `<div class="chips wrap" id="fdq">${chips.join('')}</div>`;
 }
 
-/** Date and time fields. */
+/** The date shortcuts and the date field. */
 function txDateGroup(t) {
 	return [
 		txDateShortcuts(t.date),
@@ -229,9 +229,8 @@ function txDateGroup(t) {
 			`<label>`,
 			`<span>Date</span>`,
 			`<input id="fd" type="date" value="${t.date}" max="${addDays(TODAY_KEY, 365)}">`,
-			`</label>`,
+			`</label></div>`,
 		].join(''),
-		`<label><span>Time</span><input id="fti" type="time" value="${t.time}"></label></div>`,
 	].join('');
 }
 
@@ -287,11 +286,22 @@ function txTagsNote(t) {
 	].join('');
 }
 
-/** The optional rows (one-time, repeats), then tags and note; closes the .form wrapper. */
+/**
+ * The rarely used fields (time, one-time, repeats, tags, note), folded under "More details" and already
+ * open when the entry has tags or a note. Closes the .form wrapper.
+ */
 function txExtraGroup(t, isNew) {
+	const open = Boolean(t.note || (t.tags || []).length);
 	const oneTime = isNew ? txOneTimeSwitch() : '';
 	const repeats = isNew && !t.noRepeat ? txRepeatPicker() : '';
-	return oneTime + repeats + txTagsNote(t) + '</div>';
+	return [
+		`<button type="button" class="morebtn" id="fmore" aria-expanded="${open}">`,
+		`More details${iconSvg('chevron-right')}</button>`,
+		`<div class="fold${open ? ' open' : ''}" id="ffold">`,
+		`<div class="fl"><label><span>Time</span><input id="fti" type="time" value="${t.time}"></label></div>`,
+		oneTime + repeats + txTagsNote(t),
+		`</div></div>`,
+	].join('');
 }
 
 /** Note shown when the transaction already has a receipt photo. */
@@ -303,7 +313,7 @@ function txReceiptNote(t) {
 
 /** "Save & add another": saves the entry and keeps the form open for the next one (new entries only). */
 function txAddAnotherButton() {
-	return `<button type="button" class="btn sec" id="fsm" style="margin-top:14px">Save &amp; add another</button>`;
+	return `<button type="button" class="btn sec" id="fsm">Save &amp; add another</button>`;
 }
 
 /** Sheet body of the transaction form. */
@@ -318,7 +328,7 @@ function txFormBody(t, isNew, type) {
 		txDateGroup(t),
 		txExtraGroup(t, isNew),
 		txReceiptNote(t),
-		isNew ? txAddAnotherButton() : '',
+		`<div class="ffoot" id="ffoot">${isNew ? txAddAnotherButton() : ''}</div>`,
 	].join('\n ');
 }
 
@@ -344,6 +354,8 @@ function txForm(t, label) {
 			txWireAmountPreview(sheetBody);
 			txWireQuickCategories(sheetBody, state);
 			txWireDateShortcuts(sheetBody);
+			txWireMore(sheetBody);
+			txWireSaveBar(sheetBody, overlay);
 			txWireAmountEntry(sheetBody, overlay);
 			if (isNew) {
 				txWireMerchantAutofill(sheetBody, state);
