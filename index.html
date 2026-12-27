@@ -780,7 +780,7 @@ body.desk .body:has(.bulk) {
 /* The bulk-edit bar.
    A sticky element sticks to the content edge of its scroller, which sits inside .body's bottom
    padding, so the padding is dropped while the bar is shown and its room is left as the bar's own
-   bottom margin instead (the Finora AI composer does the same). */
+   bottom margin instead. */
 .body:has(.bulk) {
 	padding-bottom: 0;
 }
@@ -2467,25 +2467,7 @@ select:focus-visible,
 }
 
 /* Small widgets
-   Message bubbles, key-value lists, step dots and tables. */
-
-.msg {
-	padding: 12px 14px;
-	margin-bottom: 10px;
-	background: var(--card);
-	border-radius: 16px;
-	box-shadow: var(--shadow);
-}
-
-.msg .sms {
-	padding: 9px 11px;
-	margin: 6px 0 10px;
-	font-size: 13px;
-	line-height: 1.45;
-	background: var(--card2);
-	color: var(--ink);
-	border-radius: 12px;
-}
+   Key-value lists, step dots and tables. */
 
 .kv {
 	display: grid;
@@ -2841,38 +2823,6 @@ body.full .lock.pk {
 	}
 }
 
-/* Chat bubbles
-   Finora AI conversation bubbles. */
-
-.chat {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-}
-
-.bub {
-	max-width: 88%;
-	padding: 10px 13px;
-	font-size: 14.5px;
-	line-height: 1.45;
-	white-space: pre-wrap;
-	border-radius: 18px;
-}
-
-.bub.me {
-	align-self: flex-end;
-	background: var(--acc);
-	color: var(--on);
-	border-bottom-right-radius: 6px;
-}
-
-.bub.ai {
-	align-self: flex-start;
-	background: var(--card);
-	border-bottom-left-radius: 6px;
-	box-shadow: var(--shadow);
-}
-
 /* Empty states and drop zone
    Placeholder blocks and the file drop zone. */
 
@@ -3090,103 +3040,6 @@ body.full.kb .sheet .sb {
 
 body.kb .body {
 	padding-bottom: 4px;
-}
-
-/* Finora AI composer
-   Sticky message composer. */
-
-/* Finora AI composer */
-.body:has(.cfoc) {
-	padding-bottom: 0;
-}
-
-.cfoc {
-	position: sticky;
-	bottom: var(--tbh, 84px);
-	z-index: 5;
-	padding: 6px 0 40px;
-	background: var(--bg);
-}
-
-.cfoc .chips {
-	display: flex;
-	flex-wrap: nowrap;
-	gap: 8px;
-	overflow-x: auto;
-	padding: 2px 0 8px;
-	margin: 0;
-	scrollbar-width: none;
-}
-
-.cfoc .chips::-webkit-scrollbar {
-	display: none;
-}
-
-.cfoc .chip {
-	white-space: nowrap;
-}
-
-.cfoc form {
-	display: flex;
-	align-items: flex-end;
-	gap: 8px;
-	padding: 4px 4px 4px 16px;
-	background: var(--card);
-	border: 0.5px solid var(--line);
-	border-radius: 22px;
-	box-shadow: var(--shadow);
-}
-
-.cfoc textarea {
-	flex: 1;
-	overflow-y: auto;
-	min-width: 0;
-	min-height: 40px;
-	max-height: 112px;
-	padding: 9px 0;
-	font: inherit;
-	font-size: 16px;
-	line-height: 22px;
-	background: none;
-	color: var(--ink);
-	border: 0;
-	outline: 0;
-	resize: none;
-}
-
-.cfoc .snd {
-	display: grid;
-	place-items: center;
-	flex: none;
-	width: 36px;
-	height: 36px;
-	margin: 2px 0;
-	padding: 0;
-	background: var(--acc);
-	color: var(--on);
-	border-radius: 18px;
-	border: 0;
-	transition: opacity 0.15s;
-	cursor: pointer;
-}
-
-.cfoc .snd:disabled {
-	opacity: 0.35;
-}
-
-.cfoc .snd .ic {
-	width: 18px;
-	height: 18px;
-	stroke-width: 2.6;
-}
-
-body.kb .cfoc {
-	bottom: 0;
-	padding-bottom: 8px;
-}
-
-body.kb .cfoc .chips {
-	display: none;
 }
 
 /* Spacing rules
@@ -4908,7 +4761,6 @@ function generateDemoState() {
 	addDemoCardBillPayments(ctx, S);
 	settleDemoLedger(ctx, S);
 	S.navSeed = 1357;
-	addDemoSmsInbox(S, ctx.T);
 	S.audit = demoAuditLog(START, ctx.T);
 	return S;
 }
@@ -4958,6 +4810,7 @@ function demoBaseState(START) {
 		sal: [],
 		audit: [],
 		files: [],
+		inbox: [],
 		dismissed: [],
 		notifs: [],
 		set: {
@@ -4981,7 +4834,7 @@ function demoBaseState(START) {
 			onboarded: false,
 			seenLook: true,
 			dash: {
-				order: ['nw', 'month', 'safe', 'ive', 'recent', 'upcoming', 'insights', 'health'],
+				order: ['nw', 'month', 'safe', 'ive', 'recent', 'upcoming', 'insights'],
 				off: [],
 			},
 		},
@@ -5647,93 +5500,10 @@ function addDemoInterestAndCashback({ R, ri, add }, { k, m }) {
 }
 
 /**
- * Demo data: SMS inbox and audit log
+ * Demo data: audit log
  *
- * Sample bank SMS messages for the inbox and a short audit trail. Only used by the #demo data.
+ * A short audit trail. Only used by the #demo data.
  */
-
-// Sample bank SMS messages (simulated; shown only in demo mode).
-function addDemoSmsInbox(S, T) {
-	// SMS inbox (simulated)
-	const hd = T.find(
-		(t) => t.acct === 'hdfc' && t.method === 'UPI' && t.ref && t.type === 'expense',
-	);
-	const y1 = addDays(TODAY_KEY, -1);
-	const y2 = addDays(TODAY_KEY, -2);
-	const f = (s) => {
-		const d = parseDateKey(s);
-		return (
-			padTwoDigits(d.getDate()) +
-			'/' +
-			padTwoDigits(d.getMonth() + 1) +
-			'/' +
-			String(d.getFullYear()).slice(2)
-		);
-	};
-	const f2 = (s) => {
-		const d = parseDateKey(s);
-		return (
-			padTwoDigits(d.getDate()) +
-			MONTH_SHORT_NAMES[d.getMonth()] +
-			String(d.getFullYear()).slice(2)
-		);
-	};
-	const f3 = (s) => {
-		const d = parseDateKey(s);
-		return (
-			padTwoDigits(d.getDate()) +
-			'-' +
-			MONTH_SHORT_NAMES[d.getMonth()] +
-			'-' +
-			String(d.getFullYear()).slice(2)
-		);
-	};
-	S.inbox = [
-		{
-			id: 'm1',
-			from: 'HDFCBK',
-			at: TODAY_KEY + ' 13:42',
-			text: `Sent Rs.486.00 From HDFC Bank A/C *4821 To SWIGGY On ${f(TODAY_KEY)} Ref 634512987654 Not You? Call 18002586161/SMS BLOCK UPI to 7308080808`,
-			st: 'new',
-		},
-		{
-			id: 'm2',
-			from: 'SBIUPI',
-			at: y1 + ' 19:05',
-			text: `Dear UPI user A/C X1093 debited by 1240.0 on date ${f2(y1)} trf to BIGBASKET Refno 634498712345. If not u? call 1800111109. -SBI`,
-			st: 'new',
-		},
-		{
-			id: 'm3',
-			from: 'ICICIB',
-			at: y1 + ' 21:17',
-			text: `INR 2,499.00 spent using ICICI Bank Card XX0934 on ${f3(y1)} on AMAZON PAY IN. Avl Limit: INR 1,12,340.00. If not you, call 1800 2662/SMS BLOCK 0934 to 9215676766`,
-			st: 'new',
-		},
-		{
-			id: 'm4',
-			from: 'HDFCBK',
-			at: y2 + ' 18:30',
-			text: `Rs.1500.00 credited to HDFC Bank A/c XX4821 on ${f(y2).replace(/\//g, '-')} from VPA rahul.k@okaxis (UPI 634411223344)`,
-			st: 'new',
-		},
-		{
-			id: 'm5',
-			from: 'PAYTM',
-			at: y2 + ' 08:10',
-			text: `Paid Rs.120 to Third Wave Coffee from Paytm UPI. UPI Ref: 634377889911`,
-			st: 'new',
-		},
-	];
-	if (hd)
-		S.inbox.push({
-			id: 'm6',
-			from: 'HDFCBK',
-			at: hd.date + ' ' + hd.time,
-			text: `Sent Rs.${hd.amt}.00 From HDFC Bank A/C *4821 To ${hd.mer.toUpperCase()} On ${f(hd.date)} Ref ${hd.ref} Not You? Call 18002586161`,
-			st: 'new',
-		});
-}
 
 function demoAuditLog(START, T) {
 	return [
@@ -7575,173 +7345,6 @@ function isRecPaid(r, k) {
 }
 
 /**
- * Financial health score
- *
- * Seven weighted, explained components.
- */
-
-function healthReport(atK) {
-	const c = monthlyAggregates();
-	const k = atK || CURRENT_MONTH_KEY;
-	const L = healthPastMonths(c, k);
-	const inc = sumBy(L, (b) => b.inc);
-	const exp = sumBy(L, (b) => b.exp);
-	const sr = inc ? ((inc - exp) / inc) * 100 : 0;
-	const avgExp = exp / (L.length || 1);
-	const liquid = healthLiquid(atK, k);
-	const ef = avgExp ? liquid / avgExp : 0;
-	const emi = healthMonthlyEmi(atK, k);
-	const netInc = inc / (L.length || 1);
-	const dti = netInc ? (emi / netInc) * 100 : 0;
-	const comp = healthComponents({
-		sr,
-		ef,
-		dti,
-		budgets: appState.budgets.map((budget) => budgetInfo(budget)),
-		cv: healthSavingsSwing(L),
-		spread: healthSpread(),
-		goalShare: healthGoalShare(),
-	});
-	const score = Math.round(sumBy(comp, (x) => x.s * x.w) / 100);
-	return { score, comp, sr, ef, dti, avgExp };
-}
-
-/** The monthly aggregates of the (up to) 12 full months before month k. */
-function healthPastMonths(c, k) {
-	return c.keys
-		.filter((x) => x < k)
-		.slice(-12)
-		.map((x) => c.by[x]);
-}
-
-/** Bank balances (plus FDs when looking at today) that could cover expenses. */
-function healthLiquid(atK, k) {
-	return (
-		sumBy(appState.accounts, (a) =>
-			accountBalance(a.id, atK ? dateInMonth(k, 31) : undefined),
-		) + (atK ? 0 : fdSummary().val)
-	);
-}
-
-/** The EMIs of every loan that still has a balance (at the end of month k when looking back). */
-function healthMonthlyEmi(atK, k) {
-	return sumBy(appState.loans, (l) => {
-		const li = loanInfo(l, atK ? dateInMonth(k, 28) : TODAY_KEY);
-		return li.out > 0 ? l.emi : 0;
-	});
-}
-
-/** How much monthly savings swing around their median, as a fraction of it (2 when there is no median). */
-function healthSavingsSwing(L) {
-	const savs = L.map((b) => b.sav).sort((a, b) => a - b);
-	const med = savs[Math.floor(savs.length / 2)] || 0;
-	const mad =
-		[...savs.map((s) => Math.abs(s - med))].sort((a, b) => a - b)[
-			Math.floor(savs.length / 2)
-		] || 0;
-	return med > 0 ? mad / med : 2;
-}
-
-/** The investment asset classes held today and the share of the largest one. */
-function healthSpread() {
-	const N = netWorth();
-	const inv = N.parts.filter((p) => p.grp !== 'Bank accounts' && p.grp !== 'Cash' && p.val > 0);
-	const tot = sumBy(inv, (p) => p.val) || 1;
-	const mx = inv.length ? Math.max(...inv.map((p) => p.val)) / tot : 1;
-	return { count: inv.length, mx };
-}
-
-/** Average of every goal's on-track ratio, each capped at 1 (0 when there are no goals). */
-function healthGoalShare() {
-	const gl = appState.goals.map(goalInfo);
-	return gl.length ? sumBy(gl, (g) => Math.min(1, g.onTrack)) / gl.length : 0;
-}
-
-/** The seven scored components (weights add up to 100), each with its value text and explanation. */
-function healthComponents(m) {
-	return [
-		healthSavingsRateComp(m.sr),
-		healthEmergencyComp(m.ef),
-		healthDebtComp(m.dti),
-		healthBudgetComp(m.budgets),
-		healthStabilityComp(m.cv),
-		healthDiversificationComp(m.spread),
-		healthGoalComp(m.goalShare),
-	];
-}
-
-function healthSavingsRateComp(sr) {
-	return {
-		k: 'Savings rate',
-		w: 20,
-		s: clamp((sr / 30) * 100, 0, 100),
-		v: formatPercent(sr, 0),
-		why: 'Last 12 months: (income − expenses) ÷ income. 30% or more scores full marks.',
-	};
-}
-
-function healthEmergencyComp(ef) {
-	return {
-		k: 'Emergency fund',
-		w: 20,
-		s: clamp((ef / 6) * 100, 0, 100),
-		v: ef.toFixed(1) + ' months',
-		why: 'Bank balances plus FDs ÷ average monthly expenses. Six months scores full marks.',
-	};
-}
-
-function healthDebtComp(dti) {
-	return {
-		k: 'Debt-to-income',
-		w: 15,
-		s: clamp(100 - ((dti - 10) / 40) * 100, 0, 100),
-		v: formatPercent(dti, 0) + ' of income',
-		why: 'Monthly EMIs ÷ average monthly income. Under 10% scores full marks, 50% or more scores zero.',
-	};
-}
-
-function healthBudgetComp(bi) {
-	const within = bi.filter((b) => b.pct <= 100).length;
-	return {
-		k: 'Budget adherence',
-		w: 15,
-		s: bi.length ? (within / bi.length) * 100 : 100,
-		v: within + ' of ' + bi.length + ' within limit',
-		why: 'Share of category budgets that are not over their limit this period.',
-	};
-}
-
-function healthStabilityComp(cv) {
-	return {
-		k: 'Cash flow stability',
-		w: 10,
-		s: clamp(100 - cv * 100, 0, 100),
-		v: 'Typical swing ' + Math.round(cv * 100) + '%',
-		why: 'How much monthly savings swing around their typical (median) value. One-off months like a bonus count less. Steadier savings score higher.',
-	};
-}
-
-function healthDiversificationComp(spread) {
-	return {
-		k: 'Diversification',
-		w: 10,
-		s: clamp((spread.count / 5) * 60 + ((1 - spread.mx) * 40) / 0.7, 0, 100),
-		v: spread.count + ' asset classes, largest ' + Math.round(spread.mx * 100) + '%',
-		why: 'More asset classes and no single one above ~30% score higher.',
-	};
-}
-
-function healthGoalComp(goalShare) {
-	return {
-		k: 'Goal progress',
-		w: 10,
-		s: goalShare * 100,
-		v: Math.round(goalShare * 100) + '% on track',
-		why: 'Current amount compared with where each goal should be by today, on a straight line from its start.',
-	};
-}
-
-/**
  * Goals
  *
  * Goal progress and projected completion.
@@ -7954,76 +7557,6 @@ function suggestCategory(mer, type) {
 }
 
 /**
- * SMS parser
- *
- * Turns a pasted bank SMS into a draft transaction.
- */
-
-function parseSms(text) {
-	const s = text.replace(/\s+/g, ' ');
-	const am =
-		s.match(/(?:Rs\.?|INR)\s?([\d,]+(?:\.\d+)?)/i) ||
-		s.match(/debited by\s?([\d,]+(?:\.\d+)?)/i);
-	const amt = am ? Math.round(parseFloat(am[1].replace(/,/g, ''))) : 0;
-	const type = /credited|received/i.test(s) ? 'income' : 'expense';
-	const ref = (s.match(/(?:Ref(?:no)?|UPI Ref:?|UPI)\s?:?\s?(\d{12})/i) || [])[1] || '';
-	let mer =
-		(s.match(/ To ([A-Za-z0-9 &.'-]+?) On /i) ||
-			s.match(/trf to ([A-Za-z0-9 &.]+?) Ref/i) ||
-			s.match(/ on ([A-Z0-9 &.]+?)\. Avl/) ||
-			s.match(/Paid Rs\.?[\d,.]+ to (.+?) from/i) ||
-			s.match(/from VPA (\S+)/i) ||
-			[])[1] || 'Unknown';
-	mer = mer
-		.trim()
-		.replace(/\b\w+/g, (w) =>
-			w.length > 3 && w == w.toUpperCase() ? w[0] + w.slice(1).toLowerCase() : w,
-		);
-	const l4 = (s.match(/(?:A\/c|A\/C|Card)\s?\*?X*(\d{4})/i) || [])[1];
-	let acct =
-		appState.accounts.find((account) => account.last == l4)?.id ||
-		appState.cards.find((card) => card.last == l4)?.id ||
-		'hdfc';
-	const method =
-		/card/i.test(s) && appState.cards.some((card) => card.id == acct)
-			? 'Credit card'
-			: /paytm/i.test(s)
-				? 'Paytm'
-				: /UPI|VPA/i.test(s)
-					? 'UPI'
-					: 'Other';
-	let date = TODAY_KEY;
-	const d1 = s.match(/(\d{2})[\/-](\d{2})[\/-](\d{2})\b/);
-	const d2 = s.match(/(\d{2})([A-Za-z]{3})(\d{2})\b/);
-	const d3 = s.match(/(\d{2})-([A-Za-z]{3})-(\d{2})/);
-	if (d3)
-		date =
-			'20' +
-			d3[3] +
-			'-' +
-			padTwoDigits(
-				MONTH_SHORT_NAMES.indexOf(d3[2][0].toUpperCase() + d3[2].slice(1).toLowerCase()) +
-					1,
-			) +
-			'-' +
-			d3[1];
-	else if (d1) date = '20' + d1[3] + '-' + d1[2] + '-' + d1[1];
-	else if (d2)
-		date =
-			'20' +
-			d2[3] +
-			'-' +
-			padTwoDigits(
-				MONTH_SHORT_NAMES.indexOf(d2[2][0].toUpperCase() + d2[2].slice(1).toLowerCase()) +
-					1,
-			) +
-			'-' +
-			d2[1];
-	const sg = suggestCategory(mer, type);
-	return { amt, type, ref, mer, acct, method, date, cat: sg.cat, by: sg.by, ok: amt > 0 };
-}
-
-/**
  * Validation
  *
  * Shared by forms, import and restore: amounts, dates, transaction shape.
@@ -8202,6 +7735,7 @@ function migrate(savedState) {
 	dropRetiredSavedSection(savedState);
 	moveLoanEmisToTransfers(savedState);
 	hideNewHomeSectionsByDefault(savedState);
+	showDueThisWeek(savedState);
 	if (savedState.mig >= 2) {
 		applyLateSteps(savedState);
 	} else {
@@ -8282,10 +7816,22 @@ function hideNewHomeSectionsByDefault(savedState) {
 	if (savedState.set && savedState.set.dash && !savedState.mig7) {
 		savedState.mig7 = 1;
 		savedState.set.dash.off = savedState.set.dash.off || [];
-		['safe', 'insights', 'health', 'upcoming'].forEach((k) => {
+		['safe', 'insights', 'upcoming'].forEach((k) => {
 			if (!savedState.set.dash.off.includes(k)) savedState.set.dash.off.push(k);
 		});
 	}
+}
+
+/** "Due this week" replaced the hidden Upcoming list: switch it on once, under the spending card. */
+function showDueThisWeek(savedState) {
+	const dash = savedState.set && savedState.set.dash;
+	if (savedState.mig11 || !dash) return;
+	savedState.mig11 = 1;
+	if (!(dash.off || []).includes('upcoming')) return;
+	dash.off = dash.off.filter((key) => key !== 'upcoming');
+	const order = dash.order.filter((key) => key !== 'upcoming');
+	order.splice(order.indexOf('spent') + 1, 0, 'upcoming');
+	dash.order = order;
 }
 
 /** Steps for saved states already on schema 2. Each one runs once. */
@@ -8500,6 +8046,7 @@ function resetHomeLayout(savedState) {
 	savedState.set.dash = {
 		order: [
 			'spent',
+			'upcoming',
 			'nw',
 			'top',
 			'recent',
@@ -8511,23 +8058,9 @@ function resetHomeLayout(savedState) {
 			'cats',
 			'alloc',
 			'goals',
-			'upcoming',
 			'insights',
-			'health',
 		],
-		off: [
-			'month',
-			'safe',
-			'kpi',
-			'ive',
-			'savings',
-			'cats',
-			'alloc',
-			'goals',
-			'upcoming',
-			'insights',
-			'health',
-		],
+		off: ['month', 'safe', 'kpi', 'ive', 'savings', 'cats', 'alloc', 'goals', 'insights'],
 	};
 }
 
@@ -8536,6 +8069,7 @@ function markAllStepsDone(savedState) {
 	savedState.mig7 = 1;
 	savedState.mig9 = 1;
 	savedState.mig10 = 1;
+	savedState.mig11 = 1;
 	savedState.mig4 = 1;
 	savedState.mig5 = 1;
 	savedState.mig6 = 1;
@@ -10048,7 +9582,7 @@ function syncKeyboard() {
 
 function revealFocusedField() {
 	const e = document.activeElement;
-	if (!isTextField(e) || e.closest('.cfoc')) return;
+	if (!isTextField(e)) return;
 	try {
 		e.scrollIntoView({ block: 'center', behavior: 'smooth' });
 	} catch (_) {
@@ -10084,7 +9618,7 @@ function initKeyboard() {
 			const a = document.activeElement;
 			if (
 				isTextField(a) &&
-				!event.target.closest('input,textarea,select,label,button,.cfoc,[contenteditable]')
+				!event.target.closest('input,textarea,select,label,button,[contenteditable]')
 			)
 				a.blur();
 		},
@@ -10277,7 +9811,7 @@ function startEdgeSwipeOrPull(event) {
 			touchGesture.sw = { x: t.clientX, y: t.clientY, el, dx: 0, on: false, t: Date.now() };
 	} else {
 		const body = event.target.closest && event.target.closest('.scr .body');
-		if (body && body.scrollTop <= 0 && !event.target.closest('input,textarea,select,.cfoc'))
+		if (body && body.scrollTop <= 0 && !event.target.closest('input,textarea,select'))
 			touchGesture.pt = { y: t.clientY, x: t.clientX, body, dy: 0, on: false };
 	}
 }
@@ -11541,7 +11075,6 @@ const HOME_SECTIONS = {
 	recent: homeRecentSection,
 	upcoming: homeUpcomingSection,
 	insights: homeInsightsSection,
-	health: homeHealthSection,
 };
 
 screens.home = () => {
@@ -12109,22 +11642,29 @@ function homeSafeRows(s) {
  * Emergency fund and key tiles, income against expenses, and the savings trend charts.
  */
 
-/** "At a glance": emergency fund cover, investments and the health score. */
+/** "At a glance": emergency fund cover and investments. */
 function homeGlanceSection(ctx) {
-	const hs2 = healthReport();
+	const avgExp = homeAverageExpense();
 	const liq = sumBy(appState.accounts, (a) => accountBalance(a.id)) + fdSummary().val;
 	const ef = appState.goals.find((goal) => /emergency/i.test(goal.name));
-	const efT = ef ? ef.target : hs2.avgExp * 6;
+	const efT = ef ? ef.target : avgExp * 6;
 	const efP = efT ? (liq / efT) * 100 : 0;
 	const m = mutualFundSummary();
 	// The parts are joined with a newline and two spaces, exactly as the old single template did.
-	return [homeEmergencyFundCard(liq, efT, efP, hs2), homeGlanceTiles(ctx.h, m, hs2)].join('\n  ');
+	return [homeEmergencyFundCard(liq, efT, efP, avgExp), homeGlanceTiles(ctx.h, m)].join('\n  ');
+}
+
+/** Average monthly spending over the (up to) 12 full months before this one. */
+function homeAverageExpense() {
+	const c = monthlyAggregates();
+	const months = c.keys.filter((k) => k < CURRENT_MONTH_KEY).slice(-12);
+	return sumBy(months, (k) => c.by[k].exp) / (months.length || 1);
 }
 
 /** The emergency fund card: liquid money against the target, and the months of expenses it covers. */
-function homeEmergencyFundCard(liq, efT, efP, hs2) {
-	const months = hs2.avgExp
-		? (liq / hs2.avgExp).toFixed(1) + ' months of expenses covered'
+function homeEmergencyFundCard(liq, efT, efP, avgExp) {
+	const months = avgExp
+		? (liq / avgExp).toFixed(1) + ' months of expenses covered'
 		: 'Add expenses to measure coverage';
 	return [
 		`<div><div class="sh"><span>At a glance</span></div><div class="card tap" ${navAttrs('goals')}>`,
@@ -12141,32 +11681,17 @@ function homeEmergencyFundCard(liq, efT, efP, hs2) {
 	].join('');
 }
 
-/** The Investments and Health score tiles; closes the section. */
-function homeGlanceTiles(h, m, hs2) {
+/** The Investments tile; closes the section. */
+function homeGlanceTiles(h, m) {
 	const invested = h.length ? h[h.length - 1].inv : 0;
-	const tone = hs2.score >= 70 ? 'pos' : hs2.score >= 50 ? 'warn' : 'neg';
 	return [
 		[
-			`<div class="g2">`,
 			`<div class="stat tap" ${navAttrs('inv')} style="cursor:pointer">`,
 			`<div class="l">Investments</div>`,
 			`<div class="v">${formatMoneyShort(invested)}</div>`,
 		].join(''),
 		`<div class="tiny ${m.gain >= 0 ? 'pos' : 'neg'}">MF ${formatPercentSigned(m.ret)} · XIRR ${formatPercent(m.xirr)}</div></div>`,
-		[
-			`<div class="stat" ${navAttrs('health')} style="cursor:pointer">`,
-			`<div class="l">Health score</div>`,
-			`<div class="v ${tone}">`,
-			`${hs2.score}/100</div>`,
-		].join(''),
-		[
-			`<div class="tiny sub">`,
-			hs2.score >= 70 ? 'Good shape' : 'Room to improve',
-			`</div>`,
-			`</div>`,
-			`</div>`,
-			`</div>`,
-		].join(''),
+		`</div>`,
 	].join('');
 }
 
@@ -12340,9 +11865,9 @@ function homeGoalRing(g) {
 }
 
 /**
- * Home sections: recent, upcoming, insights and health
+ * Home sections: recent, due this week and insights
  *
- * Recent transactions, upcoming bills and events, the insights list and the health score card.
+ * Recent transactions, what is due this week and the insights list.
  */
 
 /** The five latest transactions. */
@@ -12363,21 +11888,19 @@ function homeRecentSection() {
 	].join('');
 }
 
-/** Bills, EMIs, SIPs and reminders due in the next 30 days (up to six). */
+/** Bills, EMIs, SIPs, card dues and reminders of the next seven days. Nothing due, no section. */
 function homeUpcomingSection() {
-	const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 30))
-		.filter((e) => !e.paid && (e.amt > 0 || e.kind === 'Reminder'))
-		.slice(0, 6);
-	const rows = ev.length
-		? ev.map(homeUpcomingRow).join('')
-		: emptyView('calendar-check', 'Nothing due in 30 days');
+	const due = upcoming(TODAY_KEY, addDays(TODAY_KEY, 7)).filter(
+		(e) => !e.paid && !e.inflow && (e.amt > 0 || e.kind === 'Reminder'),
+	);
+	if (!due.length) return '';
 	return [
 		`<div>`,
 		`<div class="sh">`,
-		`<span>Upcoming</span>`,
+		`<span>Due this week</span>`,
 		`<a ${navAttrs('reminders')}>Reminders</a>`,
 		`</div>`,
-		`<div class="list">${rows}</div>`,
+		`<div class="list">${due.map(homeUpcomingRow).join('')}</div>`,
 		`</div>`,
 	].join('');
 }
@@ -12412,37 +11935,10 @@ function homeInsightsSection() {
 	return [
 		`<div class="span">`,
 		`<div class="sh">`,
-		`<span>Finora AI insights</span>`,
-		`<a ${navAttrs('cfo')}>Ask Finora AI</a>`,
+		`<span>Insights</span>`,
 		`</div>`,
 		`<div class="list">${insightList(5)}</div>`,
 		`</div>`,
-	].join('');
-}
-
-/** The health score card with the weakest area. */
-function homeHealthSection() {
-	const hs = healthReport();
-	const weakest = hs.comp
-		.slice()
-		.sort((a, b) => a.s - b.s)[0]
-		.k.toLowerCase();
-	const verdict = hs.score >= 70 ? 'Good shape' : 'Room to improve';
-	return [
-		[
-			`<div class="card tap flex" style="gap:14px" ${navAttrs('health')}>`,
-			progressRing(hs.score, 64, healthScoreColor(hs.score), 7, hs.score),
-		].join(''),
-		[
-			`<div class="grow">`,
-			`<div style="font-weight:600">Financial health score</div>`,
-			`<div class="small sub">`,
-			`${verdict} · weakest area: ${weakest}`,
-			`</div>`,
-			`</div>`,
-			iconSvg('chevron-right', 'chev'),
-			`</div>`,
-		].join(''),
 	].join('');
 }
 
@@ -13588,9 +13084,8 @@ const HOME_SECTION_NAMES = {
 	alloc: 'Investment allocation',
 	goals: 'Goals',
 	recent: 'Recent transactions',
-	upcoming: 'Upcoming',
-	insights: 'Finora AI insights',
-	health: 'Health score',
+	upcoming: 'Due this week',
+	insights: 'Insights',
 };
 
 actions.customize = () => {
@@ -14000,16 +13495,11 @@ const TX_TYPE_CHIPS = [
 
 const TX_SORT_LABELS = { new: 'Newest', old: 'Oldest', hi: 'Highest', lo: 'Lowest' };
 
-/** Header buttons: select mode, SMS inbox (with a count of new messages) and import. */
-function txnsHeaderButtons(nm) {
+/** Header buttons: select mode and import. */
+function txnsHeaderButtons() {
 	const selecting = [
 		`<button class="nbtn" data-act="selMode" aria-label="${selectMode ? 'Done selecting' : 'Select transactions'}">`,
 		iconSvg(selectMode ? 'x' : 'list-checks'),
-		`</button>`,
-	].join('');
-	const inbox = [
-		`<button class="nbtn" ${navAttrs('inbox')} aria-label="SMS inbox" style="margin-left:6px">`,
-		`${iconSvg('inbox')}${nm ? `<span class="dot">${nm}</span>` : ''}`,
 		`</button>`,
 	].join('');
 	const importBtn = [
@@ -14017,7 +13507,7 @@ function txnsHeaderButtons(nm) {
 		iconSvg('file-up'),
 		`</button>`,
 	].join('');
-	return selecting + inbox + importBtn;
+	return selecting + importBtn;
 }
 
 /** Search box with a clear button once something is typed. */
@@ -14094,7 +13584,6 @@ function txListView(nf) {
 
 screens.txns = () => {
 	const nf = txActiveFilterCount(transactionFilters);
-	const nm = appState.inbox.filter((message) => message.st === 'new').length;
 	const switcher = segmentedControl(
 		'txv',
 		[
@@ -14105,7 +13594,7 @@ screens.txns = () => {
 	);
 	return {
 		title: 'Transactions',
-		right: txnsHeaderButtons(nm),
+		right: txnsHeaderButtons(),
 		body: switcher + (transactionsView === 'timeline' ? timelineHTML() : txListView(nf)),
 	};
 };
@@ -19260,14 +18749,10 @@ function accountSummaryCard(a, tx) {
 	].join('');
 }
 
-/** Reconcile (demo only) and All activity buttons. */
+/** The All activity button. */
 function accountButtons(a) {
-	const reconcile = isDemo()
-		? `<button class="btn sec" ${navAttrs('reconcile', { acct: a.id })}>${iconSvg('scale')}Reconcile</button>`
-		: '';
 	return [
-		`<div class="${isDemo() ? 'g2' : ''}">`,
-		`${reconcile}`,
+		`<div>`,
 		`<button class="btn sec" data-act="acctFilter" data-id="${a.id}">`,
 		`${iconSvg('list')}All activity</button>`,
 		`</div>`,
@@ -19388,7 +18873,7 @@ screens.accounts = () => {
 			cardAccountsList(),
 			investmentAccountsList(m),
 			noteBox(
-				'Every transaction belongs to an account. Balances are the opening balance plus all transactions — edit the opening balance if a balance looks off, or use Reconcile.',
+				'Every transaction belongs to an account. Balances are the opening balance plus all transactions — if a balance looks off, open the account and match it to your real balance.',
 				'link',
 			),
 		].join('\n '),
@@ -24557,1208 +24042,6 @@ actions.anRng = (dataset) => {
 };
 
 /**
- * AI snapshot
- *
- * The facts about the owner’s money that Finora AI answers from.
- */
-
-function snapshot() {
-	const c = monthlyAggregates();
-	const ks = c.keys.slice(-24);
-	const N = netWorth();
-	const top = (o) =>
-		Object.entries(o)
-			.sort((a, b) => b[1] - a[1])
-			.slice(0, 6)
-			.map(([k, v]) => k + ' ' + Math.round(v));
-	return {
-		today: TODAY_KEY,
-		currency: 'INR',
-		months: ks.map((k) => ({
-			m: k,
-			income: c.by[k].inc,
-			expenses: c.by[k].exp,
-			top: top(c.by[k].cats),
-		})),
-		lifetime: {
-			since: appState.start,
-			income: sumBy(c.keys, (k) => c.by[k].inc),
-			expenses: sumBy(c.keys, (k) => c.by[k].exp),
-		},
-		netWorth: {
-			net: Math.round(N.net),
-			assets: N.parts.map((p) => p.name + ' ' + Math.round(p.val)),
-			liabilities: N.lp.map((p) => p.name + ' ' + Math.round(p.val)),
-		},
-		accounts: appState.accounts.map(
-			(account) => account.name + ' ' + Math.round(accountBalance(account.id)),
-		),
-		loans: appState.loans.map((loan) => {
-			const i = loanInfo(loan);
-			return (
-				loan.name +
-				' outstanding ' +
-				Math.round(i.out) +
-				' EMI ' +
-				loan.emi +
-				' rate ' +
-				loan.rate +
-				'% months left ' +
-				i.left
-			);
-		}),
-		sips: appState.sips.map(
-			(sip) =>
-				findById(FUND_DEFINITIONS, sip.fund).name + ' ' + sip.amt + ' on day ' + sip.day,
-		),
-		goals: appState.goals.map((goal) => {
-			const x = goalInfo(goal);
-			return (
-				goal.name +
-				' target ' +
-				goal.target +
-				' by ' +
-				goal.date +
-				' current ' +
-				Math.round(x.cur) +
-				' need/month ' +
-				Math.round(x.need)
-			);
-		}),
-		subscriptions: Object.entries(
-			appState.txns
-				.filter(
-					(transaction) =>
-						transaction.cat === 'Subscriptions' &&
-						daysBetween(transaction.date, TODAY_KEY) <= 365,
-				)
-				.reduce((o, t) => ((o[t.mer] = (o[t.mer] || 0) + t.amt), o), {}),
-		).map(([k, v]) => k + ' ' + v + '/yr'),
-		budgets: appState.budgets.map((budget) => {
-			const i = budgetInfo(budget);
-			return budget.cat + ' limit ' + i.lim + ' spent ' + i.spent;
-		}),
-		safeToSpend: Math.round(safeToSpend().safeToday),
-		healthScore: healthReport().score,
-		note: isDemo()
-			? 'All data is demo data. Mutual fund NAVs and gold rate are simulated.'
-			: 'Mutual fund NAVs, stock prices and the gold rate are the values the owner entered.',
-	};
-}
-
-function amtIn(q) {
-	const m = q.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(lakh|lac|l\b|k|thousand|cr|crore)?/i);
-	if (!m) return 0;
-	let v = +m[1];
-	const u = (m[2] || '').toLowerCase();
-	if (/^l/.test(u)) v *= 1e5;
-	else if (/^k|thou/.test(u)) v *= 1e3;
-	else if (/^cr/.test(u)) v *= 1e7;
-	return v;
-}
-
-/**
- * Finora AI answers
- *
- * Rule-based answers worked out on the phone. No external AI call, ever.
- */
-
-/** Shared inputs for every answer: the lower-cased question, monthly totals and a money formatter. */
-function aiContext(q) {
-	const s = q.toLowerCase();
-	const c = monthlyAggregates();
-	const by = c.by;
-	const l12 = c.keys.filter((k) => k < CURRENT_MONTH_KEY).slice(-12);
-	const avgI = sumBy(l12, (k) => by[k].inc) / 12;
-	const avgE = sumBy(l12, (k) => by[k].exp) / 12;
-	const S$ = (x) => formatMoney(x, { show: true });
-	/* Grounded answers: every number below is read from Finora's records; projections are labelled as such. */
-	const noData = !appState.txns.length;
-	return { s, by, l12, avgI, avgE, S$, noData };
-}
-
-/** The intents in the order they are tried; the first whose test matches and that returns text wins. */
-const AI_INTENTS = [
-	[
-		(s) => /net ?worth/.test(s) && !/(decreas|drop|fall|down|lower|year|future|will)/.test(s),
-		aiNetWorth,
-	],
-	[(s) => /upcoming|commitment|coming up|due (soon|this|next)|bills/.test(s), aiUpcoming],
-	[
-		(s) =>
-			/safe(ly)? to spend|safely spend|can i spend|how much can i spend/.test(s) ||
-			(/safe/.test(s) && /spend/.test(s)),
-		aiSafeToSpend,
-	],
-	[(s) => /average/.test(s) && /(expense|spend)/.test(s), aiAverageExpense],
-	[
-		(s) =>
-			/(how much|total).*(invest|invested)|my investments|portfolio/.test(s) &&
-			!/afford|after|can i|monthly/.test(s),
-		aiInvestments,
-	],
-	[
-		(s) => /loan|emi/.test(s) && /(outstanding|owe|balance|remaining|left|pending)/.test(s),
-		aiLoans,
-	],
-	[(s) => /goal/.test(s) && /(track|reach|on|progress|hit)/.test(s), aiGoals],
-	[
-		(s) => /(increas|higher|more|rose|up)/.test(s) && /(compar|last month|previous)/.test(s),
-		aiCompare,
-	],
-	[(s) => /projected|projection|cash ?flow|forecast/.test(s), aiProjection],
-	[(s) => /afford/.test(s), aiAfford],
-	[
-		(s) => /(spend|spent)/.test(s) && /(this month|month)/.test(s) && !/last/.test(s),
-		aiSpentThisMonth,
-	],
-	[(s) => /highest|biggest|top/.test(s) && /categor/.test(s), aiTopCategory],
-	[(s) => /save|saved|saving/.test(s) && /(12|twelve|last year|year)/.test(s), aiSavedLastYear],
-	[(s) => /(all|across).*(account)|how much (money|cash)|bank balance/.test(s), aiAccounts],
-	[(s) => /house|home|down ?payment/.test(s), aiHouseGoal],
-	[(s) => /net ?worth/.test(s) && /(decreas|drop|fall|down|lower)/.test(s), aiNetWorthDrop],
-	[(s) => /net ?worth/.test(s) && /(year|future|will)/.test(s), aiNetWorthFuture],
-	[(s) => /subscri/.test(s), aiSubscriptions],
-	[(s) => /invest/.test(s) && /(after|left|can i|how much)/.test(s), aiInvestable],
-	[(s) => /summar|how am i|overview|report/.test(s), aiSummary],
-	[(s) => /budget/.test(s), aiBudgets],
-];
-
-function aiAnswer(q) {
-	const ctx = aiContext(q);
-	for (const [matches, answer] of AI_INTENTS) {
-		if (!matches(ctx.s)) continue;
-		const reply = answer(ctx);
-		if (reply !== undefined) return reply;
-	}
-	return `I can answer questions using your Finora data, for example:\n• How much did I spend this month?\n• What was my highest spending category this year?\n• Can I afford a ₹1 lakh purchase?\n• What will my net worth be in 5 years?\n• Which subscriptions cost the most?`;
-}
-
-/** Net worth now, with its three biggest groups. */
-function aiNetWorth({ S$ }) {
-	const n = netWorth();
-	const groups =
-		Object.entries(n.parts.reduce((o, p) => ((o[p.grp] = (o[p.grp] || 0) + p.val), o), {}))
-			.sort((a, b) => b[1] - a[1])
-			.slice(0, 3)
-			.map(([k, v]) => k + ' ' + S$(v))
-			.join(', ') || 'none yet';
-	return [
-		`Your net worth is ${S$(n.net)}: assets ${S$(n.A)} minus liabilities ${S$(n.L)}.\n\n`,
-		`Biggest groups: ${groups}.\n\n`,
-		`This is an actual value from the balances and valuations recorded in Finora (market values are the NAVs, prices and gold rate you entered).`,
-	].join('');
-}
-
-/** Commitments due in the next 30 days. */
-function aiUpcoming({ S$ }) {
-	const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 30)).filter(
-		(e) => !e.paid && !e.inflow && e.d >= TODAY_KEY && e.amt > 0,
-	);
-	if (!ev.length)
-		return 'Nothing with an amount is due in the next 30 days based on your recurring payments, EMIs, SIPs, cards and reminders.';
-	const lines = ev
-		.slice(0, 8)
-		.map((e) => '• ' + dateLabel(e.d) + ' · ' + e.name + ' ' + S$(e.amt))
-		.join('\n');
-	const more = ev.length > 8 ? '\n…and ' + (ev.length - 8) + ' more' : '';
-	return [
-		`In the next 30 days you have ${ev.length} commitments totalling ${S$(sumBy(ev, (e) => e.amt))}:\n${lines}${more}\n\n`,
-		`These come from the schedules you set up (recurring payments, EMIs, SIPs, card due dates, reminders).`,
-	].join('');
-}
-
-/** What is safe to spend this period, and what it is made of. */
-function aiSafeToSpend({ S$ }) {
-	const f = safeToSpend();
-	return [
-		`Safe to spend this period: ${S$(f.remaining)} (about ${S$(f.daily)} a day).\n\n`,
-		`That is income ${S$(f.inc)} minus ${S$(f.spent)} already spent, ${S$(f.commit)} of bills and EMIs still due, `,
-		`${S$(f.sips)} of SIPs and your ${appState.set.saveRate || 0}% savings target (${S$(f.saveT)}).`,
-	].join('');
-}
-
-/** Average monthly expense and income over the completed months. */
-function aiAverageExpense({ S$, by, l12 }) {
-	const ks = l12.filter((k) => by[k].exp > 0);
-	if (!ks.length)
-		return 'There are no completed months of expenses recorded yet, so I can’t calculate an average.';
-	return [
-		`Your average monthly expense over the last ${ks.length} completed month${ks.length > 1 ? 's' : ''} is ${S$(sumBy(ks, (k) => by[k].exp) / ks.length)}. `,
-		`Average monthly income over the same months is ${S$(sumBy(ks, (k) => by[k].inc) / ks.length)}.`,
-	].join('');
-}
-
-/** Amount invested versus current value for each kind of holding. */
-function aiInvestments({ S$ }) {
-	const mf = mutualFundSummary();
-	const fd = fdSummary();
-	const g = goldSummary();
-	const st = appState.stocks || [];
-	const sInv = sumBy(st, (holding) => holding.qty * holding.avg);
-	const sVal = sumBy(st, (holding) => holding.qty * (holding.price || holding.avg));
-	const rows = [
-		['Mutual funds', mf.inv, mf.val],
-		['Stocks and ETFs', sInv, sVal],
-		['Gold', g.inv, g.val],
-		['Fixed deposits', fd.inv, fd.val],
-	].filter((r) => r[1] > 0);
-	if (!rows.length && !ppfBalance() && !epfBalance())
-		return 'You haven’t recorded any investments yet.';
-	const ti = sumBy(rows, (r) => r[1]);
-	const tv = sumBy(rows, (r) => r[2]);
-	const gain = `${tv >= ti ? '+' : '−'}${S$(Math.abs(tv - ti))}, ${ti ? (((tv - ti) / ti) * 100).toFixed(1) : 0}%`;
-	const lines = rows
-		.map((r) => '• ' + r[0] + ': invested ' + S$(r[1]) + ' → ' + S$(r[2]))
-		.join('\n');
-	return [
-		`You’ve invested ${S$(ti)} that is now valued at ${S$(tv)} (${gain}).\n${lines}\n`,
-		`PPF ${S$(ppfBalance())} and EPF ${S$(epfBalance())} are tracked separately because they have no purchase cost.\n\n`,
-		`Values use the NAVs and prices you entered, not live market data.`,
-	].join('');
-}
-
-/** Outstanding principal and EMI of each loan. */
-function aiLoans({ S$ }) {
-	if (!appState.loans.length) return 'You haven’t added any loans.';
-	const L = appState.loans.map((loan) => ({ l: loan, i: loanInfo(loan) }));
-	const lines = L.map(
-		(x) =>
-			'• ' +
-			x.l.name +
-			': ' +
-			S$(x.i.out) +
-			' left, EMI ' +
-			S$(x.l.emi || computeEmi(x.l.P, x.l.rate, x.l.n)) +
-			(x.i.end ? ', ends ' + dateLabel(x.i.end) : ''),
-	).join('\n');
-	return [
-		`Outstanding loan principal: ${S$(sumBy(L, (x) => x.i.out))}.\n${lines}\n\n`,
-		`Based on the EMIs you’ve recorded in Finora; your lender’s statement is the final word.`,
-	].join('');
-}
-
-/** Progress and pace of every goal. */
-function aiGoals({ S$ }) {
-	if (!appState.goals.length) return 'You haven’t created any goals yet.';
-	const lines = appState.goals
-		.map(goalInfo)
-		.map((g) => {
-			const status =
-				g.left <= 0 ? 'Reached.' : g.onTrack >= 1 ? 'On track' : 'Behind schedule';
-			const pace = g.est
-				? '; at your current pace it would take until ' + monthLabelLong(g.est)
-				: '; no contributions yet, so no pace to project';
-			return `• ${g.name}: ${S$(g.cur)} of ${S$(g.target)} (${Math.round(g.pct)}%). ${status} — you need about ${S$(g.need)} a month to finish by ${monthLabelLong(monthKeyOf(g.date))}${pace}.`;
-		})
-		.join('\n');
-	return (
-		lines +
-		'\n\nProgress counts only contributions recorded in Finora; the pace is a projection.'
-	);
-}
-
-/** Expense per category for one month, counting only days up to `day`. */
-function aiSpendByCategory(month, day) {
-	const o = {};
-	appState.txns
-		.filter(
-			(transaction) =>
-				transaction.type === 'expense' &&
-				monthKeyOf(transaction.date) == month &&
-				+transaction.date.slice(8) <= day,
-		)
-		.forEach((t) => (o[t.cat] = (o[t.cat] || 0) + t.amt));
-	return o;
-}
-
-/** Categories that grew compared with the same days of last month. */
-function aiCompare({ S$, noData }) {
-	const day = +TODAY_KEY.slice(8);
-	const pm = addMonths(CURRENT_MONTH_KEY, -1);
-	const a = aiSpendByCategory(CURRENT_MONTH_KEY, day);
-	const b = aiSpendByCategory(pm, day);
-	const d = [...new Set([...Object.keys(a), ...Object.keys(b)])]
-		.map((k) => [k, (a[k] || 0) - (b[k] || 0)])
-		.filter((x) => x[1] > 0)
-		.sort((x, y) => y[1] - x[1])
-		.slice(0, 5);
-	if (noData) return 'No transactions yet to compare.';
-	if (!d.length) return `No category is higher than the same days of ${monthLabelLong(pm)}.`;
-	const lines = d
-		.map(
-			(x) =>
-				'• ' +
-				x[0] +
-				': +' +
-				S$(x[1]) +
-				' (' +
-				S$(a[x[0]] || 0) +
-				' vs ' +
-				S$(b[x[0]] || 0) +
-				')',
-		)
-		.join('\n');
-	return `Comparing the first ${day} days of ${monthLabelLong(CURRENT_MONTH_KEY)} with ${monthLabelLong(pm)}, these categories went up:\n${lines}`;
-}
-
-/** A labelled projection of bank balance from the average monthly saving. */
-function aiProjection({ S$, by, l12, avgI, avgE }) {
-	const ks = l12.filter((k) => by[k].exp > 0);
-	if (ks.length < 3)
-		return 'I need at least 3 completed months of transactions to project cash flow. Add or import more history first.';
-	const net = avgI - avgE;
-	const liq = sumBy(appState.accounts, (x) => accountBalance(x.id));
-	return [
-		`Projection (not a recorded value): based on your last ${ks.length} months, income averages ${S$(avgI)} and expenses ${S$(avgE)}, so you save about ${S$(net)} a month.\n`,
-		`If that continues, your bank and cash balance of ${S$(liq)} would be about ${S$(liq + net * 3)} in 3 months and ${S$(liq + net * 6)} in 6 months.\n\n`,
-		`Assumes no big one-off spending, no salary change and flat averages.`,
-	].join('');
-}
-
-/** Whether a purchase fits in free cash after a three-month buffer and bills still due. */
-function aiAfford({ s, S$, avgI, avgE }) {
-	const a = amtIn(s) || 100000;
-	const liq = sumBy(appState.accounts, (x) => accountBalance(x.id));
-	const sf = safeToSpend();
-	const reserve = avgE * 3;
-	const free = liq - reserve - sf.commit;
-	const verdict =
-		a <= free
-			? `Yes — a ${S$(a)} purchase fits without touching that buffer. It would take about ${(a / Math.max(1, avgI - avgE)).toFixed(1)} months of your average savings (${S$(avgI - avgE)}/month) to earn it back.`
-			: `Not comfortably. ${S$(a)} is ${S$(a - free)} more than your free cash. Saving ${S$(avgI - avgE)}/month, you could afford it in about ${Math.ceil((a - free) / Math.max(1, avgI - avgE))} months.`;
-	return [
-		`You have ${S$(liq)} across your bank accounts and cash. Keeping 3 months of expenses (${S$(reserve)}) as a buffer and setting aside ${S$(sf.commit)} for bills still due this month leaves ${S$(free)}.\n\n`,
-		`${verdict}\n\n`,
-		`Based on balances recorded in Finora; your real bank balance may differ.`,
-	].join('');
-}
-
-/** Spending so far this month, its biggest categories and the 12-month average. */
-function aiSpentThisMonth({ S$, by, avgE }) {
-	const b = by[CURRENT_MONTH_KEY];
-	const t = Object.entries(b.cats)
-		.sort((x, y) => y[1] - x[1])
-		.slice(0, 3);
-	const count = appState.txns.filter(
-		(transaction) =>
-			monthKeyOf(transaction.date) == CURRENT_MONTH_KEY && transaction.type === 'expense',
-	).length;
-	return [
-		`So far in ${monthLabelLong(CURRENT_MONTH_KEY)} you’ve spent ${S$(b.exp)} across ${count} expenses. Biggest: ${t.map(([k, v]) => k + ' ' + S$(v)).join(', ')}.\n\n`,
-		`Your 12-month average is ${S$(avgE)} a month.`,
-	].join('');
-}
-
-/** The highest spending categories of the current year. */
-function aiTopCategory({ S$ }) {
-	const y = +CURRENT_MONTH_KEY.slice(0, 4);
-	const o = {};
-	appState.txns
-		.filter(
-			(transaction) => transaction.type === 'expense' && +transaction.date.slice(0, 4) == y,
-		)
-		.forEach((t) => (o[t.cat] = (o[t.cat] || 0) + t.amt));
-	const t = Object.entries(o).sort((a, b) => b[1] - a[1]);
-	const tot = sumBy(t, (x) => x[1]);
-	if (!t.length) return `No expenses are recorded for ${y} yet.`;
-	const followed =
-		t.length > 1
-			? ', followed by ' +
-				t
-					.slice(1, 3)
-					.map((x) => x[0] + ' (' + S$(x[1]) + ')')
-					.join(' and ')
-			: '';
-	return `In ${y} your highest category is ${t[0][0]} at ${S$(t[0][1])} (${Math.round((t[0][1] / tot) * 100)}% of spending)${followed}.`;
-}
-
-/** Income, spending and savings rate over the last 12 months, with the best and weakest month. */
-function aiSavedLastYear({ S$, by, l12 }) {
-	const I = sumBy(l12, (k) => by[k].inc);
-	const E = sumBy(l12, (k) => by[k].exp);
-	const best = monthLabel(l12.slice().sort((a, b) => by[b].sav - by[a].sav)[0]);
-	const weakest = monthLabel(l12.slice().sort((a, b) => by[a].sav - by[b].sav)[0]);
-	return [
-		`In the last 12 months (${monthLabel(l12[0])}–${monthLabel(l12[11])}) you earned ${S$(I)} and spent ${S$(E)}, saving ${S$(I - E)} — a ${formatPercent(((I - E) / I) * 100, 0)} savings rate.\n\n`,
-		`Best month: ${best}. Weakest: ${weakest}.`,
-	].join('');
-}
-
-/** Balance of every account and the card dues that are not subtracted. */
-function aiAccounts({ S$ }) {
-	const L = appState.accounts.map((account) => [account.name, accountBalance(account.id)]);
-	const lines = L.map(([n, v]) => '• ' + n + ': ' + S$(v)).join('\n');
-	return [
-		`You have ${S$(sumBy(L, (x) => x[1]))} across ${L.length} accounts:\n${lines}\n\n`,
-		`Credit card dues of ${S$(sumBy(appState.cards, (x) => cardOutstanding(x.id)))} aren’t subtracted here.`,
-	].join('');
-}
-
-/** Progress on a goal named "house"; with no such goal this returns nothing and the next intent is tried. */
-function aiHouseGoal({ S$ }) {
-	const goal = appState.goals.find((goal) => /house/i.test(goal.name));
-	if (!goal) return undefined;
-	const x = goalInfo(goal);
-	const sips = sumBy(
-		appState.sips.filter((sip) => sip.on),
-		(z) => z.amt,
-	);
-	return [
-		`Your house down payment goal is ${S$(goal.target)} by ${monthLabelLong(monthKeyOf(goal.date))}. You have ${S$(x.cur)} toward it (it tracks your mutual fund value), so ${S$(x.left)} is left.\n\n`,
-		`That’s ${S$(x.need)} a month for ${x.mo} months, before any market growth. Your current SIPs total ${S$(sips)} a month.`,
-	].join('');
-}
-
-/** The month with the biggest net-worth drop and what happened in it. */
-function aiNetWorthDrop({ S$, by }) {
-	const h = netWorthHistory();
-	let w = null;
-	for (let i = 1; i < h.length; i++) {
-		const d = h[i].v - h[i - 1].v;
-		if (!w || d < w.d) w = { k: h[i].k, d };
-	}
-	const b = by[w.k];
-	const big = appState.txns
-		.filter(
-			(transaction) =>
-				monthKeyOf(transaction.date) == w.k &&
-				(transaction.type === 'expense' || transaction.to === 'asset:car'),
-		)
-		.sort((x, y) => y.amt - x.amt)
-		.slice(0, 3);
-	const ln = appState.loans.find(
-		(loan) =>
-			monthKeyOf(loan.first) == addMonths(w.k, 1) ||
-			(loan.id === 'pl' && monthKeyOf('2026-01-07') == w.k),
-	);
-	const last = h[h.length - 1].v - h[h.length - 2].v;
-	const thisMonth = last < 0 ? `This month your net worth is down ${S$(-last)} so far. ` : '';
-	const newLoan = ln
-		? '\n• New ' + ln.name.toLowerCase() + ' of ' + S$(ln.P) + ' added as a liability'
-		: '';
-	return [
-		`${thisMonth}The biggest monthly drop was ${monthLabelLong(w.k)}: ${S$(w.d)}.\n\n`,
-		`What happened that month:\n${big.map((t) => '• ' + t.mer + ' — ' + S$(t.amt)).join('\n')}${newLoan}\n`,
-		`Spending was ${S$(b.exp)} against income of ${S$(b.inc)}.`,
-	].join('');
-}
-
-/** A labelled projection of net worth with a low and a high case. */
-function aiNetWorthFuture({ s, S$, avgI, avgE }) {
-	const yrs = +(s.match(/(\d+)\s*year/) || [0, 5])[1];
-	const N = netWorth().net;
-	const sav = avgI - avgE;
-	let v = N;
-	let r = 0.08 / 12;
-	for (let i = 0; i < yrs * 12; i++) v = v * (1 + r) + sav;
-	let lo = N;
-	let hi = N;
-	for (let i = 0; i < yrs * 12; i++) {
-		lo = lo * (1 + 0.05 / 12) + sav * 0.8;
-		hi = hi * (1 + 0.11 / 12) + sav * 1.1;
-	}
-	return [
-		`Projection, not a promise: starting from ${S$(N)} and adding your recent average savings of ${S$(sav)} a month, your net worth could be about ${formatMoneyShort(v, { show: true })} in ${yrs} years at 8% a year.\n\n`,
-		`Range: ${formatMoneyShort(lo, { show: true })} (5% growth, 20% less saving) to ${formatMoneyShort(hi, { show: true })} (11%, 10% more saving). Loans being paid off would add to this. Try the Retirement planner to change the assumptions.`,
-	].join('');
-}
-
-/** What subscriptions cost over the last 12 months, most expensive first. */
-function aiSubscriptions({ S$ }) {
-	const o = {};
-	appState.txns
-		.filter(
-			(transaction) =>
-				transaction.cat === 'Subscriptions' &&
-				daysBetween(transaction.date, TODAY_KEY) <= 365,
-		)
-		.forEach((t) => (o[t.mer] = (o[t.mer] || 0) + t.amt));
-	const t = Object.entries(o).sort((a, b) => b[1] - a[1]);
-	const lines = t.map(([k, v]) => '• ' + k + ': ' + S$(v)).join('\n');
-	return `Over the last 12 months your subscriptions cost ${S$(sumBy(t, (x) => x[1]))}:\n${lines}\n\n${t[0][0]} is the most expensive.`;
-}
-
-/** Monthly surplus left after SIPs. */
-function aiInvestable({ S$, avgI, avgE }) {
-	const sips = sumBy(
-		appState.sips.filter((sip) => sip.on),
-		(z) => z.amt,
-	);
-	const sur = avgI - avgE;
-	return [
-		`Over the last 12 months your income averaged ${S$(avgI)} and expenses (including EMIs, rent and insurance) ${S$(avgE)}, leaving ${S$(sur)} a month.\n\n`,
-		`Your SIPs already take ${S$(sips)} of that, so about ${S$(Math.max(0, sur - sips))} a month is uninvested. Keep your emergency fund topped up before investing more. This isn’t investment advice.`,
-	].join('');
-}
-
-/** Last month's summary plus net worth, health score and safe to spend today. */
-function aiSummary({ S$, by }) {
-	const k = addMonths(CURRENT_MONTH_KEY, -1);
-	const b = by[k];
-	const t = Object.entries(b.cats).sort((x, y) => y[1] - x[1])[0];
-	return [
-		`${monthLabelLong(k)} summary:\n• Income ${S$(b.inc)}, spending ${S$(b.exp)}, saved ${S$(b.sav)} (${formatPercent(b.rate, 0)})\n`,
-		`• Largest category: ${t[0]} at ${S$(t[1])}\n`,
-		`• Net worth now ${formatMoneyShort(netWorth().net, { show: true })}\n`,
-		`• Health score ${healthReport().score}/100\n`,
-		`• Safe to spend today: ${S$(safeToSpend().safeToday)}`,
-	].join('');
-}
-
-/** Spent against limit for every budget. */
-function aiBudgets({ S$ }) {
-	return appState.budgets
-		.map((budget) => {
-			const i = budgetInfo(budget);
-			return `• ${budget.cat}: ${S$(i.spent)} of ${S$(i.lim)} (${Math.round(i.pct)}%)`;
-		})
-		.join('\n');
-}
-
-/**
- * Finora AI chat
- *
- * Chat screen and message handling.
- */
-
-let chatMessages = [];
-let chatBusy = false;
-
-const AI_SUGGESTIONS = [
-	'How much did I spend this month?',
-	'What was my highest spending category this year?',
-	'How much did I save in the last 12 months?',
-	'How much money do I have across all accounts?',
-	'Can I afford a ₹1 lakh purchase?',
-	'How much should I save monthly for my house?',
-	'What caused my net worth to decrease?',
-	'How much will my net worth be in 5 years?',
-	'Which subscriptions are costing me the most?',
-	'How much money can I invest after my monthly expenses?',
-];
-
-screens.cfo = () => {
-	if (!chatMessages.length)
-		chatMessages = [
-			{
-				r: 'ai',
-				t: 'Hi! I’m Finora AI, your personal CFO. I answer from the data in this app and tell you when something is missing. I don’t recommend specific investments.',
-				by: '',
-			},
-		];
-	return {
-		title: 'Finora AI',
-		large: false,
-		right: `<button class="nbtn" data-act="cfoClr" aria-label="Clear chat">${iconSvg('rotate-ccw')}</button>`,
-		// The sections are joined with a newline and a space, exactly as the old single template did.
-		body: [
-			[
-				`<div class="note" style="margin-top:8px">`,
-				iconSvg('sparkles'),
-				`<div>Answers are worked out on this phone from your own data. Nothing is sent anywhere.</div>`,
-				`</div>`,
-			].join(''),
-			aiInsightsPanel(),
-			aiChatLog(),
-			`<div class="cfoc"><div class="chips">${AI_SUGGESTIONS.map(aiSuggestionChip).join('')}</div>`,
-			aiComposer(),
-		].join('\n '),
-		mount: aiChatMount,
-	};
-};
-
-/** Collapsible list of insights above the chat (open while the chat is new), or nothing. */
-function aiInsightsPanel() {
-	if (!insights().length) return '';
-	return [
-		[
-			`<details class="card" style="padding:10px 14px" ${chatMessages.length <= 1 ? 'open' : ''}>`,
-			`<summary style="cursor:pointer;font-weight:600">Insights for you · ${insights().length}`,
-			`</summary>`,
-		].join(''),
-		`<div class="list" style="margin:8px -4px 0;box-shadow:none">${insightList(8)}</div>`,
-		[
-			`<button class="btn sm sec" style="margin-top:6px" data-act="cfoAsk"`,
-			` data-q="Give me my monthly summary">Monthly summary</button>`,
-			`</details>`,
-		].join(''),
-	].join('');
-}
-
-/** The conversation so far, plus a "Thinking…" bubble while an answer is being prepared. */
-function aiChatLog() {
-	const typing = chatBusy ? '<div class="bub ai" id="typing">Thinking…</div>' : '';
-	return `<div class="chat" id="chat">${chatMessages.map(aiBubble).join('')}${typing}</div>`;
-}
-
-function aiBubble(m) {
-	const by = m.by ? `<div class="tiny sub" style="margin-top:6px">${escapeHtml(m.by)}</div>` : '';
-	return `<div class="bub ${m.r === 'me' ? 'me' : 'ai'}">${escapeHtml(m.t)}${by}</div>`;
-}
-
-function aiSuggestionChip(x) {
-	return `<button class="chip" data-act="cfoAsk" data-q="${escapeHtml(x)}">${escapeHtml(x)}</button>`;
-}
-
-/** The question box with its send button; it closes the .cfoc wrapper opened with the chips. */
-function aiComposer() {
-	return [
-		[
-			`<form id="cfoF">`,
-			`<textarea id="cfoQ" rows="1" placeholder="Ask about your money" aria-label="Question"`,
-			` enterkeyhint="send" autocapitalize="sentences">`,
-			`</textarea>`,
-		].join(''),
-		`<button class="snd" aria-label="Send" disabled>${iconSvg('arrow-up')}</button></form></div>`,
-	].join('');
-}
-
-/** Wires the question box: auto-grow, Enter to send on desktop, submit, scroll to the end, keep focus. */
-function aiChatMount(element) {
-	const f = element.querySelector('#cfoF');
-	const ta = element.querySelector('#cfoQ');
-	const sn = f.querySelector('.snd');
-	const fit = () => {
-		ta.style.height = 'auto';
-		ta.style.height = Math.min(ta.scrollHeight, 112) + 'px';
-		sn.disabled = !ta.value.trim();
-	};
-	ta.addEventListener('input', fit);
-	ta.addEventListener('keydown', (event) => {
-		if (
-			event.key === 'Enter' &&
-			!event.shiftKey &&
-			!event.isComposing &&
-			matchMedia('(hover:hover)').matches
-		) {
-			event.preventDefault();
-			f.requestSubmit();
-		}
-	});
-	f.addEventListener('submit', (event) => {
-		event.preventDefault();
-		const q = ta.value.trim();
-		if (q) {
-			window.__cfoKeep = document.activeElement === ta;
-			aiAsk(q);
-		}
-	});
-	const b = element.querySelector('.body');
-	b.scrollTop = b.scrollHeight;
-	if (window.__cfoKeep) {
-		window.__cfoKeep = 0;
-		ta.focus();
-	}
-}
-
-actions.cfoAsk = (dataset) => aiAsk(dataset.q);
-
-actions.cfoClr = () => {
-	chatMessages = [];
-	rerender();
-};
-
-async function aiAsk(q) {
-	if (chatBusy) return;
-	chatMessages.push({ r: 'me', t: q });
-	chatBusy = true;
-	rerender();
-	let ans = '';
-	let by = '';
-	ans = aiAnswer(q);
-	by = 'Worked out on this phone';
-	chatBusy = false;
-	chatMessages.push({ r: 'ai', t: ans, by });
-	if (topOfStack().s === 'cfo') rerender();
-}
-
-/**
- * Health score screen
- *
- * Explains each component of the health score.
- */
-
-screens.health = () => {
-	const h = healthReport();
-	const ks = monthlyAggregates().keys.slice(-7, -1);
-	const hist = ks.map((k) => ({ k, s: healthReport(k).score }));
-	const weak = h.comp.slice().sort((a, b) => a.s - b.s);
-	// The sections are joined with a newline and a space, exactly as the old single template did.
-	return {
-		title: 'Health score',
-		body: [
-			healthScoreCard(h),
-			healthTrendSection(hist),
-			healthBreakdownSection(h),
-			healthTipsSection(h, weak),
-		].join('\n '),
-	};
-};
-
-/** Colour for a score: green from 70, amber from 50, red below. */
-function healthScoreColor(score) {
-	return score >= 70 ? 'var(--pos)' : score >= 50 ? 'var(--warn)' : 'var(--neg)';
-}
-
-/** Word for a score: Excellent, Good, Fair or Needs attention. */
-function healthScoreWord(score) {
-	return score >= 80
-		? 'Excellent'
-		: score >= 70
-			? 'Good'
-			: score >= 50
-				? 'Fair'
-				: 'Needs attention';
-}
-
-/** The big ring with the overall score and its one-word verdict. */
-function healthScoreCard(h) {
-	return [
-		[
-			`<div class="card" style="text-align:center">`,
-			progressRing(h.score, 130, healthScoreColor(h.score), 12, h.score),
-		].join(''),
-		`<div style="font-weight:600;font-size:17px;margin-top:6px">${healthScoreWord(h.score)}</div>`,
-		`<div class="small sub">Out of 100 · weighted average of seven measures</div></div>`,
-	].join('');
-}
-
-/** Line chart of the score at each of the last six month ends. */
-function healthTrendSection(hist) {
-	const chart = lineChart({
-		labels: hist.map((x) => monthLabel(x.k)),
-		series: [{ name: 'Score', col: 'var(--acc)', vals: hist.map((x) => x.s), area: true }],
-		h: 110,
-	});
-	return [
-		`<div class="sh">Trend · last 6 months</div><div class="card">${chart}`,
-		[
-			`<div`,
-			` class="tiny sub">Past scores use balances and spending as they were at each month end.</div>`,
-			`</div>`,
-		].join(''),
-	].join('');
-}
-
-/** Colour name for one component's score: positive from 70, warning from 40, negative below. */
-function healthComponentTone(s) {
-	return s >= 70 ? 'pos' : s >= 40 ? 'warn' : 'neg';
-}
-
-/** The "How it's calculated" list: one row per scored component. */
-function healthBreakdownSection(h) {
-	return [
-		`<div class="sh">How it’s calculated</div>`,
-		`<div class="list">${h.comp.map(healthComponentRow).join('')}</div>`,
-	].join('');
-}
-
-/** One component: name, weight and score, its value text, a bar and the reason it is scored this way. */
-function healthComponentRow(c) {
-	const tone = healthComponentTone(c.s);
-	return [
-		[
-			`<div class="li noic" style="display:block">`,
-			`<div class="flex" style="justify-content:space-between">`,
-		].join(''),
-		[
-			`<b>${c.k}</b>`,
-			`<span class="small sub">weight ${c.w}% · <b class="${tone}">`,
-			`${Math.round(c.s)}`,
-			`</b>`,
-			`</span>`,
-			`</div>`,
-		].join(''),
-		`<div class="small" style="margin:4px 0 6px">${escapeHtml(c.v)}</div>`,
-		progressBar(c.s, c.s >= 70 ? 'var(--pos)' : c.s >= 40 ? 'var(--warn)' : 'var(--neg)'),
-		`<div class="tiny sub" style="margin-top:6px">${c.why}</div></div>`,
-	].join('');
-}
-
-/** One practical tip for each component, keyed by the component's name. */
-function healthTips(h) {
-	return {
-		'Savings rate': 'Automate a transfer to savings on salary day, before you spend.',
-		'Emergency fund': `Build liquid savings to ${formatMoney(h.avgExp * 6, { show: true })} (6 months of expenses).`,
-		'Debt-to-income': 'Prepay the highest-rate loan first — the personal loan at 12.5%.',
-		'Budget adherence': 'Review the categories over limit and raise or tighten them.',
-		'Cash flow stability': 'Smooth out big one-off spends by saving for them in advance.',
-		Diversification: 'Avoid having more than a third of assets in one class.',
-		'Goal progress': 'Increase monthly contributions to goals that are behind.',
-	};
-}
-
-/** The three weakest components with a tip for each. */
-function healthTipsSection(h, weak) {
-	const tips = healthTips(h);
-	const rows = weak
-		.slice(0, 3)
-		.map((c) =>
-			listItem({
-				icon: actionChip('lightbulb'),
-				t1: c.k,
-				t2: `<span style="white-space:normal">${tips[c.k]}</span>`,
-			}),
-		)
-		.join('');
-	return `<div class="sh">What would help most</div><div class="list">${rows}</div>`;
-}
-
-/**
- * SMS inbox
- *
- * Review and approve bank SMS pasted by the owner.
- */
-
-/** Parses an inbox message and finds a saved transaction it duplicates, if any. */
-function inboxParsed(m) {
-	const p = parseSms(m.text);
-	const fp = p.ref ? 'ref:' + p.ref : fingerprintOf({ ...p, mer: p.mer });
-	const dup =
-		appState.txns.find((transaction) => transaction.fp == fp) ||
-		appState.txns.find(
-			(transaction) =>
-				transaction.amt == p.amt &&
-				transaction.date == p.date &&
-				normaliseMerchant(transaction.mer).slice(0, 5) ==
-					normaliseMerchant(p.mer).slice(0, 5),
-		);
-	return { ...p, fp, dup };
-}
-
-/** Small status label on a message: Added, Ignored, Already recorded, Couldn’t read or New. */
-function inboxPill(st) {
-	if (st === 'approved') return '<span class="pill g">Added</span>';
-	if (st === 'ignored') return '<span class="pill">Ignored</span>';
-	if (st === 'dup') return '<span class="pill y">Already recorded</span>';
-	if (st === 'bad') return '<span class="pill r">Couldn’t read</span>';
-	return '<span class="pill a">New</span>';
-}
-
-/** Where a message stands: its saved state, or for a new one whether it is a duplicate or unreadable. */
-function inboxStatus(m, p) {
-	return m.st !== 'new' ? m.st : p.dup ? 'dup' : !p.ok ? 'bad' : 'new';
-}
-
-/** Top line of a message card: sender, when it arrived and its status label. */
-function inboxMessageHead(m, st) {
-	return [
-		`<div class="flex small">`,
-		`<b>${escapeHtml(m.from)}</b>`,
-		`<span class="sub grow">`,
-		`${relativeDayLabel(m.at.slice(0, 10))} ${m.at.slice(11)}`,
-		`</span>`,
-		inboxPill(st),
-		`</div>`,
-	].join('');
-}
-
-/** What Finora read from the message: amount, merchant, date, account, category and reference. */
-function inboxParsedFields(transaction) {
-	if (!transaction.ok) return '';
-	return [
-		[
-			`<dl class="kv">`,
-			`<dt>Amount</dt>`,
-			`<dd class="${transaction.type === 'income' ? 'pos' : ''}">`,
-			`${transaction.type === 'income' ? '+' : '−'}${formatMoney(transaction.amt, { show: true })}`,
-			`</dd>`,
-		].join(''),
-		`<dt>Merchant</dt><dd>${escapeHtml(transaction.mer)}</dd><dt>Date</dt><dd>${dateLabel(transaction.date)}</dd>`,
-		`<dt>Account</dt><dd>${escapeHtml(accountName(transaction.acct))} · ${transaction.method}</dd>`,
-		`<dt>Category</dt><dd>${escapeHtml(transaction.cat)} <span class="sub">(${escapeHtml(transaction.by)})</span></dd>`,
-		`${transaction.ref ? `<dt>Reference</dt><dd>${transaction.ref}</dd>` : ''}</dl>`,
-	].join('');
-}
-
-/** Buttons under a message: Approve / Edit / Ignore, or Dismiss (with the matching record for duplicates). */
-function inboxActions(m, p, st) {
-	if (st === 'new') {
-		return [
-			[
-				`<div class="g3" style="margin-top:10px">`,
-				`<button class="btn sm" style="width:100%" data-act="smsOk" data-id="${m.id}">Approve</button>`,
-			].join(''),
-			`<button class="btn sm sec" style="width:100%" data-act="smsEdit" data-id="${m.id}">Edit</button>`,
-			[
-				`<button class="btn sm plain" style="width:100%" data-act="smsNo" data-id="${m.id}">Ignore</button>`,
-				`</div>`,
-			].join(''),
-		].join('');
-	}
-	if (st === 'dup') {
-		const same = p.ref ? ' (same reference)' : '';
-		return [
-			`<div class="flex" style="margin-top:8px">`,
-			`<span class="tiny sub grow">Matches ${escapeHtml(p.dup.mer)} on ${dateLabelShort(p.dup.date)}${same}`,
-			`</span>`,
-			`<button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button>`,
-			`</div>`,
-		].join('');
-	}
-	if (st === 'bad') {
-		return [
-			`<div class="flex" style="margin-top:8px">`,
-			`<button class="btn sm plain" data-act="smsNo" data-id="${m.id}">Dismiss</button>`,
-			`</div>`,
-		].join('');
-	}
-	return '';
-}
-
-/** One message card: the text as received, what was read from it and what can be done with it. */
-function inboxMessage(m) {
-	const p = inboxParsed(m);
-	const st = inboxStatus(m, p);
-	// The parts are joined with a newline and two spaces, exactly as the old single template did.
-	return (
-		[
-			[
-				`<div class="msg" style="${m.st !== 'new' ? 'opacity:.6' : ''}">`,
-				inboxMessageHead(m, st),
-				`<div class="sms">${escapeHtml(m.text)}</div>`,
-			].join(''),
-			inboxParsedFields(p),
-			inboxActions(m, p, st),
-		].join('\n  ') + '</div>'
-	);
-}
-
-/** "Approve all N new" button, only when at least one new message can be approved. */
-function inboxApproveAll(newOk) {
-	if (!newOk.length) return '';
-	return [
-		`<button class="btn" data-act="smsAll" style="margin-bottom:12px">`,
-		`${iconSvg('check-check')} Approve all ${newOk.length} new</button>`,
-	].join('');
-}
-
-/** Demo-only button that adds a made-up bank SMS. */
-function inboxSimulateButton() {
-	if (!isDemo()) return '';
-	return (
-		'<button class="btn plain" data-act="smsSim">' +
-		iconSvg('message-square-plus') +
-		' Simulate a new bank SMS</button>'
-	);
-}
-
-/** Short explanation of how the inbox works. */
-function inboxHowItWorks() {
-	return [
-		`<div class="sh">How this works</div><div class="card small" style="line-height:1.55">`,
-		`iOS does not let apps read your messages. Copy a bank SMS, tap the clipboard button above and paste it here. `,
-		[
-			`Finora reads the amount, debit or credit, merchant, date and reference, checks for duplicates, and saves nothing until you approve it.</div>`,
-		].join(''),
-	].join('');
-}
-
-screens.inbox = () => {
-	const L = appState.inbox
-		.slice()
-		.sort(
-			(a, b) =>
-				(a.st === 'new' ? 0 : 1) - (b.st === 'new' ? 0 : 1) || b.at.localeCompare(a.at),
-		);
-	const newOk = L.filter((m) => m.st === 'new' && !inboxParsed(m).dup && inboxParsed(m).ok);
-	const messages =
-		L.map(inboxMessage).join('') ||
-		emptyView(
-			'inbox',
-			'No messages',
-			'Copy a bank SMS, then tap the clipboard button above to paste it here.',
-		);
-	return {
-		title: 'SMS inbox',
-		sub:
-			(isDemo() ? '<span class="demo">Simulated messages</span> ' : '') +
-			'Nothing is saved until you approve it.',
-		right: [
-			`<button class="nbtn" data-act="smsPaste" aria-label="Paste an SMS">${iconSvg('clipboard-paste')}</button>`,
-		].join(''),
-		// The parts are joined with a newline and a space, exactly as the old single template did.
-		body: [inboxApproveAll(newOk), messages, inboxSimulateButton(), inboxHowItWorks()].join(
-			'\n ',
-		),
-	};
-};
-
-/** A draft transaction built from a parsed message. */
-function smsTx(m, transaction) {
-	return {
-		id: generateId('t'),
-		type: transaction.type,
-		amt: transaction.amt,
-		mer: transaction.mer,
-		cat: transaction.cat,
-		acct: transaction.acct,
-		to: '',
-		method: transaction.method,
-		date: transaction.date,
-		time: m.at.slice(11) || '12:00',
-		tags: [],
-		note: '',
-		ref: transaction.ref,
-		src: 'sms',
-	};
-}
-
-actions.smsOk = (dataset) => {
-	const message = findById(appState.inbox, dataset.id);
-	const p = inboxParsed(message);
-	if (p.dup) {
-		toast('Already recorded');
-		return;
-	}
-	const t = smsTx(message, p);
-	t.fp = p.fp;
-	appState.txns.unshift(t);
-	appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-	message.st = 'approved';
-	message.tx = t.id;
-	logAudit('Approved SMS', p.mer + ' ' + p.amt);
-	saveState();
-	rerender();
-	toast('Added ' + p.mer + ' · ' + formatMoney(p.amt, { show: true }), () => {
-		appState.txns = appState.txns.filter((transaction) => transaction != t);
-		message.st = 'new';
-		saveState();
-		rerender();
-	});
-};
-
-actions.smsEdit = (dataset) => {
-	const message = findById(appState.inbox, dataset.id);
-	const p = inboxParsed(message);
-	txForm(
-		{
-			...smsTx(message, p),
-			id: null,
-			onSaved: (n) => {
-				message.st = 'approved';
-				message.tx = n.id;
-				saveState();
-				rerender();
-			},
-		},
-		'Review SMS',
-	);
-};
-
-actions.smsNo = (dataset) => {
-	const message = findById(appState.inbox, dataset.id);
-	message.st = 'ignored';
-	saveState();
-	rerender();
-	toast('Ignored', () => {
-		message.st = 'new';
-		saveState();
-		rerender();
-	});
-};
-
-actions.smsAll = async () => {
-	const L = appState.inbox
-		.filter((message) => message.st === 'new')
-		.map((m) => [m, inboxParsed(m)])
-		.filter(([m, p]) => !p.dup && p.ok);
-	if (
-		!(await confirmDialog(
-			'Approve all?',
-			`${L.length} transactions will be added. You can edit them later.`,
-			'Approve all',
-		))
-	)
-		return;
-	L.forEach(([m, p]) => {
-		const t = smsTx(m, p);
-		t.fp = p.fp;
-		appState.txns.unshift(t);
-		m.st = 'approved';
-	});
-	appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-	logAudit('Approved SMS batch', L.length + ' messages');
-	saveState();
-	rerender();
-	toast(L.length + ' transactions added');
-};
-
-actions.smsSim = () => {
-	const R = Math.random;
-	const pick = (a) => a[Math.floor(R() * a.length)];
-	const amt = Math.round(100 + R() * 1900);
-	const ref = String(Math.floor(6e11 + R() * 3e11));
-	const d = parseDateKey(TODAY_KEY);
-	const ds =
-		padTwoDigits(d.getDate()) +
-		'/' +
-		padTwoDigits(d.getMonth() + 1) +
-		'/' +
-		String(d.getFullYear()).slice(2);
-	const mer = pick([
-		'ZOMATO',
-		'UBER INDIA',
-		'BLINKIT',
-		'HP PETROL PUMP',
-		'DECATHLON',
-		'APOLLO PHARMACY',
-		'CHAAYOS',
-	]);
-	appState.inbox.unshift({
-		id: generateId('m'),
-		from: 'HDFCBK',
-		at: TODAY_KEY + ' ' + new Date().toTimeString().slice(0, 5),
-		text: `Sent Rs.${amt}.00 From HDFC Bank A/C *4821 To ${mer} On ${ds} Ref ${ref} Not You? Call 18002586161`,
-		st: 'new',
-	});
-	saveState();
-	rerender();
-	toast('New bank SMS received (simulated)', null, 'message-square');
-};
-
-/** Sheet body for pasting an SMS: a text box and the supported formats. */
-function smsPasteBody() {
-	return [
-		[
-			`<div class="err" style="display:none">`,
-			`</div>`,
-			`<textarea class="inp box" id="smst" style="height:140px;text-align:left;padding:10px"`,
-			` placeholder="Paste a bank or UPI message">`,
-			`</textarea>`,
-		].join(''),
-		[
-			`<p class="hint"`,
-			` style="margin-top:8px">Supports HDFC, SBI, ICICI and Paytm formats. It goes to the inbox for review.</p>`,
-		].join(''),
-	].join('');
-}
-
-actions.smsPaste = () =>
-	sheet({
-		title: 'Paste an SMS',
-		ok: 'Parse',
-		body: smsPasteBody(),
-		onOk(sheetBody) {
-			const t = fieldValue(sheetBody, '#smst');
-			if (!t) return showFormError(sheetBody, 'Paste a message first.');
-			if (!parseSms(t).ok)
-				return showFormError(sheetBody, 'Couldn’t find an amount in that message.');
-			appState.inbox.unshift({
-				id: generateId('m'),
-				from: 'Pasted',
-				at: TODAY_KEY + ' ' + new Date().toTimeString().slice(0, 5),
-				text: t,
-				st: 'new',
-			});
-			saveState();
-			rerender();
-			toast('Added to inbox for review');
-		},
-	});
-
-/**
  * CSV statement parser
  *
  * Parses CSV, guesses column mapping, dates and amounts.
@@ -27441,283 +25724,6 @@ async function importPdf(f, pw) {
 		r.info.msg + ' Original captions are kept. Check the preview before importing.';
 	rerender();
 }
-
-/**
- * Reconciliation
- *
- * Match statement rows to existing transactions (demo only).
- */
-
-let reconcileState = {};
-
-/** True when a statement row and a saved entry are the same: same fingerprint, or same amount, date and merchant. */
-function reconcileSame(s, transaction) {
-	return (
-		transaction.fp == s.fp ||
-		(transaction.amt == s.amt &&
-			transaction.date == s.date &&
-			normaliseMerchant(transaction.mer) == normaliseMerchant(s.mer))
-	);
-}
-
-/**
- * Builds the sample statement for a month (the app's own entries with one left out and one
- * extra charge added) and compares it with the app: matched rows, rows missing on either
- * side, duplicates, and both closing balances.
- */
-function reconcileCompare(acct, k) {
-	const app = appState.txns.filter(
-		(transaction) =>
-			(transaction.acct == acct || transaction.to == acct) &&
-			monthKeyOf(transaction.date) == k,
-	);
-	const eff = (t) => (t.to == acct ? t.amt : t.type === 'income' ? t.amt : -t.amt);
-	const sorted = app.slice().sort((a, b) => a.amt - b.amt);
-	const drop = sorted[Math.floor(sorted.length / 2)];
-	const extra = { date: dateInMonth(k, 25), mer: 'SMS alert charges', amt: 18, eff: -18 };
-	const stmt = app
-		.filter((t) => t != drop)
-		.map((transaction) => ({
-			date: transaction.date,
-			mer: transaction.mer,
-			amt: transaction.amt,
-			eff: eff(transaction),
-			ref: transaction.ref,
-			fp: transaction.fp,
-		}));
-	if (
-		!appState.txns.some(
-			(transaction) =>
-				transaction.acct == acct &&
-				transaction.mer === 'SMS alert charges' &&
-				monthKeyOf(transaction.date) == k,
-		)
-	)
-		stmt.push(extra);
-	const fpC = {};
-	app.forEach((t) => (fpC[t.fp] = (fpC[t.fp] || 0) + 1));
-	const dups = app.filter((t) => fpC[t.fp] > 1);
-	const matched = stmt.filter((s) => app.some((t) => reconcileSame(s, t)));
-	const missApp = stmt.filter((s) => !matched.includes(s));
-	const missStmt = app.filter((t) => !stmt.some((s) => reconcileSame(s, t)));
-	const appClose = accountBalance(acct, dateInMonth(k, 31));
-	const stClose = appClose - sumBy(missStmt, eff) + sumBy(missApp, (s) => s.eff);
-	return { matched, missApp, missStmt, dups, appClose, stClose };
-}
-
-/** Account and month pickers. */
-function reconcilePickers(acct, k) {
-	const accounts = accountOptions(
-		acct,
-		appState.accounts.filter((account) => account.kind === 'Bank'),
-	);
-	const months = monthlyAggregates()
-		.keys.slice(-12, -1)
-		.reverse()
-		.map(
-			(x) => `<option value="${x}" ${x == k ? 'selected' : ''}>${monthLabelLong(x)}</option>`,
-		)
-		.join('');
-	return [
-		[
-			`<div class="form">`,
-			`<div class="fl">`,
-			`<label>`,
-			`<span>Account</span>`,
-			`<select data-ch="rcA">${accounts}</select>`,
-			`</label>`,
-		].join(''),
-		`<label><span>Month</span><select data-ch="rcK">${months}</select></label></div></div>`,
-	].join('');
-}
-
-/** Four stat tiles: matched, unmatched and both closing balances. */
-function reconcileStats(c) {
-	return [
-		[
-			`<div class="g2">`,
-			`<div class="stat">`,
-			`<div class="l">Matched</div>`,
-			`<div class="v pos">${c.matched.length}</div>`,
-			`</div>`,
-		].join(''),
-		[
-			`<div class="stat">`,
-			`<div class="l">Unmatched</div>`,
-			`<div class="v warn">${c.missApp.length + c.missStmt.length}</div>`,
-			`</div>`,
-		].join(''),
-		[
-			`<div class="stat">`,
-			`<div class="l">Statement closing</div>`,
-			`<div class="v">${formatMoney(c.stClose)}</div>`,
-			`</div>`,
-		].join(''),
-		[
-			`<div class="stat">`,
-			`<div class="l">Finora closing</div>`,
-			`<div class="v">${formatMoney(c.appClose)}</div>`,
-			`</div>`,
-			`</div>`,
-		].join(''),
-	].join('');
-}
-
-/** Note saying whether the two closing balances agree. */
-function reconcileBalanceNote(c) {
-	if (Math.round(c.stClose - c.appClose))
-		return noteBox(
-			`Balance difference of ${formatMoney(c.stClose - c.appClose, { show: true })} — explained by the unmatched items below.`,
-			'scale',
-		);
-	return noteBox('Balances match.', 'circle-check');
-}
-
-/** A statement row that is missing in Finora, with an Add button (or "Added"). */
-function reconcileMissingInApp(transaction, k, rv) {
-	const add = rv[k + transaction.mer]
-		? '<span class="pill g">Added</span>'
-		: [
-				`<button class="btn sm sec" data-act="rcAdd" data-m="${escapeHtml(transaction.mer)}" data-a="${transaction.amt}" data-d="${transaction.date}" data-t="${transaction.eff < 0 ? 'expense' : 'income'}">Add</button>`,
-			].join('');
-	return listItem({
-		icon: actionChip('file-plus'),
-		t1: escapeHtml(transaction.mer),
-		t2:
-			dateLabelShort(transaction.date) +
-			' · ' +
-			(transaction.eff < 0 ? '−' : '+') +
-			formatMoney(transaction.amt, { show: true }),
-		rt: add,
-	});
-}
-
-/** An entry in Finora that is not on the statement, with a Keep button (or "Reviewed"). */
-function reconcileMissingOnStatement(transaction, rv) {
-	return listItem({
-		icon: categoryChip(transaction.cat),
-		t1: escapeHtml(transaction.mer),
-		t2:
-			dateLabelShort(transaction.date) +
-			' · ' +
-			formatMoney(transaction.amt, { show: true }) +
-			' · check the date or whether it went through',
-		rt: rv[transaction.id]
-			? '<span class="pill">Reviewed</span>'
-			: `<button class="btn sm plain" data-act="rcOk" data-id="${transaction.id}">Keep</button>`,
-		go: 'txn',
-		p: { id: transaction.id },
-	});
-}
-
-/** The three lists: on the statement only, in Finora only, and possible duplicates. */
-function reconcileLists(c, k, rv) {
-	const onStatement = c.missApp.length
-		? c.missApp.map((s) => reconcileMissingInApp(s, k, rv)).join('')
-		: emptyView('check', 'None');
-	const inFinora = c.missStmt.length
-		? c.missStmt.map((t) => reconcileMissingOnStatement(t, rv)).join('')
-		: emptyView('check', 'None');
-	const dups = c.dups.length
-		? c.dups.map((t) => transactionRow(t)).join('')
-		: emptyView('copy-check', 'No duplicates found');
-	return [
-		`<div class="sh">On statement, missing in Finora</div><div class="list">${onStatement}</div>`,
-		`<div class="sh">In Finora, not on statement</div><div class="list">${inFinora}</div>`,
-		`<div class="sh">Possible duplicates in Finora</div><div class="list">${dups}</div>`,
-	];
-}
-
-screens.reconcile = (params) => {
-	const acct = reconcileState.acct || params.acct || defaultAccountId();
-	const k = reconcileState.k || addMonths(CURRENT_MONTH_KEY, -1);
-	reconcileState.acct = acct;
-	reconcileState.k = k;
-	const c = reconcileCompare(acct, k);
-	const rv = appState.recon || {};
-	return {
-		title: 'Reconcile',
-		sub: '<span class="demo">Sample bank statement</span> Finora never changes records without your tap.',
-		// The parts are joined with a newline and a space, exactly as the old single template did.
-		body: [
-			reconcilePickers(acct, k),
-			reconcileStats(c),
-			reconcileBalanceNote(c),
-			...reconcileLists(c, k, rv),
-			`<button class="btn sec" data-act="rcReport">${iconSvg('file-text')} Reconciliation report</button>`,
-		].join('\n '),
-	};
-};
-
-fieldHandlers.rcA = (element) => {
-	reconcileState.acct = element.value;
-	rerender();
-};
-
-fieldHandlers.rcK = (element) => {
-	reconcileState.k = element.value;
-	rerender();
-};
-
-actions.rcOk = (dataset, element, event) => {
-	event.stopPropagation();
-	appState.recon = appState.recon || {};
-	appState.recon[dataset.id] = 1;
-	saveState();
-	rerender();
-	toast('Marked as reviewed');
-};
-
-actions.rcAdd = async (dataset, element, event) => {
-	event.stopPropagation();
-	if (
-		!(await confirmDialog(
-			'Add to Finora?',
-			`${escapeHtml(dataset.m)} · ${formatMoney(+dataset.a, { show: true })} on ${dateLabel(dataset.d)}`,
-			'Add',
-		))
-	)
-		return;
-	const t = {
-		id: generateId('t'),
-		type: dataset.t,
-		amt: +dataset.a,
-		mer: dataset.m,
-		cat: dataset.t === 'income' ? 'Other income' : 'Miscellaneous',
-		acct: reconcileState.acct,
-		to: '',
-		method: 'Bank transfer',
-		date: dataset.d,
-		time: '12:00',
-		tags: [],
-		note: 'Added during reconciliation',
-		ref: '',
-		src: 'import',
-	};
-	t.fp = fingerprintOf(t);
-	appState.txns.push(t);
-	appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-	appState.recon = appState.recon || {};
-	appState.recon[reconcileState.k + dataset.m] = 1;
-	logAudit('Reconciliation: added', dataset.m);
-	saveState();
-	rerender();
-	toast('Added');
-};
-
-actions.rcReport = () => {
-	const b = stageElement.querySelector('.body');
-	const rows = [
-		['Finora reconciliation report'],
-		['Account', accountName(reconcileState.acct)],
-		['Month', monthLabelLong(reconcileState.k)],
-		...[...b.querySelectorAll('.stat')].map((s) => [
-			s.querySelector('.l').textContent,
-			s.querySelector('.v').textContent,
-		]),
-	];
-	saveFile('finora-reconciliation-' + reconcileState.k + '.csv', toCsv(rows), 'text/csv');
-};
 
 /**
  * Rules and automation
@@ -30632,7 +28638,6 @@ function exposeTestHooks() {
 		buildNav,
 		sortTransactions,
 		analytics: () => analyticsState,
-		askFinora: aiAnswer,
 		toast,
 		readErrorLog,
 		listSnapshots,

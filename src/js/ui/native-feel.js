@@ -183,7 +183,7 @@ function startEdgeSwipeOrPull(event) {
 			touchGesture.sw = { x: t.clientX, y: t.clientY, el, dx: 0, on: false, t: Date.now() };
 	} else {
 		const body = event.target.closest && event.target.closest('.scr .body');
-		if (body && body.scrollTop <= 0 && !event.target.closest('input,textarea,select,.cfoc'))
+		if (body && body.scrollTop <= 0 && !event.target.closest('input,textarea,select'))
 			touchGesture.pt = { y: t.clientY, x: t.clientX, body, dy: 0, on: false };
 	}
 }

@@ -149,7 +149,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `demo-fixtures.js` | **Demo fixtures.** The fixed sample records behind the #demo data (accounts, cards, loans, FDs, SIPs, budgets, recurring payments, insurance, goals ...). generateDemoState() in demo-generator.js adds the transactions. Sample data only: nothing here is shown to the owner. |
 | `demo-generator.js` | **Demo data generator.** Deterministic sample data, only reachable from the #demo URL (see core/demo-mode.js). generateDemoState() builds the base state from demo-fixtures.js, runs the monthly steps (demo-months.js), then adds one-off transactions, card bill payments and the closing balances. Everything draws from one seeded random generator (ctx.R), so the steps must run in this order to give the same data every time. |
 | `demo-months.js` | **Demo data: monthly steps.** One function per kind of transaction generated for every demo month: payslip and rent, everyday spending, bills, discretionary spending, transfers, insurance and investments, interest. Called by addDemoMonth() in the order set in demo-generator.js. |
-| `demo-inbox.js` | **Demo data: SMS inbox and audit log.** Sample bank SMS messages for the inbox and a short audit trail. Only used by the #demo data. |
+| `demo-audit.js` | **Demo data: audit log.** A short audit trail. Only used by the #demo data. |
 
 #### `js/domain/`
 
@@ -167,10 +167,8 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `savings.js` | **Savings views.** Actual savings, investment savings, debt reduction and the capped "saved" figure. |
 | `budget.js` | **Budget period and safe to spend.** Budget period boundaries, last salary, safe-to-spend and budget thresholds (75/90/100%). |
 | `upcoming.js` | **Upcoming events.** Bills, SIPs, EMIs, card dues, insurance, FD maturity, salary and custom reminders between two dates. |
-| `health.js` | **Financial health score.** Seven weighted, explained components. |
 | `goals.js` | **Goals.** Goal progress and projected completion. |
 | `categorise.js` | **Auto-categorisation.** Keyword rules and learned corrections that suggest a category for a merchant. |
-| `sms-parser.js` | **SMS parser.** Turns a pasted bank SMS into a draft transaction. |
 | `validation.js` | **Validation.** Shared by forms, import and restore: amounts, dates, transaction shape. |
 | `duplicates.js` | **Duplicate detection.** One detector for manual entries and imports: exact, likely and possible duplicates. |
 | `transactions.js` | **Transactions.** Sorting, merchant normalisation and the fingerprint used for idempotent imports. |
@@ -221,7 +219,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `safe-to-spend.js` | **Home section: safe to spend.** The safe-to-spend card: what is left after upcoming bills, with the rows that explain it. |
 | `glance-and-trends.js` | **Home sections: at a glance and trends.** Emergency fund and key tiles, income against expenses, and the savings trend charts. |
 | `categories-and-goals.js` | **Home sections: categories, allocation and goals.** The spending-by-category donut, the asset allocation card and the goal progress rings. |
-| `activity.js` | **Home sections: recent, upcoming, insights and health.** Recent transactions, upcoming bills and events, the insights list and the health score card. |
+| `activity.js` | **Home sections: recent, due this week and insights.** Recent transactions, what is due this week and the insights list. |
 
 #### `js/screens/home/details/`
 
@@ -362,26 +360,6 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `range-view.js` | **Analytics: custom range view.** A custom date range: the date picker card, totals and spending over time. |
 | `analytics-actions.js` | **Analytics actions.** Handlers for switching mode, moving between months and years, opening a stat, filtering by category and setting a custom range. |
 
-#### `js/screens/ai/`
-
-| File | What it does |
-|---|---|
-| `snapshot.js` | **AI snapshot.** The facts about the owner’s money that Finora AI answers from. |
-| `finora-ai.js` | **Finora AI answers.** Rule-based answers worked out on the phone. No external AI call, ever. |
-| `chat.js` | **Finora AI chat.** Chat screen and message handling. |
-
-#### `js/screens/health/`
-
-| File | What it does |
-|---|---|
-| `health.js` | **Health score screen.** Explains each component of the health score. |
-
-#### `js/screens/sms/`
-
-| File | What it does |
-|---|---|
-| `inbox.js` | **SMS inbox.** Review and approve bank SMS pasted by the owner. |
-
 #### `js/screens/import/`
 
 | File | What it does |
@@ -395,12 +373,6 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `pdf-paytm.js` | **PDF statements: Paytm.** Reads Paytm wallet statements into transaction rows. |
 | `pdf-bank.js` | **PDF statements: bank and card.** Reads bank and credit-card statements into rows and checks the result against the opening and closing balance. |
 | `pdf-statements.js` | **PDF statements: entry point.** Chooses the right reader for a PDF, asks for a password when needed, refuses unsupported documents honestly and hands the rows to the import wizard. |
-
-#### `js/screens/reconcile/`
-
-| File | What it does |
-|---|---|
-| `reconcile.js` | **Reconciliation.** Match statement rows to existing transactions (demo only). |
 
 #### `js/screens/rules/`
 

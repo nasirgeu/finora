@@ -18,7 +18,6 @@ function generateDemoState() {
 	addDemoCardBillPayments(ctx, S);
 	settleDemoLedger(ctx, S);
 	S.navSeed = 1357;
-	addDemoSmsInbox(S, ctx.T);
 	S.audit = demoAuditLog(START, ctx.T);
 	return S;
 }
@@ -68,6 +67,7 @@ function demoBaseState(START) {
 		sal: [],
 		audit: [],
 		files: [],
+		inbox: [],
 		dismissed: [],
 		notifs: [],
 		set: {
@@ -91,7 +91,7 @@ function demoBaseState(START) {
 			onboarded: false,
 			seenLook: true,
 			dash: {
-				order: ['nw', 'month', 'safe', 'ive', 'recent', 'upcoming', 'insights', 'health'],
+				order: ['nw', 'month', 'safe', 'ive', 'recent', 'upcoming', 'insights'],
 				off: [],
 			},
 		},

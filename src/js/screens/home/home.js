@@ -81,7 +81,6 @@ const HOME_SECTIONS = {
 	recent: homeRecentSection,
 	upcoming: homeUpcomingSection,
 	insights: homeInsightsSection,
-	health: homeHealthSection,
 };
 
 screens.home = () => {

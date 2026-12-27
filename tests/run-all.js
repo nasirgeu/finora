@@ -31,7 +31,6 @@ const SUITES = [
 	'money-given',
 	'update-finances',
 	'import-review',
-	'finora-ai',
 	'pdf-statements',
 	'categories',
 	'custom-categories',

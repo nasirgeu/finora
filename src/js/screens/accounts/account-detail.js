@@ -124,14 +124,10 @@ function accountSummaryCard(a, tx) {
 	].join('');
 }
 
-/** Reconcile (demo only) and All activity buttons. */
+/** The All activity button. */
 function accountButtons(a) {
-	const reconcile = isDemo()
-		? `<button class="btn sec" ${navAttrs('reconcile', { acct: a.id })}>${iconSvg('scale')}Reconcile</button>`
-		: '';
 	return [
-		`<div class="${isDemo() ? 'g2' : ''}">`,
-		`${reconcile}`,
+		`<div>`,
 		`<button class="btn sec" data-act="acctFilter" data-id="${a.id}">`,
 		`${iconSvg('list')}All activity</button>`,
 		`</div>`,

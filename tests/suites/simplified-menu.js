@@ -47,10 +47,10 @@ const ok = (c, m) => {
 		ok(!t.includes(w), 'menu no longer shows ' + w);
 	const off = await p.evaluate(() => FIN.state().set.dash.off);
 	ok(
-		['safe', 'insights', 'health', 'upcoming'].every((k) => off.includes(k)),
-		'home hides safe-to-spend, insights, health and upcoming by default',
+		['safe', 'insights'].every((k) => off.includes(k)) && !off.includes('upcoming'),
+		'home hides safe-to-spend and insights by default, and shows what is due this week',
 	);
-	for (const s of ['budgets', 'goals', 'cfo', 'health', 'insurance'])
+	for (const s of ['budgets', 'goals', 'insurance'])
 		await p.evaluate((s) => FIN.goToTab('more', s, {}), s);
 	ok(
 		await p.evaluate(

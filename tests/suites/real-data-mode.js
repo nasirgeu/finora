@@ -56,9 +56,6 @@ const ok = (c, m) => {
 		['more', 'reminders'],
 		['more', 'recurring'],
 		['more', 'insurance'],
-		['more', 'cfo'],
-		['more', 'health'],
-		['more', 'inbox'],
 		['more', 'import'],
 		['more', 'reports'],
 		['more', 'backup'],
@@ -209,9 +206,7 @@ const ok = (c, m) => {
 	ok(!(await has('.sheet [data-act=goldSim]')), 'no "simulate a rate update" button');
 	await p.evaluate(() => document.querySelector('.sheet [data-x=cancel]').click());
 	await p.waitForTimeout(350);
-	// 6) inbox, import, accounts, reminders, receipts, settings
-	await go('more', 'inbox');
-	ok(!(await has('[data-act=smsSim]')), 'inbox has no "Simulate a bank SMS" button');
+	// 6) import, accounts, reminders, receipts, settings
 	await go('more', 'import');
 	ok(
 		!(await has('[data-act=impPick]')) && (await has('[data-ch=impFile]')),

@@ -278,16 +278,11 @@ const TX_TYPE_CHIPS = [
 
 const TX_SORT_LABELS = { new: 'Newest', old: 'Oldest', hi: 'Highest', lo: 'Lowest' };
 
-/** Header buttons: select mode, SMS inbox (with a count of new messages) and import. */
-function txnsHeaderButtons(nm) {
+/** Header buttons: select mode and import. */
+function txnsHeaderButtons() {
 	const selecting = [
 		`<button class="nbtn" data-act="selMode" aria-label="${selectMode ? 'Done selecting' : 'Select transactions'}">`,
 		iconSvg(selectMode ? 'x' : 'list-checks'),
-		`</button>`,
-	].join('');
-	const inbox = [
-		`<button class="nbtn" ${navAttrs('inbox')} aria-label="SMS inbox" style="margin-left:6px">`,
-		`${iconSvg('inbox')}${nm ? `<span class="dot">${nm}</span>` : ''}`,
 		`</button>`,
 	].join('');
 	const importBtn = [
@@ -295,7 +290,7 @@ function txnsHeaderButtons(nm) {
 		iconSvg('file-up'),
 		`</button>`,
 	].join('');
-	return selecting + inbox + importBtn;
+	return selecting + importBtn;
 }
 
 /** Search box with a clear button once something is typed. */
@@ -372,7 +367,6 @@ function txListView(nf) {
 
 screens.txns = () => {
 	const nf = txActiveFilterCount(transactionFilters);
-	const nm = appState.inbox.filter((message) => message.st === 'new').length;
 	const switcher = segmentedControl(
 		'txv',
 		[
@@ -383,7 +377,7 @@ screens.txns = () => {
 	);
 	return {
 		title: 'Transactions',
-		right: txnsHeaderButtons(nm),
+		right: txnsHeaderButtons(),
 		body: switcher + (transactionsView === 'timeline' ? timelineHTML() : txListView(nf)),
 	};
 };

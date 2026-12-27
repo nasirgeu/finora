@@ -23,7 +23,7 @@ screens.accounts = () => {
 			cardAccountsList(),
 			investmentAccountsList(m),
 			noteBox(
-				'Every transaction belongs to an account. Balances are the opening balance plus all transactions — edit the opening balance if a balance looks off, or use Reconcile.',
+				'Every transaction belongs to an account. Balances are the opening balance plus all transactions — if a balance looks off, open the account and match it to your real balance.',
 				'link',
 			),
 		].join('\n '),

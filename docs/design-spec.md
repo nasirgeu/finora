@@ -105,9 +105,10 @@ VoiceOver hears "Locked. Authenticate with Face ID to view expenses." (or "Enter
 | Search and filters | Merge | Global search and list filters are separate | One search with filter chips | One place to learn | Proposed |
 | Recurring bills | Keep | One tap needed to mark paid | Keep the tap. Auto-logging would record money that may not have moved | Records stay true | Already there |
 | Recurring auto-log | Add (your call) | — | Off by default, per bill, with an undo message | Less tapping | Proposed |
-| Reconcile, sample SMS | Keep in demo only | — | Never shown with real data | No clutter | Already there |
+| Reconcile, Bank SMS | Cut | Never usable day to day on a phone | Removed; saved records stay | Smaller, clearer app | Built |
 | Audit history, Error log | Simplify | Rarely used, same level as daily items | Move under Settings → Advanced | Shorter menu | Proposed |
-| Finora AI, Health score | Keep, off the main path | Not part of daily entry | Leave in Profile | Home stays calm | Already there |
+| Finora AI, Health score | Cut | Not in the menu and not part of daily use | Removed | Smaller, clearer app | Built |
+| Bills due | Add | Card dues and EMIs were easy to miss | "Due this week" on Home, only when something is due | No late fees | Built |
 | Category drag-reorder, archive | Add | Delete is the only way to retire one | Reorder and archive | Tidier pickers | Proposed |
 | PDF export | Add | CSV, Excel and JSON only | Monthly PDF | Easy to share | Proposed |
 | Game-like streaks, social | Cut | — | Never add | Calm | — |

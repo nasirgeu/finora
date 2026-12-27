@@ -41,7 +41,7 @@ function syncKeyboard() {
 
 function revealFocusedField() {
 	const e = document.activeElement;
-	if (!isTextField(e) || e.closest('.cfoc')) return;
+	if (!isTextField(e)) return;
 	try {
 		e.scrollIntoView({ block: 'center', behavior: 'smooth' });
 	} catch (_) {
@@ -77,7 +77,7 @@ function initKeyboard() {
 			const a = document.activeElement;
 			if (
 				isTextField(a) &&
-				!event.target.closest('input,textarea,select,label,button,.cfoc,[contenteditable]')
+				!event.target.closest('input,textarea,select,label,button,[contenteditable]')
 			)
 				a.blur();
 		},

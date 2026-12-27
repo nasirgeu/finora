@@ -18,9 +18,8 @@ const HOME_SECTION_NAMES = {
 	alloc: 'Investment allocation',
 	goals: 'Goals',
 	recent: 'Recent transactions',
-	upcoming: 'Upcoming',
-	insights: 'Finora AI insights',
-	health: 'Health score',
+	upcoming: 'Due this week',
+	insights: 'Insights',
 };
 
 actions.customize = () => {

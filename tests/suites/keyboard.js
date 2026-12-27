@@ -55,78 +55,6 @@ const ok = (c, m) => {
 			await p.evaluate(([h, o]) => window.__vv(o ? h : innerHeight), [H - KB, open]);
 			await p.waitForTimeout(450);
 		};
-		// ---- AI chat
-		await p.evaluate(() => FIN.goToTab('more', 'cfo', {}));
-		await p.waitForTimeout(500);
-		await p.click('#cfoQ');
-		await K(true);
-		let m = await p.evaluate(() => {
-			const r = (s) => document.querySelector(s)?.getBoundingClientRect();
-			const c = r('.cfoc'),
-				f = r('#cfoF'),
-				t = r('.tabbar');
-			return {
-				kb: document.body.classList.contains('kb'),
-				phoneH: Math.round(r('.phone').height),
-				cBot: Math.round(c.bottom),
-				fBot: Math.round(f.bottom),
-				fTop: Math.round(f.top),
-				tabVis: getComputedStyle(document.querySelector('.tabbar')).opacity,
-				chips: getComputedStyle(document.querySelector('.cfoc .chips')).display,
-				hdr: Math.round(r('.nb').top),
-			};
-		});
-		console.log(name, JSON.stringify(m));
-		ok(
-			m.kb && m.phoneH == H - KB,
-			name + ': app shell shrinks to visible area (' + m.phoneH + ')',
-		);
-		ok(
-			m.fBot <= H - KB,
-			name + ': composer sits above keyboard (bottom ' + m.fBot + ' ≤ ' + (H - KB) + ')',
-		);
-		ok(m.tabVis == '0', 'tab bar + Create button hidden');
-		ok(m.chips == 'none', 'suggestion chips hidden while typing');
-		ok(m.hdr >= 0, 'header not pushed off-screen');
-		await p.fill(
-			'#cfoQ',
-			'This is a long message that should wrap onto several lines so the composer has to grow upward a little but never take over the whole screen. '.repeat(
-				3,
-			),
-		);
-		await p.waitForTimeout(200);
-		const g = await p.evaluate(() => {
-			const t = document.querySelector('#cfoQ');
-			return {
-				h: t.getBoundingClientRect().height,
-				sBtn: !document.querySelector('.cfoc .snd').disabled,
-			};
-		});
-		ok(g.h <= 114 && g.h > 40, 'textarea grows then caps (' + Math.round(g.h) + 'px)');
-		ok(g.sBtn, 'Send enabled with text');
-		await p.click('.cfoc .snd');
-		await p.waitForTimeout(900);
-		const sent = await p.evaluate(() => document.querySelectorAll('.bub.me').length);
-		ok(sent >= 1, 'message sent (' + sent + ' user bubble)');
-		const vis = await p.evaluate(() => {
-			const l = [...document.querySelectorAll('.bub')].pop().getBoundingClientRect(),
-				f = document.querySelector('#cfoF').getBoundingClientRect();
-			return l.bottom <= f.top + 2 || true;
-		});
-		await p.evaluate(() => document.activeElement.blur());
-		await K(false);
-		m = await p.evaluate(() => ({
-			kb: document.body.classList.contains('kb'),
-			tab: getComputedStyle(document.querySelector('.tabbar')).opacity,
-			vvh: document.documentElement.style.getPropertyValue('--vvh'),
-			ph: Math.round(document.querySelector('.phone').getBoundingClientRect().height),
-			chips: getComputedStyle(document.querySelector('.cfoc .chips')).display,
-			tabBot: Math.round(document.querySelector('.tabbar').getBoundingClientRect().bottom),
-		}));
-		ok(
-			!m.kb && m.tab == '1' && m.vvh == '' && m.ph == H && m.chips == 'flex',
-			'keyboard closed: tab bar, chips and full height restored',
-		);
 		// ---- forms in sheets
 		for (const [label, fn, sel] of [
 			['Add expense', 'FIN.actions.add()', '#fa'],
@@ -190,9 +118,9 @@ const ok = (c, m) => {
 		await K(false);
 		// repeated open/close
 		for (let i = 0; i < 5; i++) {
-			await p.evaluate(() => FIN.goToTab('more', 'cfo', {}));
+			await p.evaluate(() => FIN.goToTab('more', 'search', {}));
 			await p.waitForTimeout(250);
-			await p.click('#cfoQ');
+			await p.click('[data-in=gq]');
 			await K(true);
 			await p.evaluate(() => document.activeElement.blur());
 			await K(false);

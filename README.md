@@ -33,9 +33,9 @@ This repository holds the **installable web app (PWA)** version. It runs full-sc
 | `styles/` | CSS, one file per component or screen: iPhone frame, sidebar layout, dark mode, components. |
 | `js/core/` | State and persistence, dates, number formatting, data migrations, demo mode, inline icons (Lucide, ISC licence; no icon CDN is needed). |
 | `js/data/` | Categories, reference lists, tax rules table, loan maths, and the demo-data generator (used only at `#demo`). |
-| `js/domain/` | The calculation engine: balances, card cycles, mutual fund NAV/XIRR, gold, FD, PPF, EPF, loans (EMI-driven), net worth, aggregates, budgets, safe-to-spend, health score, goals, categorisation, SMS parser, validation, duplicate detection. |
+| `js/domain/` | The calculation engine: balances, card cycles, mutual fund NAV/XIRR, gold, FD, PPF, EPF, loans (EMI-driven), net worth, aggregates, budgets, safe-to-spend, goals, categorisation, validation, duplicate detection. |
 | `js/ui/` | Shell, router, tab bar, sheets, dialogs, toasts, SVG charts, keyboard handling, native feel, lock screen and passcode, onboarding, file download helpers. |
-| `js/screens/` | One folder per feature: home, transactions, investments, net worth, accounts, cards, income, loans, budgets, goals, calendar, recurring, insurance, analytics, Finora AI, import, rules, reports, backup, settings. |
+| `js/screens/` | One folder per feature: home, transactions, investments, net worth, accounts, cards, income, loans, budgets, goals, calendar, recurring, insurance, analytics, import, rules, reports, backup, settings. |
 | `js/main.js` | Starts the app. |
 
 `src/README.md` has the full module-by-module map and the conventions for new code.
@@ -49,7 +49,7 @@ To change the app, edit files in `src/`, then run `node tools/build.js` and comm
 ### Everyday money
 - **Dashboard:**
   - Net worth with trend; overview for month, last month, quarter, year or lifetime.
-  - Safe to spend today; emergency fund progress; health score.
+  - Safe to spend today; emergency fund progress.
   - Income vs expenses, savings trend, category, allocation and goal charts.
   - Upcoming payments and AI insights. Sections can be reordered or turned off.
 - **Transactions:**
@@ -77,20 +77,10 @@ To change the app, edit files in `src/`, then run `node tools/build.js` and comm
 - **Net worth:** assets minus liabilities with month-end history, monthly and yearly change, allocation and liability breakdown, with no double counting.
 
 ### Planning and automation
-- **Finora AI:**
-  - Answers questions from your data: on-device by default, or with Claude when it runs inside Claude and you allow it.
-  - Insights, for example how much you can safely invest, emergency-fund months, and loan prepayment savings.
-- **Health score:** 0–100 from seven explained measures.
-- **Cash-flow forecast:** 30 days to 12 months, in three scenarios.
-- **Retirement and FIRE:** corpus needed vs projected, SIP required, earliest retirement age, and inflation-adjusted goals.
-- **Indian tax planner:**
-  - Old vs new regime, TDS, 80C, 80D, HRA and 80TTA.
-  - Tax rules you can edit, with a warning when they're out of date.
 - **Import center:**
   - Bank CSV, Excel (.xlsx/.xls), Paytm and credit-card statements.
   - A 7-step wizard with column mapping, category suggestions, de-duplication and import history.
-- **SMS inbox:** a parser for HDFC, SBI, ICICI and Paytm formats. You review and approve each message.
-- **Reconciliation, rules, recurring and anomaly detection.**
+- **Rules, recurring and anomaly detection.**
 - **Reports:** CSV, Excel and JSON export.
 
 ### Privacy
@@ -104,7 +94,7 @@ To change the app, edit files in `src/`, then run `node tools/build.js` and comm
 
 | Real | Simulated or needs the native app |
 |---|---|
-| Storage, all calculations, CSV/Excel import and export, backup encryption, PIN check | Face ID, push/local notifications, reading SMS automatically, PDF statement reading, live NAVs, stock prices and gold rate |
+| Storage, all calculations, CSV/Excel import and export, backup encryption, PIN check | Face ID, push/local notifications, reading SMS, PDF statement reading, live NAVs, stock prices and gold rate |
 
 No bank, Groww, Paytm or EPFO connection exists. Statements are imported from files you download yourself.
 

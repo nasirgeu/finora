@@ -13,6 +13,7 @@ function migrate(savedState) {
 	dropRetiredSavedSection(savedState);
 	moveLoanEmisToTransfers(savedState);
 	hideNewHomeSectionsByDefault(savedState);
+	showDueThisWeek(savedState);
 	if (savedState.mig >= 2) {
 		applyLateSteps(savedState);
 	} else {
@@ -93,10 +94,22 @@ function hideNewHomeSectionsByDefault(savedState) {
 	if (savedState.set && savedState.set.dash && !savedState.mig7) {
 		savedState.mig7 = 1;
 		savedState.set.dash.off = savedState.set.dash.off || [];
-		['safe', 'insights', 'health', 'upcoming'].forEach((k) => {
+		['safe', 'insights', 'upcoming'].forEach((k) => {
 			if (!savedState.set.dash.off.includes(k)) savedState.set.dash.off.push(k);
 		});
 	}
+}
+
+/** "Due this week" replaced the hidden Upcoming list: switch it on once, under the spending card. */
+function showDueThisWeek(savedState) {
+	const dash = savedState.set && savedState.set.dash;
+	if (savedState.mig11 || !dash) return;
+	savedState.mig11 = 1;
+	if (!(dash.off || []).includes('upcoming')) return;
+	dash.off = dash.off.filter((key) => key !== 'upcoming');
+	const order = dash.order.filter((key) => key !== 'upcoming');
+	order.splice(order.indexOf('spent') + 1, 0, 'upcoming');
+	dash.order = order;
 }
 
 /** Steps for saved states already on schema 2. Each one runs once. */
@@ -311,6 +324,7 @@ function resetHomeLayout(savedState) {
 	savedState.set.dash = {
 		order: [
 			'spent',
+			'upcoming',
 			'nw',
 			'top',
 			'recent',
@@ -322,23 +336,9 @@ function resetHomeLayout(savedState) {
 			'cats',
 			'alloc',
 			'goals',
-			'upcoming',
 			'insights',
-			'health',
 		],
-		off: [
-			'month',
-			'safe',
-			'kpi',
-			'ive',
-			'savings',
-			'cats',
-			'alloc',
-			'goals',
-			'upcoming',
-			'insights',
-			'health',
-		],
+		off: ['month', 'safe', 'kpi', 'ive', 'savings', 'cats', 'alloc', 'goals', 'insights'],
 	};
 }
 
@@ -347,6 +347,7 @@ function markAllStepsDone(savedState) {
 	savedState.mig7 = 1;
 	savedState.mig9 = 1;
 	savedState.mig10 = 1;
+	savedState.mig11 = 1;
 	savedState.mig4 = 1;
 	savedState.mig5 = 1;
 	savedState.mig6 = 1;

@@ -1,7 +1,7 @@
 /**
- * Home sections: recent, upcoming, insights and health
+ * Home sections: recent, due this week and insights
  *
- * Recent transactions, upcoming bills and events, the insights list and the health score card.
+ * Recent transactions, what is due this week and the insights list.
  */
 
 /** The five latest transactions. */
@@ -22,21 +22,19 @@ function homeRecentSection() {
 	].join('');
 }
 
-/** Bills, EMIs, SIPs and reminders due in the next 30 days (up to six). */
+/** Bills, EMIs, SIPs, card dues and reminders of the next seven days. Nothing due, no section. */
 function homeUpcomingSection() {
-	const ev = upcoming(TODAY_KEY, addDays(TODAY_KEY, 30))
-		.filter((e) => !e.paid && (e.amt > 0 || e.kind === 'Reminder'))
-		.slice(0, 6);
-	const rows = ev.length
-		? ev.map(homeUpcomingRow).join('')
-		: emptyView('calendar-check', 'Nothing due in 30 days');
+	const due = upcoming(TODAY_KEY, addDays(TODAY_KEY, 7)).filter(
+		(e) => !e.paid && !e.inflow && (e.amt > 0 || e.kind === 'Reminder'),
+	);
+	if (!due.length) return '';
 	return [
 		`<div>`,
 		`<div class="sh">`,
-		`<span>Upcoming</span>`,
+		`<span>Due this week</span>`,
 		`<a ${navAttrs('reminders')}>Reminders</a>`,
 		`</div>`,
-		`<div class="list">${rows}</div>`,
+		`<div class="list">${due.map(homeUpcomingRow).join('')}</div>`,
 		`</div>`,
 	].join('');
 }
@@ -71,36 +69,9 @@ function homeInsightsSection() {
 	return [
 		`<div class="span">`,
 		`<div class="sh">`,
-		`<span>Finora AI insights</span>`,
-		`<a ${navAttrs('cfo')}>Ask Finora AI</a>`,
+		`<span>Insights</span>`,
 		`</div>`,
 		`<div class="list">${insightList(5)}</div>`,
 		`</div>`,
-	].join('');
-}
-
-/** The health score card with the weakest area. */
-function homeHealthSection() {
-	const hs = healthReport();
-	const weakest = hs.comp
-		.slice()
-		.sort((a, b) => a.s - b.s)[0]
-		.k.toLowerCase();
-	const verdict = hs.score >= 70 ? 'Good shape' : 'Room to improve';
-	return [
-		[
-			`<div class="card tap flex" style="gap:14px" ${navAttrs('health')}>`,
-			progressRing(hs.score, 64, healthScoreColor(hs.score), 7, hs.score),
-		].join(''),
-		[
-			`<div class="grow">`,
-			`<div style="font-weight:600">Financial health score</div>`,
-			`<div class="small sub">`,
-			`${verdict} · weakest area: ${weakest}`,
-			`</div>`,
-			`</div>`,
-			iconSvg('chevron-right', 'chev'),
-			`</div>`,
-		].join(''),
 	].join('');
 }

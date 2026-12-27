@@ -298,8 +298,6 @@ const ok = (c, m) => {
 		'fd',
 		'gold',
 		'budgets',
-		'health',
-		'cfo',
 	])
 		await p.evaluate(
 			(s) => FIN.goToTab(['mf', 'fd', 'gold'].includes(s) ? 'inv' : 'more', s, {}),

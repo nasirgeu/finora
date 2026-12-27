@@ -4,7 +4,7 @@
 /* The bulk-edit bar.
    A sticky element sticks to the content edge of its scroller, which sits inside .body's bottom
    padding, so the padding is dropped while the bar is shown and its room is left as the bar's own
-   bottom margin instead (the Finora AI composer does the same). */
+   bottom margin instead. */
 .body:has(.bulk) {
 	padding-bottom: 0;
 }

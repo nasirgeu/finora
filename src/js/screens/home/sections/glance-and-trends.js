@@ -4,22 +4,29 @@
  * Emergency fund and key tiles, income against expenses, and the savings trend charts.
  */
 
-/** "At a glance": emergency fund cover, investments and the health score. */
+/** "At a glance": emergency fund cover and investments. */
 function homeGlanceSection(ctx) {
-	const hs2 = healthReport();
+	const avgExp = homeAverageExpense();
 	const liq = sumBy(appState.accounts, (a) => accountBalance(a.id)) + fdSummary().val;
 	const ef = appState.goals.find((goal) => /emergency/i.test(goal.name));
-	const efT = ef ? ef.target : hs2.avgExp * 6;
+	const efT = ef ? ef.target : avgExp * 6;
 	const efP = efT ? (liq / efT) * 100 : 0;
 	const m = mutualFundSummary();
 	// The parts are joined with a newline and two spaces, exactly as the old single template did.
-	return [homeEmergencyFundCard(liq, efT, efP, hs2), homeGlanceTiles(ctx.h, m, hs2)].join('\n  ');
+	return [homeEmergencyFundCard(liq, efT, efP, avgExp), homeGlanceTiles(ctx.h, m)].join('\n  ');
+}
+
+/** Average monthly spending over the (up to) 12 full months before this one. */
+function homeAverageExpense() {
+	const c = monthlyAggregates();
+	const months = c.keys.filter((k) => k < CURRENT_MONTH_KEY).slice(-12);
+	return sumBy(months, (k) => c.by[k].exp) / (months.length || 1);
 }
 
 /** The emergency fund card: liquid money against the target, and the months of expenses it covers. */
-function homeEmergencyFundCard(liq, efT, efP, hs2) {
-	const months = hs2.avgExp
-		? (liq / hs2.avgExp).toFixed(1) + ' months of expenses covered'
+function homeEmergencyFundCard(liq, efT, efP, avgExp) {
+	const months = avgExp
+		? (liq / avgExp).toFixed(1) + ' months of expenses covered'
 		: 'Add expenses to measure coverage';
 	return [
 		`<div><div class="sh"><span>At a glance</span></div><div class="card tap" ${navAttrs('goals')}>`,
@@ -36,32 +43,17 @@ function homeEmergencyFundCard(liq, efT, efP, hs2) {
 	].join('');
 }
 
-/** The Investments and Health score tiles; closes the section. */
-function homeGlanceTiles(h, m, hs2) {
+/** The Investments tile; closes the section. */
+function homeGlanceTiles(h, m) {
 	const invested = h.length ? h[h.length - 1].inv : 0;
-	const tone = hs2.score >= 70 ? 'pos' : hs2.score >= 50 ? 'warn' : 'neg';
 	return [
 		[
-			`<div class="g2">`,
 			`<div class="stat tap" ${navAttrs('inv')} style="cursor:pointer">`,
 			`<div class="l">Investments</div>`,
 			`<div class="v">${formatMoneyShort(invested)}</div>`,
 		].join(''),
 		`<div class="tiny ${m.gain >= 0 ? 'pos' : 'neg'}">MF ${formatPercentSigned(m.ret)} · XIRR ${formatPercent(m.xirr)}</div></div>`,
-		[
-			`<div class="stat" ${navAttrs('health')} style="cursor:pointer">`,
-			`<div class="l">Health score</div>`,
-			`<div class="v ${tone}">`,
-			`${hs2.score}/100</div>`,
-		].join(''),
-		[
-			`<div class="tiny sub">`,
-			hs2.score >= 70 ? 'Good shape' : 'Room to improve',
-			`</div>`,
-			`</div>`,
-			`</div>`,
-			`</div>`,
-		].join(''),
+		`</div>`,
 	].join('');
 }
 

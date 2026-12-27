@@ -12,7 +12,6 @@ function exposeTestHooks() {
 		buildNav,
 		sortTransactions,
 		analytics: () => analyticsState,
-		askFinora: aiAnswer,
 		toast,
 		readErrorLog,
 		listSnapshots,
