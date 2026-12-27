@@ -19,24 +19,24 @@ How Finora looks, moves and behaves, and what a native iOS version should copy. 
 
 ### 1.1 Cold start
 
-The launch picture and the first web frame are the same: the app mark (112 pt tile, 32 pt corner, brand gradient, 54 pt white glyph) centred on the canvas colour (light `#F2F2F7`, dark `#0B1220`). No name, tagline, spinner or ring.
+The iOS launch picture shows the app mark (112 pt tile, 32 pt corner, brand gradient, 54 pt white glyph) centred on the canvas colour (light `#F2F2F7`, dark `#0B1220`). The first web frame keeps the mark in the same place and animates it: it pops in, two rings pulse out, a shine passes once, and "Finora" and "Your money, private" rise underneath.
 
 | Time from page load | What happens | Curve and length | Status |
 |---|---|---|---|
 | before load | iOS shows the launch image (11 device sizes, light and dark) | — | Built |
 | 0 ms | Inline styles paint the same mark on the same colour, so there is no white or black flash | — | Built |
-| when scripts finish | Saved data is read synchronously and Home is drawn underneath. There is no fetch and no minimum wait | — | Built |
-| T | Launch screen fades out | ease-out, 280 ms | Built |
+| when scripts finish | Saved data is read synchronously and Home is drawn underneath. There is no fetch | — | Built |
+| T = 1.5 s | Launch screen fades out and grows to 108% (T is later only if the scripts take longer) | 450 ms | Built |
 | T + 0 | Screen settles from 96% to 100% | ease-out, 280 ms | Built |
 | T + 0 | Month card rises 8 pt and fades in | ease-out, 350 ms | Built |
 | T + 120 | Usual-month bar sweeps from 0 to its value | spring-like `cubic-bezier(.34,1.3,.64,1)`, 450 ms | Built |
 | T + 180 | Recent transactions fade in | ease-out, 300 ms | Built |
 | T + 900 | The entrance class is removed; later renders do not animate | — | Built |
 
-- **Reduce Motion:** one 150 ms cross-fade. Nothing moves or sweeps.
+- **Reduce Motion:** the launch animations are off and the screen only fades. Nothing moves or sweeps.
 - **Sync indicator:** none. Nothing syncs; all data is on the device.
 - **Load safety:** if scripts fail, the launch screen removes itself after 9 s.
-- **Speed:** the 400 ms target has not been timed on your iPhone. The only fixed cost left is the 280 ms fade, during which Home is already visible.
+- **Speed:** the launch screen is kept about 1.5 s on purpose, at the owner's request. The automatic Face ID prompt waits until it has gone.
 - **Limit:** iOS stores launch images when the app is added to the Home Screen. An installed copy may keep the old picture. **Do not remove and re-add the app just for this: removing it erases its data.**
 
 ### 1.2 Warm start (returning from the background)

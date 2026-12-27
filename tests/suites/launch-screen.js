@@ -1,5 +1,5 @@
-// launch-screen.js — launch screen: the app mark only, shown immediately, then cross-faded into the app
-// without a wait. Prints ALL SPLASH CHECKS PASSED
+// launch-screen.js — launch screen: the app mark, name and tagline, shown immediately, kept about 1.5 s,
+// then faded into the app. Prints ALL SPLASH CHECKS PASSED
 const { chromium } = require('playwright');
 let bad = 0;
 const ok = (c, m) => {
@@ -26,20 +26,30 @@ const ok = (c, m) => {
 	await p.waitForSelector('#boot', { state: 'attached', timeout: 3000 });
 	ok(true, 'launch screen is in the page right away (' + (Date.now() - t0) + ' ms)');
 	const nm = await p.evaluate(() => ({
-		text: document.getElementById('boot').textContent.trim(),
+		name: document.querySelector('#boot b').textContent,
 		logo: !!document.querySelector('#boot svg'),
 		bg: getComputedStyle(document.getElementById('boot')).backgroundColor,
 	}));
-	ok(!nm.text && nm.logo, 'shows the app mark and nothing else');
+	ok(nm.name == 'Finora' && nm.logo, 'shows the Finora logo and name');
 	ok(nm.bg == 'rgb(11, 18, 32)', 'launch screen is navy on a dark phone (' + nm.bg + ')');
 	await p.screenshot({ path: process.env.SPLASH_SHOT || 'splash_test.png' });
+	await p.waitForTimeout(900);
+	ok(
+		await p.evaluate(
+			() =>
+				!!document.getElementById('boot') &&
+				!document.getElementById('boot').classList.contains('out'),
+		),
+		'still showing after ~1 s',
+	);
 	const gone = await p
 		.waitForFunction(() => !document.getElementById('boot'), null, { timeout: 4000 })
 		.then(() => true)
 		.catch(() => false);
 	const el = Date.now() - t0;
 	ok(gone, 'launch screen removed after it fades out (' + el + ' ms after start)');
-	ok(el < 2000, 'and there is no built-in wait (' + el + ' ms)');
+	ok(el >= 1450, 'it stayed up for about 1.5 s (' + el + ' ms)');
+	ok(el < 3500, 'and not much longer');
 	ok(await p.evaluate(() => !!document.querySelector('.phone')), 'the app is underneath');
 	ok(!errs.length, 'no JS errors ' + errs.join('|'));
 	/* A light phone (theme System) or a saved Light choice gets a light launch screen, so the status bar above it matches */

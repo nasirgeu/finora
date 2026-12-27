@@ -153,9 +153,10 @@
 		{{styles:app}}
 	</head>
 	<body>
-		<!-- Launch screen: the app mark on the canvas colour, the same picture as the iOS launch image -->
+		<!-- Launch screen: visible at once, removed by initApp() after about 1.5 s -->
 		<div id="boot" role="img" aria-label="Finora is opening">
 			<div class="lg">
+				<i class="sh"></i>
 				<svg viewBox="0 0 24 24">
 					<path
 						d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
@@ -163,6 +164,8 @@
 					<path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
 				</svg>
 			</div>
+			<b>Finora</b>
+			<em>Your money, private</em>
 		</div>
 		{{script:boot}}
 

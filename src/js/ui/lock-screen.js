@@ -73,8 +73,9 @@ function lockNow() {
 		},
 	});
 	announceLock(api, bio);
-	// Ask for Face ID at once. If iOS wants a tap first, the Face ID key and the passcode are still there.
-	if (bio) setTimeout(() => tryBiometricUnlock(api), 250);
+	// Ask for Face ID as soon as the launch screen has gone. If iOS wants a tap first, the Face ID key and
+	// the passcode are still there.
+	if (bio) setTimeout(() => tryBiometricUnlock(api), launchTimeLeft() + 250);
 }
 
 /** Tells VoiceOver that the app is locked and how to get in. */

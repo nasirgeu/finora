@@ -5,7 +5,8 @@
  * order they must run.
  */
 
-const LAUNCH_SCREEN_FADE_MS = 300;
+const LAUNCH_SCREEN_MIN_MS = 1500;
+const LAUNCH_SCREEN_FADE_MS = 480;
 const ENTRANCE_MS = 900;
 
 async function initApp() {
@@ -114,12 +115,22 @@ function watchForAppUpdates() {
 	} catch (error) {}
 }
 
-/** Cross-fades the launch screen into the app at once: saved data is already drawn underneath. */
+/**
+ * Milliseconds the launch screen still has to stay up: 0 once it has gone, and under an automated test.
+ */
+function launchTimeLeft() {
+	if (!document.getElementById('boot') || navigator.webdriver) return 0;
+	return Math.max(0, LAUNCH_SCREEN_MIN_MS - (Date.now() - (window.__t0 || Date.now())));
+}
+
+/** Keeps the launch screen up for a calm ~1.5 s like a native app, then fades it into the app. */
 function dismissLaunchScreen(launchScreen) {
 	document.body.appendChild(launchScreen);
-	playEntrance();
-	launchScreen.classList.add('out');
-	setTimeout(() => launchScreen.remove(), LAUNCH_SCREEN_FADE_MS);
+	setTimeout(() => {
+		playEntrance();
+		launchScreen.classList.add('out');
+		setTimeout(() => launchScreen.remove(), LAUNCH_SCREEN_FADE_MS);
+	}, launchTimeLeft());
 }
 
 /** The one-time settle of a cold start (platform/motion.css). Not used when returning from the background. */
