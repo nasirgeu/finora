@@ -40,6 +40,7 @@ function screenMarkup(r, hd, hasBack, prev) {
 function renderScreen(dir) {
 	const st = tabStacks[currentTab];
 	const top = st[st.length - 1];
+	if (top.s !== 'txns') endSelection();
 	let r;
 	try {
 		r = screens[top.s](top.p || {});

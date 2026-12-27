@@ -4,6 +4,12 @@
  * Select several transactions to recategorise, tag, change method or delete.
  */
 
+/** Leaves selection mode, so other lists never show the circles. */
+function endSelection() {
+	selectMode = false;
+	selectedIds.clear();
+}
+
 actions.selMode = () => {
 	selectMode = !selectMode;
 	selectedIds.clear();

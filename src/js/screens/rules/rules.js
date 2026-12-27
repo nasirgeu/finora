@@ -28,7 +28,7 @@ function ruleRow(r) {
 			`<div class="mid" data-act="editRule" data-id="${r.id}" style="cursor:pointer">`,
 			`<div class="t1">If ${r.field} ${ruleOpText(r.op)} “${escapeHtml(r.val)}”</div>`,
 		].join(''),
-		`<div class="t2">→ ${escapeHtml(r.cat)}${tag} · ${pastMatches} past matches</div></div>`,
+		`<div class="t2">→ ${escapeHtml(mainCategoryOf(r.cat))}${tag} · ${pastMatches} past matches</div></div>`,
 		`${toggleSwitch('ruleOn', r.on, `data-id="${r.id}"`)}</div>`,
 	].join('');
 }
@@ -79,8 +79,12 @@ function ruleFormFields(r) {
 	const conditions = RULE_CONDITIONS.map(
 		([v, l]) => `<option value="${v}" ${v == r.op ? 'selected' : ''}>${l}</option>`,
 	).join('');
+	const picked = mainCategoryOf(r.cat);
 	const categories = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES]
-		.map((c) => `<option ${c == r.cat ? 'selected' : ''}>${c}</option>`)
+		.map(
+			(c) =>
+				`<option ${c == (picked === 'Transfers' ? 'Other' : picked) ? 'selected' : ''}>${escapeHtml(c)}</option>`,
+		)
 		.join('');
 	return [
 		[
@@ -144,7 +148,7 @@ function ruleTestResult(x, m, ch) {
 				`${escapeHtml(t.mer)} · ${dateLabelShort(t.date)}`,
 				`</span>`,
 				`<span>`,
-				`${escapeHtml(t.cat)} → ${escapeHtml(x.cat)}`,
+				`${escapeHtml(mainCategoryOfTx(t))} → ${escapeHtml(x.main)}`,
 				`</span>`,
 				`</div>`,
 			].join(''),
@@ -173,11 +177,11 @@ async function applyRuleToHistory(sheetBody, x, ch) {
 	)
 		return;
 	ch.forEach((t) => {
-		t.cat = x.cat;
+		t.cat = catFromPick(t.type, x.main, t.cat);
 		if (fieldValue(sheetBody, '#rtag'))
 			t.tags = [...new Set([...(t.tags || []), fieldValue(sheetBody, '#rtag')])];
 	});
-	logAudit('Applied rule to history', x.val + ' → ' + x.cat + ' (' + ch.length + ')');
+	logAudit('Applied rule to history', x.val + ' → ' + x.main + ' (' + ch.length + ')');
 	saveState();
 	toast(ch.length + ' transactions updated');
 	sheetBody.querySelector('[data-x=test]').click();
@@ -189,14 +193,16 @@ function runRuleTest(sheetBody) {
 		field: fieldValue(sheetBody, '#rf'),
 		op: fieldValue(sheetBody, '#ro'),
 		val: fieldValue(sheetBody, '#rv'),
-		cat: fieldValue(sheetBody, '#rcat'),
+		main: fieldValue(sheetBody, '#rcat'),
 	};
 	if (!x.val) {
 		showFormError(sheetBody, 'Enter the text to match.');
 		return;
 	}
 	const m = appState.txns.filter((transaction) => ruleMatch(x, transaction));
-	const ch = m.filter((t) => t.cat != x.cat);
+	// only entries of the category's own type: transfers carry tags that balances and loans rely on
+	const type = x.main === 'Income' ? 'income' : 'expense';
+	const ch = m.filter((t) => t.type === type && mainCategoryOfTx(t) !== x.main);
 	sheetBody.querySelector('#rtest').innerHTML = ruleTestResult(x, m, ch);
 	const ap = sheetBody.querySelector('[data-x=apply]');
 	if (ap) ap.onclick = () => applyRuleToHistory(sheetBody, x, ch);
@@ -215,17 +221,18 @@ function ruleForm(r) {
 			sheetBody.querySelector('[data-x=test]').onclick = () => runRuleTest(sheetBody);
 		},
 		onOk(sheetBody) {
+			const main = fieldValue(sheetBody, '#rcat');
 			const o = {
 				field: fieldValue(sheetBody, '#rf'),
 				op: fieldValue(sheetBody, '#ro'),
 				val: fieldValue(sheetBody, '#rv'),
-				cat: fieldValue(sheetBody, '#rcat'),
+				cat: catFromPick(main === 'Income' ? 'income' : 'expense', main, r.cat),
 				tag: fieldValue(sheetBody, '#rtag'),
 			};
 			if (!o.val) return showFormError(sheetBody, 'Enter the text to match.');
 			if (isNew) appState.rules.unshift({ id: generateId('u'), ...o, on: true });
 			else Object.assign(findById(appState.rules, r.id), o);
-			logAudit(isNew ? 'Added rule' : 'Edited rule', o.val + ' → ' + o.cat);
+			logAudit(isNew ? 'Added rule' : 'Edited rule', o.val + ' → ' + main);
 			saveState();
 			if (topOfStack().s === 'rules') rerender();
 			toast('Rule saved');

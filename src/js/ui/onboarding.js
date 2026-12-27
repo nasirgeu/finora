@@ -38,7 +38,7 @@ function onboard() {
 		[
 			'shield-check',
 			'Private by design',
-			'Everything stays on this device — no bank logins, no servers, no ads. Removing the app deletes its data, so Finora will remind you to back up.',
+			'Everything stays on this device — no bank logins, no servers, no ads. Removing the app deletes its data, so save a backup now and then.',
 		],
 		[
 			'file-up',
