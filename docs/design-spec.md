@@ -19,7 +19,7 @@ How Finora looks, moves and behaves, and what a native iOS version should copy. 
 
 ### 1.1 Cold start
 
-The iOS launch picture shows the app mark (112 pt tile, 32 pt corner, the Home Screen icon's purple gradient `#6D66FF` to `#3E36CC`, 54 pt white glyph) centred on the canvas colour (light `#F2F2F7`, dark `#0B1220`). The first web frame keeps the mark in the same place and animates it: it pops in, two rings pulse out, a shine passes once, and "Finora" and "Your money, private" rise underneath.
+The iOS launch picture shows the app mark (112 pt tile, 32 pt corner, brand gradient, 54 pt white glyph) centred on the canvas colour (light `#F2F2F7`, dark `#0B1220`). The first web frame keeps the mark in the same place and animates it: it pops in, two rings pulse out, a shine passes once, and "Finora" and "Your money, private" rise underneath.
 
 | Time from page load | What happens | Curve and length | Status |
 |---|---|---|---|
@@ -370,6 +370,10 @@ Labels are 10.5 pt. No badges on tabs. Selecting a tab gives a light tap. **+** 
 | Family entries | swipes explain to edit them from Family |
 
 Month-to-month swiping on the whole screen is **Proposed**: it would clash with row swipes and the sideways chip rows.
+
+### Transactions: calendar view
+
+**Transactions › Calendar** (beside List and Timeline). One month, Monday first, with each day's spending under its date (expenses only; 12.4K / 1.3L when large). Below the grid: spent this month, average per day, days with no spending. Tapping a date lists that day's expenses. The month switcher is shared with Timeline. Hidden balances show as dots. **Built.**
 
 ### 5.4 Screen B: Add or edit transaction
 

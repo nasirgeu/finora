@@ -236,7 +236,8 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 
 | File | What it does |
 |---|---|
-| `list.js` | **Transactions list.** List and timeline views with filters and pagination. |
+| `list.js` | **Transactions list.** List and timeline views with filters and pagination (the calendar view is in calendar-view.js). |
+| `calendar-view.js` | **Spending calendar.** The Calendar view of Transactions: one month with each day's spending under its date, and the expenses of the tapped day. It shares the month switcher with the timeline. |
 | `bulk-edit.js` | **Bulk edit.** Select several transactions to recategorise, tag, change method or delete. |
 | `filters.js` | **Search and filters.** Text search, type chips, active-filter chips, sort options and the Filters sheet. |
 | `detail.js` | **Transaction detail.** One transaction: edit, duplicate, delete with undo, create a rule from it. |

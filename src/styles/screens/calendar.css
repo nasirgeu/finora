@@ -1,5 +1,5 @@
 /* Calendar
-   Month grid with event dots. */
+   Month grid with event dots (bills calendar) or amounts (spending calendar). */
 
 .cal {
 	display: grid;
@@ -61,4 +61,47 @@
 
 .cal button.sel .dots i {
 	background: var(--on);
+}
+
+/* Spending calendar (Transactions): each day's spending under its date */
+.cal.spend {
+	gap: 3px;
+}
+
+.cal.spend button {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: 48px;
+	line-height: 1.25;
+}
+
+.cal.spend button small {
+	min-height: 14px;
+	font-size: 10.5px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--sub);
+	white-space: nowrap;
+}
+
+.cal.spend button.has {
+	background: var(--fill);
+}
+
+.cal.spend button.sel {
+	background: var(--acc);
+}
+
+.cal.spend button.sel small {
+	color: var(--on);
+}
+
+.spend-stats {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 4px 12px;
+	margin-top: 12px;
 }

@@ -36,10 +36,6 @@
 	--grad1: #1a4dae;
 	--grad2: #2e6fd6;
 	--grad: linear-gradient(135deg, var(--grad1), var(--grad2));
-	/* the Home Screen icon (icon-*.png): the loading screen, launch images and welcome mark match it */
-	--icon1: #6d66ff;
-	--icon2: #3e36cc;
-	--grad-icon: linear-gradient(150deg, var(--icon1), var(--icon2));
 
 	/* Secondary accent: badges and subtle highlights */
 	--sec: light-dark(#0f6e66, #4fd1c5);
@@ -158,9 +154,9 @@ html {
 	overflow: visible;
 	width: 112px;
 	height: 112px;
-	background: var(--grad-icon);
+	background: var(--grad);
 	border-radius: 32px;
-	box-shadow: 0 18px 50px color-mix(in srgb, var(--icon1) 35%, transparent);
+	box-shadow: 0 18px 50px color-mix(in srgb, var(--grad1) 35%, transparent);
 	animation: bpop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
@@ -170,7 +166,7 @@ html {
 	inset: -2px;
 	opacity: 0;
 	border-radius: 34px;
-	border: 2px solid color-mix(in srgb, var(--icon1) 45%, transparent);
+	border: 2px solid color-mix(in srgb, var(--acc) 45%, transparent);
 	animation: bring 2s ease-out 0.5s infinite;
 	content: '';
 }
@@ -391,8 +387,8 @@ a {
 	} catch (error) {}
 })();
 </script>
-		<link rel="apple-touch-icon" href="apple-touch-icon.png" />
-		<link rel="icon" type="image/png" href="icon-192.png" />
+		<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
+		<link rel="icon" type="image/png" href="icon-192.png?v=2" />
 		<title>Finora</title>
 		<link
 			rel="apple-touch-startup-image"
@@ -999,7 +995,7 @@ body.framed .bulk .btn .ic {
 	visibility: hidden;
 }
 
-.sel {
+span.sel {
 	display: grid;
 	place-items: center;
 	flex: none;
@@ -1009,13 +1005,13 @@ body.framed .bulk .btn .ic {
 	border: 1.5px solid var(--line);
 }
 
-.sel.on {
+span.sel.on {
 	background: var(--acc);
 	color: var(--on);
 	border-color: var(--acc);
 }
 
-.sel .ic {
+span.sel .ic {
 	width: 15px;
 	height: 15px;
 	stroke-width: 3;
@@ -2547,7 +2543,7 @@ select:focus-visible,
 }
 
 /* Calendar
-   Month grid with event dots. */
+   Month grid with event dots (bills calendar) or amounts (spending calendar). */
 
 .cal {
 	display: grid;
@@ -2609,6 +2605,49 @@ select:focus-visible,
 
 .cal button.sel .dots i {
 	background: var(--on);
+}
+
+/* Spending calendar (Transactions): each day's spending under its date */
+.cal.spend {
+	gap: 3px;
+}
+
+.cal.spend button {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: 48px;
+	line-height: 1.25;
+}
+
+.cal.spend button small {
+	min-height: 14px;
+	font-size: 10.5px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--sub);
+	white-space: nowrap;
+}
+
+.cal.spend button.has {
+	background: var(--fill);
+}
+
+.cal.spend button.sel {
+	background: var(--acc);
+}
+
+.cal.spend button.sel small {
+	color: var(--on);
+}
+
+.spend-stats {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 4px 12px;
+	margin-top: 12px;
 }
 
 /* Small widgets
@@ -6208,6 +6247,26 @@ function formatMoneyShort(n, o = {}) {
 		: a >= 1e5
 			? g + '₹' + (a / 1e5).toFixed(2) + ' L'
 			: g + '₹' + formatNumber(a);
+}
+
+/** An amount short enough for a calendar cell, without the ₹ sign: 2,235 · 12.4K · 1.3L. */
+function formatMoneyCell(n) {
+	if (appState.set.hide) return '••';
+	if (n < 10000) return formatNumber(n);
+	const units =
+		appState.set.fmt === 'intl'
+			? [
+					[1e6, 'M'],
+					[1e3, 'K'],
+				]
+			: [
+					[1e7, 'Cr'],
+					[1e5, 'L'],
+					[1e3, 'K'],
+				];
+	const [size, unit] = units.find(([from]) => n >= from);
+	const value = n / size;
+	return (value < 100 ? +value.toFixed(1) : Math.round(value)) + unit;
 }
 
 const formatPercent = (n, d = 1) =>
@@ -11159,7 +11218,7 @@ function onboardingPage(p, i, count) {
 	return [
 		[
 			`<div class="art">`,
-			`<div style="width:120px;height:120px;border-radius:34px;background:var(--grad-icon);display:grid;place-items:center;color:var(--on-solid)">${iconSvg(p[0], '')}</div>`,
+			`<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:var(--on-solid)">${iconSvg(p[0], '')}</div>`,
 			`</div>`,
 		].join(''),
 		`<h1 class="lt" style="text-align:center">${p[1]}</h1>`,
@@ -13445,7 +13504,7 @@ function refreshHomeSoon() {
 /**
  * Transactions list
  *
- * List and timeline views with filters and pagination.
+ * List and timeline views with filters and pagination (the calendar view is in calendar-view.js).
  */
 
 /** A filter state with nothing applied. */
@@ -13722,7 +13781,7 @@ const TX_TYPE_CHIPS = [
 
 const TX_SORT_LABELS = { new: 'Newest', old: 'Oldest', hi: 'Highest', lo: 'Lowest' };
 
-/** Header buttons: select mode and import. */
+/** Header buttons: select mode (in the list only) and import. */
 function txnsHeaderButtons() {
 	const selecting = [
 		`<button class="nbtn" data-act="selMode" aria-label="${selectMode ? 'Done selecting' : 'Select transactions'}">`,
@@ -13734,7 +13793,7 @@ function txnsHeaderButtons() {
 		iconSvg('file-up'),
 		`</button>`,
 	].join('');
-	return selecting + importBtn;
+	return (transactionsView === 'list' ? selecting : '') + importBtn;
 }
 
 /** Search box with a clear button once something is typed. */
@@ -13816,18 +13875,22 @@ screens.txns = () => {
 		[
 			['list', 'List'],
 			['timeline', 'Timeline'],
+			['calendar', 'Calendar'],
 		],
 		transactionsView,
 	);
+	const views = { timeline: timelineHTML, calendar: spendCalendarHTML };
+	const view = views[transactionsView];
 	return {
 		title: 'Transactions',
 		right: txnsHeaderButtons(),
-		body: switcher + (transactionsView === 'timeline' ? timelineHTML() : txListView(nf)),
+		body: switcher + (view ? view() : txListView(nf)),
 	};
 };
 
 actions.txv = (dataset) => {
 	transactionsView = dataset.v;
+	endSelection();
 	rerender();
 };
 
@@ -13837,6 +13900,108 @@ actions.tlm = (dataset) => {
 		timelineMonth = n;
 		rerender();
 	}
+};
+
+/**
+ * Spending calendar
+ *
+ * The Calendar view of Transactions: one month with each day's spending under its date, and the
+ * expenses of the tapped day. It shares the month switcher with the timeline.
+ */
+
+let spendCalendarDay = TODAY_KEY;
+
+/** What was spent on each date of a month, keyed by date. Only expenses count as spending. */
+function spendByDate(month) {
+	const spent = {};
+	for (const transaction of appState.txns) {
+		if (transaction.type === 'expense' && monthKeyOf(transaction.date) === month) {
+			spent[transaction.date] = (spent[transaction.date] || 0) + transaction.amt;
+		}
+	}
+	return spent;
+}
+
+/** The day listed under the grid: the tapped one, else today, else the last day with spending. */
+function spendCalendarSelected(spent) {
+	if (monthKeyOf(spendCalendarDay) === timelineMonth) return spendCalendarDay;
+	if (timelineMonth === CURRENT_MONTH_KEY) return TODAY_KEY;
+	return Object.keys(spent).sort().pop() || timelineMonth + '-01';
+}
+
+/** One date: its number and, when money was spent, the amount. */
+function spendCalendarCell(date, amount, selected) {
+	const classes = [
+		amount ? 'has' : '',
+		date === TODAY_KEY ? 'td' : '',
+		date > TODAY_KEY && !amount ? 'o' : '',
+		date === selected ? 'sel' : '',
+	]
+		.filter(Boolean)
+		.join(' ');
+	const spoken = amount ? formatMoney(amount) + ' spent' : 'nothing spent';
+	return [
+		`<button class="${classes}" data-act="spcDay" data-d="${date}"`,
+		` aria-label="${dateLabel(date)}, ${spoken}" aria-pressed="${date === selected}">`,
+		`${+date.slice(8)}<small>${amount ? formatMoneyCell(amount) : ''}</small>`,
+		`</button>`,
+	].join('');
+}
+
+/** Weekday headings (Monday first), blanks up to the 1st, then every date of the month. */
+function spendCalendarGrid(spent, selected) {
+	const heads = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+		.map((day) => `<div class="dh">${day}</div>`)
+		.join('');
+	const blanks = '<span></span>'.repeat((parseDateKey(timelineMonth + '-01').getDay() + 6) % 7);
+	const cells = Array.from({ length: daysInMonth(timelineMonth) }, (_, i) => {
+		const date = dateInMonth(timelineMonth, i + 1);
+		return spendCalendarCell(date, spent[date], selected);
+	}).join('');
+	return `<div class="cal spend">${heads}${blanks}${cells}</div>`;
+}
+
+/** The month's total, the average per day so far and the days with no spending at all. */
+function spendCalendarStats(spent) {
+	const elapsed =
+		timelineMonth === CURRENT_MONTH_KEY ? TODAY.getDate() : daysInMonth(timelineMonth);
+	const soFar = Object.keys(spent).filter((date) => date <= TODAY_KEY);
+	return [
+		`<div class="spend-stats small sub">`,
+		`<span>Spent <b>${formatMoney(sumBy(Object.values(spent)))}</b></span>`,
+		`<span>Avg/day <b>${formatMoney(sumBy(soFar, (date) => spent[date]) / elapsed)}</b></span>`,
+		`<span>No-spend days <b>${elapsed - soFar.length}</b></span>`,
+		`</div>`,
+	].join('');
+}
+
+/** The heading with the tapped day's total, and that day's expenses. */
+function spendCalendarDayList(date, amount) {
+	const rows = appState.txns
+		.filter((transaction) => transaction.date === date && transaction.type === 'expense')
+		.map((transaction) => transactionRow(transaction, { date: false }))
+		.join('');
+	return [
+		`<div class="sh"><span>${txDayLabel(date)}</span>`,
+		`<span class="num">${amount ? '−' + formatMoney(amount) : ''}</span></div>`,
+		`<div class="list">${rows || emptyView('wallet', 'Nothing spent on this day')}</div>`,
+	].join('');
+}
+
+/** The calendar view body: month switcher, the month grid with its totals and the tapped day. */
+function spendCalendarHTML() {
+	const spent = spendByDate(timelineMonth);
+	const selected = spendCalendarSelected(spent);
+	return [
+		timelineMonthNav(),
+		`<div class="card">${spendCalendarGrid(spent, selected)}${spendCalendarStats(spent)}</div>`,
+		spendCalendarDayList(selected, spent[selected]),
+	].join('\n ');
+}
+
+actions.spcDay = (dataset) => {
+	spendCalendarDay = dataset.d;
+	rerender();
 };
 
 /**

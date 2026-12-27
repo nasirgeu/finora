@@ -88,7 +88,7 @@ body.framed .bulk .btn .ic {
 	visibility: hidden;
 }
 
-.sel {
+span.sel {
 	display: grid;
 	place-items: center;
 	flex: none;
@@ -98,13 +98,13 @@ body.framed .bulk .btn .ic {
 	border: 1.5px solid var(--line);
 }
 
-.sel.on {
+span.sel.on {
 	background: var(--acc);
 	color: var(--on);
 	border-color: var(--acc);
 }
 
-.sel .ic {
+span.sel .ic {
 	width: 15px;
 	height: 15px;
 	stroke-width: 3;

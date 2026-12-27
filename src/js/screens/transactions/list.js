@@ -1,7 +1,7 @@
 /**
  * Transactions list
  *
- * List and timeline views with filters and pagination.
+ * List and timeline views with filters and pagination (the calendar view is in calendar-view.js).
  */
 
 /** A filter state with nothing applied. */
@@ -278,7 +278,7 @@ const TX_TYPE_CHIPS = [
 
 const TX_SORT_LABELS = { new: 'Newest', old: 'Oldest', hi: 'Highest', lo: 'Lowest' };
 
-/** Header buttons: select mode and import. */
+/** Header buttons: select mode (in the list only) and import. */
 function txnsHeaderButtons() {
 	const selecting = [
 		`<button class="nbtn" data-act="selMode" aria-label="${selectMode ? 'Done selecting' : 'Select transactions'}">`,
@@ -290,7 +290,7 @@ function txnsHeaderButtons() {
 		iconSvg('file-up'),
 		`</button>`,
 	].join('');
-	return selecting + importBtn;
+	return (transactionsView === 'list' ? selecting : '') + importBtn;
 }
 
 /** Search box with a clear button once something is typed. */
@@ -372,18 +372,22 @@ screens.txns = () => {
 		[
 			['list', 'List'],
 			['timeline', 'Timeline'],
+			['calendar', 'Calendar'],
 		],
 		transactionsView,
 	);
+	const views = { timeline: timelineHTML, calendar: spendCalendarHTML };
+	const view = views[transactionsView];
 	return {
 		title: 'Transactions',
 		right: txnsHeaderButtons(),
-		body: switcher + (transactionsView === 'timeline' ? timelineHTML() : txListView(nf)),
+		body: switcher + (view ? view() : txListView(nf)),
 	};
 };
 
 actions.txv = (dataset) => {
 	transactionsView = dataset.v;
+	endSelection();
 	rerender();
 };
 

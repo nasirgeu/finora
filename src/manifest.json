@@ -121,6 +121,7 @@
       "js/screens/home/saved-panel.js",
       "js/screens/home/customize.js",
       "js/screens/transactions/list.js",
+      "js/screens/transactions/calendar-view.js",
       "js/screens/transactions/bulk-edit.js",
       "js/screens/transactions/filters.js",
       "js/screens/transactions/detail.js",

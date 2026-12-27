@@ -34,6 +34,26 @@ function formatMoneyShort(n, o = {}) {
 			: g + '₹' + formatNumber(a);
 }
 
+/** An amount short enough for a calendar cell, without the ₹ sign: 2,235 · 12.4K · 1.3L. */
+function formatMoneyCell(n) {
+	if (appState.set.hide) return '••';
+	if (n < 10000) return formatNumber(n);
+	const units =
+		appState.set.fmt === 'intl'
+			? [
+					[1e6, 'M'],
+					[1e3, 'K'],
+				]
+			: [
+					[1e7, 'Cr'],
+					[1e5, 'L'],
+					[1e3, 'K'],
+				];
+	const [size, unit] = units.find(([from]) => n >= from);
+	const value = n / size;
+	return (value < 100 ? +value.toFixed(1) : Math.round(value)) + unit;
+}
+
 const formatPercent = (n, d = 1) =>
 	(isFinite(n) ? (n >= 0 ? '' : '−') + Math.abs(n).toFixed(d) : '0') + '%';
 
