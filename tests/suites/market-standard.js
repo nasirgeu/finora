@@ -21,7 +21,7 @@ const iso = (d) =>
 	page.on('pageerror', (e) => errors.push(e.message));
 	await page.goto('file://' + process.cwd() + '/index.html#demo');
 	await page.waitForTimeout(500);
-	for (let i = 0; i < 3; i++) {
+	for (let i = 0; i < 2; i++) {
 		await page.click('#obn');
 		await page.waitForTimeout(60);
 	}

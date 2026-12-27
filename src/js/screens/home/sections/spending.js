@@ -17,12 +17,13 @@ function homeSpentSection() {
 	const cnt = appState.txns.filter(
 		(transaction) => transaction.type === 'expense' && monthKeyOf(transaction.date) == k,
 	).length;
+	const budget = cur ? overallBudget() : null;
 	// The parts are joined with a newline and two spaces, exactly as the old single template did.
 	return [
 		homeMonthSwitch(k, cur),
 		homeSpentHead(b, cur),
-		homeSpentBar(pct),
-		homeSpentCaption(cur, nd, usual, cnt),
+		budget ? homeBudgetBar(budget) : homeSpentBar(pct),
+		homeSpentCaption(cur, nd, usual, cnt, cur && !budget),
 		homeIncomeSavedTiles(c, b, k),
 	].join('\n  ');
 }
@@ -38,12 +39,13 @@ function homeMonthSwitch(k, cur) {
 		[
 			`<button class="nbtn" data-act="hmk" data-d="-1" aria-label="Previous month">${iconSvg('chevron-left')}</button>`,
 		].join(''),
-		`<b style="font-size:16px">${monthLabelLong(k)}</b>`,
+		`<button class="monthpick" data-act="hmkPick" aria-label="Choose month, ${monthLabelLong(k)}">${monthLabelLong(k)}${iconSvg('chevron-right')}</button>`,
 		[
 			`<button class="nbtn" data-act="hmk" data-d="1" aria-label="Next month" ${cur ? 'disabled style="opacity:.3"' : ''}>`,
 			iconSvg('chevron-right'),
 			`</button>`,
 			`</div>`,
+			`<button class="nbtn" data-act="hide" aria-pressed="${!!appState.set.hide}" aria-label="${appState.set.hide ? 'Show amounts' : 'Hide amounts'}">${iconSvg(appState.set.hide ? 'eye-off' : 'eye')}</button>`,
 			`</div>`,
 		].join(''),
 	].join('');
@@ -53,27 +55,20 @@ function homeMonthSwitch(k, cur) {
 function homeSpentHead(b, cur) {
 	return [
 		[
-			`<div class="card tap" data-act="spDet" style="margin:0 0 10px;position:relative">`,
+			`<div class="card tap hero-month" data-act="spDet" style="margin:0 0 10px;position:relative">`,
 			`<span class="exp">${iconSvg('chevron-right')}</span>`,
 		].join(''),
-		`<div class="tiny sub">Spent ${cur ? 'this month' : 'in the month'}</div>`,
-		`<div class="num" style="font-size:30px;font-weight:700;margin:2px 0">${formatMoney(b.exp)}</div>`,
+		homeHeroFigure(b, cur),
 	].join('');
 }
 
 /** The thin bar showing the month's spending against a usual month. */
 function homeSpentBar(pct) {
-	return [
-		`<div`,
-		` style="height:6px;margin:8px 0 6px;background:var(--line);border-radius:3px;overflow:hidden">`,
-		`<i style="display:block;height:100%;width:${pct}%;background:var(--acc)">`,
-		`</i>`,
-		`</div>`,
-	].join('');
+	return [`<div class="usualbar">`, `<i style="width:${pct}%">`, `</i>`, `</div>`].join('');
 }
 
 /** Closes the Spent card: days in, the usual month and the transaction count. */
-function homeSpentCaption(cur, nd, usual, cnt) {
+function homeSpentCaption(cur, nd, usual, cnt, offerBudget) {
 	const days = cur ? nd + ' days in · ' : '';
 	const compare = usual ? 'usual month ' + formatMoneyShort(usual) : 'no earlier months yet';
 	const plural = cnt == 1 ? '' : 's';
@@ -86,6 +81,9 @@ function homeSpentCaption(cur, nd, usual, cnt) {
 		`${cnt} transaction${plural}`,
 		`</span>`,
 		`</div>`,
+		offerBudget
+			? '<button class="lnk tiny budset" data-act="monthBud">Set a monthly budget</button>'
+			: '',
 		`</div>`,
 	].join('');
 }
@@ -96,6 +94,7 @@ function homeIncomeSavedTiles(c, b, k) {
 		`<div class="g2" style="gap:10px;margin-bottom:10px">`,
 		`${homeIncomeTile(c, b, k)}${savedTile(b)}`,
 		`</div>`,
+		k === CURRENT_MONTH_KEY ? homeQuickAdd() : '',
 		`</div>`,
 	].join('');
 }

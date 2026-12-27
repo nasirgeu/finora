@@ -42,11 +42,25 @@
 	--sec2: light-dark(#ddf1ef, #103234);
 
 	/* States */
-	--pos: light-dark(#137333, #4ade80);
-	--warn: light-dark(#8c4b00, #fbbf24);
-	--neg: light-dark(#b91c1c, #f87171);
+	--pos: light-dark(#17714a, #6fd3a0);
+	--warn: light-dark(#8c4b00, #efc06a);
+	--neg: light-dark(#b23b2e, #f2917f);
 	--info: light-dark(#0369a1, #38bdf8);
-	--neg-solid: light-dark(#b91c1c, #cf3f3f); /* solid fill under white text */
+	--neg-solid: light-dark(#b23b2e, #b54839); /* solid fill under white text */
+	--over: light-dark(#a8432f, #f29a85); /* over budget */
+
+	/* Money meaning */
+	--income: var(--pos);
+	--expense: var(--ink); /* spending is neutral, not red */
+	--transfer: light-dark(#52627a, #9db0cc);
+
+	/* Surfaces in use */
+	--sheet: var(--bg);
+	--track: light-dark(#e6e9f0, #23304a); /* progress and chart tracks */
+	--press: light-dark(#0f172a0f, #ffffff12); /* pressed highlight */
+	--scrim: light-dark(#f2f2f7b8, #0b1220b8); /* privacy blur tint */
+	--disabled: light-dark(#98a1b2, #56627a);
+	--acc-off: light-dark(#b9cbef, #2a3f66);
 
 	/* Controls and floating surfaces */
 	--on-solid: #ffffff; /* text and glyphs on a solid dark fill */
@@ -77,6 +91,17 @@
 	--lock-err: #ff8a80;
 	--lock-ok: #7fe0d3;
 
+	/* Spending categories: 8 hues kept apart for colour-blind readers; icons and names always go with them */
+	--cat-food: light-dark(#8c2f12, #e59754);
+	--cat-transport: light-dark(#2d7fb5, #9edded);
+	--cat-shopping: light-dark(#871c45, #d2629a);
+	--cat-bills: light-dark(#a67c00, #f0dc9d);
+	--cat-housing: light-dark(#1d3888, #8e86ee);
+	--cat-health: light-dark(#1f7f7b, #a1dbbf);
+	--cat-family: light-dark(#a9604a, #c9807a);
+	--cat-fun: light-dark(#913fdc, #b996e3);
+	--cat-neutral: light-dark(#5f6776, #a0a9b8);
+
 	/* Data identity: category, asset class and event icons, chart slices (3:1 or better on cards) */
 	--c-blue: light-dark(#2f6fd0, #6ea8fe);
 	--c-indigo: light-dark(#4f46e5, #9aa0ff);
@@ -102,86 +127,42 @@
 }
 
 /* Launch screen
-   Painted before anything else loads, so there is never a blank or black screen. */
+   Painted before anything else loads, so there is never a blank or black screen. It is the app mark on the
+   app's own canvas colour and nothing else, so it reads as the same picture as the iOS launch image. */
 
-/* The page colour is the app's own from the very first paint (light in light mode, navy in dark mode). iOS
-   takes the colour of the Home Screen status bar from the page as it loads, so a navy page here gave a light
-   app a navy bar. The launch screen below is navy by itself and covers the window. */
+/* The page colour is the app's own from the very first paint. iOS takes the colour of the Home Screen status
+   bar from the page as it loads. */
 html {
 	background: var(--bg);
 }
 
-/* Absolute, not fixed: iOS 26 colours the status bar from a fixed element at the top of the page, and a navy fixed
-   launch screen made a light app start with a navy bar. The page never scrolls, so it covers the window just the same. */
+/* Absolute, not fixed: iOS 26 colours the status bar from a fixed element at the top of the page. The page
+   never scrolls, so this covers the window just the same. */
 #boot {
 	position: absolute;
 	inset: 0;
 	z-index: 999;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
+	display: grid;
+	place-items: center;
 	background: var(--bg);
-	transition:
-		opacity 0.45s ease,
-		transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+	transition: opacity 0.28s ease-out;
 }
 
 #boot.out {
 	opacity: 0;
-	transform: scale(1.08);
 	pointer-events: none;
 }
 
 #boot .lg {
-	position: relative;
 	display: grid;
 	place-items: center;
-	overflow: visible;
 	width: 112px;
 	height: 112px;
 	background: var(--grad);
 	border-radius: 32px;
-	box-shadow: 0 18px 50px color-mix(in srgb, var(--grad1) 35%, transparent);
-	animation: bpop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
-#boot .lg::before,
-#boot .lg::after {
-	position: absolute;
-	inset: -2px;
-	opacity: 0;
-	border-radius: 34px;
-	border: 2px solid color-mix(in srgb, var(--acc) 45%, transparent);
-	animation: bring 2s ease-out 0.5s infinite;
-	content: '';
-}
-
-#boot .lg::after {
-	animation-delay: 1.2s;
-}
-
-#boot .lg i.sh {
-	position: absolute;
-	inset: 0;
-	overflow: hidden;
-	border-radius: 32px;
-}
-
-#boot .lg i.sh::after {
-	position: absolute;
-	top: -20%;
-	bottom: -20%;
-	left: -60%;
-	width: 40%;
-	background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-	animation: bshine 1.1s ease-in-out 0.7s 1 both;
-	content: '';
-	transform: skewX(-18deg);
 }
 
 #boot svg {
-	position: relative;
 	width: 54px;
 	height: 54px;
 	fill: none;
@@ -189,86 +170,6 @@ html {
 	stroke-width: 1.7;
 	stroke-linecap: round;
 	stroke-linejoin: round;
-}
-
-#boot b {
-	margin-top: 22px;
-	font:
-		700 34px/1 -apple-system,
-		'SF Pro Display',
-		Inter,
-		Arial,
-		sans-serif;
-	letter-spacing: -0.5px;
-	color: var(--ink);
-	animation: bup 0.7s ease 0.25s both;
-}
-
-#boot em {
-	margin-top: 10px;
-	font:
-		400 15px/1 -apple-system,
-		Inter,
-		Arial,
-		sans-serif;
-	font-style: normal;
-	color: var(--sub);
-	animation: bup 0.7s ease 0.45s both;
-}
-
-@keyframes bpop {
-	from {
-		transform: scale(0.84);
-	}
-	55% {
-		transform: scale(1.06);
-	}
-	to {
-		transform: none;
-	}
-}
-
-@keyframes bup {
-	from {
-		opacity: 0;
-		transform: translateY(10px);
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-
-@keyframes bring {
-	0% {
-		opacity: 0.8;
-		transform: scale(1);
-	}
-	100% {
-		opacity: 0;
-		transform: scale(1.55);
-	}
-}
-
-@keyframes bshine {
-	from {
-		left: -60%;
-	}
-	to {
-		left: 130%;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	#boot *,
-	#boot *::before,
-	#boot *::after {
-		animation: none !important;
-	}
-	#boot,
-	#boot.out {
-		transition: opacity 0.2s;
-	}
 }
 
 /* iOS Home Screen app (PWA) rules
@@ -371,57 +272,112 @@ a {
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1320x2868.png"
-			media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1320x2868-light.png"
+			media="(prefers-color-scheme: light) and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1206x2622.png"
-			media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1206x2622-light.png"
+			media="(prefers-color-scheme: light) and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1290x2796.png"
-			media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1290x2796-light.png"
+			media="(prefers-color-scheme: light) and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1179x2556.png"
-			media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1179x2556-light.png"
+			media="(prefers-color-scheme: light) and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1284x2778.png"
-			media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1284x2778-light.png"
+			media="(prefers-color-scheme: light) and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1170x2532.png"
-			media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1170x2532-light.png"
+			media="(prefers-color-scheme: light) and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1125x2436.png"
-			media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1125x2436-light.png"
+			media="(prefers-color-scheme: light) and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1242x2688.png"
-			media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1242x2688-light.png"
+			media="(prefers-color-scheme: light) and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s828x1792.png"
-			media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s828x1792-light.png"
+			media="(prefers-color-scheme: light) and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s1242x2208.png"
-			media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s1242x2208-light.png"
+			media="(prefers-color-scheme: light) and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)"
 		/>
 		<link
 			rel="apple-touch-startup-image"
 			href="splash/s750x1334.png"
-			media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
+			media="(prefers-color-scheme: dark) and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="splash/s750x1334-light.png"
+			media="(prefers-color-scheme: light) and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)"
 		/>
 		<meta
 			name="claude:search"
@@ -1565,6 +1521,16 @@ a[data-act]::after {
 	flex: 1;
 }
 
+/* read by VoiceOver, not shown */
+.vh {
+	position: absolute;
+	overflow: hidden;
+	width: 1px;
+	height: 1px;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+
 /* Buttons
    Primary, secondary, plain, danger and small buttons; focus ring. */
 
@@ -2270,6 +2236,7 @@ select:focus-visible,
 	color: var(--on-inverse);
 	border-radius: 14px;
 	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+	touch-action: none;
 	animation: up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -2329,6 +2296,7 @@ select:focus-visible,
 .ch .gl {
 	stroke: var(--line);
 	stroke-width: 0.6;
+	stroke-dasharray: 3 4;
 }
 
 .ch [data-tip] {
@@ -3035,6 +3003,33 @@ body.full .lock.pk {
 	}
 }
 
+.obmark {
+	display: grid;
+	place-items: center;
+	width: 92px;
+	height: 92px;
+	margin: 0 auto;
+	background: var(--acc2);
+	color: var(--acc);
+	border-radius: 26px;
+}
+
+.obmark .ic {
+	width: 44px;
+	height: 44px;
+}
+
+.obtext {
+	margin: 0 0 18px;
+	text-align: center;
+}
+
+.ob .amtin {
+	width: 100%;
+	margin-bottom: 18px;
+	text-align: center;
+}
+
 /* Accessibility and inputs
    Reduced motion, focus rings, caret and number-field spinners, tap feedback on cards. */
 
@@ -3325,6 +3320,8 @@ body.kb .cfoc .chips {
 
 .chartnone {
 	padding: 22px 8px;
+	border: 1px dashed var(--line);
+	border-radius: var(--r-ctl);
 	text-align: center;
 	font-size: 13px;
 	color: var(--sub);
@@ -3377,17 +3374,64 @@ body.kb .cfoc .chips {
 	top: 0;
 	bottom: 0;
 	display: flex;
-	align-items: center;
-	gap: 8px;
 	width: 160px;
-	padding-left: 18px;
-	font-weight: 600;
-	font-size: 15px;
 	background: var(--neg-solid);
-	color: var(--on-solid);
+	box-shadow: 100vw 0 0 100vw var(--neg-solid);
+	clip-path: inset(0 -100vw 0 0);
 }
 
-.swd .ic {
+.swd button {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	padding: 0;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	background: var(--acc-solid);
+	color: var(--on-solid);
+	border: 0;
+	cursor: pointer;
+}
+
+.swd button + button {
+	background: var(--neg-solid);
+}
+
+/* pulled past the delete point: the whole tray says Delete */
+.swd.full button:first-child {
+	display: none;
+}
+
+.swd.full button {
+	align-items: flex-start;
+	padding-left: 24px;
+}
+
+.swr {
+	position: absolute;
+	right: 100%;
+	top: 0;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	width: 92px;
+	font-size: 12px;
+	font-weight: 600;
+	background: var(--acc-solid);
+	color: var(--on-solid);
+	box-shadow: -100vw 0 0 100vw var(--acc-solid);
+	clip-path: inset(0 0 0 -100vw);
+}
+
+.swd .ic,
+.swr .ic {
 	width: 18px;
 	height: 18px;
 }
@@ -3477,13 +3521,410 @@ body.kb .cfoc .chips {
 	opacity: 0;
 	pointer-events: none;
 }
+
+/* Home hero
+   The month's headline figure, budget bar with pace marker, quick add and the new-look note. */
+
+.monthpick {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 44px;
+	padding: 0 4px;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	cursor: pointer;
+}
+
+.monthpick .ic {
+	width: 14px;
+	height: 14px;
+	color: var(--sub);
+	transform: rotate(90deg);
+}
+
+.heroamt {
+	display: block;
+	min-height: 44px;
+	padding: 0;
+	font: inherit;
+	font-size: 34px;
+	font-weight: 700;
+	letter-spacing: -0.5px;
+	text-align: left;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	cursor: pointer;
+}
+
+.bud {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	padding: 6px 0;
+	font: inherit;
+	text-align: left;
+	background: none;
+	color: inherit;
+	border: 0;
+	cursor: pointer;
+}
+
+.budbar,
+.usualbar {
+	position: relative;
+	display: block;
+	height: 10px;
+	background: var(--track);
+	border-radius: 5px;
+}
+
+.usualbar {
+	margin: 8px 0 6px;
+}
+
+.budbar i,
+.usualbar i {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	background: var(--acc);
+	border-radius: 5px;
+	transform-origin: left;
+}
+
+.budbar i.warn {
+	background: var(--warn);
+}
+
+.budbar i.over {
+	background: var(--over);
+}
+
+/* today's pace: where spending would be if it were even across the period */
+.budbar b {
+	position: absolute;
+	top: -3px;
+	bottom: -3px;
+	width: 2px;
+	margin-left: -1px;
+	background: var(--ink);
+	border-radius: 1px;
+}
+
+.budline {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 4px 8px;
+	margin-top: 8px;
+}
+
+/* on a narrow phone the two sides stack instead of running into each other */
+.budline > span {
+	white-space: normal;
+}
+
+.hero-month > .flex > span:last-child {
+	white-space: nowrap;
+}
+
+.overb {
+	padding: 1px 8px;
+	font-style: normal;
+	font-weight: 700;
+	background: color-mix(in srgb, var(--over) 12%, transparent);
+	color: var(--over);
+	border-radius: 10px;
+}
+
+.budset {
+	min-height: 36px;
+	padding: 0;
+}
+
+.chips.qa .chip {
+	white-space: nowrap;
+}
+
+.newlook {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 10px;
+	padding-left: 14px;
+	font-size: 14px;
+	font-weight: 600;
+	background: var(--acc2);
+	color: var(--acc);
+	border-radius: var(--r-ctl);
+}
+
+.newlook button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	background: none;
+	color: inherit;
+	border: 0;
+	cursor: pointer;
+}
+
+/* Amount keypad and the transaction sheet's live touches
+   The docked number pad, the sliding type switch, the dimmed Save and the nudge on a bad amount. */
+
+.kpad {
+	flex: none;
+	padding: 0 6px max(8px, env(safe-area-inset-bottom));
+	background: var(--card2);
+	border-top: 0.5px solid var(--line);
+}
+
+body.kb .kpad {
+	display: none;
+}
+
+.kpbar {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.kpbar button {
+	min-height: 36px;
+	padding: 0 10px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.kpkeys {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+}
+
+.kpkeys button {
+	height: 46px;
+	font: inherit;
+	font-size: 23px;
+	font-variant-numeric: tabular-nums;
+	background: var(--card);
+	color: var(--ink);
+	border: 0;
+	border-radius: 10px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+	cursor: pointer;
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.kpkeys button:active {
+	background: var(--fill);
+}
+
+/* The type switch: one pill that slides, and the type's colour on its label and on the amount */
+#tt {
+	position: relative;
+}
+
+#tt::before {
+	content: '';
+	position: absolute;
+	top: 2px;
+	bottom: 2px;
+	left: 2px;
+	width: calc((100% - 4px) / 3);
+	background: var(--card);
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	transition: transform 0.25s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+#tt:has([data-tv='income'].on)::before {
+	transform: translateX(100%);
+}
+
+#tt:has([data-tv='transfer'].on)::before {
+	transform: translateX(200%);
+}
+
+#tt button {
+	position: relative;
+}
+
+#tt button.on {
+	font-weight: 700;
+	background: none;
+	box-shadow: none;
+}
+
+#tt button.on[data-tv='income'] {
+	color: var(--income);
+}
+
+#tt button.on[data-tv='transfer'] {
+	color: var(--transfer);
+}
+
+.sheet .sb:has(#tt [data-tv='income'].on) #fa {
+	color: var(--income);
+}
+
+.sheet .sb:has(#tt [data-tv='transfer'].on) #fa {
+	color: var(--transfer);
+}
+
+.sheet [data-x='ok'].off {
+	opacity: 0.4;
+}
+
+.sheet .chips .chip.on {
+	animation: bounce 0.25s ease;
+}
+
+@keyframes bounce {
+	50% {
+		transform: scale(1.07);
+	}
+}
+
+.amtin.nudge {
+	animation: nudge 0.35s ease;
+}
+
+@keyframes nudge {
+	20%,
+	60% {
+		transform: translateX(-8px);
+	}
+
+	40%,
+	80% {
+		transform: translateX(8px);
+	}
+}
+
+/* Motion
+   The cold-start settle, the pulse on Create before the first transaction, the privacy blur and their
+   reduced-motion forms. Loaded last. */
+
+/* Cold start only: the screen settles from 96%, the hero rises, the budget bar sweeps, recent rows fade in */
+.phone.entering .stage {
+	animation: settle 0.28s ease-out both;
+}
+
+.phone.entering .hero-month {
+	animation: rise 0.35s ease-out both;
+}
+
+.phone.entering .budbar i,
+.phone.entering .usualbar i {
+	animation: sweep 0.45s cubic-bezier(0.34, 1.3, 0.64, 1) 0.12s both;
+}
+
+.phone.entering .recent {
+	animation: fadein 0.3s ease-out 0.18s both;
+}
+
+@keyframes settle {
+	from {
+		transform: scale(0.96);
+	}
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@keyframes sweep {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+@keyframes fadein {
+	from {
+		opacity: 0;
+	}
+}
+
+/* Before the first transaction, the Create button pulses */
+.phone:has(.sh.gs) .fab {
+	animation: pulse 2s ease-out infinite;
+}
+
+@keyframes pulse {
+	0% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 55%, transparent);
+	}
+
+	70%,
+	100% {
+		box-shadow: 0 0 0 16px transparent;
+	}
+}
+
+/* App switcher: the screen is blurred behind the app mark */
+#cover {
+	position: absolute;
+	inset: 0;
+	z-index: 120;
+	display: grid;
+	place-items: center;
+	background: var(--scrim);
+	-webkit-backdrop-filter: blur(28px) saturate(1.4);
+	backdrop-filter: blur(28px) saturate(1.4);
+}
+
+#cover .mk {
+	display: grid;
+	place-items: center;
+	width: 72px;
+	height: 72px;
+	background: var(--grad);
+	color: var(--on-solid);
+	border-radius: 20px;
+}
+
+#cover .mk .ic {
+	width: 36px;
+	height: 36px;
+}
+
+/* Reduce Motion: one short cross-fade, nothing moves */
+@media (prefers-reduced-motion: reduce) {
+	.phone.entering .stage {
+		animation: fadein 0.15s ease both !important;
+		animation-duration: 0.15s !important;
+	}
+
+	.phone.entering .hero-month,
+	.phone.entering .budbar i,
+	.phone.entering .usualbar i,
+	.phone.entering .recent,
+	.phone:has(.sh.gs) .fab {
+		animation: none !important;
+	}
+}
 </style>
 	</head>
 	<body>
-		<!-- Launch screen: visible at once, removed by init() after ~1.5 s -->
-		<div id="boot">
+		<!-- Launch screen: the app mark on the canvas colour, the same picture as the iOS launch image -->
+		<div id="boot" role="img" aria-label="Finora is opening">
 			<div class="lg">
-				<i class="sh"></i>
 				<svg viewBox="0 0 24 24">
 					<path
 						d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
@@ -3491,16 +3932,13 @@ body.kb .cfoc .chips {
 					<path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
 				</svg>
 			</div>
-			<b>Finora</b>
-			<em>Your money, private</em>
 		</div>
 		<script>
 /**
  * Launch screen timer
  *
  * Runs as its own <script> right after the launch-screen markup, before the app bundle.
- * Records the start time (so the app can keep the launch screen up for ~1.5 s) and removes the
- * launch screen after 9 s at the latest, in case the app never starts.
+ * Records the start time and removes the launch screen after 9 s at the latest, in case the app never starts.
  */
 window.__t0 = Date.now();
 setTimeout(function () {
@@ -3989,13 +4427,13 @@ const CATS = {
 	Groceries: ['shopping-basket', 'var(--c-green)'],
 	Travel: ['car', 'var(--c-cyan)'],
 	Fuel: ['fuel', 'var(--c-amber)'],
-	Shopping: ['shopping-bag', 'var(--c-pink)'],
+	Shopping: ['shopping-bag', 'var(--cat-shopping)'],
 	Electricity: ['zap', 'var(--c-gold)'],
 	Internet: ['wifi', 'var(--c-blue)'],
 	'Mobile recharge': ['smartphone', 'var(--c-periwinkle)'],
 	Healthcare: ['heart-pulse', 'var(--c-red)'],
-	Gym: ['dumbbell', 'var(--c-teal)'],
-	Entertainment: ['clapperboard', 'var(--c-purple)'],
+	Gym: ['dumbbell', 'var(--cat-health)'],
+	Entertainment: ['clapperboard', 'var(--cat-fun)'],
 	Insurance: ['shield', 'var(--c-steel)'],
 	EMI: ['landmark', 'var(--c-brown)'],
 	Investment: ['trending-up', 'var(--c-indigo)'],
@@ -4015,16 +4453,16 @@ const CATS = {
 	Transfer: ['arrow-left-right', 'var(--c-slate)'],
 	'Card payment': ['credit-card', 'var(--c-slate)'],
 	'Loan prepayment': ['hand-coins', 'var(--c-slate)'],
-	'Food & Dining': ['utensils', 'var(--c-orange)'],
-	Transport: ['car', 'var(--c-cyan)'],
-	Bills: ['plug-zap', 'var(--c-gold)'],
-	Housing: ['house', 'var(--c-violet)'],
-	'Family & Personal': ['users', 'var(--c-amber)'],
-	Health: ['heart-pulse', 'var(--c-red)'],
-	Financial: ['landmark', 'var(--c-brown)'],
-	Other: ['ellipsis', 'var(--c-slate)'],
-	Income: ['briefcase', 'var(--c-emerald)'],
-	Transfers: ['arrow-left-right', 'var(--c-slate)'],
+	'Food & Dining': ['utensils', 'var(--cat-food)'],
+	Transport: ['car', 'var(--cat-transport)'],
+	Bills: ['plug-zap', 'var(--cat-bills)'],
+	Housing: ['house', 'var(--cat-housing)'],
+	'Family & Personal': ['users', 'var(--cat-family)'],
+	Health: ['heart-pulse', 'var(--cat-health)'],
+	Financial: ['landmark', 'var(--cat-neutral)'],
+	Other: ['ellipsis', 'var(--cat-neutral)'],
+	Income: ['briefcase', 'var(--income)'],
+	Transfers: ['arrow-left-right', 'var(--transfer)'],
 	Transportation: ['bus', 'var(--c-cyan)'],
 	Utilities: ['plug-zap', 'var(--c-gold)'],
 	Family: ['users', 'var(--c-amber)'],
@@ -4812,6 +5250,7 @@ function demoBaseState(START) {
 				card: true,
 			},
 			onboarded: false,
+			seenLook: true,
 			dash: {
 				order: ['nw', 'month', 'safe', 'ive', 'recent', 'upcoming', 'insights', 'health'],
 				off: [],
@@ -7132,6 +7571,39 @@ function budgetInfo(b, pp) {
 }
 
 /**
+ * The budget for the whole period: the overall amount the owner set (against all spending), or else the
+ * category budgets added together (against spending in those categories). Null when there is neither.
+ * `pct` is how much is used and `pace` how much of the period has gone, both 0 to 100 and beyond.
+ */
+function overallBudget() {
+	const period = budgetPeriod();
+	const own = appState.set.monthBudget || 0;
+	let limit = own;
+	let spent = 0;
+	if (own) {
+		const expenses = transactionsBetween(period.s, period.e, (t) => t.type === 'expense');
+		spent = sumBy(expenses, (t) => t.amt);
+	} else {
+		appState.budgets.forEach((budget) => {
+			const info = budgetInfo(budget, period);
+			limit += info.lim;
+			spent += info.spent;
+		});
+	}
+	if (!limit) return null;
+	const elapsed = period.days - period.left + 1;
+	return {
+		period,
+		limit,
+		spent,
+		left: limit - spent,
+		pct: (spent / limit) * 100,
+		pace: (elapsed / period.days) * 100,
+		own: !!own,
+	};
+}
+
+/**
  * Upcoming events
  *
  * Bills, SIPs, EMIs, card dues, insurance, FD maturity, salary and custom reminders
@@ -8653,6 +9125,48 @@ const CHART_PALETTE = [
  */
 
 // Charts (SVG)
+let chartGradientCount = 0;
+
+/** A path through the points that curves gently and never overshoots them (monotone cubic). */
+function smoothPath(points) {
+	const at = (p) => p[0].toFixed(1) + ',' + p[1].toFixed(1);
+	if (points.length < 3) return 'M' + points.map(at).join('L');
+	const slopes = points
+		.slice(1)
+		.map((p, i) => (p[1] - points[i][1]) / (p[0] - points[i][0] || 1));
+	const tangent = (i) => {
+		const before = slopes[i - 1];
+		const after = slopes[i];
+		if (before === undefined) return after;
+		if (after === undefined) return before;
+		if (before * after <= 0) return 0;
+		return (2 * before * after) / (before + after);
+	};
+	let path = 'M' + at(points[0]);
+	for (let i = 1; i < points.length; i++) {
+		const [x0, y0] = points[i - 1];
+		const [x1, y1] = points[i];
+		const third = (x1 - x0) / 3;
+		path += `C${at([x0 + third, y0 + tangent(i - 1) * third])} ${at([x1 - third, y1 - tangent(i) * third])} ${at([x1, y1])}`;
+	}
+	return path;
+}
+
+/** A bar with rounded top corners (bottom corners for a negative value) and a flat base. */
+function barPath(x, top, width, height, isNegative) {
+	const r = Math.min(6, width / 2, height);
+	const bottom = top + height;
+	if (isNegative)
+		return `M${x},${top}H${x + width}V${bottom - r}Q${x + width},${bottom} ${x + width - r},${bottom}H${x + r}Q${x},${bottom} ${x},${bottom - r}Z`;
+	return `M${x},${bottom}V${top + r}Q${x},${top} ${x + r},${top}H${x + width - r}Q${x + width},${top} ${x + width},${top + r}V${bottom}Z`;
+}
+
+/** How strongly a bar is drawn: other months fade when one is chosen, or when `focus` marks the current one. */
+function barOpacity(o, i) {
+	if (o.sel != null) return o.sel == i ? 1 : 0.3;
+	if (o.focus != null) return o.focus === i ? 1 : 0.5;
+	return 1;
+}
 function niceMax(v) {
 	if (v <= 0) return 1;
 	const p = 10 ** Math.floor(Math.log10(v));
@@ -8718,9 +9232,9 @@ function barChart(o) {
 			const v = s.vals[i] || 0;
 			const y0 = y(Math.max(0, v));
 			const h = Math.abs(y(v) - y(0));
-			const sel = o.sel == i;
+			const height = Math.max(v ? 1 : 0, h);
 			g += [
-				`<rect x="${x0 + j * sw + 0.5}" y="${y0}" width="${Math.max(1, sw - 1)}" height="${Math.max(v ? 1 : 0, h)}" rx="${Math.min(3, sw / 3)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${o.sel != null && !sel ? 0.45 : 1}" data-tip="${escapeHtml(lb)} · ${escapeHtml(s.name || '')} ${escapeHtml(formatMoney(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`,
+				`<path d="${barPath(x0 + j * sw + 0.5, y0, Math.max(1, sw - 1), height, v < 0)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${barOpacity(o, i)}" data-tip="${escapeHtml(lb)} · ${escapeHtml(s.name || '')} ${escapeHtml(formatMoney(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`,
 			].join('');
 		});
 		if (i % step === 0 || (i == n - 1 && n <= 14))
@@ -8801,13 +9315,19 @@ function lineChart(o) {
 	ser.forEach((s) => {
 		const pts = s.vals.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
 		if (!pts.length) return;
-		const d = 'M' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
-		if (s.area)
+		const d = smoothPath(pts);
+		if (s.area) {
+			const id = 'cg' + ++chartGradientCount;
+			const base = y(Math.max(mn, 0));
 			g += [
-				`<path d="${d}L${pts[pts.length - 1][0]},${y(Math.max(mn, 0))}L${pts[0][0]},${y(Math.max(mn, 0))}Z" fill="${s.col}" opacity=".12"/>`,
+				`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">`,
+				`<stop offset="0" style="stop-color:${s.col};stop-opacity:.15"/>`,
+				`<stop offset="1" style="stop-color:${s.col};stop-opacity:0"/></linearGradient>`,
+				`<path d="${d}L${pts[pts.length - 1][0]},${base}L${pts[0][0]},${base}Z" fill="url(#${id})"/>`,
 			].join('');
+		}
 		g += [
-			`<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w || 2.2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''}/>`,
+			`<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w || 2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''}/>`,
 		].join('');
 		s.vals.forEach((v, i) => {
 			if (v != null)
@@ -8816,7 +9336,7 @@ function lineChart(o) {
 				].join('');
 		});
 		const lp = pts[pts.length - 1];
-		g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="3.5" fill="${s.col}"/>`;
+		g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="3" fill="${s.col}"/>`;
 	});
 	if (!o.noAxis) g += lineChartXLabels(o, n, W, H, x);
 	return [
@@ -8827,18 +9347,32 @@ function lineChart(o) {
 	].join('');
 }
 
+/** At most six slices plus one muted "Everything else", so small ones stay readable. */
+function donutSlices(items) {
+	if (items.length <= 7) return items;
+	const bySize = [...items].sort((a, b) => b.val - a.val);
+	const rest = sumBy(bySize.slice(6), (i) => i.val);
+	const other = { label: 'Everything else', val: rest, col: 'var(--cat-neutral)', isRest: true };
+	return [...bySize.slice(0, 6), other];
+}
+
 function donutChart(o) {
 	const sz = o.size || 150;
 	const r = sz / 2 - 12;
 	const C = 2 * Math.PI * r;
 	const t = sumBy(o.items, (i) => i.val) || 1;
+	const slices = donutSlices(o.items);
+	const chosen = o.sel == null || o.sel < 0 ? null : o.items[o.sel];
+	// a chosen item that was folded into "Everything else" lights that slice up
+	const isShown = chosen && slices.some((slice) => slice.label === chosen.label);
 	let off = 0;
 	let g = '';
-	o.items.forEach((it, i) => {
+	slices.forEach((it) => {
 		const f = it.val / t;
+		const isChosen = chosen && (isShown ? it.label === chosen.label : !!it.isRest);
 		g += [
-			`<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${it.col}" stroke-width="${o.sel == i ? 24 : 18}" stroke-dasharray="${Math.max(0, f * C - 1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz / 2} ${sz / 2})" data-tip="${escapeHtml(it.label)} ${escapeHtml(formatMoney(it.val))} · ${(f * 100).toFixed(1)}%" `,
-			o.act ? `data-act="${o.act}" data-v="${escapeHtml(it.label)}"` : '',
+			`<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${it.col}" stroke-width="${isChosen ? 24 : 18}" opacity="${chosen && !isChosen ? 0.3 : 1}" stroke-dasharray="${Math.max(0, f * C - 2.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz / 2} ${sz / 2})" data-tip="${escapeHtml(it.label)} ${escapeHtml(formatMoney(it.val))} · ${(f * 100).toFixed(1)}%" `,
+			o.act && !it.isRest ? `data-act="${o.act}" data-v="${escapeHtml(it.label)}"` : '',
 			` style="cursor:pointer"/>`,
 		].join('');
 		off += f * C;
@@ -9093,10 +9627,10 @@ function sheet(o) {
 		passive: true,
 	});
 	ov.addEventListener('click', (event) => {
-		if (event.target == ov) closeSheet(ov);
+		if (event.target == ov) dismissSheet(ov);
 		const x = event.target.closest('[data-x]');
 		if (!x) return;
-		if (x.dataset.x === 'cancel') closeSheet(ov);
+		if (x.dataset.x === 'cancel') dismissSheet(ov);
 		else if (x.dataset.x === 'ok') {
 			const ne = numCheck(sb);
 			if (ne) {
@@ -9113,11 +9647,27 @@ function sheet(o) {
 	return ov;
 }
 
+/** Closes a sheet the owner is backing out of, asking first when `overlay.dirty()` says it was changed. */
+function dismissSheet(overlay) {
+	if (!overlay.dirty || !overlay.dirty()) {
+		closeSheet(overlay);
+		return;
+	}
+	confirmDialog(
+		'Discard changes?',
+		'What you entered will not be saved.',
+		'Discard',
+		true,
+		'Keep editing',
+	).then((discard) => discard && closeSheet(overlay));
+}
+
 function closeSheet(overlay) {
 	overlay = overlay || openSheets[openSheets.length - 1];
 	if (!overlay) return;
 	openSheets = openSheets.filter((x) => x != overlay);
 	const sh = overlay.querySelector('.sheet');
+	overlay.style.pointerEvents = 'none'; // a second tap while it slides away must not save twice
 	overlay.style.transition = 'opacity .24s ease';
 	overlay.style.opacity = '0';
 	if (sh) {
@@ -9173,6 +9723,7 @@ function toast(message, action, icon = 'circle-check', label = 'Undo') {
 	const button = action ? `<button>${escapeHtml(label)}</button>` : '';
 	element.innerHTML = `${iconSvg(icon)}<span>${escapeHtml(message)}</span>${button}`;
 	phoneElement.appendChild(element);
+	toastSwipe(element);
 	const wholeToastIsButton = action && label !== 'Undo';
 	if (action) {
 		const run = () => {
@@ -9189,6 +9740,20 @@ function toast(message, action, icon = 'circle-check', label = 'Undo') {
 	clearTimeout(toastTimer);
 	const duration = !action ? TOAST_PLAIN_MS : wholeToastIsButton ? TOAST_OFFER_MS : TOAST_UNDO_MS;
 	toastTimer = setTimeout(() => element.remove(), duration);
+}
+
+/** A swipe down or to the side puts the toast away early. */
+function toastSwipe(element) {
+	let start = null;
+	element.addEventListener('pointerdown', (event) => {
+		start = { x: event.clientX, y: event.clientY };
+	});
+	element.addEventListener('pointerup', (event) => {
+		if (!start) return;
+		const isSwipe = event.clientY - start.y > 24 || Math.abs(event.clientX - start.x) > 60;
+		start = null;
+		if (isSwipe) element.remove();
+	});
 }
 
 function fieldValue(root, sel) {
@@ -9679,7 +10244,7 @@ function shell() {
 		if (event.key === 'Escape') {
 			const d = phoneElement.querySelector('.dlg');
 			if (d) return;
-			if (openSheets.length) closeSheet();
+			if (openSheets.length) dismissSheet(openSheets[openSheets.length - 1]);
 		}
 	});
 }
@@ -9841,6 +10406,7 @@ function initKeyboard() {
 let hapticElement = null;
 
 function haptic() {
+	if (appState && appState.set.haptics === false) return;
 	try {
 		if (!hapticElement || !hapticElement.isConnected) {
 			const l = document.createElement('label');
@@ -9853,11 +10419,19 @@ function haptic() {
 	} catch (error) {}
 }
 
+const SWIPE_TRAY_PX = 160;
+const SWIPE_DELETE_PX = 200;
+
+/** The row whose Edit / Delete buttons are showing, if any. */
+let openSwipeRow = null;
+
 /** Light tap feedback on tab bar, create button, switches, segmented controls and back. */
 function hapticOnTap(event) {
 	if (
 		event.target.closest &&
-		event.target.closest('.tab,.fab,.tg,.cz .li,.seg button,[data-act=back]')
+		event.target.closest(
+			'.tab,.fab,.tg,.cz .li,.seg button,[data-act=back],.ch [data-act],[data-qc],[data-dq]',
+		)
 	)
 		haptic();
 }
@@ -9865,7 +10439,7 @@ function hapticOnTap(event) {
 /**
  * Touch gestures, all sharing the state below:
  *  - sheet drag: pull a sheet's handle/header down to dismiss it
- *  - row swipe: swipe a transaction row left to delete it (with undo)
+ *  - row swipe: swipe a transaction row left for Edit / Delete (further deletes, with undo), right to duplicate
  *  - edge swipe: swipe from the left edge to go back
  *  - pull to refresh: pull a screen down from the top to re-render it and check for updates
  * Each gesture is null while idle, or an object describing the one in progress.
@@ -9926,6 +10500,11 @@ function startSheetDrag(event) {
 /** On a transaction row: a left swipe may start (it deletes the row, with undo). */
 function startRowSwipe(event) {
 	const row = event.target.closest && event.target.closest('.li[data-s=txn]');
+	if (openSwipeRow) {
+		if (event.target.closest('.swd')) return; // a tap on Edit or Delete
+		closeOpenRow(row === openSwipeRow);
+		return;
+	}
 	if (row && event.touches.length === 1 && !gestureBusy() && !selectMode) {
 		touchGesture.rw = {
 			x: event.touches[0].clientX,
@@ -9935,6 +10514,56 @@ function startRowSwipe(event) {
 			on: false,
 		};
 	}
+}
+
+/** Puts the opened row back. When the touch is on that row itself, its tap only closes it. */
+function closeOpenRow(isSameRow) {
+	const row = openSwipeRow;
+	openSwipeRow = null;
+	if (!row.isConnected) return;
+	settleRow(row);
+	if (!isSameRow) return;
+	row.style.pointerEvents = 'none';
+	setTimeout(() => (row.style.pointerEvents = ''), 350);
+}
+
+/** Slides a swiped row home and removes the buttons behind it. */
+function settleRow(row) {
+	row.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
+	row.style.transform = 'translateX(0)';
+	setTimeout(() => {
+		row.querySelectorAll('.swd, .swr').forEach((extra) => extra.remove());
+		row.style.transition = '';
+		row.style.transform = '';
+		row.style.pointerEvents = '';
+		row.style.zIndex = '';
+	}, 210);
+}
+
+/** The transaction a row shows, or undefined. */
+function rowTransaction(row) {
+	let id = '';
+	try {
+		id = JSON.parse(row.dataset.p || '{}').id;
+	} catch (error) {}
+	return appState.txns.find((transaction) => transaction.id == id);
+}
+
+/** Adds the buttons that show behind a row while it is dragged: Edit / Delete on the right, Duplicate on the left. */
+function addSwipeButtons(row) {
+	const transaction = rowTransaction(row);
+	const id = transaction ? transaction.id : '';
+	const tray = document.createElement('span');
+	tray.className = 'swd';
+	tray.innerHTML = [
+		`<button data-act="swipeEdit" data-id="${id}">${iconSvg('pencil')}Edit</button>`,
+		`<button data-act="swipeDelete" data-id="${id}">${iconSvg('trash-2')}Delete</button>`,
+	].join('');
+	const copy = document.createElement('span');
+	copy.className = 'swr';
+	copy.innerHTML = iconSvg('copy') + 'Duplicate';
+	row.append(tray, copy);
+	return tray;
 }
 
 /** Near the left edge of a pushed screen: swipe back. Otherwise, at the top of a screen: pull to refresh. */
@@ -9994,25 +10623,24 @@ function moveRowSwipe(t) {
 	const dx = t.clientX - rw.x;
 	const dy = t.clientY - rw.y;
 	if (!rw.on) {
-		if (dx < -12 && Math.abs(dy) < Math.abs(dx) * 0.6) {
+		// a swipe to the right starts away from the left edge, which belongs to "back"
+		const isAcross =
+			dx < -12 || (dx > 12 && rw.x - phoneEl().getBoundingClientRect().left > 36);
+		if (isAcross && Math.abs(dy) < Math.abs(dx) * 0.6) {
 			rw.on = true;
 			rw.el.style.position = 'relative';
 			rw.el.style.transition = 'none';
 			rw.el.style.zIndex = 2;
-			const d = document.createElement('span');
-			d.className = 'swd';
-			d.innerHTML = iconSvg('trash-2') + 'Delete';
-			rw.el.appendChild(d);
-			rw.sd = d;
+			rw.sd = addSwipeButtons(rw.el);
 			touchGesture.pt = touchGesture.sw = null;
 		} else if (Math.abs(dy) > 10) {
 			touchGesture.rw = null;
 		}
 	}
 	if (touchGesture.rw && touchGesture.rw.on) {
-		rw.dx = Math.min(0, dx);
+		rw.dx = dx;
 		rw.el.style.transform = 'translateX(' + rw.dx + 'px)';
-		rw.sd.style.opacity = Math.min(1, -rw.dx / 60);
+		rw.sd.classList.toggle('full', dx < -SWIPE_DELETE_PX);
 		rw.el.style.pointerEvents = 'none';
 		return true;
 	}
@@ -10078,7 +10706,11 @@ function endSheetDrag() {
 	if (!s.on) return;
 	const go = s.dy > 110 || (s.dy > 40 && Date.now() - s.t < 220);
 	s.el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
-	if (go) {
+	// a changed form springs back and asks, instead of leaving the screen first
+	const overlay = s.el.closest('.ov');
+	const asks = go && overlay && overlay.dirty && overlay.dirty();
+	if (asks) dismissSheet(overlay);
+	if (go && !asks) {
 		s.el.style.transform = 'translateY(100%)';
 		haptic();
 		setTimeout(() => {
@@ -10094,36 +10726,53 @@ function endSheetDrag() {
 	}
 }
 
-/** Deletes the swiped transaction (with undo) if it was swiped far enough, otherwise springs the row back. */
+/** What a finished row swipe does: open the buttons, delete, duplicate or spring back. */
 function endRowSwipe() {
 	const r = touchGesture.rw;
 	touchGesture.rw = null;
 	if (!r.on) return;
 	const el = r.el;
+	const transaction = rowTransaction(el);
 	el.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
-	let id = '';
-	try {
-		id = JSON.parse(el.dataset.p || '{}').id;
-	} catch (error) {}
-	const transaction = appState.txns.find((transaction) => transaction.id == id);
-	const go = r.dx < -120 && transaction && !transaction.fam;
-	if (go) {
+	const isWide = Math.abs(r.dx) > SWIPE_TRAY_PX / 2;
+	if (!transaction || !isWide) {
+		settleRow(el);
+		return;
+	}
+	if (transaction.fam) {
+		toast('Edit this one from Family', null, 'info');
+		settleRow(el);
+		return;
+	}
+	if (r.dx > 0) {
+		haptic();
+		settleRow(el);
+		actions.dupTx({ id: transaction.id });
+		return;
+	}
+	if (r.dx < -SWIPE_DELETE_PX) {
 		el.style.transform = 'translateX(-110%)';
 		haptic();
 		setTimeout(() => deleteSwipedTransaction(transaction), 170);
-	} else {
-		if (r.dx < -120 && transaction && transaction.fam)
-			toast('Edit this one from Family', null, 'info');
-		el.style.transform = 'translateX(0)';
-		setTimeout(() => {
-			el.style.transition = '';
-			el.style.transform = '';
-			el.style.pointerEvents = '';
-			el.style.zIndex = '';
-			r.sd && r.sd.remove();
-		}, 210);
+		return;
 	}
+	el.style.transform = 'translateX(-' + SWIPE_TRAY_PX + 'px)';
+	el.style.pointerEvents = '';
+	openSwipeRow = el;
 }
+
+actions.swipeEdit = (dataset) => {
+	if (openSwipeRow) closeOpenRow(false);
+	actions.edit(dataset);
+};
+
+actions.swipeDelete = (dataset) => {
+	openSwipeRow = null;
+	const transaction = appState.txns.find((x) => x.id == dataset.id);
+	if (!transaction) return;
+	haptic();
+	deleteSwipedTransaction(transaction);
+};
 
 /** Removes a transaction after a swipe and offers Undo. */
 function deleteSwipedTransaction(t) {
@@ -10349,7 +10998,7 @@ function lockNow() {
 	if (appLocked || !appState.set.pinSet) return;
 	appLocked = true;
 	const bio = isBiometricEnabled();
-	passPad({
+	const api = passPad({
 		title: 'Welcome back',
 		sub: bio ? 'Tap Face ID or enter your passcode' : 'Enter your passcode',
 		len: appState.set.pinLen || 4,
@@ -10385,9 +11034,26 @@ function lockNow() {
 			);
 		},
 	});
+	announceLock(api, bio);
+	// Ask for Face ID at once. If iOS wants a tap first, the Face ID key and the passcode are still there.
+	if (bio) setTimeout(() => tryBiometricUnlock(api), 250);
+}
+
+/** Tells VoiceOver that the app is locked and how to get in. */
+function announceLock(api, bio) {
+	const note = document.createElement('p');
+	note.className = 'vh';
+	note.setAttribute('role', 'status');
+	api.el.appendChild(note);
+	setTimeout(() => {
+		note.textContent = bio
+			? 'Locked. Authenticate with Face ID to view expenses.'
+			: 'Locked. Enter your passcode to view expenses.';
+	}, 100);
 }
 
 function unlocked() {
+	haptic();
 	const l = document.getElementById('lock');
 	if (l) {
 		l.id = 'lock-out';
@@ -10900,23 +11566,32 @@ function forgotPin() {
 /**
  * Auto-lock
  *
- * Hides contents in the app switcher and locks after inactivity.
+ * Hides contents in the app switcher, locks after inactivity and refreshes after time away.
  */
 
-// hide the app contents in the iPhone app switcher
+/** Away this long or more, and returning checks the date and redraws; less, and nothing moves. */
+const RESUME_REFRESH_MS = 60000;
+
+// hide the app contents in the iPhone app switcher: a blur over the screen with the app mark
 function setPrivacyCover(on) {
 	let c = document.getElementById('cover');
 	if (on) {
 		if (c || !appState || !appState.set.lock || !appState.set.pinSet) return;
 		c = document.createElement('div');
 		c.id = 'cover';
-		c.className = 'lock';
-		c.innerHTML = [
-			`<div class="pkl" style="width:84px;height:84px;border-radius:24px">${iconSvg('wallet')}</div>`,
-			`<div class="pkt">Finora</div>`,
-		].join('');
+		c.innerHTML = `<div class="mk">${iconSvg('wallet')}</div>`;
 		phoneElement.appendChild(c);
 	} else if (c) c.remove();
+}
+
+/** After a minute or more away: a new day restarts the app on today's date; the same day redraws the pace. */
+function refreshAfterAway() {
+	if (openSheets.length || appLocked) return;
+	if (toDateKey(new Date()) !== TODAY_KEY) {
+		location.reload();
+		return;
+	}
+	rerender();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -10925,9 +11600,11 @@ document.addEventListener('visibilitychange', () => {
 		hiddenAt = Date.now();
 		setPrivacyCover(true);
 	} else {
-		if (appState.set.lock && hiddenAt && Date.now() - hiddenAt >= appState.set.auto * 60000)
-			lockNow();
+		const away = hiddenAt ? Date.now() - hiddenAt : 0;
+		hiddenAt = 0;
+		if (appState.set.lock && away && away >= appState.set.auto * 60000) lockNow();
 		setPrivacyCover(false);
+		if (away >= RESUME_REFRESH_MS) refreshAfterAway();
 	}
 });
 
@@ -11013,73 +11690,74 @@ actions.bkNow = () => backupNudge(true);
 /**
  * Onboarding
  *
- * The welcome pages shown on first launch.
+ * The two welcome steps on a first launch: what Finora is, then an optional monthly budget.
  */
 
-/** One welcome page: icon, title, text, progress dots and the Continue / Skip buttons. */
-function onboardingPage(p, i, count) {
-	const dots = Array.from(
-		{ length: count },
-		(_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`,
-	).join('');
+/** The icon tile, heading and text at the top of a step. */
+function onboardingIntro(icon, title, text) {
 	return [
-		[
-			`<div class="art">`,
-			`<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:var(--on-solid)">${iconSvg(p[0], '')}</div>`,
-			`</div>`,
-		].join(''),
-		`<h1 class="lt" style="text-align:center">${p[1]}</h1>`,
-		[
-			`<p class="sub" style="text-align:center;font-size:16px;line-height:1.5;margin:0 0 28px">${p[2]}</p>`,
-		].join(''),
-		`<div class="steps" style="width:80px;margin:0 auto 22px">${dots}</div>`,
-		`<button class="btn" id="obn">${i < 2 ? 'Continue' : 'Start using Finora'}</button>`,
-		[
-			`<button class="btn plain" id="obs" style="margin-top:8px;background:none">${i < 2 ? 'Skip' : ''}</button>`,
-		].join(''),
+		`<div class="art"><div class="obmark">${iconSvg(icon, '')}</div></div>`,
+		`<h1 class="lt" style="text-align:center">${title}</h1>`,
+		`<p class="sub obtext">${text}</p>`,
 	].join('');
 }
 
+/** Progress dots and the main and secondary buttons. */
+function onboardingButtons(step, main, other) {
+	const dots = [0, 1].map((i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('');
+	return [
+		`<div class="steps" style="width:52px;margin:0 auto 18px">${dots}</div>`,
+		`<button class="btn" id="obn">${main}</button>`,
+		`<button class="btn plain" id="obs" style="margin-top:8px;background:none">${other}</button>`,
+	].join('');
+}
+
+const ONBOARDING_STEPS = [
+	() =>
+		[
+			onboardingIntro(
+				'wallet',
+				'Welcome to Finora',
+				'Your salary, spending, investments and loans in one private place. No account and no sign-up: everything stays on this device, and removing the app deletes it, so back up now and then.',
+			),
+			'<div class="list"><div class="li"><div class="mid"><div class="t1">Currency</div></div><div class="rt">₹ Indian rupee</div></div></div>',
+			onboardingButtons(0, 'Continue', 'Skip'),
+		].join(''),
+	() =>
+		[
+			onboardingIntro(
+				'gauge',
+				'A monthly budget?',
+				'Optional. Home shows how you are pacing against it, and you can change it any time.',
+			),
+			'<input class="amtin num" id="obb" type="number" inputmode="numeric" min="0" step="1" placeholder="₹0" aria-label="Monthly budget">',
+			onboardingButtons(1, 'Get started', 'Skip for now'),
+		].join(''),
+];
+
 function onboard() {
-	const pages = [
-		[
-			'wallet',
-			'Welcome to Finora',
-			'Your salary, spending, investments and loans in one private place, in rupees.',
-		],
-		[
-			'shield-check',
-			'Private by design',
-			'Everything stays on this device — no bank logins, no servers, no ads. Removing the app deletes its data, so Finora will remind you to back up.',
-		],
-		[
-			'file-up',
-			'Start with your own data',
-			'Import a bank, Paytm or card statement (PDF, Excel or CSV), or add your first transaction. Nothing is pre-filled.',
-		],
-	];
-	let i = 0;
+	let step = 0;
 	const d = document.createElement('div');
 	d.className = 'ob';
 	phoneElement.appendChild(d);
-	const draw = () => {
-		const p = pages[i];
-		d.innerHTML = onboardingPage(p, i, pages.length);
-		d.querySelector('.art svg') &&
-			(d.querySelector('.art svg').style.cssText = 'width:56px;height:56px;stroke-width:1.6');
-		d.querySelector('#obn').onclick = () => {
-			if (i < 2) {
-				i++;
-				draw();
-			} else fin();
-		};
-		d.querySelector('#obs').onclick = fin;
-	};
-	const fin = () => {
+	const finish = (budget) => {
 		appState.set.onboarded = true;
+		appState.set.seenLook = true;
+		if (budget >= 1) appState.set.monthBudget = Math.round(budget);
 		saveState();
 		d.remove();
+		rerender();
 		setTimeout(backupNudge, 700);
+	};
+	const draw = () => {
+		d.innerHTML = ONBOARDING_STEPS[step]();
+		d.querySelector('#obn').onclick = () => {
+			if (step === 0) {
+				step = 1;
+				draw();
+			} else finish(parseFloat(d.querySelector('#obb').value) || 0);
+		};
+		d.querySelector('#obs').onclick = () => finish(0);
 	};
 	draw();
 }
@@ -11225,6 +11903,7 @@ function homeBody(order, ctx, fresh) {
 	].join('');
 	// The parts are joined with a newline and two spaces, exactly as the old single template did.
 	return [
+		homeNewLookNote(),
 		homeQuickChips(),
 		fresh ? homeGetStarted() : '',
 		homeBackupCard(),
@@ -11281,7 +11960,7 @@ function homeGetStarted() {
 			go: 'backup',
 		}),
 	];
-	return `<div class="sh">Get started</div><div class="list">${steps.join('')}</div>`;
+	return `<div class="sh gs">Get started</div><div class="list">${steps.join('')}</div>`;
 }
 
 /** The "Back up your data" card, shown only when a backup is due. */
@@ -11329,12 +12008,13 @@ function homeSpentSection() {
 	const cnt = appState.txns.filter(
 		(transaction) => transaction.type === 'expense' && monthKeyOf(transaction.date) == k,
 	).length;
+	const budget = cur ? overallBudget() : null;
 	// The parts are joined with a newline and two spaces, exactly as the old single template did.
 	return [
 		homeMonthSwitch(k, cur),
 		homeSpentHead(b, cur),
-		homeSpentBar(pct),
-		homeSpentCaption(cur, nd, usual, cnt),
+		budget ? homeBudgetBar(budget) : homeSpentBar(pct),
+		homeSpentCaption(cur, nd, usual, cnt, cur && !budget),
 		homeIncomeSavedTiles(c, b, k),
 	].join('\n  ');
 }
@@ -11350,12 +12030,13 @@ function homeMonthSwitch(k, cur) {
 		[
 			`<button class="nbtn" data-act="hmk" data-d="-1" aria-label="Previous month">${iconSvg('chevron-left')}</button>`,
 		].join(''),
-		`<b style="font-size:16px">${monthLabelLong(k)}</b>`,
+		`<button class="monthpick" data-act="hmkPick" aria-label="Choose month, ${monthLabelLong(k)}">${monthLabelLong(k)}${iconSvg('chevron-right')}</button>`,
 		[
 			`<button class="nbtn" data-act="hmk" data-d="1" aria-label="Next month" ${cur ? 'disabled style="opacity:.3"' : ''}>`,
 			iconSvg('chevron-right'),
 			`</button>`,
 			`</div>`,
+			`<button class="nbtn" data-act="hide" aria-pressed="${!!appState.set.hide}" aria-label="${appState.set.hide ? 'Show amounts' : 'Hide amounts'}">${iconSvg(appState.set.hide ? 'eye-off' : 'eye')}</button>`,
 			`</div>`,
 		].join(''),
 	].join('');
@@ -11365,27 +12046,20 @@ function homeMonthSwitch(k, cur) {
 function homeSpentHead(b, cur) {
 	return [
 		[
-			`<div class="card tap" data-act="spDet" style="margin:0 0 10px;position:relative">`,
+			`<div class="card tap hero-month" data-act="spDet" style="margin:0 0 10px;position:relative">`,
 			`<span class="exp">${iconSvg('chevron-right')}</span>`,
 		].join(''),
-		`<div class="tiny sub">Spent ${cur ? 'this month' : 'in the month'}</div>`,
-		`<div class="num" style="font-size:30px;font-weight:700;margin:2px 0">${formatMoney(b.exp)}</div>`,
+		homeHeroFigure(b, cur),
 	].join('');
 }
 
 /** The thin bar showing the month's spending against a usual month. */
 function homeSpentBar(pct) {
-	return [
-		`<div`,
-		` style="height:6px;margin:8px 0 6px;background:var(--line);border-radius:3px;overflow:hidden">`,
-		`<i style="display:block;height:100%;width:${pct}%;background:var(--acc)">`,
-		`</i>`,
-		`</div>`,
-	].join('');
+	return [`<div class="usualbar">`, `<i style="width:${pct}%">`, `</i>`, `</div>`].join('');
 }
 
 /** Closes the Spent card: days in, the usual month and the transaction count. */
-function homeSpentCaption(cur, nd, usual, cnt) {
+function homeSpentCaption(cur, nd, usual, cnt, offerBudget) {
 	const days = cur ? nd + ' days in · ' : '';
 	const compare = usual ? 'usual month ' + formatMoneyShort(usual) : 'no earlier months yet';
 	const plural = cnt == 1 ? '' : 's';
@@ -11398,6 +12072,9 @@ function homeSpentCaption(cur, nd, usual, cnt) {
 		`${cnt} transaction${plural}`,
 		`</span>`,
 		`</div>`,
+		offerBudget
+			? '<button class="lnk tiny budset" data-act="monthBud">Set a monthly budget</button>'
+			: '',
 		`</div>`,
 	].join('');
 }
@@ -11408,6 +12085,7 @@ function homeIncomeSavedTiles(c, b, k) {
 		`<div class="g2" style="gap:10px;margin-bottom:10px">`,
 		`${homeIncomeTile(c, b, k)}${savedTile(b)}`,
 		`</div>`,
+		k === CURRENT_MONTH_KEY ? homeQuickAdd() : '',
 		`</div>`,
 	].join('');
 }
@@ -11814,6 +12492,7 @@ function homeIncomeVsExpensesSection() {
 		],
 		h: 150,
 		maxLabels: n > 24 ? 8 : 12,
+		focus: ks.length - 1,
 	});
 	return [
 		`<div>`,
@@ -11978,7 +12657,7 @@ function homeRecentSection() {
 			.map((t) => transactionRow(t))
 			.join('') || emptyView('list', 'No transactions yet');
 	return [
-		`<div>`,
+		`<div class="recent">`,
 		`<div class="sh">`,
 		`<span>Recent transactions</span>`,
 		`<a data-act="goTab" data-t="txns" data-s="txns" data-p="{}">View all</a>`,
@@ -12166,6 +12845,216 @@ function homeSafeDueList(s) {
 		.join('');
 	return `<div class="sh">Still due this period</div><div class="list">${rows}</div>`;
 }
+
+/**
+ * Home hero
+ *
+ * The headline figure (spent, income, or income minus spending), the budget bar with today's pace marker,
+ * the month picker, one-tap quick add, the budget sheet and the one-time new-look note.
+ */
+
+let homeHeroMode = 'spent';
+
+/** What the big figure can show, in the order a tap moves through them. */
+const HERO_MODES = {
+	spent: { next: 'income', label: 'Spent', value: (month) => month.exp },
+	income: { next: 'net', label: 'Income', value: (month) => month.inc },
+	net: { next: 'spent', label: 'Income minus spending', value: (month) => month.inc - month.exp },
+};
+
+/** The big figure with its label. A tap shows the next one. */
+function homeHeroFigure(month, isCurrent) {
+	const mode = HERO_MODES[homeHeroMode];
+	const label = `${mode.label} ${isCurrent ? 'this month' : 'in the month'}`;
+	const value = mode.value(month);
+	const hint = `Show ${HERO_MODES[mode.next].label.toLowerCase()}`;
+	return [
+		`<div class="tiny sub">${label}</div>`,
+		`<button class="heroamt num${value < 0 ? ' neg' : ''}" data-act="heroMode" aria-label="${label} ${formatMoney(value)}. ${hint}">`,
+		`${formatMoney(value)}</button>`,
+	].join('');
+}
+
+/** Under 75% is calm, 75% to 99% is a warning, 100% and more is over. */
+function budgetLevel(pct) {
+	if (pct >= 100) return 'over';
+	if (pct >= 75) return 'warn';
+	return 'ok';
+}
+
+/** The budget bar: spent against the budget, today's pace marker and what is left. A tap opens the details. */
+function homeBudgetBar(budget) {
+	const rest =
+		budget.left < 0
+			? `<em class="overb">+${formatMoney(-budget.left)} over</em>`
+			: `<span class="num">${formatMoney(budget.left)} left</span>`;
+	const name = budget.own ? 'budget' : 'category budgets';
+	const since = budget.period.s.endsWith('-01')
+		? ''
+		: ` since ${dateLabelShort(budget.period.s)}`;
+	const summary = `Budget ${Math.round(budget.pct)}% used, ${Math.round(budget.pace)}% of the period gone. Open budget details`;
+	return [
+		`<button class="bud" data-act="monthBud" aria-label="${summary}">`,
+		`<span class="budbar">`,
+		`<i class="${budgetLevel(budget.pct)}" style="width:${Math.min(100, budget.pct)}%"></i>`,
+		`<b style="left:${Math.min(100, budget.pace)}%"></b>`,
+		`</span>`,
+		`<span class="budline tiny sub">`,
+		`<span class="num">${formatMoney(budget.spent)} of ${formatMoney(budget.limit)} ${name}${since}</span>`,
+		rest,
+		`</span>`,
+		`</button>`,
+	].join('');
+}
+
+/** The three expenses entered most often in the last 90 days (three times or more), each with its latest entry. */
+function quickAddPicks() {
+	const since = addDays(TODAY_KEY, -90);
+	const groups = {};
+	appState.txns.forEach((t) => {
+		if (t.type !== 'expense' || t.date < since || t.date > TODAY_KEY) return;
+		if (!t.mer || t.loan || t.rec || t.recId) return;
+		const key = normaliseMerchant(t.mer);
+		if (!key) return;
+		const group = groups[key] || (groups[key] = { key, count: 0, last: t });
+		group.count++;
+		if (t.date + t.time > group.last.date + group.last.time) group.last = t;
+	});
+	return Object.values(groups)
+		.filter((group) => group.count >= 3)
+		.sort((a, b) => b.count - a.count)
+		.slice(0, 3);
+}
+
+function quickAddPill({ key, last }) {
+	const [icon, color] = CATS[mainCategoryOfTx(last)] || CATS.Other;
+	return [
+		`<button class="chip" data-act="quickPick" data-k="${key}">`,
+		`<span style="color:${color}">${iconSvg(icon)}</span>`,
+		`${escapeHtml(last.mer)} <span class="num sub">${formatMoney(last.amt)}</span></button>`,
+	].join('');
+}
+
+/** Pills for the usual expenses. Each opens the form already filled in; nothing is saved until Save. */
+function homeQuickAdd() {
+	const picks = quickAddPicks();
+	if (!picks.length) return '';
+	return [
+		`<div class="chips qa" role="group" aria-label="Quick add">`,
+		picks.map(quickAddPill).join(''),
+		`<button class="chip" data-act="add" aria-label="New transaction">${iconSvg('plus')}</button>`,
+		`</div>`,
+	].join('');
+}
+
+/** One-time note for people who used Finora before this look. */
+function homeNewLookNote() {
+	if (appState.set.seenLook || !appState.txns.length) return '';
+	return [
+		`<div class="newlook"><span>Fresh new look · Same data</span>`,
+		`<button data-act="seenLook" aria-label="Dismiss">${iconSvg('x')}</button></div>`,
+	].join('');
+}
+
+actions.seenLook = () => {
+	appState.set.seenLook = true;
+	saveState();
+	rerender();
+};
+
+actions.heroMode = () => {
+	homeHeroMode = HERO_MODES[homeHeroMode].next;
+	haptic();
+	rerender();
+};
+
+actions.quickPick = (dataset) => {
+	const pick = quickAddPicks().find((group) => group.key === dataset.k);
+	if (!pick) return;
+	const { mer, amt, cat, sub, acct, method } = pick.last;
+	txForm({ ...blankTxDraft(), mer, amt, cat, sub, acct, method });
+};
+
+actions.hmkPick = () => {
+	const months = monthlyAggregates();
+	const rows = months.keys
+		.slice()
+		.reverse()
+		.map((key) =>
+			listItem({
+				t1: monthLabelLong(key),
+				rt: formatMoney(months.by[key].exp),
+				act: 'hmkSet',
+				ds: `data-k="${key}"`,
+				cls: 'noic',
+			}),
+		)
+		.join('');
+	sheet({
+		title: 'Choose month',
+		body: `<div class="sh">Spent in each month</div><div class="list">${rows}</div>`,
+	});
+};
+
+actions.hmkSet = (dataset) => {
+	homeMonthPick = dataset.k === CURRENT_MONTH_KEY ? null : dataset.k;
+	closeSheet();
+	rerender();
+};
+
+/** Spent, budget, what is left and what that allows per day. */
+function monthBudgetFigures(budget) {
+	const perDay = budget.left > 0 ? Math.floor(budget.left / budget.period.left) : 0;
+	const rows = [
+		['Spent', formatMoney(budget.spent)],
+		['Budget', formatMoney(budget.limit)],
+		[budget.left < 0 ? 'Over budget' : 'Left', formatMoney(Math.abs(budget.left))],
+		['Per day from now', `${formatMoney(perDay)} for ${budget.period.left} days`],
+	];
+	const lines = rows.map(
+		([label, value]) =>
+			`<div class="row"><span>${label}</span><b class="num">${value}</b></div>`,
+	);
+	return `<div class="card">${lines.join('')}</div>`;
+}
+
+function monthBudgetBody(budget) {
+	const figures = budget
+		? monthBudgetFigures(budget)
+		: noteBox('Set one amount for all spending, or add budgets for single categories.', 'info');
+	return [
+		figures,
+		'<div class="form"><div class="fl"><label><span>Monthly amount</span>',
+		`<input id="mb" type="number" inputmode="numeric" min="0" step="1" value="${appState.set.monthBudget || ''}" placeholder="Not set">`,
+		'</label></div></div>',
+		'<div class="err" style="display:none"></div>',
+		'<p class="hint">One amount for all spending. Leave empty to use your category budgets added together.</p>',
+		`<button class="btn sec" ${navAttrs('budgets')}>Category budgets</button>`,
+	].join('');
+}
+
+function saveMonthBudget(sheetBody) {
+	const raw = fieldValue(sheetBody, '#mb');
+	const error = raw ? amountError(raw, 'Amount', { dec: 0 }) : '';
+	if (error) return showFormError(sheetBody, error);
+	if (raw) appState.set.monthBudget = Math.round(+raw);
+	else delete appState.set.monthBudget;
+	const what = raw ? 'Monthly budget saved' : 'Monthly budget removed';
+	logAudit('Budget', what);
+	saveState();
+	rerender();
+	toast(what);
+	return true;
+}
+
+actions.monthBud = () => {
+	sheet({
+		title: 'Monthly budget',
+		ok: 'Save',
+		body: monthBudgetBody(overallBudget()),
+		onOk: saveMonthBudget,
+	});
+};
 
 /**
  * Home insights
@@ -14443,6 +15332,87 @@ actions.ruleFrom = (dataset) => {
 };
 
 /**
+ * Amount keypad
+ *
+ * A number pad docked under the transaction sheet on touch screens: whole rupees, no system keyboard.
+ * It writes into the same amount field the form reads, so validation and previews work as before.
+ */
+
+const KEYPAD_MAX_DIGITS = 9;
+const KEYPAD_CLEAR_MS = 500;
+const KEYPAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'];
+
+/** True on phones and tablets; a desktop keeps typing on its own keyboard. */
+function usesKeypad() {
+	return matchMedia('(pointer: coarse)').matches;
+}
+
+/** The amount after a key press: at most nine digits and no leading zero. */
+function keypadValue(value, key) {
+	if (key === 'del') return value.slice(0, -1);
+	const next = (value + key).replace(/^0+/, '');
+	return next.length > KEYPAD_MAX_DIGITS ? value : next;
+}
+
+function keypadMarkup() {
+	const keys = KEYPAD_KEYS.map((key) =>
+		key === 'del'
+			? '<button type="button" data-n="del" aria-label="Delete. Hold to clear">⌫</button>'
+			: `<button type="button" data-n="${key}">${key}</button>`,
+	).join('');
+	return [
+		'<div class="kpbar"><button type="button" class="lnk" data-n="done">Done</button></div>',
+		`<div class="kpkeys">${keys}</div>`,
+	].join('');
+}
+
+/** Puts the pad under the sheet. It shows while the amount is in use and hides for any other field. */
+function attachKeypad(sheetElement, sheetBody, field) {
+	if (!usesKeypad()) return;
+	field.setAttribute('inputmode', 'none');
+	const pad = document.createElement('div');
+	pad.className = 'kpad';
+	pad.setAttribute('role', 'group');
+	pad.setAttribute('aria-label', 'Amount keypad');
+	pad.innerHTML = keypadMarkup();
+	sheetElement.appendChild(pad);
+	const write = (value) => {
+		field.value = value;
+		field.dispatchEvent(new Event('input', { bubbles: true }));
+	};
+	let hold = 0;
+	const release = () => clearTimeout(hold);
+	pad.addEventListener('pointerdown', (event) => {
+		const key = event.target.closest('[data-n]');
+		if (!key) return;
+		event.preventDefault(); // the amount field keeps the focus
+		if (key.dataset.n !== 'del') return;
+		hold = setTimeout(() => {
+			write('');
+			haptic();
+		}, KEYPAD_CLEAR_MS);
+	});
+	['pointerup', 'pointerleave', 'pointercancel'].forEach((type) =>
+		pad.addEventListener(type, release),
+	);
+	pad.addEventListener('click', (event) => {
+		const key = event.target.closest('[data-n]');
+		if (!key) return;
+		if (key.dataset.n === 'done') {
+			pad.hidden = true;
+			return;
+		}
+		haptic();
+		write(keypadValue(field.value, key.dataset.n));
+	});
+	sheetBody.addEventListener('focusin', (event) => {
+		if (event.target === field) pad.hidden = false;
+		else if (event.target.matches('input, textarea, select')) pad.hidden = true;
+	});
+	field.addEventListener('click', () => (pad.hidden = false));
+}
+
+/**
  * Add and edit transaction form
  *
  * The form layout: one function per group of fields, the form body and the sheet that opens
@@ -14784,13 +15754,19 @@ function txForm(t, label) {
 			txWireAmountPreview(sheetBody);
 			txWireQuickCategories(sheetBody, state);
 			txWireDateShortcuts(sheetBody);
-			if (!isNew) return;
-			txWireMerchantAutofill(sheetBody, state);
-			txWireSaveAndAddAnother(sheetBody, overlay, state);
+			txWireAmountEntry(sheetBody, overlay);
+			if (isNew) {
+				txWireMerchantAutofill(sheetBody, state);
+				txWireSaveAndAddAnother(sheetBody, overlay, state);
+			}
+			// backing out asks first, but only when something was changed
+			state.baseline = txFormSnapshot(sheetBody);
+			overlay.dirty = () => txFormSnapshot(sheetBody) !== state.baseline;
 		},
 		onOk(sheetBody) {
 			state.keepOpen = state.addAnother;
 			state.addAnother = false;
+			txNudgeAmount(sheetBody);
 			return submitTxForm(sheetBody, t, isNew, state);
 		},
 	});
@@ -14825,8 +15801,41 @@ function budgetAlert(t) {
  *
  * Live behaviour of the open form: type switch, category picker, title suggestions, account
  * and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the
- * last entry with the same title, and "Save & add another".
+ * last entry with the same title, "Save & add another", the keypad and what counts as a change.
  */
+
+/** Everything the owner can change in the form, as one string. */
+function txFormSnapshot(sheetBody) {
+	const type = sheetBody.querySelector('#tt .on');
+	const fields = [...sheetBody.querySelectorAll('input, select, textarea')].map((field) =>
+		field.type === 'checkbox' ? String(field.checked) : field.value,
+	);
+	return JSON.stringify([type && type.dataset.tv, fields]);
+}
+
+/** The amount keypad, and a Save that looks inactive until there is an amount (a tap then says why). */
+function txWireAmountEntry(sheetBody, overlay) {
+	const amount = sheetBody.querySelector('#fa');
+	const save = overlay.querySelector('[data-x=ok]');
+	const dim = () => {
+		const isReady = parseFloat(amount.value) >= 1;
+		save.classList.toggle('off', !isReady);
+		save.setAttribute('aria-disabled', String(!isReady));
+	};
+	amount.addEventListener('input', dim);
+	dim();
+	attachKeypad(overlay.querySelector('.sheet'), sheetBody, amount);
+}
+
+/** Shakes the amount when Save is tapped without a usable one. */
+function txNudgeAmount(sheetBody) {
+	const amount = sheetBody.querySelector('#fa');
+	if (parseFloat(amount.value) >= 1) return;
+	amount.classList.remove('nudge');
+	void amount.offsetWidth;
+	amount.classList.add('nudge');
+	haptic();
+}
 
 /** Switching Expense / Income / Transfer reloads the categories and shows or hides "To". */
 function txWireTypeSwitch(sheetBody, state) {
@@ -15003,6 +16012,7 @@ function txWireSaveAndAddAnother(sheetBody, overlay, state) {
 		['#fa', '#fm', '#fn', '#ftg'].forEach((selector) => {
 			sheetBody.querySelector(selector).value = '';
 		});
+		sheetBody.querySelector('#fa').dispatchEvent(new Event('input'));
 		sheetBody.querySelector('#fsug').textContent = '';
 		sheetBody.querySelector('#fap').textContent = '';
 		const oneTime = sheetBody.querySelector('#fot');
@@ -15016,6 +16026,7 @@ function txWireSaveAndAddAnother(sheetBody, overlay, state) {
 			state.type,
 			sheetBody.querySelector('#fc').value,
 		);
+		state.baseline = txFormSnapshot(sheetBody);
 		sheetBody.querySelector('#fa').focus();
 	};
 	sheetBody.querySelector('#fsm').addEventListener('click', () => {
@@ -15992,6 +17003,7 @@ function invHistoryCard() {
 		series: [{ name: 'Invested', col: 'var(--c-indigo)', vals }],
 		h: 120,
 		maxLabels: 12,
+		focus: ks.length - 1,
 	});
 	return [
 		`<div class="sh">Investment history</div><div class="card">${chart}`,
@@ -21156,11 +22168,12 @@ function budgetComparisonChart(B, tl) {
 				name: 'Spent in budgeted categories',
 				col: 'var(--acc)',
 				vals: sp,
-				cols: sp.map((v) => (v > tl ? 'var(--neg)' : 'var(--acc)')),
+				cols: sp.map((v) => (v > tl ? 'var(--over)' : 'var(--acc)')),
 			},
 			{ name: 'Total budget', col: 'var(--fill)', vals: ks.map(() => tl) },
 		],
 		h: 130,
+		focus: ks.length - 1,
 	});
 }
 
@@ -29410,6 +30423,11 @@ function settingsSecuritySection(s) {
 		),
 		settingsFaceIdRow(s),
 		settingRow('Auto-lock', settingSelect('auto', SETTING_AUTO_LOCKS, s.auto)),
+		settingRow(
+			'Haptics',
+			toggleSwitch('setTg', s.haptics !== false, 'data-k="haptics"'),
+			'A light tap on keys and buttons, where the iPhone allows it',
+		),
 		listItem({
 			t1: s.pinSet ? 'Change passcode' : 'Set a passcode',
 			act: 'chPin',
@@ -30198,8 +31216,8 @@ function exposeTestHooks() {
  * order they must run.
  */
 
-const LAUNCH_SCREEN_MIN_MS = 1500;
-const LAUNCH_SCREEN_FADE_MS = 480;
+const LAUNCH_SCREEN_FADE_MS = 300;
+const ENTRANCE_MS = 900;
 
 async function initApp() {
 	const recovered = await restoreSavedState();
@@ -30225,7 +31243,7 @@ async function initApp() {
 	watchForAppUpdates();
 	if (launchScreen) dismissLaunchScreen(launchScreen);
 	startFirstScreenFlow();
-	openQuickAddIfRequested();
+	openDeepLink();
 	if (recovered) announceRecovery();
 	exposeTestHooks();
 }
@@ -30307,19 +31325,18 @@ function watchForAppUpdates() {
 	} catch (error) {}
 }
 
-/**
- * Keeps the launch screen up for a calm ~1.5 s like a native app, then fades it out.
- * The minimum wait is skipped when an automated test drives the page.
- */
+/** Cross-fades the launch screen into the app at once: saved data is already drawn underneath. */
 function dismissLaunchScreen(launchScreen) {
 	document.body.appendChild(launchScreen);
-	const minimum = navigator.webdriver ? 0 : LAUNCH_SCREEN_MIN_MS;
-	const alreadyShownFor = Date.now() - (window.__t0 || Date.now());
-	const wait = Math.max(0, minimum - alreadyShownFor);
-	setTimeout(() => {
-		launchScreen.classList.add('out');
-		setTimeout(() => launchScreen.remove(), LAUNCH_SCREEN_FADE_MS);
-	}, wait);
+	playEntrance();
+	launchScreen.classList.add('out');
+	setTimeout(() => launchScreen.remove(), LAUNCH_SCREEN_FADE_MS);
+}
+
+/** The one-time settle of a cold start (platform/motion.css). Not used when returning from the background. */
+function playEntrance() {
+	phoneElement.classList.add('entering');
+	setTimeout(() => phoneElement.classList.remove('entering'), ENTRANCE_MS);
 }
 
 /** Decides what the owner sees first: welcome pages, the lock screen, or Home with a gentle nudge. */
@@ -30335,15 +31352,22 @@ function startFirstScreenFlow() {
 	}
 }
 
-/** The #add shortcut (Home Screen quick action) opens the Add transaction form straight away. */
-function openQuickAddIfRequested() {
+/** Addresses that open straight into an action (Home Screen shortcuts, iOS Shortcuts automations). */
+const DEEP_LINKS = {
+	'#add': () => actions.add(),
+	'#add-income': () => actions.addIncome(),
+	'#budgets': () => goToTab('more', 'budgets'),
+};
+
+function openDeepLink() {
+	const open = DEEP_LINKS[location.hash];
 	const lockIsOff = !(appState.set.lock && appState.set.pinSet);
-	if (location.hash !== '#add' || !appState.set.onboarded || !lockIsOff) return;
+	if (!open || !appState.set.onboarded || !lockIsOff) return;
 	setTimeout(() => {
 		try {
-			actions.add();
+			open();
 		} catch (error) {}
-	}, 300);
+	}, 50);
 }
 
 function announceRecovery() {

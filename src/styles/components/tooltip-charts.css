@@ -31,6 +31,7 @@
 .ch .gl {
 	stroke: var(--line);
 	stroke-width: 0.6;
+	stroke-dasharray: 3 4;
 }
 
 .ch [data-tip] {

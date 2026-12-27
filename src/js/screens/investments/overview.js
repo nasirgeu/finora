@@ -304,6 +304,7 @@ function invHistoryCard() {
 		series: [{ name: 'Invested', col: 'var(--c-indigo)', vals }],
 		h: 120,
 		maxLabels: 12,
+		focus: ks.length - 1,
 	});
 	return [
 		`<div class="sh">Investment history</div><div class="card">${chart}`,

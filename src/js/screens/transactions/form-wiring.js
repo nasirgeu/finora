@@ -3,8 +3,41 @@
  *
  * Live behaviour of the open form: type switch, category picker, title suggestions, account
  * and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the
- * last entry with the same title, and "Save & add another".
+ * last entry with the same title, "Save & add another", the keypad and what counts as a change.
  */
+
+/** Everything the owner can change in the form, as one string. */
+function txFormSnapshot(sheetBody) {
+	const type = sheetBody.querySelector('#tt .on');
+	const fields = [...sheetBody.querySelectorAll('input, select, textarea')].map((field) =>
+		field.type === 'checkbox' ? String(field.checked) : field.value,
+	);
+	return JSON.stringify([type && type.dataset.tv, fields]);
+}
+
+/** The amount keypad, and a Save that looks inactive until there is an amount (a tap then says why). */
+function txWireAmountEntry(sheetBody, overlay) {
+	const amount = sheetBody.querySelector('#fa');
+	const save = overlay.querySelector('[data-x=ok]');
+	const dim = () => {
+		const isReady = parseFloat(amount.value) >= 1;
+		save.classList.toggle('off', !isReady);
+		save.setAttribute('aria-disabled', String(!isReady));
+	};
+	amount.addEventListener('input', dim);
+	dim();
+	attachKeypad(overlay.querySelector('.sheet'), sheetBody, amount);
+}
+
+/** Shakes the amount when Save is tapped without a usable one. */
+function txNudgeAmount(sheetBody) {
+	const amount = sheetBody.querySelector('#fa');
+	if (parseFloat(amount.value) >= 1) return;
+	amount.classList.remove('nudge');
+	void amount.offsetWidth;
+	amount.classList.add('nudge');
+	haptic();
+}
 
 /** Switching Expense / Income / Transfer reloads the categories and shows or hides "To". */
 function txWireTypeSwitch(sheetBody, state) {
@@ -181,6 +214,7 @@ function txWireSaveAndAddAnother(sheetBody, overlay, state) {
 		['#fa', '#fm', '#fn', '#ftg'].forEach((selector) => {
 			sheetBody.querySelector(selector).value = '';
 		});
+		sheetBody.querySelector('#fa').dispatchEvent(new Event('input'));
 		sheetBody.querySelector('#fsug').textContent = '';
 		sheetBody.querySelector('#fap').textContent = '';
 		const oneTime = sheetBody.querySelector('#fot');
@@ -194,6 +228,7 @@ function txWireSaveAndAddAnother(sheetBody, overlay, state) {
 			state.type,
 			sheetBody.querySelector('#fc').value,
 		);
+		state.baseline = txFormSnapshot(sheetBody);
 		sheetBody.querySelector('#fa').focus();
 	};
 	sheetBody.querySelector('#fsm').addEventListener('click', () => {

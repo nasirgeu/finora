@@ -109,3 +109,36 @@ function budgetInfo(b, pp) {
 		lvl: pct > 100 ? 3 : pct >= 90 ? 2 : pct >= 75 ? 1 : 0,
 	};
 }
+
+/**
+ * The budget for the whole period: the overall amount the owner set (against all spending), or else the
+ * category budgets added together (against spending in those categories). Null when there is neither.
+ * `pct` is how much is used and `pace` how much of the period has gone, both 0 to 100 and beyond.
+ */
+function overallBudget() {
+	const period = budgetPeriod();
+	const own = appState.set.monthBudget || 0;
+	let limit = own;
+	let spent = 0;
+	if (own) {
+		const expenses = transactionsBetween(period.s, period.e, (t) => t.type === 'expense');
+		spent = sumBy(expenses, (t) => t.amt);
+	} else {
+		appState.budgets.forEach((budget) => {
+			const info = budgetInfo(budget, period);
+			limit += info.lim;
+			spent += info.spent;
+		});
+	}
+	if (!limit) return null;
+	const elapsed = period.days - period.left + 1;
+	return {
+		period,
+		limit,
+		spent,
+		left: limit - spent,
+		pct: (spent / limit) * 100,
+		pace: (elapsed / period.days) * 100,
+		own: !!own,
+	};
+}

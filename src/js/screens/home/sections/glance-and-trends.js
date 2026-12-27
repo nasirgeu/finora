@@ -83,6 +83,7 @@ function homeIncomeVsExpensesSection() {
 		],
 		h: 150,
 		maxLabels: n > 24 ? 8 : 12,
+		focus: ks.length - 1,
 	});
 	return [
 		`<div>`,

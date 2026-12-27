@@ -36,7 +36,7 @@ function lockNow() {
 	if (appLocked || !appState.set.pinSet) return;
 	appLocked = true;
 	const bio = isBiometricEnabled();
-	passPad({
+	const api = passPad({
 		title: 'Welcome back',
 		sub: bio ? 'Tap Face ID or enter your passcode' : 'Enter your passcode',
 		len: appState.set.pinLen || 4,
@@ -72,9 +72,26 @@ function lockNow() {
 			);
 		},
 	});
+	announceLock(api, bio);
+	// Ask for Face ID at once. If iOS wants a tap first, the Face ID key and the passcode are still there.
+	if (bio) setTimeout(() => tryBiometricUnlock(api), 250);
+}
+
+/** Tells VoiceOver that the app is locked and how to get in. */
+function announceLock(api, bio) {
+	const note = document.createElement('p');
+	note.className = 'vh';
+	note.setAttribute('role', 'status');
+	api.el.appendChild(note);
+	setTimeout(() => {
+		note.textContent = bio
+			? 'Locked. Authenticate with Face ID to view expenses.'
+			: 'Locked. Enter your passcode to view expenses.';
+	}, 100);
 }
 
 function unlocked() {
+	haptic();
 	const l = document.getElementById('lock');
 	if (l) {
 		l.id = 'lock-out';

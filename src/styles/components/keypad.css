@@ -1,0 +1,133 @@
+/* Amount keypad and the transaction sheet's live touches
+   The docked number pad, the sliding type switch, the dimmed Save and the nudge on a bad amount. */
+
+.kpad {
+	flex: none;
+	padding: 0 6px max(8px, env(safe-area-inset-bottom));
+	background: var(--card2);
+	border-top: 0.5px solid var(--line);
+}
+
+body.kb .kpad {
+	display: none;
+}
+
+.kpbar {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.kpbar button {
+	min-height: 36px;
+	padding: 0 10px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.kpkeys {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+}
+
+.kpkeys button {
+	height: 46px;
+	font: inherit;
+	font-size: 23px;
+	font-variant-numeric: tabular-nums;
+	background: var(--card);
+	color: var(--ink);
+	border: 0;
+	border-radius: 10px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+	cursor: pointer;
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.kpkeys button:active {
+	background: var(--fill);
+}
+
+/* The type switch: one pill that slides, and the type's colour on its label and on the amount */
+#tt {
+	position: relative;
+}
+
+#tt::before {
+	content: '';
+	position: absolute;
+	top: 2px;
+	bottom: 2px;
+	left: 2px;
+	width: calc((100% - 4px) / 3);
+	background: var(--card);
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+	transition: transform 0.25s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+#tt:has([data-tv='income'].on)::before {
+	transform: translateX(100%);
+}
+
+#tt:has([data-tv='transfer'].on)::before {
+	transform: translateX(200%);
+}
+
+#tt button {
+	position: relative;
+}
+
+#tt button.on {
+	font-weight: 700;
+	background: none;
+	box-shadow: none;
+}
+
+#tt button.on[data-tv='income'] {
+	color: var(--income);
+}
+
+#tt button.on[data-tv='transfer'] {
+	color: var(--transfer);
+}
+
+.sheet .sb:has(#tt [data-tv='income'].on) #fa {
+	color: var(--income);
+}
+
+.sheet .sb:has(#tt [data-tv='transfer'].on) #fa {
+	color: var(--transfer);
+}
+
+.sheet [data-x='ok'].off {
+	opacity: 0.4;
+}
+
+.sheet .chips .chip.on {
+	animation: bounce 0.25s ease;
+}
+
+@keyframes bounce {
+	50% {
+		transform: scale(1.07);
+	}
+}
+
+.amtin.nudge {
+	animation: nudge 0.35s ease;
+}
+
+@keyframes nudge {
+	20%,
+	60% {
+		transform: translateX(-8px);
+	}
+
+	40%,
+	80% {
+		transform: translateX(8px);
+	}
+}

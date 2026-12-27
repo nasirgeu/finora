@@ -1,0 +1,157 @@
+/* Home hero
+   The month's headline figure, budget bar with pace marker, quick add and the new-look note. */
+
+.monthpick {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 44px;
+	padding: 0 4px;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	cursor: pointer;
+}
+
+.monthpick .ic {
+	width: 14px;
+	height: 14px;
+	color: var(--sub);
+	transform: rotate(90deg);
+}
+
+.heroamt {
+	display: block;
+	min-height: 44px;
+	padding: 0;
+	font: inherit;
+	font-size: 34px;
+	font-weight: 700;
+	letter-spacing: -0.5px;
+	text-align: left;
+	background: none;
+	color: var(--ink);
+	border: 0;
+	cursor: pointer;
+}
+
+.bud {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	padding: 6px 0;
+	font: inherit;
+	text-align: left;
+	background: none;
+	color: inherit;
+	border: 0;
+	cursor: pointer;
+}
+
+.budbar,
+.usualbar {
+	position: relative;
+	display: block;
+	height: 10px;
+	background: var(--track);
+	border-radius: 5px;
+}
+
+.usualbar {
+	margin: 8px 0 6px;
+}
+
+.budbar i,
+.usualbar i {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	background: var(--acc);
+	border-radius: 5px;
+	transform-origin: left;
+}
+
+.budbar i.warn {
+	background: var(--warn);
+}
+
+.budbar i.over {
+	background: var(--over);
+}
+
+/* today's pace: where spending would be if it were even across the period */
+.budbar b {
+	position: absolute;
+	top: -3px;
+	bottom: -3px;
+	width: 2px;
+	margin-left: -1px;
+	background: var(--ink);
+	border-radius: 1px;
+}
+
+.budline {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 4px 8px;
+	margin-top: 8px;
+}
+
+/* on a narrow phone the two sides stack instead of running into each other */
+.budline > span {
+	white-space: normal;
+}
+
+.hero-month > .flex > span:last-child {
+	white-space: nowrap;
+}
+
+.overb {
+	padding: 1px 8px;
+	font-style: normal;
+	font-weight: 700;
+	background: color-mix(in srgb, var(--over) 12%, transparent);
+	color: var(--over);
+	border-radius: 10px;
+}
+
+.budset {
+	min-height: 36px;
+	padding: 0;
+}
+
+.chips.qa .chip {
+	white-space: nowrap;
+}
+
+.newlook {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 10px;
+	padding-left: 14px;
+	font-size: 14px;
+	font-weight: 600;
+	background: var(--acc2);
+	color: var(--acc);
+	border-radius: var(--r-ctl);
+}
+
+.newlook button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	background: none;
+	color: inherit;
+	border: 0;
+	cursor: pointer;
+}

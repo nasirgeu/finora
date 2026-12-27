@@ -127,11 +127,12 @@ function budgetComparisonChart(B, tl) {
 				name: 'Spent in budgeted categories',
 				col: 'var(--acc)',
 				vals: sp,
-				cols: sp.map((v) => (v > tl ? 'var(--neg)' : 'var(--acc)')),
+				cols: sp.map((v) => (v > tl ? 'var(--over)' : 'var(--acc)')),
 			},
 			{ name: 'Total budget', col: 'var(--fill)', vals: ks.map(() => tl) },
 		],
 		h: 130,
+		focus: ks.length - 1,
 	});
 }
 

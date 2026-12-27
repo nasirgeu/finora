@@ -8,6 +8,7 @@
 let hapticElement = null;
 
 function haptic() {
+	if (appState && appState.set.haptics === false) return;
 	try {
 		if (!hapticElement || !hapticElement.isConnected) {
 			const l = document.createElement('label');
@@ -20,11 +21,19 @@ function haptic() {
 	} catch (error) {}
 }
 
+const SWIPE_TRAY_PX = 160;
+const SWIPE_DELETE_PX = 200;
+
+/** The row whose Edit / Delete buttons are showing, if any. */
+let openSwipeRow = null;
+
 /** Light tap feedback on tab bar, create button, switches, segmented controls and back. */
 function hapticOnTap(event) {
 	if (
 		event.target.closest &&
-		event.target.closest('.tab,.fab,.tg,.cz .li,.seg button,[data-act=back]')
+		event.target.closest(
+			'.tab,.fab,.tg,.cz .li,.seg button,[data-act=back],.ch [data-act],[data-qc],[data-dq]',
+		)
 	)
 		haptic();
 }
@@ -32,7 +41,7 @@ function hapticOnTap(event) {
 /**
  * Touch gestures, all sharing the state below:
  *  - sheet drag: pull a sheet's handle/header down to dismiss it
- *  - row swipe: swipe a transaction row left to delete it (with undo)
+ *  - row swipe: swipe a transaction row left for Edit / Delete (further deletes, with undo), right to duplicate
  *  - edge swipe: swipe from the left edge to go back
  *  - pull to refresh: pull a screen down from the top to re-render it and check for updates
  * Each gesture is null while idle, or an object describing the one in progress.
@@ -93,6 +102,11 @@ function startSheetDrag(event) {
 /** On a transaction row: a left swipe may start (it deletes the row, with undo). */
 function startRowSwipe(event) {
 	const row = event.target.closest && event.target.closest('.li[data-s=txn]');
+	if (openSwipeRow) {
+		if (event.target.closest('.swd')) return; // a tap on Edit or Delete
+		closeOpenRow(row === openSwipeRow);
+		return;
+	}
 	if (row && event.touches.length === 1 && !gestureBusy() && !selectMode) {
 		touchGesture.rw = {
 			x: event.touches[0].clientX,
@@ -102,6 +116,56 @@ function startRowSwipe(event) {
 			on: false,
 		};
 	}
+}
+
+/** Puts the opened row back. When the touch is on that row itself, its tap only closes it. */
+function closeOpenRow(isSameRow) {
+	const row = openSwipeRow;
+	openSwipeRow = null;
+	if (!row.isConnected) return;
+	settleRow(row);
+	if (!isSameRow) return;
+	row.style.pointerEvents = 'none';
+	setTimeout(() => (row.style.pointerEvents = ''), 350);
+}
+
+/** Slides a swiped row home and removes the buttons behind it. */
+function settleRow(row) {
+	row.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
+	row.style.transform = 'translateX(0)';
+	setTimeout(() => {
+		row.querySelectorAll('.swd, .swr').forEach((extra) => extra.remove());
+		row.style.transition = '';
+		row.style.transform = '';
+		row.style.pointerEvents = '';
+		row.style.zIndex = '';
+	}, 210);
+}
+
+/** The transaction a row shows, or undefined. */
+function rowTransaction(row) {
+	let id = '';
+	try {
+		id = JSON.parse(row.dataset.p || '{}').id;
+	} catch (error) {}
+	return appState.txns.find((transaction) => transaction.id == id);
+}
+
+/** Adds the buttons that show behind a row while it is dragged: Edit / Delete on the right, Duplicate on the left. */
+function addSwipeButtons(row) {
+	const transaction = rowTransaction(row);
+	const id = transaction ? transaction.id : '';
+	const tray = document.createElement('span');
+	tray.className = 'swd';
+	tray.innerHTML = [
+		`<button data-act="swipeEdit" data-id="${id}">${iconSvg('pencil')}Edit</button>`,
+		`<button data-act="swipeDelete" data-id="${id}">${iconSvg('trash-2')}Delete</button>`,
+	].join('');
+	const copy = document.createElement('span');
+	copy.className = 'swr';
+	copy.innerHTML = iconSvg('copy') + 'Duplicate';
+	row.append(tray, copy);
+	return tray;
 }
 
 /** Near the left edge of a pushed screen: swipe back. Otherwise, at the top of a screen: pull to refresh. */
@@ -161,25 +225,24 @@ function moveRowSwipe(t) {
 	const dx = t.clientX - rw.x;
 	const dy = t.clientY - rw.y;
 	if (!rw.on) {
-		if (dx < -12 && Math.abs(dy) < Math.abs(dx) * 0.6) {
+		// a swipe to the right starts away from the left edge, which belongs to "back"
+		const isAcross =
+			dx < -12 || (dx > 12 && rw.x - phoneEl().getBoundingClientRect().left > 36);
+		if (isAcross && Math.abs(dy) < Math.abs(dx) * 0.6) {
 			rw.on = true;
 			rw.el.style.position = 'relative';
 			rw.el.style.transition = 'none';
 			rw.el.style.zIndex = 2;
-			const d = document.createElement('span');
-			d.className = 'swd';
-			d.innerHTML = iconSvg('trash-2') + 'Delete';
-			rw.el.appendChild(d);
-			rw.sd = d;
+			rw.sd = addSwipeButtons(rw.el);
 			touchGesture.pt = touchGesture.sw = null;
 		} else if (Math.abs(dy) > 10) {
 			touchGesture.rw = null;
 		}
 	}
 	if (touchGesture.rw && touchGesture.rw.on) {
-		rw.dx = Math.min(0, dx);
+		rw.dx = dx;
 		rw.el.style.transform = 'translateX(' + rw.dx + 'px)';
-		rw.sd.style.opacity = Math.min(1, -rw.dx / 60);
+		rw.sd.classList.toggle('full', dx < -SWIPE_DELETE_PX);
 		rw.el.style.pointerEvents = 'none';
 		return true;
 	}
@@ -245,7 +308,11 @@ function endSheetDrag() {
 	if (!s.on) return;
 	const go = s.dy > 110 || (s.dy > 40 && Date.now() - s.t < 220);
 	s.el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)';
-	if (go) {
+	// a changed form springs back and asks, instead of leaving the screen first
+	const overlay = s.el.closest('.ov');
+	const asks = go && overlay && overlay.dirty && overlay.dirty();
+	if (asks) dismissSheet(overlay);
+	if (go && !asks) {
 		s.el.style.transform = 'translateY(100%)';
 		haptic();
 		setTimeout(() => {
@@ -261,36 +328,53 @@ function endSheetDrag() {
 	}
 }
 
-/** Deletes the swiped transaction (with undo) if it was swiped far enough, otherwise springs the row back. */
+/** What a finished row swipe does: open the buttons, delete, duplicate or spring back. */
 function endRowSwipe() {
 	const r = touchGesture.rw;
 	touchGesture.rw = null;
 	if (!r.on) return;
 	const el = r.el;
+	const transaction = rowTransaction(el);
 	el.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
-	let id = '';
-	try {
-		id = JSON.parse(el.dataset.p || '{}').id;
-	} catch (error) {}
-	const transaction = appState.txns.find((transaction) => transaction.id == id);
-	const go = r.dx < -120 && transaction && !transaction.fam;
-	if (go) {
+	const isWide = Math.abs(r.dx) > SWIPE_TRAY_PX / 2;
+	if (!transaction || !isWide) {
+		settleRow(el);
+		return;
+	}
+	if (transaction.fam) {
+		toast('Edit this one from Family', null, 'info');
+		settleRow(el);
+		return;
+	}
+	if (r.dx > 0) {
+		haptic();
+		settleRow(el);
+		actions.dupTx({ id: transaction.id });
+		return;
+	}
+	if (r.dx < -SWIPE_DELETE_PX) {
 		el.style.transform = 'translateX(-110%)';
 		haptic();
 		setTimeout(() => deleteSwipedTransaction(transaction), 170);
-	} else {
-		if (r.dx < -120 && transaction && transaction.fam)
-			toast('Edit this one from Family', null, 'info');
-		el.style.transform = 'translateX(0)';
-		setTimeout(() => {
-			el.style.transition = '';
-			el.style.transform = '';
-			el.style.pointerEvents = '';
-			el.style.zIndex = '';
-			r.sd && r.sd.remove();
-		}, 210);
+		return;
 	}
+	el.style.transform = 'translateX(-' + SWIPE_TRAY_PX + 'px)';
+	el.style.pointerEvents = '';
+	openSwipeRow = el;
 }
+
+actions.swipeEdit = (dataset) => {
+	if (openSwipeRow) closeOpenRow(false);
+	actions.edit(dataset);
+};
+
+actions.swipeDelete = (dataset) => {
+	openSwipeRow = null;
+	const transaction = appState.txns.find((x) => x.id == dataset.id);
+	if (!transaction) return;
+	haptic();
+	deleteSwipedTransaction(transaction);
+};
 
 /** Removes a transaction after a swipe and offers Undo. */
 function deleteSwipedTransaction(t) {

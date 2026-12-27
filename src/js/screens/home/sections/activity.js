@@ -12,7 +12,7 @@ function homeRecentSection() {
 			.map((t) => transactionRow(t))
 			.join('') || emptyView('list', 'No transactions yet');
 	return [
-		`<div>`,
+		`<div class="recent">`,
 		`<div class="sh">`,
 		`<span>Recent transactions</span>`,
 		`<a data-act="goTab" data-t="txns" data-s="txns" data-p="{}">View all</a>`,

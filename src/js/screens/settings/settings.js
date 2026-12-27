@@ -248,6 +248,11 @@ function settingsSecuritySection(s) {
 		),
 		settingsFaceIdRow(s),
 		settingRow('Auto-lock', settingSelect('auto', SETTING_AUTO_LOCKS, s.auto)),
+		settingRow(
+			'Haptics',
+			toggleSwitch('setTg', s.haptics !== false, 'data-k="haptics"'),
+			'A light tap on keys and buttons, where the iPhone allows it',
+		),
 		listItem({
 			t1: s.pinSet ? 'Change passcode' : 'Set a passcode',
 			act: 'chPin',

@@ -47,10 +47,10 @@ function sheet(o) {
 		passive: true,
 	});
 	ov.addEventListener('click', (event) => {
-		if (event.target == ov) closeSheet(ov);
+		if (event.target == ov) dismissSheet(ov);
 		const x = event.target.closest('[data-x]');
 		if (!x) return;
-		if (x.dataset.x === 'cancel') closeSheet(ov);
+		if (x.dataset.x === 'cancel') dismissSheet(ov);
 		else if (x.dataset.x === 'ok') {
 			const ne = numCheck(sb);
 			if (ne) {
@@ -67,11 +67,27 @@ function sheet(o) {
 	return ov;
 }
 
+/** Closes a sheet the owner is backing out of, asking first when `overlay.dirty()` says it was changed. */
+function dismissSheet(overlay) {
+	if (!overlay.dirty || !overlay.dirty()) {
+		closeSheet(overlay);
+		return;
+	}
+	confirmDialog(
+		'Discard changes?',
+		'What you entered will not be saved.',
+		'Discard',
+		true,
+		'Keep editing',
+	).then((discard) => discard && closeSheet(overlay));
+}
+
 function closeSheet(overlay) {
 	overlay = overlay || openSheets[openSheets.length - 1];
 	if (!overlay) return;
 	openSheets = openSheets.filter((x) => x != overlay);
 	const sh = overlay.querySelector('.sheet');
+	overlay.style.pointerEvents = 'none'; // a second tap while it slides away must not save twice
 	overlay.style.transition = 'opacity .24s ease';
 	overlay.style.opacity = '0';
 	if (sh) {
@@ -127,6 +143,7 @@ function toast(message, action, icon = 'circle-check', label = 'Undo') {
 	const button = action ? `<button>${escapeHtml(label)}</button>` : '';
 	element.innerHTML = `${iconSvg(icon)}<span>${escapeHtml(message)}</span>${button}`;
 	phoneElement.appendChild(element);
+	toastSwipe(element);
 	const wholeToastIsButton = action && label !== 'Undo';
 	if (action) {
 		const run = () => {
@@ -143,6 +160,20 @@ function toast(message, action, icon = 'circle-check', label = 'Undo') {
 	clearTimeout(toastTimer);
 	const duration = !action ? TOAST_PLAIN_MS : wholeToastIsButton ? TOAST_OFFER_MS : TOAST_UNDO_MS;
 	toastTimer = setTimeout(() => element.remove(), duration);
+}
+
+/** A swipe down or to the side puts the toast away early. */
+function toastSwipe(element) {
+	let start = null;
+	element.addEventListener('pointerdown', (event) => {
+		start = { x: event.clientX, y: event.clientY };
+	});
+	element.addEventListener('pointerup', (event) => {
+		if (!start) return;
+		const isSwipe = event.clientY - start.y > 24 || Math.abs(event.clientX - start.x) > 60;
+		start = null;
+		if (isSwipe) element.remove();
+	});
 }
 
 function fieldValue(root, sel) {

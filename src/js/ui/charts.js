@@ -5,6 +5,48 @@
  */
 
 // Charts (SVG)
+let chartGradientCount = 0;
+
+/** A path through the points that curves gently and never overshoots them (monotone cubic). */
+function smoothPath(points) {
+	const at = (p) => p[0].toFixed(1) + ',' + p[1].toFixed(1);
+	if (points.length < 3) return 'M' + points.map(at).join('L');
+	const slopes = points
+		.slice(1)
+		.map((p, i) => (p[1] - points[i][1]) / (p[0] - points[i][0] || 1));
+	const tangent = (i) => {
+		const before = slopes[i - 1];
+		const after = slopes[i];
+		if (before === undefined) return after;
+		if (after === undefined) return before;
+		if (before * after <= 0) return 0;
+		return (2 * before * after) / (before + after);
+	};
+	let path = 'M' + at(points[0]);
+	for (let i = 1; i < points.length; i++) {
+		const [x0, y0] = points[i - 1];
+		const [x1, y1] = points[i];
+		const third = (x1 - x0) / 3;
+		path += `C${at([x0 + third, y0 + tangent(i - 1) * third])} ${at([x1 - third, y1 - tangent(i) * third])} ${at([x1, y1])}`;
+	}
+	return path;
+}
+
+/** A bar with rounded top corners (bottom corners for a negative value) and a flat base. */
+function barPath(x, top, width, height, isNegative) {
+	const r = Math.min(6, width / 2, height);
+	const bottom = top + height;
+	if (isNegative)
+		return `M${x},${top}H${x + width}V${bottom - r}Q${x + width},${bottom} ${x + width - r},${bottom}H${x + r}Q${x},${bottom} ${x},${bottom - r}Z`;
+	return `M${x},${bottom}V${top + r}Q${x},${top} ${x + r},${top}H${x + width - r}Q${x + width},${top} ${x + width},${top + r}V${bottom}Z`;
+}
+
+/** How strongly a bar is drawn: other months fade when one is chosen, or when `focus` marks the current one. */
+function barOpacity(o, i) {
+	if (o.sel != null) return o.sel == i ? 1 : 0.3;
+	if (o.focus != null) return o.focus === i ? 1 : 0.5;
+	return 1;
+}
 function niceMax(v) {
 	if (v <= 0) return 1;
 	const p = 10 ** Math.floor(Math.log10(v));
@@ -70,9 +112,9 @@ function barChart(o) {
 			const v = s.vals[i] || 0;
 			const y0 = y(Math.max(0, v));
 			const h = Math.abs(y(v) - y(0));
-			const sel = o.sel == i;
+			const height = Math.max(v ? 1 : 0, h);
 			g += [
-				`<rect x="${x0 + j * sw + 0.5}" y="${y0}" width="${Math.max(1, sw - 1)}" height="${Math.max(v ? 1 : 0, h)}" rx="${Math.min(3, sw / 3)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${o.sel != null && !sel ? 0.45 : 1}" data-tip="${escapeHtml(lb)} · ${escapeHtml(s.name || '')} ${escapeHtml(formatMoney(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`,
+				`<path d="${barPath(x0 + j * sw + 0.5, y0, Math.max(1, sw - 1), height, v < 0)}" fill="${s.cols ? s.cols[i] : s.col}" opacity="${barOpacity(o, i)}" data-tip="${escapeHtml(lb)} · ${escapeHtml(s.name || '')} ${escapeHtml(formatMoney(v))}" ${o.act ? `data-act="${o.act}" data-i="${i}"` : ''}/>`,
 			].join('');
 		});
 		if (i % step === 0 || (i == n - 1 && n <= 14))
@@ -153,13 +195,19 @@ function lineChart(o) {
 	ser.forEach((s) => {
 		const pts = s.vals.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
 		if (!pts.length) return;
-		const d = 'M' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
-		if (s.area)
+		const d = smoothPath(pts);
+		if (s.area) {
+			const id = 'cg' + ++chartGradientCount;
+			const base = y(Math.max(mn, 0));
 			g += [
-				`<path d="${d}L${pts[pts.length - 1][0]},${y(Math.max(mn, 0))}L${pts[0][0]},${y(Math.max(mn, 0))}Z" fill="${s.col}" opacity=".12"/>`,
+				`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">`,
+				`<stop offset="0" style="stop-color:${s.col};stop-opacity:.15"/>`,
+				`<stop offset="1" style="stop-color:${s.col};stop-opacity:0"/></linearGradient>`,
+				`<path d="${d}L${pts[pts.length - 1][0]},${base}L${pts[0][0]},${base}Z" fill="url(#${id})"/>`,
 			].join('');
+		}
 		g += [
-			`<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w || 2.2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''}/>`,
+			`<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w || 2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''}/>`,
 		].join('');
 		s.vals.forEach((v, i) => {
 			if (v != null)
@@ -168,7 +216,7 @@ function lineChart(o) {
 				].join('');
 		});
 		const lp = pts[pts.length - 1];
-		g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="3.5" fill="${s.col}"/>`;
+		g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="3" fill="${s.col}"/>`;
 	});
 	if (!o.noAxis) g += lineChartXLabels(o, n, W, H, x);
 	return [
@@ -179,18 +227,32 @@ function lineChart(o) {
 	].join('');
 }
 
+/** At most six slices plus one muted "Everything else", so small ones stay readable. */
+function donutSlices(items) {
+	if (items.length <= 7) return items;
+	const bySize = [...items].sort((a, b) => b.val - a.val);
+	const rest = sumBy(bySize.slice(6), (i) => i.val);
+	const other = { label: 'Everything else', val: rest, col: 'var(--cat-neutral)', isRest: true };
+	return [...bySize.slice(0, 6), other];
+}
+
 function donutChart(o) {
 	const sz = o.size || 150;
 	const r = sz / 2 - 12;
 	const C = 2 * Math.PI * r;
 	const t = sumBy(o.items, (i) => i.val) || 1;
+	const slices = donutSlices(o.items);
+	const chosen = o.sel == null || o.sel < 0 ? null : o.items[o.sel];
+	// a chosen item that was folded into "Everything else" lights that slice up
+	const isShown = chosen && slices.some((slice) => slice.label === chosen.label);
 	let off = 0;
 	let g = '';
-	o.items.forEach((it, i) => {
+	slices.forEach((it) => {
 		const f = it.val / t;
+		const isChosen = chosen && (isShown ? it.label === chosen.label : !!it.isRest);
 		g += [
-			`<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${it.col}" stroke-width="${o.sel == i ? 24 : 18}" stroke-dasharray="${Math.max(0, f * C - 1.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz / 2} ${sz / 2})" data-tip="${escapeHtml(it.label)} ${escapeHtml(formatMoney(it.val))} · ${(f * 100).toFixed(1)}%" `,
-			o.act ? `data-act="${o.act}" data-v="${escapeHtml(it.label)}"` : '',
+			`<circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="${it.col}" stroke-width="${isChosen ? 24 : 18}" opacity="${chosen && !isChosen ? 0.3 : 1}" stroke-dasharray="${Math.max(0, f * C - 2.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 ${sz / 2} ${sz / 2})" data-tip="${escapeHtml(it.label)} ${escapeHtml(formatMoney(it.val))} · ${(f * 100).toFixed(1)}%" `,
+			o.act && !it.isRest ? `data-act="${o.act}" data-v="${escapeHtml(it.label)}"` : '',
 			` style="cursor:pointer"/>`,
 		].join('');
 		off += f * C;

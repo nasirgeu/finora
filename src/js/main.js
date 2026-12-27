@@ -5,8 +5,8 @@
  * order they must run.
  */
 
-const LAUNCH_SCREEN_MIN_MS = 1500;
-const LAUNCH_SCREEN_FADE_MS = 480;
+const LAUNCH_SCREEN_FADE_MS = 300;
+const ENTRANCE_MS = 900;
 
 async function initApp() {
 	const recovered = await restoreSavedState();
@@ -32,7 +32,7 @@ async function initApp() {
 	watchForAppUpdates();
 	if (launchScreen) dismissLaunchScreen(launchScreen);
 	startFirstScreenFlow();
-	openQuickAddIfRequested();
+	openDeepLink();
 	if (recovered) announceRecovery();
 	exposeTestHooks();
 }
@@ -114,19 +114,18 @@ function watchForAppUpdates() {
 	} catch (error) {}
 }
 
-/**
- * Keeps the launch screen up for a calm ~1.5 s like a native app, then fades it out.
- * The minimum wait is skipped when an automated test drives the page.
- */
+/** Cross-fades the launch screen into the app at once: saved data is already drawn underneath. */
 function dismissLaunchScreen(launchScreen) {
 	document.body.appendChild(launchScreen);
-	const minimum = navigator.webdriver ? 0 : LAUNCH_SCREEN_MIN_MS;
-	const alreadyShownFor = Date.now() - (window.__t0 || Date.now());
-	const wait = Math.max(0, minimum - alreadyShownFor);
-	setTimeout(() => {
-		launchScreen.classList.add('out');
-		setTimeout(() => launchScreen.remove(), LAUNCH_SCREEN_FADE_MS);
-	}, wait);
+	playEntrance();
+	launchScreen.classList.add('out');
+	setTimeout(() => launchScreen.remove(), LAUNCH_SCREEN_FADE_MS);
+}
+
+/** The one-time settle of a cold start (platform/motion.css). Not used when returning from the background. */
+function playEntrance() {
+	phoneElement.classList.add('entering');
+	setTimeout(() => phoneElement.classList.remove('entering'), ENTRANCE_MS);
 }
 
 /** Decides what the owner sees first: welcome pages, the lock screen, or Home with a gentle nudge. */
@@ -142,15 +141,22 @@ function startFirstScreenFlow() {
 	}
 }
 
-/** The #add shortcut (Home Screen quick action) opens the Add transaction form straight away. */
-function openQuickAddIfRequested() {
+/** Addresses that open straight into an action (Home Screen shortcuts, iOS Shortcuts automations). */
+const DEEP_LINKS = {
+	'#add': () => actions.add(),
+	'#add-income': () => actions.addIncome(),
+	'#budgets': () => goToTab('more', 'budgets'),
+};
+
+function openDeepLink() {
+	const open = DEEP_LINKS[location.hash];
 	const lockIsOff = !(appState.set.lock && appState.set.pinSet);
-	if (location.hash !== '#add' || !appState.set.onboarded || !lockIsOff) return;
+	if (!open || !appState.set.onboarded || !lockIsOff) return;
 	setTimeout(() => {
 		try {
-			actions.add();
+			open();
 		} catch (error) {}
-	}, 300);
+	}, 50);
 }
 
 function announceRecovery() {

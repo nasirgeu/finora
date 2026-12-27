@@ -276,7 +276,7 @@ function shell() {
 		if (event.key === 'Escape') {
 			const d = phoneElement.querySelector('.dlg');
 			if (d) return;
-			if (openSheets.length) closeSheet();
+			if (openSheets.length) dismissSheet(openSheets[openSheets.length - 1]);
 		}
 	});
 }

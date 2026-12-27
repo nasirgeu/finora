@@ -13,7 +13,7 @@ const ok = (c, m) => {
 	p.on('pageerror', (e) => errs.push(e.message));
 	await p.goto('file://' + process.cwd() + '/index.html#demo');
 	await p.waitForTimeout(500);
-	for (let i = 0; i < 3; i++) {
+	for (let i = 0; i < 2; i++) {
 		await p.click('#obn').catch(() => {});
 		await p.waitForTimeout(80);
 	}

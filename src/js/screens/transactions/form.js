@@ -340,13 +340,19 @@ function txForm(t, label) {
 			txWireAmountPreview(sheetBody);
 			txWireQuickCategories(sheetBody, state);
 			txWireDateShortcuts(sheetBody);
-			if (!isNew) return;
-			txWireMerchantAutofill(sheetBody, state);
-			txWireSaveAndAddAnother(sheetBody, overlay, state);
+			txWireAmountEntry(sheetBody, overlay);
+			if (isNew) {
+				txWireMerchantAutofill(sheetBody, state);
+				txWireSaveAndAddAnother(sheetBody, overlay, state);
+			}
+			// backing out asks first, but only when something was changed
+			state.baseline = txFormSnapshot(sheetBody);
+			overlay.dirty = () => txFormSnapshot(sheetBody) !== state.baseline;
 		},
 		onOk(sheetBody) {
 			state.keepOpen = state.addAnother;
 			state.addAnother = false;
+			txNudgeAmount(sheetBody);
 			return submitTxForm(sheetBody, t, isNew, state);
 		},
 	});

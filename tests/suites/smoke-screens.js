@@ -44,7 +44,7 @@ const screens = ['home', 'txns', 'inv', 'an', 'more']
 	p.on('console', (m) => m.type() == 'error' && errs.push(m.text()));
 	await p.goto('file://' + process.cwd() + '/index.html#demo');
 	await p.waitForTimeout(500);
-	for (let i = 0; i < 3; i++) {
+	for (let i = 0; i < 2; i++) {
 		await p.click('#obn');
 		await p.waitForTimeout(100);
 	}

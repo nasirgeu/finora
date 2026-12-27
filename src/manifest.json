@@ -38,7 +38,10 @@
       "styles/screens/ai-composer.css",
       "styles/layout/spacing.css",
       "styles/components/expandable-cards.css",
-      "styles/platform/native-feel.css"
+      "styles/platform/native-feel.css",
+      "styles/screens/home-hero.css",
+      "styles/components/keypad.css",
+      "styles/platform/motion.css"
     ]
   },
   "scripts": {
@@ -111,6 +114,7 @@
       "js/screens/home/sections/categories-and-goals.js",
       "js/screens/home/sections/activity.js",
       "js/screens/home/home-controls.js",
+      "js/screens/home/hero.js",
       "js/screens/home/insights.js",
       "js/screens/home/details/shared.js",
       "js/screens/home/details/spending.js",
@@ -124,6 +128,7 @@
       "js/screens/transactions/bulk-edit.js",
       "js/screens/transactions/filters.js",
       "js/screens/transactions/detail.js",
+      "js/ui/keypad.js",
       "js/screens/transactions/form.js",
       "js/screens/transactions/form-wiring.js",
       "js/screens/transactions/form-submit.js",

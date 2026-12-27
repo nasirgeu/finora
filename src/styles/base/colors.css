@@ -36,11 +36,25 @@
 	--sec2: light-dark(#ddf1ef, #103234);
 
 	/* States */
-	--pos: light-dark(#137333, #4ade80);
-	--warn: light-dark(#8c4b00, #fbbf24);
-	--neg: light-dark(#b91c1c, #f87171);
+	--pos: light-dark(#17714a, #6fd3a0);
+	--warn: light-dark(#8c4b00, #efc06a);
+	--neg: light-dark(#b23b2e, #f2917f);
 	--info: light-dark(#0369a1, #38bdf8);
-	--neg-solid: light-dark(#b91c1c, #cf3f3f); /* solid fill under white text */
+	--neg-solid: light-dark(#b23b2e, #b54839); /* solid fill under white text */
+	--over: light-dark(#a8432f, #f29a85); /* over budget */
+
+	/* Money meaning */
+	--income: var(--pos);
+	--expense: var(--ink); /* spending is neutral, not red */
+	--transfer: light-dark(#52627a, #9db0cc);
+
+	/* Surfaces in use */
+	--sheet: var(--bg);
+	--track: light-dark(#e6e9f0, #23304a); /* progress and chart tracks */
+	--press: light-dark(#0f172a0f, #ffffff12); /* pressed highlight */
+	--scrim: light-dark(#f2f2f7b8, #0b1220b8); /* privacy blur tint */
+	--disabled: light-dark(#98a1b2, #56627a);
+	--acc-off: light-dark(#b9cbef, #2a3f66);
 
 	/* Controls and floating surfaces */
 	--on-solid: #ffffff; /* text and glyphs on a solid dark fill */
@@ -70,6 +84,17 @@
 	--lock-acc: #8cbbff;
 	--lock-err: #ff8a80;
 	--lock-ok: #7fe0d3;
+
+	/* Spending categories: 8 hues kept apart for colour-blind readers; icons and names always go with them */
+	--cat-food: light-dark(#8c2f12, #e59754);
+	--cat-transport: light-dark(#2d7fb5, #9edded);
+	--cat-shopping: light-dark(#871c45, #d2629a);
+	--cat-bills: light-dark(#a67c00, #f0dc9d);
+	--cat-housing: light-dark(#1d3888, #8e86ee);
+	--cat-health: light-dark(#1f7f7b, #a1dbbf);
+	--cat-family: light-dark(#a9604a, #c9807a);
+	--cat-fun: light-dark(#913fdc, #b996e3);
+	--cat-neutral: light-dark(#5f6776, #a0a9b8);
 
 	/* Data identity: category, asset class and event icons, chart slices (3:1 or better on cards) */
 	--c-blue: light-dark(#2f6fd0, #6ea8fe);

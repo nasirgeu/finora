@@ -28,6 +28,15 @@ extension Color {
         })
     }
 
+    /// A see-through colour, with its own opacity in each appearance.
+    private static func faded(light: UInt32, _ lightAlpha: CGFloat, dark: UInt32, _ darkAlpha: CGFloat) -> Color {
+        Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(rgb: dark).withAlphaComponent(darkAlpha)
+                : UIColor(rgb: light).withAlphaComponent(lightAlpha)
+        })
+    }
+
     /// A colour that is the same in both appearances.
     private static func fixed(_ rgb: UInt32) -> Color {
         Color(uiColor: UIColor(rgb: rgb))
@@ -56,11 +65,37 @@ extension Color {
     static let textTertiary = dynamic(light: 0x667085, dark: 0x8793A8)
 
     // MARK: States
-    static let success = dynamic(light: 0x137333, dark: 0x4ADE80)
-    static let warning = dynamic(light: 0x8C4B00, dark: 0xFBBF24)
-    static let destructive = dynamic(light: 0xB91C1C, dark: 0xF87171)
+    static let success = dynamic(light: 0x17714A, dark: 0x6FD3A0)
+    static let warning = dynamic(light: 0x8C4B00, dark: 0xEFC06A)
+    static let destructive = dynamic(light: 0xB23B2E, dark: 0xF2917F)
     static let information = dynamic(light: 0x0369A1, dark: 0x38BDF8)
-    static let destructiveFill = dynamic(light: 0xB91C1C, dark: 0xCF3F3F) // solid fill under white text
+    static let destructiveFill = dynamic(light: 0xB23B2E, dark: 0xB54839) // solid fill under white text
+
+    // MARK: Money meaning
+    static let income = dynamic(light: 0x17714A, dark: 0x6FD3A0)
+    static let expense = dynamic(light: 0x0F172A, dark: 0xF1F5F9) // spending is neutral, not red
+    static let transfer = dynamic(light: 0x52627A, dark: 0x9DB0CC)
+    static let overBudget = dynamic(light: 0xA8432F, dark: 0xF29A85)
+
+    // MARK: Controls and tracks
+    static let track = dynamic(light: 0xE6E9F0, dark: 0x23304A) // progress and chart tracks
+    static let disabled = dynamic(light: 0x98A1B2, dark: 0x56627A)
+    static let accentDisabled = dynamic(light: 0xB9CBEF, dark: 0x2A3F66)
+
+    // MARK: Overlays
+    static let pressedTint = faded(light: 0x0F172A, 0.06, dark: 0xFFFFFF, 0.07) // row highlight
+    static let privacyBlurTint = faded(light: 0xF2F2F7, 0.72, dark: 0x0B1220, 0.72) // behind ultraThinMaterial
+
+    // MARK: Spending categories (icon circle: the same colour at 14% opacity)
+    static let categoryFood = dynamic(light: 0x8C2F12, dark: 0xE59754)
+    static let categoryTransport = dynamic(light: 0x2D7FB5, dark: 0x9EDDED)
+    static let categoryShopping = dynamic(light: 0x871C45, dark: 0xD2629A)
+    static let categoryBills = dynamic(light: 0xA67C00, dark: 0xF0DC9D)
+    static let categoryHousing = dynamic(light: 0x1D3888, dark: 0x8E86EE)
+    static let categoryHealth = dynamic(light: 0x1F7F7B, dark: 0xA1DBBF)
+    static let categoryFamily = dynamic(light: 0xA9604A, dark: 0xC9807A)
+    static let categoryFun = dynamic(light: 0x913FDC, dark: 0xB996E3)
+    static let categoryNeutral = dynamic(light: 0x5F6776, dark: 0xA0A9B8)
 
     // MARK: Net worth card
     static let heroStart = dynamic(light: 0x0A2458, dark: 0x0B2250)

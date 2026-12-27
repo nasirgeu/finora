@@ -89,6 +89,7 @@ function demoBaseState(START) {
 				card: true,
 			},
 			onboarded: false,
+			seenLook: true,
 			dash: {
 				order: ['nw', 'month', 'safe', 'ive', 'recent', 'upcoming', 'insights', 'health'],
 				off: [],

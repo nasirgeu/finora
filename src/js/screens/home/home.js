@@ -139,6 +139,7 @@ function homeBody(order, ctx, fresh) {
 	].join('');
 	// The parts are joined with a newline and two spaces, exactly as the old single template did.
 	return [
+		homeNewLookNote(),
 		homeQuickChips(),
 		fresh ? homeGetStarted() : '',
 		homeBackupCard(),
@@ -195,7 +196,7 @@ function homeGetStarted() {
 			go: 'backup',
 		}),
 	];
-	return `<div class="sh">Get started</div><div class="list">${steps.join('')}</div>`;
+	return `<div class="sh gs">Get started</div><div class="list">${steps.join('')}</div>`;
 }
 
 /** The "Back up your data" card, shown only when a backup is due. */

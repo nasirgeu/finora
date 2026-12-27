@@ -197,9 +197,10 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `biometrics.js` | **Face ID.** WebAuthn passkeys for unlocking in the Home Screen app. |
 | `passcode.js` | **Passcode storage.** Salted passcode hash, failed-attempt counter and lockout that survives closing the app. |
 | `passcode-screens.js` | **Passcode screens.** Keypad screen plus create, verify, change and forgot-passcode flows. |
-| `auto-lock.js` | **Auto-lock.** Hides contents in the app switcher and locks after inactivity. |
+| `auto-lock.js` | **Auto-lock.** Hides contents in the app switcher, locks after inactivity and refreshes after time away. |
 | `backup-nudge.js` | **Backup reminder.** Reminds the owner to back up, because iOS gives no uninstall hook. |
-| `onboarding.js` | **Onboarding.** The welcome pages shown on first launch. |
+| `onboarding.js` | **Onboarding.** The two welcome steps on a first launch: what Finora is, then an optional monthly budget. |
+| `keypad.js` | **Amount keypad.** A number pad docked under the transaction sheet on touch screens: whole rupees, no system keyboard. It writes into the same amount field the form reads, so validation and previews work as before. |
 
 #### `js/screens/home/`
 
@@ -207,6 +208,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 |---|---|
 | `home.js` | **Home screen.** Home state, the section registry and the page shell: header, quick actions, get-started and backup cards. Each dashboard section is built in sections/ and the controls are in home-controls.js. |
 | `home-controls.js` | **Home controls and the safe-to-spend sheet.** Handlers for the period switch, hide-balances toggle and trend range, plus the sheet that explains how safe-to-spend is worked out. |
+| `hero.js` | **Home hero.** The headline figure (spent, income, or income minus spending), the budget bar with today's pace marker, the month picker, one-tap quick add, the budget sheet and the one-time new-look note. |
 | `insights.js` | **Home insights.** Short, factual insights shown on Home. |
 | `saved-panel.js` | **Saved tile.** The Saved tile on Home, and the coloured bar segments it shares with the net worth card. |
 | `customize.js` | **Customize Home.** Reorder and hide Home sections. |
@@ -242,7 +244,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `filters.js` | **Search and filters.** Text search, type chips, active-filter chips, sort options and the Filters sheet. |
 | `detail.js` | **Transaction detail.** One transaction: edit, duplicate, delete with undo, create a rule from it. |
 | `form.js` | **Add and edit transaction form.** The form layout: one function per group of fields, the form body and the sheet that opens it. |
-| `form-wiring.js` | **Transaction form behaviour.** Live behaviour of the open form: type switch, category picker, title suggestions, account and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the last entry with the same title, and "Save & add another". |
+| `form-wiring.js` | **Transaction form behaviour.** Live behaviour of the open form: type switch, category picker, title suggestions, account and method rules, amount errors and preview, quick categories, date shortcuts, autofill from the last entry with the same title, "Save & add another", the keypad and what counts as a change. |
 | `form-submit.js` | **Transaction form saving.** Reads and validates the form, checks for duplicates, saves a new or edited transaction and schedules repeats. |
 | `receipt.js` | **Receipt photo.** Attach a downscaled receipt photo to a transaction. The photo is kept in IndexedDB under the key 'rc:<id>' and `transaction.receipt` holds that key, so photos never use up the small localStorage space the rest of Finora needs. Older versions stored the photo itself ('data:' URL) in the transaction: every reader accepts both, and moveReceiptsToStorage() moves the old ones across. Backups carry the photos inline (stateWithReceiptPhotos), so a backup file is self-contained. |
 

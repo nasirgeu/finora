@@ -24,7 +24,7 @@ async function openPage(browser, hash) {
 	page.on('console', (m) => m.type() == 'error' && errors.push(m.text()));
 	await page.goto(APP_URL + (hash || ''));
 	await page.waitForTimeout(600);
-	for (let i = 0; i < 3; i++) {
+	for (let i = 0; i < 2; i++) {
 		await page.click('#obn').catch(() => {});
 		await page.waitForTimeout(80);
 	}
@@ -343,7 +343,7 @@ async function receiptChecks(page) {
 
 	await page.reload();
 	await page.waitForTimeout(700);
-	for (let i = 0; i < 3; i++) await page.click('#obn').catch(() => {});
+	for (let i = 0; i < 2; i++) await page.click('#obn').catch(() => {});
 	await page.evaluate((id) => FIN.navigate('txn', { id }), firstId);
 	await page.waitForFunction(() => {
 		const image = document.querySelector('img[alt="Receipt"]');
