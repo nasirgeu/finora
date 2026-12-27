@@ -207,7 +207,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `home.js` | **Home screen.** Home state, the section registry and the page shell: header, quick actions, get-started and backup cards. Each dashboard section is built in sections/ and the controls are in home-controls.js. |
 | `home-controls.js` | **Home controls and the safe-to-spend sheet.** Handlers for the period switch, hide-balances toggle and trend range, plus the sheet that explains how safe-to-spend is worked out. |
 | `insights.js` | **Home insights.** Short, factual insights shown on Home. |
-| `saved-panel.js` | **Saved panel.** Actual savings vs. overall progress panel and its tab keyboard navigation. |
+| `saved-panel.js` | **Saved tile.** The Saved tile on Home, and the coloured bar segments it shares with the net worth card. |
 | `customize.js` | **Customize Home.** Reorder and hide Home sections. |
 
 #### `js/screens/home/sections/`
@@ -215,7 +215,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | File | What it does |
 |---|---|
 | `spending.js` | **Home sections: spending, income and top rows.** The month's spending card with its month switch, the income and saved tiles, and the biggest-spend rows. |
-| `net-worth.js` | **Home sections: net worth and overview.** The net worth card with its monthly and yearly change, and the overall progress overview with totals and rates. |
+| `net-worth.js` | **Home sections: net worth and overview.** The net worth card (the figure, this month's change and the rows that add up to it) with the Overall progress row under it, and the overview with totals and rates. |
 | `safe-to-spend.js` | **Home section: safe to spend.** The safe-to-spend card: what is left after upcoming bills, with the rows that explain it. |
 | `glance-and-trends.js` | **Home sections: at a glance and trends.** Emergency fund and key tiles, income against expenses, and the savings trend charts. |
 | `categories-and-goals.js` | **Home sections: categories, allocation and goals.** The spending-by-category donut, the asset allocation card and the goal progress rings. |
@@ -229,6 +229,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `spending.js` | **Home detail sheet: spending.** Opens from the spending card: daily bars, categories and the biggest spends. |
 | `income.js` | **Home detail sheet: income.** Opens from the income tile: what came in, what was spent and saved. |
 | `saved.js` | **Home detail sheet: saved.** Opens from the saved tile: where the money went. |
+| `progress.js` | **Home detail sheet: overall progress.** Opens from the row under the net worth card: actual savings, family savings and debt repaid. |
 | `event.js` | **Home detail sheet: upcoming event.** Opens from an upcoming bill or event, with its action buttons, and the month picker. |
 
 #### `js/screens/transactions/`

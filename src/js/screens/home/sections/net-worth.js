@@ -1,30 +1,32 @@
 /**
  * Home sections: net worth and overview
  *
- * The net worth card with its monthly and yearly change, and the overall progress overview
- * with totals and rates.
+ * The net worth card (the figure, this month's change and the rows that add up to it) with the
+ * Overall progress row under it, and the overview with totals and rates.
  */
 
-/** The net worth hero card: figure, monthly change, savings tabs and the assets / liabilities footer. */
+/** The net worth card and, under it, the Overall progress row. */
 function homeNetWorthSection(ctx) {
-	// The parts are joined with a newline and two spaces, exactly as the old single template did.
+	const savings = savingsInfo();
 	return [
+		`<div class="span">`,
 		homeNetWorthHead(ctx.N),
 		homeNetWorthChange(ctx.chg, ctx.prev),
-		savedBlock() + homeNetWorthFooter(ctx.N),
-	].join('\n  ');
+		homeNetWorthParts(ctx.N, savings),
+		`</div>`,
+		homeProgressRow(savings),
+		`</div>`,
+	].join('');
 }
 
-/** Opens the hero card: the hide-amounts eye and the net worth figure. */
+/** Opens the card: the hide-amounts eye and the net worth figure. */
 function homeNetWorthHead(N) {
 	const hidden = appState.set.hide;
 	return [
-		[
-			`<div class="hero tap span" ${navAttrs('networth')}>`,
-			`<button class="eye" data-act="hide" aria-label="${hidden ? 'Show' : 'Hide'} amounts">`,
-			iconSvg(hidden ? 'eye-off' : 'eye'),
-			`</button>`,
-		].join(''),
+		`<div class="hero tap" ${navAttrs('networth')}>`,
+		`<button class="eye" data-act="hide" aria-label="${hidden ? 'Show' : 'Hide'} amounts">`,
+		iconSvg(hidden ? 'eye-off' : 'eye'),
+		`</button>`,
 		`<div class="l">Net worth</div><div class="big" style="margin:4px 0 2px">${formatMoney(N.net)}</div>`,
 	].join('');
 }
@@ -41,28 +43,64 @@ function homeNetWorthChange(chg, prev) {
 			`<span>${chg >= 0 ? '▲' : '▼'}</span>`,
 			`<b>${formatMoneyShort(Math.abs(chg))}</b>`,
 		].join(''),
-		`<span style="color:#E0E7FF">${pct}this month</span></div>`,
+		`<span style="color:#DBE7FF">${pct}this month</span></div>`,
 	].join('');
 }
 
-/** Closes the hero card with the assets and liabilities totals. */
-function homeNetWorthFooter(N) {
+/** What the figure is made of: a bar of the assets, a row for each and one for what is owed. */
+function homeNetWorthParts(N, savings) {
+	const invTab = 'data-act="goTab" data-t="inv" data-s="inv" data-p="{}"';
+	const assets = [
+		['Bank & Cash', savings.cash, '#BFD4FF', navAttrs('accounts')],
+		['Investments', savings.inv, '#5EEAD4', invTab],
+	];
+	if (savings.oth) assets.push(['Other assets', savings.oth, '#FDE68A', navAttrs('networth')]);
+	const rows = assets.map(([label, amount, colour, link]) =>
+		homeNetWorthRow(label, formatMoneyShort(amount), colour, link),
+	);
+	if (N.L > 0)
+		rows.push(
+			homeNetWorthRow(
+				'Loans and dues',
+				'−' + formatMoneyShort(N.L),
+				'#FFC2BD',
+				navAttrs(homeDebtScreen(N)),
+				'owed',
+			),
+		);
+	const bar = assets.some((part) => part[1] > 0)
+		? `<div class="nwbar" aria-hidden="true">${savedSegments(assets)}</div>`
+		: '';
+	return `${bar}<div class="nwrows">${rows.join('')}</div>`;
+}
+
+/** One tappable line of the card: colour dot, label, amount and a chevron. */
+function homeNetWorthRow(label, amount, colour, link, tone) {
 	return [
-		[
-			`<div class="svf">`,
-			`<div>`,
-			`<div class="k">Assets</div>`,
-			`<div class="num" style="font-weight:600">${formatMoneyShort(N.A)}</div>`,
-			`</div>`,
-		].join(''),
-		[
-			`<div>`,
-			`<div class="k">Liabilities</div>`,
-			`<div class="num" style="font-weight:600">${formatMoneyShort(N.L)}</div>`,
-			`</div>`,
-			`</div>`,
-			`</div>`,
-		].join(''),
+		`<button type="button" class="nwrow" ${link}>`,
+		`<i style="background:${colour}"></i><span>${label}</span>`,
+		`<b class="num${tone ? ' ' + tone : ''}">${amount}</b>`,
+		iconSvg('chevron-right'),
+		`</button>`,
+	].join('');
+}
+
+/** Where "Loans and dues" leads: Loans or Credit cards when that is all that is owed. */
+function homeDebtScreen(N) {
+	const kinds = new Set(N.lp.filter((part) => part.val > 0).map((part) => part.k));
+	if (kinds.size === 1 && kinds.has('loan')) return 'loans';
+	if (kinds.size === 1 && kinds.has('card')) return 'cards';
+	return 'networth';
+}
+
+/** The row under the card that opens the Overall progress sheet. */
+function homeProgressRow(savings) {
+	return [
+		`<button type="button" class="card tap progrow" data-act="progDet">`,
+		`<span>Overall progress</span>`,
+		`<b class="num">${formatMoneyShort(savings.progress)}</b>`,
+		iconSvg('chevron-right'),
+		`</button>`,
 	].join('');
 }
 

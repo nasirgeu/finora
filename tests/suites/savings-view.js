@@ -358,20 +358,39 @@ const ok = (c, m) => {
 		nd.fam == 107000 && !nd.m,
 		'an entry with no known date is in overall progress but in no month (' + nd.fam + ')',
 	);
-	// UI switch
+	// the net worth card: rows that add up, and Overall progress one tap away
 	await p.evaluate(() => FIN.goToTab('home', 'home', {}));
 	await p.waitForTimeout(200);
-	let t = await p.evaluate(() => document.querySelector('.phone').innerText);
+	const card = await p.evaluate(() => {
+		const v = FIN.calc.savingsInfo();
+		const owed = FIN.calc.netWorth().L;
+		return {
+			labels: [...document.querySelectorAll('.nwrow span')].map((e) => e.textContent),
+			links: [...document.querySelectorAll('.nwrow')].every((e) => e.dataset.act),
+			sum: Math.round(v.cash + v.inv + v.oth - owed),
+			net: Math.round(v.net),
+			switches: document.querySelectorAll('.svt').length,
+			row: document.querySelector('.progrow')?.innerText || '',
+		};
+	});
 	ok(
-		/Actual savings/i.test(t) && /Overall progress/i.test(t) && /Net worth/.test(t),
-		'Home shows the switch and Net worth separately',
+		card.labels.includes('Bank & Cash') &&
+			card.labels.includes('Investments') &&
+			card.labels.includes('Loans and dues') &&
+			card.links &&
+			card.sum === card.net,
+		'the net worth rows are tappable and add up to net worth (' + card.labels.join(', ') + ')',
 	);
-	await p.click('button[data-act="svView"][data-v="progress"]');
-	await p.waitForTimeout(200);
-	t = await p.evaluate(() => document.querySelector('.phone').innerText);
 	ok(
-		/Family savings/i.test(t) && /Debt reduction/i.test(t),
-		'the switch shows family savings and debt reduction',
+		card.switches === 0 && /Overall progress/.test(card.row),
+		'Overall progress is its own row under the card, apart from net worth',
+	);
+	await p.click('.progrow');
+	await p.waitForTimeout(400);
+	const t = await p.evaluate(() => document.querySelector('.ov').innerText);
+	ok(
+		/Actual savings/.test(t) && /Family savings/.test(t) && /Debt reduction/.test(t),
+		'the sheet shows actual savings, family savings and debt reduction',
 	);
 	ok(errs.length == 0, 'no JS errors ' + errs.join('|'));
 	await b.close();

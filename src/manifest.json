@@ -115,6 +115,7 @@
       "js/screens/home/details/spending.js",
       "js/screens/home/details/income.js",
       "js/screens/home/details/saved.js",
+      "js/screens/home/details/progress.js",
       "js/screens/home/details/event.js",
       "js/screens/home/saved-panel.js",
       "js/screens/home/customize.js",

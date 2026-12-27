@@ -416,8 +416,8 @@ body {
 	--bg2: light-dark(#ebebf0, #111827);
 	--card: light-dark(#ffffff, #151e2e);
 	--card2: light-dark(#f4f4f8, #1b2739);
-	--h1: light-dark(#272c72, #232a6b);
-	--h2: light-dark(#4739bb, #3b34a6);
+	--h1: light-dark(#0a2458, #0b2250);
+	--h2: light-dark(#1553a8, #134890);
 	--ink: light-dark(#101828, #f9fafb);
 	--sub: light-dark(#596275, #98a2b3);
 	--mute: light-dark(#98a2b3, #667085);
@@ -2274,10 +2274,10 @@ select:focus-visible,
 	border-radius: var(--r-hero);
 	box-shadow:
 		light-dark(
-			0 12px 28px -14px rgba(39, 44, 114, 0.55),
-			0 10px 28px -14px rgba(59, 52, 166, 0.5)
+			0 12px 28px -14px rgba(10, 36, 88, 0.55),
+			0 10px 28px -14px rgba(19, 72, 144, 0.5)
 		),
-		0 1px 2px rgba(39, 44, 114, 0.25);
+		0 1px 2px rgba(10, 36, 88, 0.25);
 }
 
 .hero::after {
@@ -2295,7 +2295,7 @@ select:focus-visible,
 .hero .small,
 .hero .sub,
 .hero .t2 {
-	color: #e0e7ff;
+	color: #dbe7ff;
 	opacity: 1;
 }
 
@@ -2327,127 +2327,97 @@ select:focus-visible,
 	border-color: rgba(255, 255, 255, 0.15);
 }
 
-/* Summary tabs
-   Spent / Income / Saved cards and panels, and the progress ring. */
-
-.svt {
-	position: relative;
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	padding: 3px;
-	margin: 10px 0 12px;
-	background: rgba(255, 255, 255, 0.16);
-	border-radius: 12px;
-}
-
-.svt .th {
-	position: absolute;
-	top: 3px;
-	bottom: 3px;
-	left: 3px;
-	width: calc(50% - 3px);
-	background: rgba(255, 255, 255, 0.95);
-	border-radius: 9px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-	transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.svt.p .th {
-	transform: translateX(100%);
-}
-
-.svt button {
-	position: relative;
-	z-index: 1;
-	min-height: 36px;
-	font: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	background: transparent;
-	color: #fff;
-	border: 0;
-	border-radius: 9px;
-	transition: color 0.2s;
-	cursor: pointer;
-}
-
-.svt button[aria-selected='true'] {
-	color: #4338ca;
-}
-
-.svt button:focus-visible {
-	outline: 2px solid #fff;
-	outline-offset: 1px;
-}
-
-.svp .amt {
-	font-size: 22px;
-	font-weight: 700;
-	letter-spacing: -0.3px;
-}
-
-.svp .cap {
-	margin-top: 1px;
-	font-size: 12px;
-	color: #e0e7ff;
-}
-
-.svp .cols {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 8px;
-	margin-top: 10px;
-	font-size: 13px;
-}
-
-.svp .cols .k {
+/* What the net worth is made of: a bar of the assets and one row per part.
+   The rows sit above the card's corner glow (.hero::after) so it never takes their taps. */
+.nwbar {
 	display: flex;
-	align-items: center;
-	gap: 5px;
-	font-size: 11px;
-	color: #e0e7ff;
-}
-
-.svp .cols .k i {
-	display: inline-block;
-	width: 7px;
-	height: 7px;
-	border-radius: 50%;
-}
-
-.svp .cols b {
-	font-weight: 600;
-}
-
-.svp .sbar {
-	display: flex;
-	overflow: hidden;
 	gap: 2px;
 	height: 6px;
-	margin-top: 10px;
-	background: rgba(255, 255, 255, 0.12);
+	margin: 2px 0 6px;
+}
+
+.nwbar span {
 	border-radius: 3px;
 }
 
-.svp .sbar span {
-	display: block;
-	transition: flex-grow 0.3s;
+.nwrows {
+	position: relative;
+	z-index: 1;
 }
 
-.svf {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
+.nwrow {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	width: 100%;
+	min-height: 44px;
+	padding: 0;
+	font: inherit;
+	font-size: 14px;
+	text-align: left;
+	color: #fff;
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+}
+
+.nwrow + .nwrow {
+	border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.nwrow i {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+}
+
+.nwrow span {
+	flex: 1;
+}
+
+.nwrow b {
+	font-weight: 600;
+}
+
+.nwrow b.owed {
+	color: #ffc2bd;
+}
+
+.nwrow .ic {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	opacity: 0.6;
+}
+
+/* The Overall progress row under the card */
+.progrow {
+	display: flex;
+	align-items: center;
 	gap: 8px;
-	margin-top: 12px;
-	padding-top: 10px;
-	font-size: 13px;
-	border-top: 1px solid rgba(255, 255, 255, 0.18);
+	width: 100%;
+	min-height: 52px;
+	font: inherit;
+	text-align: left;
+	color: var(--ink);
+	border: 0;
+	cursor: pointer;
 }
 
-.svf .k {
-	font-size: 11px;
-	color: #e0e7ff;
+.progrow span {
+	flex: 1;
 }
+
+.progrow .ic {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	color: var(--mute);
+}
+
+/* Summary cards
+   The progress ring. */
 
 .ring {
 	display: block;
@@ -11382,30 +11352,32 @@ function homeTopRow(n, v, mx) {
 /**
  * Home sections: net worth and overview
  *
- * The net worth card with its monthly and yearly change, and the overall progress overview
- * with totals and rates.
+ * The net worth card (the figure, this month's change and the rows that add up to it) with the
+ * Overall progress row under it, and the overview with totals and rates.
  */
 
-/** The net worth hero card: figure, monthly change, savings tabs and the assets / liabilities footer. */
+/** The net worth card and, under it, the Overall progress row. */
 function homeNetWorthSection(ctx) {
-	// The parts are joined with a newline and two spaces, exactly as the old single template did.
+	const savings = savingsInfo();
 	return [
+		`<div class="span">`,
 		homeNetWorthHead(ctx.N),
 		homeNetWorthChange(ctx.chg, ctx.prev),
-		savedBlock() + homeNetWorthFooter(ctx.N),
-	].join('\n  ');
+		homeNetWorthParts(ctx.N, savings),
+		`</div>`,
+		homeProgressRow(savings),
+		`</div>`,
+	].join('');
 }
 
-/** Opens the hero card: the hide-amounts eye and the net worth figure. */
+/** Opens the card: the hide-amounts eye and the net worth figure. */
 function homeNetWorthHead(N) {
 	const hidden = appState.set.hide;
 	return [
-		[
-			`<div class="hero tap span" ${navAttrs('networth')}>`,
-			`<button class="eye" data-act="hide" aria-label="${hidden ? 'Show' : 'Hide'} amounts">`,
-			iconSvg(hidden ? 'eye-off' : 'eye'),
-			`</button>`,
-		].join(''),
+		`<div class="hero tap" ${navAttrs('networth')}>`,
+		`<button class="eye" data-act="hide" aria-label="${hidden ? 'Show' : 'Hide'} amounts">`,
+		iconSvg(hidden ? 'eye-off' : 'eye'),
+		`</button>`,
 		`<div class="l">Net worth</div><div class="big" style="margin:4px 0 2px">${formatMoney(N.net)}</div>`,
 	].join('');
 }
@@ -11422,28 +11394,64 @@ function homeNetWorthChange(chg, prev) {
 			`<span>${chg >= 0 ? '▲' : '▼'}</span>`,
 			`<b>${formatMoneyShort(Math.abs(chg))}</b>`,
 		].join(''),
-		`<span style="color:#E0E7FF">${pct}this month</span></div>`,
+		`<span style="color:#DBE7FF">${pct}this month</span></div>`,
 	].join('');
 }
 
-/** Closes the hero card with the assets and liabilities totals. */
-function homeNetWorthFooter(N) {
+/** What the figure is made of: a bar of the assets, a row for each and one for what is owed. */
+function homeNetWorthParts(N, savings) {
+	const invTab = 'data-act="goTab" data-t="inv" data-s="inv" data-p="{}"';
+	const assets = [
+		['Bank & Cash', savings.cash, '#BFD4FF', navAttrs('accounts')],
+		['Investments', savings.inv, '#5EEAD4', invTab],
+	];
+	if (savings.oth) assets.push(['Other assets', savings.oth, '#FDE68A', navAttrs('networth')]);
+	const rows = assets.map(([label, amount, colour, link]) =>
+		homeNetWorthRow(label, formatMoneyShort(amount), colour, link),
+	);
+	if (N.L > 0)
+		rows.push(
+			homeNetWorthRow(
+				'Loans and dues',
+				'−' + formatMoneyShort(N.L),
+				'#FFC2BD',
+				navAttrs(homeDebtScreen(N)),
+				'owed',
+			),
+		);
+	const bar = assets.some((part) => part[1] > 0)
+		? `<div class="nwbar" aria-hidden="true">${savedSegments(assets)}</div>`
+		: '';
+	return `${bar}<div class="nwrows">${rows.join('')}</div>`;
+}
+
+/** One tappable line of the card: colour dot, label, amount and a chevron. */
+function homeNetWorthRow(label, amount, colour, link, tone) {
 	return [
-		[
-			`<div class="svf">`,
-			`<div>`,
-			`<div class="k">Assets</div>`,
-			`<div class="num" style="font-weight:600">${formatMoneyShort(N.A)}</div>`,
-			`</div>`,
-		].join(''),
-		[
-			`<div>`,
-			`<div class="k">Liabilities</div>`,
-			`<div class="num" style="font-weight:600">${formatMoneyShort(N.L)}</div>`,
-			`</div>`,
-			`</div>`,
-			`</div>`,
-		].join(''),
+		`<button type="button" class="nwrow" ${link}>`,
+		`<i style="background:${colour}"></i><span>${label}</span>`,
+		`<b class="num${tone ? ' ' + tone : ''}">${amount}</b>`,
+		iconSvg('chevron-right'),
+		`</button>`,
+	].join('');
+}
+
+/** Where "Loans and dues" leads: Loans or Credit cards when that is all that is owed. */
+function homeDebtScreen(N) {
+	const kinds = new Set(N.lp.filter((part) => part.val > 0).map((part) => part.k));
+	if (kinds.size === 1 && kinds.has('loan')) return 'loans';
+	if (kinds.size === 1 && kinds.has('card')) return 'cards';
+	return 'networth';
+}
+
+/** The row under the card that opens the Overall progress sheet. */
+function homeProgressRow(savings) {
+	return [
+		`<button type="button" class="card tap progrow" data-act="progDet">`,
+		`<span>Overall progress</span>`,
+		`<b class="num">${formatMoneyShort(savings.progress)}</b>`,
+		iconSvg('chevron-right'),
+		`</button>`,
 	].join('');
 }
 
@@ -12762,6 +12770,66 @@ function savedWhereRow(col, t, sub, v) {
 }
 
 /**
+ * Home detail sheet: overall progress
+ *
+ * Opens from the row under the net worth card: actual savings, family savings and debt repaid.
+ */
+
+actions.progDet = () => {
+	const v = savingsInfo();
+	sheet({
+		title: 'Overall progress',
+		ok: 'Done',
+		nocancel: true,
+		body: progressSheetBody(v),
+	});
+};
+
+/** The total, what it is made of and the month progress tracking starts. */
+function progressSheetBody(v) {
+	return [
+		`<div class="card" style="margin:0 0 12px">`,
+		`<div class="tiny sub">Tracking progress, not money you hold</div>`,
+		`<div class="num" style="font-size:32px;font-weight:700;margin:2px 0">${formatMoney(v.progress)}</div>`,
+		`</div>`,
+		`<div class="list">${progressRows(v)}</div>`,
+		`<p class="hint" style="margin-top:10px">${progressTrackingText()}</p>`,
+	].join('');
+}
+
+/** One row per part of the total, each opening its screen. */
+function progressRows(v) {
+	return [
+		['Actual savings', 'Everything you own today', v.actual, 'scale', '#635BFF', 'networth'],
+		['Family savings', 'Money given to family as saving', v.fam, 'users', '#EC4899', 'given'],
+		[
+			'Debt reduction',
+			'Loan principal you have repaid',
+			v.debt,
+			'hand-coins',
+			'#0FA3B1',
+			'loans',
+		],
+	]
+		.map(([t1, t2, amount, icon, colour, go]) =>
+			listItem({ icon: dataChip(icon, colour), t1, t2, rt: formatMoney(amount), go }),
+		)
+		.join('');
+}
+
+/** "Progress tracking starts January 2027", or what has been saved since it started. */
+function progressTrackingText() {
+	const from = appState.set.trackFrom || '2027-01';
+	if (CURRENT_MONTH_KEY < from) return 'Progress tracking starts ' + monthLabelLong(from);
+	const c = monthlyAggregates();
+	const saved = sumBy(
+		c.keys.filter((k) => k >= from),
+		(k) => c.by[k].sav,
+	);
+	return `Since ${monthLabelLong(from)} you have saved ${formatMoneyShort(saved)}`;
+}
+
+/**
  * Home detail sheet: upcoming event
  *
  * Opens from an upcoming bill or event, with its action buttons, and the month picker.
@@ -12844,9 +12912,9 @@ actions.hmk = (dataset) => {
 };
 
 /**
- * Saved panel
+ * Saved tile
  *
- * Actual savings vs. overall progress panel and its tab keyboard navigation.
+ * The Saved tile on Home, and the coloured bar segments it shares with the net worth card.
  */
 
 /** The Saved tile on Home: the saved amount split into put aside, debt and in bank. */
@@ -12909,113 +12977,6 @@ function savedSegments(parts) {
 		.map((p) => (p[1] > 0 ? `<span style="flex-grow:${p[1]};background:${p[2]}"></span>` : ''))
 		.join('');
 }
-
-function trackLine() {
-	const f = appState.set.trackFrom || '2027-01';
-	const c = monthlyAggregates();
-	if (CURRENT_MONTH_KEY < f)
-		return `<div class="cap" style="margin-top:8px">Progress tracking starts ${monthLabelLong(f)}</div>`;
-	const saved = sumBy(
-		c.keys.filter((k) => k >= f),
-		(k) => c.by[k].sav,
-	);
-	return [
-		`<div class="cap" style="margin-top:8px">Since ${monthLabelLong(f)} · saved <b style="color:#fff">${formatMoneyShort(saved)}</b>`,
-		`</div>`,
-	].join('');
-}
-
-/** The three figures under the headline: Bank & Cash / Investments / Other assets, or the progress parts. */
-function savedParts(w, v) {
-	return w === 'actual'
-		? [
-				['Bank & Cash', v.cash, '#C7D2FE'],
-				['Investments', v.inv, '#A5F3FC'],
-				['Other assets', v.oth, '#FDE68A'],
-			]
-		: [
-				['Actual savings', v.actual, '#C7D2FE'],
-				['Family savings', v.fam, '#FBCFE8'],
-				['Debt reduction', v.debt, '#A7F3D0'],
-			];
-}
-
-/** One figure under the headline: colour dot, label and amount. */
-function savedColumn(label, amount, color) {
-	return [
-		`<div>`,
-		`<div class="k">`,
-		`<i style="background:${color}">`,
-		`</i>`,
-		`${label}`,
-		`</div>`,
-		`<b class="num">${formatMoneyShort(amount)}</b>`,
-		`</div>`,
-	].join('');
-}
-
-function savedPanel(w) {
-	const v = savingsInfo();
-	const parts = savedParts(w, v);
-	const tot = sumBy(parts, (p) => Math.max(0, p[1]));
-	const headline = formatMoney(w === 'actual' ? v.actual : v.progress);
-	const caption =
-		w === 'actual' ? 'Assets you hold today' : 'Tracking progress, not money you hold';
-	const columns = parts.map((p) => savedColumn(p[0], p[1], p[2])).join('');
-	const bars =
-		tot > 0 ? `<div class="sbar" aria-hidden="true">${savedSegments(parts)}</div>` : '';
-	return [
-		`<div class="amt num">${headline}</div>`,
-		`<div class="cap">${caption}</div>`,
-		`<div class="cols">${columns}</div>`,
-		`${w === 'progress' ? trackLine() : ''}${bars}`,
-	].join('');
-}
-
-function savedBlock() {
-	const w = appState.set.svView === 'progress' ? 'progress' : 'actual';
-	const tabs = [
-		[
-			`<div class="svt ${w === 'progress' ? 'p' : ''}" role="tablist" aria-label="Savings view">`,
-			`<i class="th">`,
-			`</i>`,
-		].join(''),
-		[
-			`<button role="tab" data-act="svView" data-v="actual" aria-selected="${w === 'actual'}">Actual Savings</button>`,
-		].join(''),
-		[
-			`<button role="tab" data-act="svView" data-v="progress" aria-selected="${w === 'progress'}">Overall Progress</button>`,
-			`</div>`,
-		].join(''),
-	].join('');
-	return `${tabs}<div class="svp" aria-live="polite">${savedPanel(w)}</div>`;
-}
-
-actions.svView = (dataset) => {
-	appState.set.svView = dataset.v === 'progress' ? 'progress' : 'actual';
-	saveState();
-	const w = appState.set.svView;
-	const t = document.querySelector('.svt');
-	if (!t) {
-		rerender();
-		return;
-	}
-	t.classList.toggle('p', w === 'progress');
-	t.querySelectorAll('button').forEach((b) =>
-		b.setAttribute('aria-selected', String(b.dataset.v == w)),
-	);
-	t.nextElementSibling.innerHTML = savedPanel(w);
-};
-
-document.addEventListener('keydown', (event) => {
-	const b = event.target.closest && event.target.closest('.svt button');
-	if (b && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-		const o = b.parentElement.querySelectorAll('button')[event.key === 'ArrowRight' ? 1 : 0];
-		o.click();
-		o.focus();
-		event.preventDefault();
-	}
-});
 
 /**
  * Customize Home

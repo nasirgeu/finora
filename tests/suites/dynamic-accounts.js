@@ -193,12 +193,10 @@ const ok = (c, m) => {
 	});
 	const invv = await p.evaluate(() => {
 		FIN.goToTab('home', 'home', {});
-		if (!document.querySelector('.svt button[data-v=actual][aria-selected=true]'))
-			document.querySelector('.svt button[data-v=actual]').click();
-		const t = [...document.querySelectorAll('.svp .cols > div')].find(
-			(x) => x.querySelector('.k')?.textContent.trim() == 'Investments',
+		const row = [...document.querySelectorAll('.nwrow')].find(
+			(x) => x.querySelector('span')?.textContent == 'Investments',
 		);
-		return t ? t.querySelector('b').textContent : '';
+		return row ? row.querySelector('b').textContent : '';
 	});
 	ok(
 		/30,000|30K|0\.30 L|₹30/.test(invv),

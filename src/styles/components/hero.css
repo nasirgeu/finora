@@ -11,10 +11,10 @@
 	border-radius: var(--r-hero);
 	box-shadow:
 		light-dark(
-			0 12px 28px -14px rgba(39, 44, 114, 0.55),
-			0 10px 28px -14px rgba(59, 52, 166, 0.5)
+			0 12px 28px -14px rgba(10, 36, 88, 0.55),
+			0 10px 28px -14px rgba(19, 72, 144, 0.5)
 		),
-		0 1px 2px rgba(39, 44, 114, 0.25);
+		0 1px 2px rgba(10, 36, 88, 0.25);
 }
 
 .hero::after {
@@ -32,7 +32,7 @@
 .hero .small,
 .hero .sub,
 .hero .t2 {
-	color: #e0e7ff;
+	color: #dbe7ff;
 	opacity: 1;
 }
 
@@ -62,4 +62,93 @@
 
 .hero .row {
 	border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* What the net worth is made of: a bar of the assets and one row per part.
+   The rows sit above the card's corner glow (.hero::after) so it never takes their taps. */
+.nwbar {
+	display: flex;
+	gap: 2px;
+	height: 6px;
+	margin: 2px 0 6px;
+}
+
+.nwbar span {
+	border-radius: 3px;
+}
+
+.nwrows {
+	position: relative;
+	z-index: 1;
+}
+
+.nwrow {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	width: 100%;
+	min-height: 44px;
+	padding: 0;
+	font: inherit;
+	font-size: 14px;
+	text-align: left;
+	color: #fff;
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+}
+
+.nwrow + .nwrow {
+	border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.nwrow i {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+}
+
+.nwrow span {
+	flex: 1;
+}
+
+.nwrow b {
+	font-weight: 600;
+}
+
+.nwrow b.owed {
+	color: #ffc2bd;
+}
+
+.nwrow .ic {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	opacity: 0.6;
+}
+
+/* The Overall progress row under the card */
+.progrow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 52px;
+	font: inherit;
+	text-align: left;
+	color: var(--ink);
+	border: 0;
+	cursor: pointer;
+}
+
+.progrow span {
+	flex: 1;
+}
+
+.progrow .ic {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	color: var(--mute);
 }
