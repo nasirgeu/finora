@@ -13,7 +13,7 @@ function onboardingPage(p, i, count) {
 	return [
 		[
 			`<div class="art">`,
-			`<div style="width:120px;height:120px;border-radius:34px;background:var(--grad);display:grid;place-items:center;color:var(--on-solid)">${iconSvg(p[0], '')}</div>`,
+			`<div style="width:120px;height:120px;border-radius:34px;background:var(--grad-icon);display:grid;place-items:center;color:var(--on-solid)">${iconSvg(p[0], '')}</div>`,
 			`</div>`,
 		].join(''),
 		`<h1 class="lt" style="text-align:center">${p[1]}</h1>`,

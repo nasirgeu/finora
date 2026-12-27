@@ -30,6 +30,10 @@
 	--grad1: #1a4dae;
 	--grad2: #2e6fd6;
 	--grad: linear-gradient(135deg, var(--grad1), var(--grad2));
+	/* the Home Screen icon (icon-*.png): the loading screen, launch images and welcome mark match it */
+	--icon1: #6d66ff;
+	--icon2: #3e36cc;
+	--grad-icon: linear-gradient(150deg, var(--icon1), var(--icon2));
 
 	/* Secondary accent: badges and subtle highlights */
 	--sec: light-dark(#0f6e66, #4fd1c5);

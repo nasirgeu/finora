@@ -36,9 +36,9 @@ html {
 	overflow: visible;
 	width: 112px;
 	height: 112px;
-	background: var(--grad);
+	background: var(--grad-icon);
 	border-radius: 32px;
-	box-shadow: 0 18px 50px color-mix(in srgb, var(--grad1) 35%, transparent);
+	box-shadow: 0 18px 50px color-mix(in srgb, var(--icon1) 35%, transparent);
 	animation: bpop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
@@ -48,7 +48,7 @@ html {
 	inset: -2px;
 	opacity: 0;
 	border-radius: 34px;
-	border: 2px solid color-mix(in srgb, var(--acc) 45%, transparent);
+	border: 2px solid color-mix(in srgb, var(--icon1) 45%, transparent);
 	animation: bring 2s ease-out 0.5s infinite;
 	content: '';
 }

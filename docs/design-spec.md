@@ -19,7 +19,7 @@ How Finora looks, moves and behaves, and what a native iOS version should copy. 
 
 ### 1.1 Cold start
 
-The iOS launch picture shows the app mark (112 pt tile, 32 pt corner, brand gradient, 54 pt white glyph) centred on the canvas colour (light `#F2F2F7`, dark `#0B1220`). The first web frame keeps the mark in the same place and animates it: it pops in, two rings pulse out, a shine passes once, and "Finora" and "Your money, private" rise underneath.
+The iOS launch picture shows the app mark (112 pt tile, 32 pt corner, the Home Screen icon's purple gradient `#6D66FF` to `#3E36CC`, 54 pt white glyph) centred on the canvas colour (light `#F2F2F7`, dark `#0B1220`). The first web frame keeps the mark in the same place and animates it: it pops in, two rings pulse out, a shine passes once, and "Finora" and "Your money, private" rise underneath.
 
 | Time from page load | What happens | Curve and length | Status |
 |---|---|---|---|

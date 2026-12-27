@@ -32,7 +32,7 @@ html, body { margin: 0; height: 100%; background: ${background} }
 body { display: grid; place-items: center }
 .lg { width: 112px; height: 112px; border-radius: 32px; display: grid; place-items: center;
   transform: translateY(${offset}px);
-  background: linear-gradient(135deg, ${colour('grad1')}, ${colour('grad2')}) }
+  background: linear-gradient(150deg, ${colour('icon1')}, ${colour('icon2')}) }
 svg { width: 54px; height: 54px; fill: none; stroke: #fff; stroke-width: 1.7;
   stroke-linecap: round; stroke-linejoin: round }
 </style>
