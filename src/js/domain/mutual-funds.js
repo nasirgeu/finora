@@ -26,7 +26,7 @@ function syncFunds() {
 		FUND_DEFINITIONS.push({
 			id: customFund.id,
 			name: customFund.name,
-			plan: customFund.plan || 'Direct · Growth',
+			plan: customFund.plan || '',
 			cat: customFund.cat || 'Other',
 			amc: customFund.amc || '',
 			col: paletteColor(customFund.col || FUND_SWATCHES[0]),

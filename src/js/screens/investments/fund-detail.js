@@ -11,7 +11,7 @@ function fundTitleBlock(f) {
 			`<div style="padding:6px 2px 12px">`,
 			`<div style="font-weight:700;font-size:20px;letter-spacing:-.01em">${escapeHtml(f.name)}</div>`,
 		].join(''),
-		`<div class="sub small">${escapeHtml(f.amc)} · ${f.plan} · ${f.cat}</div></div>`,
+		`<div class="sub small">${escapeHtml([f.amc, f.plan, f.cat].filter(Boolean).join(' · '))}</div></div>`,
 	].join('');
 }
 

@@ -37,6 +37,17 @@ function screenMarkup(r, hd, hasBack, prev) {
 	].join('');
 }
 
+/** A long title would run into the back label: show the chevron alone, as iOS does. */
+function fitBackLabel(nb) {
+	const back = nb.querySelector('.bk');
+	const title = nb.querySelector('.t');
+	if (!back || !title) return;
+	const text = document.createRange();
+	text.selectNodeContents(title);
+	const clash = text.getBoundingClientRect().left < back.getBoundingClientRect().right + 4;
+	nb.classList.toggle('tight', clash);
+}
+
 function renderScreen(dir) {
 	const st = tabStacks[currentTab];
 	const top = st[st.length - 1];
@@ -69,6 +80,7 @@ function renderScreen(dir) {
 	} else old.forEach((o) => o.remove());
 	const body = el.querySelector('.body');
 	const nb = el.querySelector('.nb');
+	fitBackLabel(nb);
 	if (!dir && top.scroll) body.scrollTop = top.scroll;
 	if (hd) {
 		const f = () => nb.classList.toggle('sc', body.scrollTop > 2);

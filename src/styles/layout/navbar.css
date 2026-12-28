@@ -55,6 +55,10 @@
 	cursor: pointer;
 }
 
+.nb.tight .bk span {
+	display: none;
+}
+
 .bk .ic {
 	width: 26px;
 	height: 26px;

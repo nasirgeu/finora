@@ -53,3 +53,8 @@
 .empty + .list {
 	margin-top: 14px;
 }
+
+.g2 + .list,
+.g3 + .list {
+	margin-top: 12px;
+}

@@ -54,16 +54,24 @@ function niceMax(v) {
 	return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-function formatAxisValue(v) {
+function formatAxisValue(v, extra = 0) {
 	const a = Math.abs(v);
 	const g = v < 0 ? '−' : '';
 	return a >= 1e7
-		? g + (a / 1e7).toFixed(1) + 'Cr'
+		? g + (a / 1e7).toFixed(1 + extra) + 'Cr'
 		: a >= 1e5
-			? g + (a / 1e5).toFixed(a >= 1e6 ? 0 : 1) + 'L'
+			? g + (a / 1e5).toFixed((a >= 1e6 ? 0 : 1) + extra) + 'L'
 			: a >= 1e3
-				? g + Math.round(a / 1e3) + 'K'
-				: g + Math.round(a);
+				? g + (a / 1e3).toFixed(extra) + 'K'
+				: g + a.toFixed(extra);
+}
+
+/** Decimals the axis needs so that no two of its labels read the same. */
+function axisDecimals(values) {
+	let extra = 0;
+	while (extra < 2 && new Set(values.map((v) => formatAxisValue(v, extra))).size < values.length)
+		extra++;
+	return extra;
 }
 
 const chartWidth = () => (document.body.classList.contains('desk') ? 560 : 340);
@@ -96,12 +104,13 @@ function barChart(o) {
 	const gw = bw * 0.7;
 	const sw = gw / ser.length;
 	let g = '';
-	for (let i = 0; i <= 3; i++) {
-		const v = mn + ((mx - mn) * i) / 3;
+	const ticks = [0, 1, 2, 3].map((i) => mn + ((mx - mn) * i) / 3);
+	const decimals = axisDecimals(ticks);
+	for (const v of ticks) {
 		g += [
 			`<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`,
 			`<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">`,
-			`${appState.set.hide ? '' : formatAxisValue(v)}`,
+			`${appState.set.hide ? '' : formatAxisValue(v, decimals)}`,
 			`</text>`,
 		].join('');
 	}
@@ -171,13 +180,14 @@ function lineChart(o) {
 	const x = (i) => L + (n <= 1 ? 0 : i / (n - 1)) * (W - L - 6);
 	const y = (v) => T + ((mx - v) / (mx - mn)) * (H - T - B);
 	let g = '';
+	const ticks = [0, 1, 2, 3].map((i) => mn + ((mx - mn) * i) / 3);
+	const decimals = axisDecimals(ticks);
 	if (!o.noAxis)
-		for (let i = 0; i <= 3; i++) {
-			const v = mn + ((mx - mn) * i) / 3;
+		for (const v of ticks) {
 			g += [
 				`<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>`,
 				`<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">`,
-				`${appState.set.hide ? '' : formatAxisValue(v)}`,
+				`${appState.set.hide ? '' : formatAxisValue(v, decimals)}`,
 				`</text>`,
 			].join('');
 		}
