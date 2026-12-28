@@ -76,6 +76,7 @@
       "js/domain/savings.js",
       "js/domain/budget.js",
       "js/domain/upcoming.js",
+      "js/domain/sip-auto.js",
       "js/domain/goals.js",
       "js/domain/categorise.js",
       "js/domain/validation.js",

@@ -89,11 +89,11 @@ One global object, saved with `saveState()` (debounced 250 ms, flushed on `pageh
 | `appState.v` | Schema version (1). |
 | `appState.mig`, `appState.mig3` | Migration markers (see §5). |
 | `appState.start` | First month tracked, `'YYYY-MM'`. |
-| `appState.txns[]` | **All money movement**: `{id,date:'YYYY-MM-DD',time:'HH:MM',amt(int ₹),type:'expense'|'income'|'transfer',cat,sub,mer(merchant/title),method,acct,to,note,tags[],ref(UPI/bank ref),src:'demo'|'manual'|'sms'|'import'|'voice'|'receipt'|'recurring',fp(fingerprint),loan,rec,recId,sal,receipt('rc:<id>' = key of the photo in IndexedDB; older data: the photo as a data URL)}` |
+| `appState.txns[]` | **All money movement**: `{id,date:'YYYY-MM-DD',time:'HH:MM',amt(int ₹),type:'expense'|'income'|'transfer',cat,sub,mer(merchant/title),method,acct,to,note,tags[],ref(UPI/bank ref),src:'demo'|'manual'|'sms'|'import'|'voice'|'receipt'|'recurring',fp(fingerprint),loan,rec,recId,sal,nav(NAV paid; only on a purchase into a hand-added fund, so its units stay fixed),receipt('rc:<id>' = key of the photo in IndexedDB; older data: the photo as a data URL)}` |
 | `appState.accounts[]` | `{id,name,kind:'Bank'|'Cash',type,provider,sub,last,open}`. Balance = `open` + transactions. |
 | `appState.cards[]` | `{id,name,bank,last,limit,bill(day),due(day),fee,waive,rate,benefits,color,open}` |
 | `appState.sal[]` | Payslips `{id,m:'YYYY-MM',basic,hra,special,other,pf,tds,pt,od,ctc}`. One per month (enforced). |
-| `appState.sips[]` | `{id,fund,amt,day,freq,start,acct,on}` |
+| `appState.sips[]` | `{id,fund,amt,day,freq,start,acct,on,auto(absent = yes),upTo}`. At launch `recordDueSips()` (`domain/sip-auto.js`) records each instalment due after `upTo` as a transfer marked `sip:<id>`, unless a matching one exists; `upTo` then moves to today, so deleted entries stay deleted and nothing before the SIP (or this feature) is added. A statement debit repeating such an entry (same account and amount, within 3 days) is flagged in the import review and left unticked. |
 | `appState.mf` | `{nav:{fundId:number},navAt,lastCas}` (simulated NAVs) |
 | `appState.gold[]`, `appState.goldRate` | Holdings `{type,karat,g,price,date,note}`; rate `{k24,at,src}` |
 | `appState.fds[]` | `{bank,P,rate,start,months,comp,type,acct,remind}` |
@@ -124,7 +124,7 @@ The stored keys keep their short names (`txns`, `acct`, `mer`, `sal` ...) becaus
 
 ### Calculation engine (`src/js/domain/`, plus `src/js/core/storage.js`, `format.js`, `migrations.js`)
 
-`accountBalance`, `cardOutstanding`, `cardInfo`, `buildNav`/`navAt`/`fundHoldings`/`mutualFundSummary`/`xirr`, `goldSummary`, `fdValue`/`fdSummary`/`fdMaturity`, `calculatePpf`/`ppfBalance`, `calculateEpf`/`epfBalance`, `loanPays`/`loanInfo`, `netWorth(at)` (net worth now or at a past date, composed from one helper per asset class), `monthlyAggregates()` (cached monthly totals; cache cleared by `saveState()`), `netWorthHistory()`, `transactionsBetween`, `summariseTransactions`, `budgetPeriod()`, `upcoming(from,to)` (bills, SIPs, EMIs, card dues, insurance, FD maturity, reminders, salary, PPF deadline; one `upcoming…Events` function per kind), `safeToSpend()`, `budgetInfo` (thresholds 75/90/100), `goalInfo`, `suggestCategory`/`autoSubcategory`/`KEYWORD_CATEGORIES` (categorisation), `migrate`, `fingerprintOf`.
+`accountBalance`, `cardOutstanding`, `cardInfo`, `buildNav`/`navAt`/`fundHoldings`/`mutualFundSummary`/`xirr`, `goldSummary`, `fdValue`/`fdSummary`/`fdMaturity`, `calculatePpf`/`ppfBalance`, `calculateEpf`/`epfBalance`, `loanPays`/`loanInfo`, `netWorth(at)` (net worth now or at a past date, composed from one helper per asset class), `monthlyAggregates()` (cached monthly totals; cache cleared by `saveState()`), `netWorthHistory()`, `transactionsBetween`, `summariseTransactions`, `budgetPeriod()`, `upcoming(from,to)` (bills, SIPs, EMIs, card dues, insurance, FD maturity, reminders, salary, PPF deadline; one `upcoming…Events` function per kind), `safeToSpend()`, `budgetInfo` (thresholds 75/90/100), `goalInfo`, `recordDueSips`/`sipEntryFor`, `suggestCategory`/`autoSubcategory`/`KEYWORD_CATEGORIES` (categorisation), `migrate`, `fingerprintOf`.
 
 Keep calculations here, separate from the UI.
 

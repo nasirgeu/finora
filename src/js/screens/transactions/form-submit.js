@@ -13,6 +13,12 @@ function txParseTags(text) {
 		.filter(Boolean);
 }
 
+/** The id of the hand-added fund a transfer is buying into, or ''. */
+function txHandAddedFund(type, to) {
+	const id = type === 'transfer' && to.startsWith('mf:') ? to.slice(3) : '';
+	return isHandAddedFund(id) ? id : '';
+}
+
 /**
  * Reads and checks the fields. Shows the first problem inline and returns false, or returns the
  * entered amount, title, date, accounts and picked category.
@@ -31,9 +37,12 @@ function readTxInput(sheetBody, type) {
 	const acct = fieldValue(sheetBody, '#fac');
 	if (type === 'transfer' && (!to || to == acct))
 		return showFormError(sheetBody, 'Choose a different account to transfer to.');
+	const fund = txHandAddedFund(type, to);
+	const nav = fund ? +(+fieldValue(sheetBody, '#fnv')).toFixed(4) : 0;
+	if (fund && !(nav > 0)) return showFormError(sheetBody, 'Enter the NAV you bought at.');
 	const pk = fieldValue(sheetBody, '#fc');
 	if (pk === '__new') return showFormError(sheetBody, 'Choose a category.');
-	return { amt, mer, date, to, acct, pk };
+	return { amt, mer, date, to, acct, pk, nav };
 }
 
 /** The transaction fields entered in the form (without id, reference or source). */
@@ -52,6 +61,7 @@ function buildTxFields(sheetBody, t, type, inp) {
 		time: fieldValue(sheetBody, '#fti') || '12:00',
 		tags: txParseTags(fieldValue(sheetBody, '#ftg')),
 		note: fieldValue(sheetBody, '#fn'),
+		...(inp.nav ? { nav: inp.nav } : {}),
 	};
 }
 
@@ -213,6 +223,8 @@ function saveNewTx(sheetBody, t, type, inp, o, state) {
 function saveEditedTx(t, o) {
 	const transaction = findById(appState.txns, t.id);
 	Object.assign(transaction, o);
+	// no longer a fund purchase: the NAV it carried means nothing now
+	if (!o.nav) delete transaction.nav;
 	transaction.fp = transaction.ref ? 'ref:' + transaction.ref : fingerprintOf(transaction);
 	appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 	logAudit('Edited transaction', transaction.mer + ' ' + transaction.amt);

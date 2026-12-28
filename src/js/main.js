@@ -21,6 +21,7 @@ async function initApp() {
 	syncCats();
 	applyTax();
 	buildNav();
+	const sipEntries = recordDueSips();
 	shell();
 	applyTheme();
 	saveState();
@@ -33,6 +34,7 @@ async function initApp() {
 	watchForAppUpdates();
 	if (launchScreen) dismissLaunchScreen(launchScreen);
 	startFirstScreenFlow();
+	announceSipEntries(sipEntries);
 	openDeepLink();
 	if (recovered) announceRecovery();
 	exposeTestHooks();

@@ -167,6 +167,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `savings.js` | **Savings views.** Actual savings, investment savings, debt reduction and the capped "saved" figure. |
 | `budget.js` | **Budget period and safe to spend.** Budget period boundaries, last salary, safe-to-spend and budget thresholds (75/90/100%). |
 | `upcoming.js` | **Upcoming events.** Bills, SIPs, EMIs, card dues, insurance, FD maturity, salary and custom reminders between two dates. |
+| `sip-auto.js` | **Automatic SIP entries.** A SIP has a known fund, amount, date and account, so Finora records the purchase itself on the SIP date, or the next time the app is opened. `sip.upTo` is the date dealt with so far: nothing on or before it is recorded again, so a deleted entry stays deleted and nothing older than the SIP (or than this feature) is added. |
 | `goals.js` | **Goals.** Goal progress and projected completion. |
 | `categorise.js` | **Auto-categorisation.** Keyword rules and learned corrections that suggest a category for a merchant. |
 | `validation.js` | **Validation.** Shared by forms, import and restore: amounts, dates, transaction shape. |
@@ -261,7 +262,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `nav-and-statements.js` | **Mutual funds: NAV updates and statement import.** Manual NAV entry and the consolidated-statement import sheet. |
 | `fund-detail.js` | **Fund detail.** One fund: value, statistics, editable lots, SIP and purchase history. |
 | `custom-funds.js` | **Custom funds.** Funds the owner adds by hand with units, invested amount and NAV. |
-| `sips.js` | **SIPs.** Add, edit and delete systematic investment plans. |
+| `sips.js` | **SIPs.** Add, edit and delete systematic investment plans, and the message about entries recorded by themselves. |
 | `gold.js` | **Gold.** Holdings and the owner-entered gold rate. |
 | `fixed-deposits.js` | **Fixed deposits.** FD list, calculator and the form that records money leaving the bank. |
 | `provident-funds.js` | **PPF and EPF.** Balances, deposits and manual balance override. |

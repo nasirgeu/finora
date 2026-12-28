@@ -6427,6 +6427,26 @@ function buildNav() {
 	}
 }
 
+/** True for a fund the owner added by hand: Finora knows only the NAV typed last. */
+function isHandAddedFund(id) {
+	return (appState.cfunds || []).some((customFund) => customFund.id == id);
+}
+
+/**
+ * A purchase recorded into a hand-added fund keeps the NAV it was bought at, so its units do not move
+ * when the NAV is updated. Purchases saved without one take the NAV entered now, which leaves their
+ * value as it shows today.
+ */
+function lockFundPurchases(savedState) {
+	const funds = new Set((savedState.cfunds || []).map((customFund) => 'mf:' + customFund.id));
+	for (const transaction of savedState.txns || []) {
+		if (!funds.has(transaction.to) || transaction.nav > 0) continue;
+		const nav =
+			savedState.mf && savedState.mf.nav && savedState.mf.nav[transaction.to.slice(3)];
+		if (nav > 0) transaction.nav = nav;
+	}
+}
+
 function navAt(fid, date) {
 	const a = navCache[fid];
 	if (!a) return appState.mf.nav[fid] || 0;
@@ -6465,7 +6485,7 @@ function fundHoldings(fid, upto) {
 		.sort((a, b) => a.date.localeCompare(b.date))
 		.map((t) => ({ date: t.date, amt: t.amt, t }));
 	lots.forEach((l) => {
-		l.nav = navAt(fid, l.date);
+		l.nav = l.t.nav || navAt(fid, l.date);
 		l.units = l.nav ? l.amt / l.nav : 0;
 	});
 	const cf = (appState.cfunds || []).find((customFund) => customFund.id == fid);
@@ -7451,16 +7471,14 @@ function upcomingSipEvents(k, within) {
 		.filter((sip) => sip.on)
 		.forEach((s) => {
 			const d = dateInMonth(k, s.day);
-			if (within(d) && d >= s.start)
+			if (within(d) && d >= s.start && isSipMonth(s, k))
 				ev.push({
 					d,
 					kind: 'SIP',
 					name: 'SIP · ' + findById(FUND_DEFINITIONS, s.fund).name,
 					amt: s.amt,
 					ic: 'chart-line',
-					paid: appState.txns.some(
-						(transaction) => transaction.to == 'mf:' + s.fund && transaction.date == d,
-					),
+					paid: !!sipEntryFor(s, d),
 					ref: s.id,
 				});
 		});
@@ -7635,6 +7653,117 @@ function isRecPaid(r, k) {
 					normaliseMerchant(r.name).slice(0, 6),
 				)),
 	);
+}
+
+/**
+ * Automatic SIP entries
+ *
+ * A SIP has a known fund, amount, date and account, so Finora records the purchase itself on the
+ * SIP date, or the next time the app is opened. `sip.upTo` is the date dealt with so far: nothing
+ * on or before it is recorded again, so a deleted entry stays deleted and nothing older than the
+ * SIP (or than this feature) is added.
+ */
+
+/** Monthly SIPs run every month; quarterly ones every third month from their first date. */
+function isSipMonth(sip, month) {
+	if (sip.freq !== 'Quarterly') return true;
+	const first = nextDate(sip.day, sip.start || appState.start + '-01');
+	const since = monthsBetween(monthKeyOf(first), month);
+	return since >= 0 && since % 3 === 0;
+}
+
+/** The dates a SIP falls due after `after`, up to and including `upTo`. */
+function sipDueDates(sip, after, upTo) {
+	const dates = [];
+	for (let month = monthKeyOf(after); month <= monthKeyOf(upTo); month = addMonths(month, 1)) {
+		const date = dateInMonth(month, sip.day);
+		if (date > after && date <= upTo && isSipMonth(sip, month)) dates.push(date);
+	}
+	return dates;
+}
+
+/**
+ * The transfer that already covers the instalment due on `date`: one this SIP recorded, or one of
+ * the same amount (within 1%) entered by hand, in that month or within three days of the date.
+ */
+function sipEntryFor(sip, date) {
+	return appState.txns.find(
+		(transaction) =>
+			transaction.to === 'mf:' + sip.fund &&
+			(transaction.sip
+				? transaction.sip === sip.id
+				: Math.abs(transaction.amt - sip.amt) <= Math.max(1, sip.amt / 100)) &&
+			(monthKeyOf(transaction.date) === monthKeyOf(date) ||
+				Math.abs(daysBetween(transaction.date, date)) <= 3),
+	);
+}
+
+/** The recorded SIP entry a statement debit would repeat: same account and amount, within 3 days. */
+function sipEntryForDebit(acct, amt, date) {
+	return appState.txns.find(
+		(transaction) =>
+			transaction.sip &&
+			transaction.acct === acct &&
+			transaction.amt === amt &&
+			Math.abs(daysBetween(transaction.date, date)) <= 3,
+	);
+}
+
+/** The purchase for one instalment. A hand-added fund keeps the NAV entered now as an estimate. */
+function newSipEntry(sip, date) {
+	const entry = {
+		id: generateId('t'),
+		date,
+		time: '09:00',
+		amt: Math.round(sip.amt),
+		type: 'transfer',
+		cat: 'Investment',
+		sub: '',
+		mer: 'SIP · ' + findById(FUND_DEFINITIONS, sip.fund).name,
+		method: 'Bank transfer',
+		acct: sip.acct,
+		to: 'mf:' + sip.fund,
+		note: '',
+		tags: [],
+		ref: '',
+		src: 'recurring',
+		receipt: '',
+		loan: '',
+		rec: '',
+		recId: '',
+		sip: sip.id,
+	};
+	const nav = appState.mf.nav[sip.fund];
+	if (isHandAddedFund(sip.fund) && nav > 0) entry.nav = nav;
+	entry.fp = fingerprintOf(entry);
+	return entry;
+}
+
+/**
+ * Records every instalment that has fallen due since the last look and returns the new entries.
+ * SIPs that are off, or do not record themselves, move on too, so switching one on adds no past.
+ */
+function recordDueSips() {
+	const added = [];
+	for (const sip of appState.sips) {
+		const after = sip.upTo;
+		const records = sip.on && sip.auto !== false;
+		const usable =
+			findById(appState.accounts, sip.acct) && findById(FUND_DEFINITIONS, sip.fund);
+		// its account or fund is gone: keep the date so nothing is lost once that is put right
+		if (records && !usable) continue;
+		sip.upTo = after > TODAY_KEY ? after : TODAY_KEY;
+		if (!after || !records) continue;
+		for (const date of sipDueDates(sip, after, TODAY_KEY)) {
+			if (sipEntryFor(sip, date)) continue;
+			const entry = newSipEntry(sip, date);
+			appState.txns.unshift(entry);
+			added.push(entry);
+			logAudit('Recorded SIP', entry.mer + ' ' + entry.amt);
+		}
+	}
+	if (added.length) sortTransactions(appState);
+	return added;
 }
 
 /**
@@ -8029,6 +8158,7 @@ function migrate(savedState) {
 	moveLoanEmisToTransfers(savedState);
 	hideNewHomeSectionsByDefault(savedState);
 	showDueThisWeek(savedState);
+	lockFundPurchases(savedState);
 	if (savedState.mig >= 2) {
 		applyLateSteps(savedState);
 	} else {
@@ -10608,6 +10738,7 @@ function unlocked() {
 		setTimeout(() => l.remove(), 240);
 	}
 	appLocked = false;
+	showSipNotice();
 	setTimeout(() => {
 		askForBiometric() || backupNudge();
 	}, 800);
@@ -14986,7 +15117,7 @@ function txTitleGroup(t, type) {
 	].join('');
 }
 
-/** Account, "To" (transfers only) and payment-method fields. */
+/** Account, "To" (transfers only), NAV (buying a hand-added fund) and payment-method fields. */
 function txAccountGroup(t, type) {
 	const methods = PAYMENT_METHODS.map(
 		(m) => `<option ${m == t.method ? 'selected' : ''}>${m}</option>`,
@@ -15006,6 +15137,12 @@ function txAccountGroup(t, type) {
 			`<option value="">Choose</option>`,
 			acctOpts(t.to, true),
 			`</select>`,
+			`</label>`,
+		].join(''),
+		[
+			`<label id="fnvl" style="display:none">`,
+			`<span>NAV paid ₹</span>`,
+			`<input id="fnv" type="number" inputmode="decimal" min="0" step="any">`,
 			`</label>`,
 		].join(''),
 		`<label><span>Paid with</span><select id="fme">${methods}</select></label></div>`,
@@ -15152,6 +15289,7 @@ function txForm(t, label) {
 		body: txFormBody(t, isNew, state.type),
 		mount(sheetBody, overlay) {
 			txWireTypeSwitch(sheetBody, state);
+			txWireFundNav(sheetBody, state, t);
 			txWireCategory(sheetBody, state);
 			txWireTitleSuggestion(sheetBody, state);
 			txWireAccountMethod(sheetBody);
@@ -15277,6 +15415,27 @@ function txWireTypeSwitch(sheetBody, state) {
 			state.type === 'transfer' ? 'From' : 'Account';
 		state.catTouched = false;
 	});
+}
+
+/**
+ * Buying into a hand-added fund asks for the NAV paid (filled with the current one, or with the one
+ * already kept on the entry being edited). Comes after txWireTypeSwitch, which sets the type.
+ */
+function txWireFundNav(sheetBody, state, t) {
+	const to = sheetBody.querySelector('#fto');
+	const row = sheetBody.querySelector('#fnvl');
+	const nav = sheetBody.querySelector('#fnv');
+	let shownFor = '';
+	const show = () => {
+		const id = txHandAddedFund(state.type, to.value);
+		row.style.display = id ? '' : 'none';
+		if (!id || id === shownFor) return;
+		shownFor = id;
+		nav.value = (t.id && t.to === to.value && t.nav) || appState.mf.nav[id] || '';
+	};
+	to.addEventListener('change', show);
+	sheetBody.querySelector('#tt').addEventListener('click', show);
+	show();
 }
 
 /** Picking a category marks it as chosen by hand; "New category…" opens the category sheet. */
@@ -15474,6 +15633,12 @@ function txParseTags(text) {
 		.filter(Boolean);
 }
 
+/** The id of the hand-added fund a transfer is buying into, or ''. */
+function txHandAddedFund(type, to) {
+	const id = type === 'transfer' && to.startsWith('mf:') ? to.slice(3) : '';
+	return isHandAddedFund(id) ? id : '';
+}
+
 /**
  * Reads and checks the fields. Shows the first problem inline and returns false, or returns the
  * entered amount, title, date, accounts and picked category.
@@ -15492,9 +15657,12 @@ function readTxInput(sheetBody, type) {
 	const acct = fieldValue(sheetBody, '#fac');
 	if (type === 'transfer' && (!to || to == acct))
 		return showFormError(sheetBody, 'Choose a different account to transfer to.');
+	const fund = txHandAddedFund(type, to);
+	const nav = fund ? +(+fieldValue(sheetBody, '#fnv')).toFixed(4) : 0;
+	if (fund && !(nav > 0)) return showFormError(sheetBody, 'Enter the NAV you bought at.');
 	const pk = fieldValue(sheetBody, '#fc');
 	if (pk === '__new') return showFormError(sheetBody, 'Choose a category.');
-	return { amt, mer, date, to, acct, pk };
+	return { amt, mer, date, to, acct, pk, nav };
 }
 
 /** The transaction fields entered in the form (without id, reference or source). */
@@ -15513,6 +15681,7 @@ function buildTxFields(sheetBody, t, type, inp) {
 		time: fieldValue(sheetBody, '#fti') || '12:00',
 		tags: txParseTags(fieldValue(sheetBody, '#ftg')),
 		note: fieldValue(sheetBody, '#fn'),
+		...(inp.nav ? { nav: inp.nav } : {}),
 	};
 }
 
@@ -15674,6 +15843,8 @@ function saveNewTx(sheetBody, t, type, inp, o, state) {
 function saveEditedTx(t, o) {
 	const transaction = findById(appState.txns, t.id);
 	Object.assign(transaction, o);
+	// no longer a fund purchase: the NAV it carried means nothing now
+	if (!o.nav) delete transaction.nav;
 	transaction.fp = transaction.ref ? 'ref:' + transaction.ref : fingerprintOf(transaction);
 	appState.txns.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 	logAudit('Edited transaction', transaction.mer + ' ' + transaction.amt);
@@ -17152,10 +17323,10 @@ actions.delFund = async (dataset) => {
 /**
  * SIPs
  *
- * Add, edit and delete systematic investment plans.
+ * Add, edit and delete systematic investment plans, and the message about entries recorded by themselves.
  */
 
-/** Sheet body for adding or editing a SIP: fund, amount, frequency, date, account and an on/off switch. */
+/** Sheet body for adding or editing a SIP: fund, amount, frequency, date, account and the two switches. */
 function sipFormBody(sip, isNew) {
 	const funds = visibleFunds(sip.fund)
 		.map(
@@ -17201,8 +17372,60 @@ function sipFormBody(sip, isNew) {
 			`</span>`,
 			`</label>`,
 		].join(''),
-		`</div></div>${remove}`,
+		[
+			`<label>`,
+			`<span>Record automatically</span>`,
+			`<span class="grow">`,
+			`</span>`,
+			`<span class="tg">`,
+			`<input type="checkbox" id="sauto" ${sip.auto === false ? '' : 'checked'}>`,
+			`<i>`,
+			`</i>`,
+			`</span>`,
+			`</label>`,
+		].join(''),
+		`</div></div>`,
+		[
+			`<p class="hint">On the SIP date, or the next time you open Finora, the purchase is added for `,
+			`you. You can correct its NAV on the entry.</p>`,
+		].join(''),
+		`${remove}`,
 	].join('');
+}
+
+/** What the owner is told after saving: when the next entry comes. */
+function sipSavedMessage(sip) {
+	if (!sip.on || sip.auto === false) return 'SIP saved · next on ' + dateLabel(nextDate(sip.day));
+	const later = dateInMonth(addMonths(CURRENT_MONTH_KEY, 4), 28);
+	return 'SIP saved · recorded from ' + dateLabel(sipDueDates(sip, TODAY_KEY, later)[0]);
+}
+
+let pendingSipEntries = [];
+
+/** Keeps the news about entries recorded at launch until the owner can see it. */
+function announceSipEntries(entries) {
+	pendingSipEntries = entries;
+	if (!appLocked) showSipNotice();
+}
+
+/** "SIP recorded" with Undo, once the launch screen has gone. */
+function showSipNotice() {
+	const entries = pendingSipEntries;
+	if (!entries.length) return;
+	pendingSipEntries = [];
+	const total = formatMoney(sumBy(entries, (entry) => entry.amt));
+	const message =
+		entries.length === 1
+			? `SIP of ${total} recorded for ${dateLabel(entries[0].date)}`
+			: `${entries.length} SIP entries recorded · ${total}`;
+	const undo = () => {
+		const ids = new Set(entries.map((entry) => entry.id));
+		appState.txns = appState.txns.filter((transaction) => !ids.has(transaction.id));
+		logAudit('Removed automatic SIP entries', String(ids.size));
+		saveState();
+		rerender();
+	};
+	setTimeout(() => toast(message, undo, 'repeat'), launchTimeLeft() + 500);
 }
 
 function sipForm(s) {
@@ -17236,16 +17459,19 @@ function sipForm(s) {
 				day: +fieldValue(sheetBody, '#sd'),
 				acct: fieldValue(sheetBody, '#sac'),
 				on: sheetBody.querySelector('#son').checked,
+				auto: sheetBody.querySelector('#sauto').checked,
 			};
-			if (isNew) appState.sips.push({ id: generateId('s'), ...o, start: TODAY_KEY });
-			else Object.assign(findById(appState.sips, s.id), o);
+			const sip = isNew
+				? { id: generateId('s'), ...o, start: TODAY_KEY, upTo: TODAY_KEY }
+				: Object.assign(findById(appState.sips, s.id), o);
+			if (isNew) appState.sips.push(sip);
 			logAudit(
 				isNew ? 'Added SIP' : 'Edited SIP',
 				findById(FUND_DEFINITIONS, o.fund).name + ' ' + amt,
 			);
 			saveState();
 			rerender();
-			toast('SIP saved · next on ' + dateLabel(nextDate(o.day)));
+			toast(sipSavedMessage(sip));
 		},
 	});
 }
@@ -24641,8 +24867,10 @@ function importClassify(row, fp, type) {
 					transaction.date == date &&
 					normaliseMerchant(transaction.mer) == normaliseMerchant(mer),
 			));
-	const fd = !exact && findDup({ type, amt: row.amt, date, acct, to: '', mer, ref });
-	const fuzzy = fd && fd.tx;
+	// a bank shows a SIP debit as spending, so match it to the purchase Finora recorded itself
+	const sipPaid = !exact && type === 'expense' && sipEntryForDebit(acct, row.amt, date);
+	const fd = !exact && !sipPaid && findDup({ type, amt: row.amt, date, acct, to: '', mer, ref });
+	const fuzzy = sipPaid || (fd && fd.tx);
 	row.st = exact ? 'dup' : fuzzy ? 'maybe' : 'new';
 	row.match = exact || fuzzy;
 	row.inc = row.st === 'new';
@@ -29179,6 +29407,7 @@ async function initApp() {
 	syncCats();
 	applyTax();
 	buildNav();
+	const sipEntries = recordDueSips();
 	shell();
 	applyTheme();
 	saveState();
@@ -29191,6 +29420,7 @@ async function initApp() {
 	watchForAppUpdates();
 	if (launchScreen) dismissLaunchScreen(launchScreen);
 	startFirstScreenFlow();
+	announceSipEntries(sipEntries);
 	openDeepLink();
 	if (recovered) announceRecovery();
 	exposeTestHooks();

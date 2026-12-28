@@ -87,16 +87,14 @@ function upcomingSipEvents(k, within) {
 		.filter((sip) => sip.on)
 		.forEach((s) => {
 			const d = dateInMonth(k, s.day);
-			if (within(d) && d >= s.start)
+			if (within(d) && d >= s.start && isSipMonth(s, k))
 				ev.push({
 					d,
 					kind: 'SIP',
 					name: 'SIP · ' + findById(FUND_DEFINITIONS, s.fund).name,
 					amt: s.amt,
 					ic: 'chart-line',
-					paid: appState.txns.some(
-						(transaction) => transaction.to == 'mf:' + s.fund && transaction.date == d,
-					),
+					paid: !!sipEntryFor(s, d),
 					ref: s.id,
 				});
 		});

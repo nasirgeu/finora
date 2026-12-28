@@ -140,8 +140,10 @@ function importClassify(row, fp, type) {
 					transaction.date == date &&
 					normaliseMerchant(transaction.mer) == normaliseMerchant(mer),
 			));
-	const fd = !exact && findDup({ type, amt: row.amt, date, acct, to: '', mer, ref });
-	const fuzzy = fd && fd.tx;
+	// a bank shows a SIP debit as spending, so match it to the purchase Finora recorded itself
+	const sipPaid = !exact && type === 'expense' && sipEntryForDebit(acct, row.amt, date);
+	const fd = !exact && !sipPaid && findDup({ type, amt: row.amt, date, acct, to: '', mer, ref });
+	const fuzzy = sipPaid || (fd && fd.tx);
 	row.st = exact ? 'dup' : fuzzy ? 'maybe' : 'new';
 	row.match = exact || fuzzy;
 	row.inc = row.st === 'new';

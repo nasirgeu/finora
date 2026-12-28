@@ -100,6 +100,7 @@ function unlocked() {
 		setTimeout(() => l.remove(), 240);
 	}
 	appLocked = false;
+	showSipNotice();
 	setTimeout(() => {
 		askForBiometric() || backupNudge();
 	}, 800);

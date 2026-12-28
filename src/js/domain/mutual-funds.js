@@ -57,6 +57,26 @@ function buildNav() {
 	}
 }
 
+/** True for a fund the owner added by hand: Finora knows only the NAV typed last. */
+function isHandAddedFund(id) {
+	return (appState.cfunds || []).some((customFund) => customFund.id == id);
+}
+
+/**
+ * A purchase recorded into a hand-added fund keeps the NAV it was bought at, so its units do not move
+ * when the NAV is updated. Purchases saved without one take the NAV entered now, which leaves their
+ * value as it shows today.
+ */
+function lockFundPurchases(savedState) {
+	const funds = new Set((savedState.cfunds || []).map((customFund) => 'mf:' + customFund.id));
+	for (const transaction of savedState.txns || []) {
+		if (!funds.has(transaction.to) || transaction.nav > 0) continue;
+		const nav =
+			savedState.mf && savedState.mf.nav && savedState.mf.nav[transaction.to.slice(3)];
+		if (nav > 0) transaction.nav = nav;
+	}
+}
+
 function navAt(fid, date) {
 	const a = navCache[fid];
 	if (!a) return appState.mf.nav[fid] || 0;
@@ -95,7 +115,7 @@ function fundHoldings(fid, upto) {
 		.sort((a, b) => a.date.localeCompare(b.date))
 		.map((t) => ({ date: t.date, amt: t.amt, t }));
 	lots.forEach((l) => {
-		l.nav = navAt(fid, l.date);
+		l.nav = l.t.nav || navAt(fid, l.date);
 		l.units = l.nav ? l.amt / l.nav : 0;
 	});
 	const cf = (appState.cfunds || []).find((customFund) => customFund.id == fid);

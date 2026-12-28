@@ -1,10 +1,10 @@
 /**
  * SIPs
  *
- * Add, edit and delete systematic investment plans.
+ * Add, edit and delete systematic investment plans, and the message about entries recorded by themselves.
  */
 
-/** Sheet body for adding or editing a SIP: fund, amount, frequency, date, account and an on/off switch. */
+/** Sheet body for adding or editing a SIP: fund, amount, frequency, date, account and the two switches. */
 function sipFormBody(sip, isNew) {
 	const funds = visibleFunds(sip.fund)
 		.map(
@@ -50,8 +50,60 @@ function sipFormBody(sip, isNew) {
 			`</span>`,
 			`</label>`,
 		].join(''),
-		`</div></div>${remove}`,
+		[
+			`<label>`,
+			`<span>Record automatically</span>`,
+			`<span class="grow">`,
+			`</span>`,
+			`<span class="tg">`,
+			`<input type="checkbox" id="sauto" ${sip.auto === false ? '' : 'checked'}>`,
+			`<i>`,
+			`</i>`,
+			`</span>`,
+			`</label>`,
+		].join(''),
+		`</div></div>`,
+		[
+			`<p class="hint">On the SIP date, or the next time you open Finora, the purchase is added for `,
+			`you. You can correct its NAV on the entry.</p>`,
+		].join(''),
+		`${remove}`,
 	].join('');
+}
+
+/** What the owner is told after saving: when the next entry comes. */
+function sipSavedMessage(sip) {
+	if (!sip.on || sip.auto === false) return 'SIP saved · next on ' + dateLabel(nextDate(sip.day));
+	const later = dateInMonth(addMonths(CURRENT_MONTH_KEY, 4), 28);
+	return 'SIP saved · recorded from ' + dateLabel(sipDueDates(sip, TODAY_KEY, later)[0]);
+}
+
+let pendingSipEntries = [];
+
+/** Keeps the news about entries recorded at launch until the owner can see it. */
+function announceSipEntries(entries) {
+	pendingSipEntries = entries;
+	if (!appLocked) showSipNotice();
+}
+
+/** "SIP recorded" with Undo, once the launch screen has gone. */
+function showSipNotice() {
+	const entries = pendingSipEntries;
+	if (!entries.length) return;
+	pendingSipEntries = [];
+	const total = formatMoney(sumBy(entries, (entry) => entry.amt));
+	const message =
+		entries.length === 1
+			? `SIP of ${total} recorded for ${dateLabel(entries[0].date)}`
+			: `${entries.length} SIP entries recorded · ${total}`;
+	const undo = () => {
+		const ids = new Set(entries.map((entry) => entry.id));
+		appState.txns = appState.txns.filter((transaction) => !ids.has(transaction.id));
+		logAudit('Removed automatic SIP entries', String(ids.size));
+		saveState();
+		rerender();
+	};
+	setTimeout(() => toast(message, undo, 'repeat'), launchTimeLeft() + 500);
 }
 
 function sipForm(s) {
@@ -85,16 +137,19 @@ function sipForm(s) {
 				day: +fieldValue(sheetBody, '#sd'),
 				acct: fieldValue(sheetBody, '#sac'),
 				on: sheetBody.querySelector('#son').checked,
+				auto: sheetBody.querySelector('#sauto').checked,
 			};
-			if (isNew) appState.sips.push({ id: generateId('s'), ...o, start: TODAY_KEY });
-			else Object.assign(findById(appState.sips, s.id), o);
+			const sip = isNew
+				? { id: generateId('s'), ...o, start: TODAY_KEY, upTo: TODAY_KEY }
+				: Object.assign(findById(appState.sips, s.id), o);
+			if (isNew) appState.sips.push(sip);
 			logAudit(
 				isNew ? 'Added SIP' : 'Edited SIP',
 				findById(FUND_DEFINITIONS, o.fund).name + ' ' + amt,
 			);
 			saveState();
 			rerender();
-			toast('SIP saved · next on ' + dateLabel(nextDate(o.day)));
+			toast(sipSavedMessage(sip));
 		},
 	});
 }

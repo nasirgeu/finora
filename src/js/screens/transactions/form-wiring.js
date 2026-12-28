@@ -74,6 +74,27 @@ function txWireTypeSwitch(sheetBody, state) {
 	});
 }
 
+/**
+ * Buying into a hand-added fund asks for the NAV paid (filled with the current one, or with the one
+ * already kept on the entry being edited). Comes after txWireTypeSwitch, which sets the type.
+ */
+function txWireFundNav(sheetBody, state, t) {
+	const to = sheetBody.querySelector('#fto');
+	const row = sheetBody.querySelector('#fnvl');
+	const nav = sheetBody.querySelector('#fnv');
+	let shownFor = '';
+	const show = () => {
+		const id = txHandAddedFund(state.type, to.value);
+		row.style.display = id ? '' : 'none';
+		if (!id || id === shownFor) return;
+		shownFor = id;
+		nav.value = (t.id && t.to === to.value && t.nav) || appState.mf.nav[id] || '';
+	};
+	to.addEventListener('change', show);
+	sheetBody.querySelector('#tt').addEventListener('click', show);
+	show();
+}
+
 /** Picking a category marks it as chosen by hand; "New category…" opens the category sheet. */
 function txWireCategory(sheetBody, state) {
 	let lastCat = sheetBody.querySelector('#fc').value;

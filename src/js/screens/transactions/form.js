@@ -181,7 +181,7 @@ function txTitleGroup(t, type) {
 	].join('');
 }
 
-/** Account, "To" (transfers only) and payment-method fields. */
+/** Account, "To" (transfers only), NAV (buying a hand-added fund) and payment-method fields. */
 function txAccountGroup(t, type) {
 	const methods = PAYMENT_METHODS.map(
 		(m) => `<option ${m == t.method ? 'selected' : ''}>${m}</option>`,
@@ -201,6 +201,12 @@ function txAccountGroup(t, type) {
 			`<option value="">Choose</option>`,
 			acctOpts(t.to, true),
 			`</select>`,
+			`</label>`,
+		].join(''),
+		[
+			`<label id="fnvl" style="display:none">`,
+			`<span>NAV paid ₹</span>`,
+			`<input id="fnv" type="number" inputmode="decimal" min="0" step="any">`,
 			`</label>`,
 		].join(''),
 		`<label><span>Paid with</span><select id="fme">${methods}</select></label></div>`,
@@ -347,6 +353,7 @@ function txForm(t, label) {
 		body: txFormBody(t, isNew, state.type),
 		mount(sheetBody, overlay) {
 			txWireTypeSwitch(sheetBody, state);
+			txWireFundNav(sheetBody, state, t);
 			txWireCategory(sheetBody, state);
 			txWireTitleSuggestion(sheetBody, state);
 			txWireAccountMethod(sheetBody);

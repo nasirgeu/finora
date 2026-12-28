@@ -14,6 +14,7 @@ function migrate(savedState) {
 	moveLoanEmisToTransfers(savedState);
 	hideNewHomeSectionsByDefault(savedState);
 	showDueThisWeek(savedState);
+	lockFundPurchases(savedState);
 	if (savedState.mig >= 2) {
 		applyLateSteps(savedState);
 	} else {
