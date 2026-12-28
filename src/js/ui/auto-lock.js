@@ -27,6 +27,7 @@ function refreshAfterAway() {
 		return;
 	}
 	rerender();
+	refreshLivePrices();
 }
 
 document.addEventListener('visibilitychange', () => {

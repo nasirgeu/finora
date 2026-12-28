@@ -222,6 +222,8 @@ function saveNewTx(sheetBody, t, type, inp, o, state) {
 /** Applies the form's fields to an existing transaction. */
 function saveEditedTx(t, o) {
 	const transaction = findById(appState.txns, t.id);
+	// a NAV the owner changes is theirs: the daily update leaves it alone
+	if (Math.abs((o.nav || 0) - (transaction.nav || 0)) > 0.0001) delete transaction.navEst;
 	Object.assign(transaction, o);
 	// no longer a fund purchase: the NAV it carried means nothing now
 	if (!o.nav) delete transaction.nav;

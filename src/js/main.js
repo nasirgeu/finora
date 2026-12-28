@@ -38,6 +38,7 @@ async function initApp() {
 	openDeepLink();
 	if (recovered) announceRecovery();
 	exposeTestHooks();
+	refreshLivePrices();
 }
 
 /**

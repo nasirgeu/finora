@@ -4,9 +4,10 @@
  * Holdings and the owner-entered gold rate.
  */
 
-/** Subtitle: says the rate is entered by the owner (or flagged as manual in demo mode). */
+/** Subtitle: says where the rate comes from (flagged as manual in demo mode). */
 function goldSub() {
-	return isDemo() ? '<span class="demo">Manual rate · not live</span>' : 'Rate entered by you';
+	if (isDemo()) return '<span class="demo">Manual rate · not live</span>';
+	return appState.goldRate.amfi ? 'Rate estimated from yours' : 'Rate entered by you';
 }
 
 /** The "+" button in the Gold header. */
@@ -113,9 +114,14 @@ function goldValueNote() {
 /** Body of the Gold screen once there is gold: totals, rates, holdings and a note. */
 function goldBody(g, rateSet) {
 	// The sections are joined with a newline and a space, exactly as the old single template did.
-	return [goldTotalsHead(g), goldRateRows(rateSet), goldHoldingsList(g), goldValueNote()].join(
-		'\n ',
-	);
+	return [
+		staleNote(),
+		goldTotalsHead(g),
+		goldRateRows(rateSet),
+		goldHoldingsList(g),
+		autoPricesRow(),
+		goldValueNote(),
+	].join('\n ');
 }
 
 screens.gold = () => {
@@ -127,7 +133,7 @@ screens.gold = () => {
 			right: goldAddButton(),
 			body: goldEmptyBody(),
 		};
-	const rateSet = isDemo() || /^Entered/.test(appState.goldRate.src || '');
+	const rateSet = isDemo() || /^(Entered|Estimated)/.test(appState.goldRate.src || '');
 	return {
 		title: 'Gold',
 		sub: goldSub(),
@@ -158,7 +164,7 @@ function goldRateBody() {
 		].join(''),
 		[
 			`<p`,
-			` class="hint">Enter today’s 24K rate from your jeweller or a published rate. 22K and 18K are calculated from purity.</p>`,
+			` class="hint">Enter today’s 24K rate from your jeweller or a published rate. 22K and 18K are calculated from purity. With automatic updates on, the estimate starts from this rate.</p>`,
 			`${simulate}`,
 		].join(''),
 	].join('');
@@ -176,11 +182,7 @@ actions.goldRate = () =>
 					sheetBody,
 					'Enter a rate between ₹1,000 and ₹1,00,000 per gram.',
 				);
-			appState.goldRate = {
-				k24: v,
-				at: TODAY_KEY,
-				src: 'Entered by you on ' + dateLabel(TODAY_KEY),
-			};
+			appState.goldRate = typedGoldRate(v);
 			saveState();
 			rerender();
 			toast('Gold rate updated');

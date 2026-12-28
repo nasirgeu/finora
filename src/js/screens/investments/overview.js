@@ -321,7 +321,7 @@ function invValuesNote() {
 	return noteBox(
 		isDemo()
 			? 'Values are labelled by how they are known: <b>market</b> (NAV-based, simulated here), <b>estimated</b> (gold at your own rate) or <b>calculated/manual</b> (FD, PPF, EPF). No live market data is used in this demo.'
-			: 'Values are labelled by how they are known: <b>market</b> (the NAV or price you entered), <b>estimated</b> (gold at your own rate) or <b>calculated/manual</b> (FD, PPF, EPF). Finora never fetches live prices.',
+			: 'Values are labelled by how they are known: <b>market</b> (the NAV or price you entered), <b>estimated</b> (gold at your rate, or estimated from it) or <b>calculated/manual</b> (FD, PPF, EPF). NAVs update once a day only where you turned that on.',
 		'badge-info',
 	);
 }

@@ -1,0 +1,35 @@
+# Copies AMFI's NAVs to the nav-data branch, which the app reads (see tools/nav-data.js).
+# The branch holds one commit that is replaced each time, so the repository does not grow, and
+# GitHub Pages (served from main) is not rebuilt.
+name: Daily NAVs
+
+on:
+  schedule:
+    # 11:30 pm and 8:30 am India time
+    - cron: '0 18 * * *'
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the price files
+        run: node tools/nav-data.js "$RUNNER_TEMP/nav-data"
+      - name: Publish them
+        working-directory: ${{ runner.temp }}/nav-data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b nav-data
+          git add -A
+          git -c user.name=finora-bot -c user.email=finora-bot@users.noreply.github.com commit -qm "NAVs"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" nav-data

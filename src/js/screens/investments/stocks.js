@@ -8,6 +8,8 @@
 function stocksPriceStatus() {
 	if (isDemo())
 		return 'Prices updated ' + escapeHtml(appState.stockAt || '—') + ' · simulated, not live';
+	if (etfLiveDate())
+		return 'Prices as of ' + escapeHtml(appState.stockAt) + ' · ETFs update daily';
 	if (appState.stockAt)
 		return 'Prices as of ' + escapeHtml(appState.stockAt) + ' · entered by you';
 	return 'Prices not updated yet · tap ↻ to enter them';
@@ -63,7 +65,7 @@ function stocksHoldings(H, val, inv) {
 /** Note that prices are typed in by the owner. */
 function stocksNote() {
 	return noteBox(
-		'Brokers don’t offer a free personal API, so Finora never fetches prices. Tap the pencil to enter today’s prices.',
+		'ETF prices can update daily from AMFI (see Automatic updates). Share prices are not fetched: tap the pencil to enter them.',
 		'info',
 	);
 }
@@ -100,9 +102,13 @@ screens.stocks = () => {
 	const val = sumBy(H, (x) => x.val);
 	return {
 		title: 'Stocks and ETFs',
-		sub: 'Prices entered by you',
+		sub: appState.stocks.some((h) => h.amfi)
+			? 'ETF prices update daily'
+			: 'Prices entered by you',
 		right: stocksHeaderButtons(),
-		body: H.length ? stocksHoldings(H, val, inv) + stocksNote() : stocksEmptyState(),
+		body: H.length
+			? staleNote() + stocksHoldings(H, val, inv) + autoPricesRow() + stocksNote()
+			: stocksEmptyState(),
 	};
 };
 
@@ -128,7 +134,7 @@ function stockPricesBody() {
 		].join(''),
 		[
 			`<p`,
-			` class="hint">Enter each holding’s latest price. Finora uses exactly what you enter and never fetches prices.</p>`,
+			` class="hint">Enter each holding’s latest price. Finora uses exactly what you enter. With automatic updates on, a later AMFI price replaces an ETF’s.</p>`,
 		].join(''),
 	].join('');
 }
@@ -147,7 +153,9 @@ actions.stkUpdate = () => {
 			if (ins.some((i) => !(+i.value > 0)))
 				return showFormError(sheetBody, 'A price must be a number above 0.');
 			ins.forEach((i) => {
-				findById(appState.stocks, i.dataset.sp).price = +i.value;
+				const holding = findById(appState.stocks, i.dataset.sp);
+				if (holding.price !== +i.value) holding.priceOn = TODAY_KEY;
+				holding.price = +i.value;
 			});
 			appState.stockAt = dateLabel(TODAY_KEY);
 			logAudit('Updated stock prices', ins.length + ' holdings');
@@ -216,6 +224,8 @@ function stockForm(x) {
 			};
 			if (!holding.name || !(holding.qty > 0) || !(holding.avg > 0) || !(holding.price > 0))
 				return showFormError(sheetBody, 'Fill in name, quantity and both prices.');
+			// a price typed here stays until AMFI publishes a later one
+			if (!isNew && x.price !== holding.price) holding.priceOn = TODAY_KEY;
 			if (isNew) appState.stocks.push({ id: generateId('k'), ...holding });
 			else Object.assign(findById(appState.stocks, x.id), holding);
 			saveState();

@@ -43,8 +43,8 @@ const PRIVACY_LIMITS = [
 	[
 		'pencil',
 		'var(--warn)',
-		'Prices are the ones you enter',
-		'NAVs, share prices and the gold rate are never fetched.',
+		'Prices: typed by you, or AMFI’s daily list',
+		'Only if you turn on automatic updates. The whole list is downloaded; nothing about you is sent.',
 	],
 	[
 		'message-square',

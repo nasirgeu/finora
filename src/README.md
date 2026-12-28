@@ -168,6 +168,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `budget.js` | **Budget period and safe to spend.** Budget period boundaries, last salary, safe-to-spend and budget thresholds (75/90/100%). |
 | `upcoming.js` | **Upcoming events.** Bills, SIPs, EMIs, card dues, insurance, FD maturity, salary and custom reminders between two dates. |
 | `sip-auto.js` | **Automatic SIP entries.** A SIP has a known fund, amount, date and account, so Finora records the purchase itself on the SIP date, or the next time the app is opened. `sip.upTo` is the date dealt with so far: nothing on or before it is recorded again, so a deleted entry stays deleted and nothing older than the SIP (or than this feature) is added. |
+| `live-prices.js` | **Automatic prices.** NAVs from AMFI's daily file, copied to this app's own repository (tools/nav-data.js). The whole list is downloaded and nothing is sent, so nobody learns what the owner holds. It covers funds, ETFs and, as an estimate, the gold rate. Nothing is fetched until something is linked, and a price the owner types stays until AMFI publishes a newer one. |
 | `goals.js` | **Goals.** Goal progress and projected completion. |
 | `categorise.js` | **Auto-categorisation.** Keyword rules and learned corrections that suggest a category for a merchant. |
 | `validation.js` | **Validation.** Shared by forms, import and restore: amounts, dates, transaction shape. |
@@ -260,6 +261,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `overview.js` | **Investments overview.** Asset classes, allocation summary and the add-investment menu. |
 | `mutual-funds.js` | **Mutual funds screen.** The Mutual funds screen: value card, allocation, fund list, SIPs and the statement-source note. |
 | `nav-and-statements.js` | **Mutual funds: NAV updates and statement import.** Manual NAV entry and the consolidated-statement import sheet. |
+| `auto-prices.js` | **Automatic updates.** The sheet where the owner links each fund, ETF and the gold rate to its AMFI scheme. |
 | `fund-detail.js` | **Fund detail.** One fund: value, statistics, editable lots, SIP and purchase history. |
 | `custom-funds.js` | **Custom funds.** Funds the owner adds by hand with units, invested amount and NAV. |
 | `sips.js` | **SIPs.** Add, edit and delete systematic investment plans, and the message about entries recorded by themselves. |

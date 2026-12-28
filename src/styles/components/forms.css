@@ -136,6 +136,10 @@
 	border-radius: 12px;
 }
 
+.note.warn {
+	color: var(--warn);
+}
+
 .note .ic {
 	flex: none;
 	width: 16px;

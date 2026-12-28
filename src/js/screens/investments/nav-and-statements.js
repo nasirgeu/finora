@@ -50,7 +50,7 @@ function navUpdateBody(fs) {
 		].join(''),
 		[
 			`<p`,
-			` class="hint">Enter each fund’s latest NAV from Groww. Finora uses exactly what you enter and never fetches prices.</p>`,
+			` class="hint">Enter each fund’s latest NAV from Groww. Finora uses exactly what you enter. With automatic updates on, a later AMFI NAV replaces it.</p>`,
 		].join(''),
 	].join('');
 }
@@ -73,10 +73,11 @@ actions.navUpdate = () => {
 			if (ins.some((i) => i.value !== '' && !(+i.value > 0)))
 				return showFormError(sheetBody, 'A NAV must be a number above 0.');
 			const before = mutualFundSummary().val;
+			const typedOn = fieldValue(sheetBody, '#nvd') || TODAY_KEY;
 			ins.forEach((i) => {
-				if (i.value !== '') appState.mf.nav[i.dataset.nv] = +(+i.value).toFixed(4);
+				if (i.value !== '') setTypedNav(i.dataset.nv, +(+i.value).toFixed(4), typedOn);
 			});
-			appState.mf.navDate = fieldValue(sheetBody, '#nvd') || TODAY_KEY;
+			appState.mf.navDate = typedOn;
 			appState.mf.navAt = dateLabel(appState.mf.navDate);
 			logAudit('Updated NAVs', fs.length + ' funds');
 			saveState();

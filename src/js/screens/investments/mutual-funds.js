@@ -54,6 +54,10 @@ function mfNavStatus() {
 			escapeHtml(appState.mf.navAt) +
 			' · daily refresh simulated, not live'
 		);
+	if (Object.keys(fundLinks()).length) {
+		const date = fundLiveDate() || appState.mf.navDate;
+		return date ? 'NAVs as of ' + dateLabel(date) + ' · updates daily' : 'Waiting for AMFI';
+	}
 	if (appState.mf.navDate)
 		return 'NAVs as of ' + dateLabel(appState.mf.navDate) + ' · entered by you';
 	return 'NAVs not updated yet · tap the pencil to enter today’s NAVs';
@@ -152,7 +156,7 @@ function mfSourceNote() {
 	return noteBox(
 		isDemo()
 			? 'Groww has no public API for your holdings. The iPhone app reads units from the CAMS/KFintech CAS PDF you request, and fetches daily NAVs from AMFI. Here NAVs are simulated.'
-			: 'Groww has no public API for your holdings, and Finora never fetches prices, so nothing leaves your phone. Enter your units and today’s NAV from Groww, and update the NAVs whenever you want fresh values.',
+			: 'Groww has no public API for your holdings, so enter your units from Groww. NAVs can update daily from AMFI (see Automatic updates), or type them with the pencil.',
 		'info',
 	);
 }
@@ -164,7 +168,9 @@ screens.mf = () => {
 		title: 'Mutual funds',
 		sub: isDemo()
 			? 'Your funds · <span class="demo">NAV entered by you</span>'
-			: 'Your funds · NAV entered by you',
+			: Object.keys(fundLinks()).length
+				? 'Your funds · NAVs update daily'
+				: 'Your funds · NAV entered by you',
 		right: [
 			`<button class="nbtn" data-act="${isDemo() ? 'navRefresh' : 'navUpdate'}" aria-label="Update NAVs">`,
 			iconSvg(isDemo() ? 'refresh-cw' : 'pencil'),
@@ -172,10 +178,12 @@ screens.mf = () => {
 		].join(''),
 		// The sections are joined with a newline and a space, exactly as the old single template did.
 		body: [
+			staleNote(),
 			mfValueCard(m),
 			mfAllocationCard(items),
 			mfFundsList(m),
 			mfAddFundRow(),
+			autoPricesRow(),
 			mfSipsList(),
 			mfCasRow(),
 			mfSourceNote(),

@@ -271,12 +271,15 @@ function mergeRecordLists(out, B, add, skip) {
 	});
 }
 
-/** A hand-added fund's NAV is kept apart from the fund, so bring it too where there is none. */
+/** A hand-added fund's NAV and scheme link are kept apart from the fund, so bring them too. */
 function mergeFundNavs(out, B) {
 	const navs = (B.mf && B.mf.nav) || {};
+	const links = (B.mf && B.mf.amfi) || {};
 	(out.cfunds || []).forEach((customFund) => {
-		if (!out.mf.nav[customFund.id] && navs[customFund.id] > 0)
-			out.mf.nav[customFund.id] = navs[customFund.id];
+		const id = customFund.id;
+		if (!out.mf.nav[id] && navs[id] > 0) out.mf.nav[id] = navs[id];
+		if (links[id] && !(out.mf.amfi || {})[id])
+			out.mf.amfi = { ...out.mf.amfi, [id]: links[id] };
 	});
 }
 

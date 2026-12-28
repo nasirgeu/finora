@@ -313,7 +313,7 @@ function settingsAboutSection(check) {
 		settingRow(
 			'What Finora does',
 			'<span class="sub small">See Privacy</span>',
-			'Prices, NAVs and gold rates are the ones you enter. Finora never fetches them, reads your SMS or sends alerts while closed.',
+			'You enter prices, or turn on automatic updates to download AMFI’s daily NAV list. Finora never reads your SMS or sends alerts while closed.',
 		),
 		`</div>`,
 	].join('');

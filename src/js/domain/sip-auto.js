@@ -78,6 +78,8 @@ function newSipEntry(sip, date) {
 	};
 	const nav = appState.mf.nav[sip.fund];
 	if (isHandAddedFund(sip.fund) && nav > 0) entry.nav = nav;
+	// the NAV of this date may not be out yet: it is put right when AMFI publishes it
+	if (isHandAddedFund(sip.fund)) entry.navEst = 1;
 	entry.fp = fingerprintOf(entry);
 	return entry;
 }

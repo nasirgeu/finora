@@ -78,7 +78,7 @@ function fundForm(c) {
 				appState.mf.nav[id] = nav;
 			} else {
 				Object.assign(findById(appState.cfunds, c.id), o);
-				appState.mf.nav[c.id] = nav;
+				setTypedNav(c.id, nav, TODAY_KEY);
 			}
 			appState.mf.navAt = relativeDayLabel(TODAY_KEY);
 			syncFunds();
@@ -113,6 +113,8 @@ actions.delFund = async (dataset) => {
 	appState.cfunds = appState.cfunds.filter((customFund) => customFund.id != dataset.id);
 	appState.sips = appState.sips.filter((sip) => sip.fund != dataset.id);
 	delete appState.mf.nav[dataset.id];
+	delete (appState.mf.amfi || {})[dataset.id];
+	delete (appState.mf.navDates || {})[dataset.id];
 	syncFunds();
 	closeSheet();
 	logAudit('Deleted fund', customFund.name);
