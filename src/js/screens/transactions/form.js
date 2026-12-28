@@ -206,7 +206,7 @@ function txAccountGroup(t, type) {
 		[
 			`<label id="fnvl" style="display:none">`,
 			`<span>NAV paid ₹</span>`,
-			`<input id="fnv" type="number" inputmode="decimal" min="0" step="any">`,
+			`<input id="fnv" type="number" inputmode="decimal" min="0" step="0.0001">`,
 			`</label>`,
 		].join(''),
 		`<label><span>Paid with</span><select id="fme">${methods}</select></label></div>`,

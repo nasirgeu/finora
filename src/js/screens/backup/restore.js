@@ -271,6 +271,15 @@ function mergeRecordLists(out, B, add, skip) {
 	});
 }
 
+/** A hand-added fund's NAV is kept apart from the fund, so bring it too where there is none. */
+function mergeFundNavs(out, B) {
+	const navs = (B.mf && B.mf.nav) || {};
+	(out.cfunds || []).forEach((customFund) => {
+		if (!out.mf.nav[customFund.id] && navs[customFund.id] > 0)
+			out.mf.nav[customFund.id] = navs[customFund.id];
+	});
+}
+
 /** Adds payslips for months that have none, keeping the list in month order. */
 function mergeSalary(out, B, add, skip) {
 	if (!Array.isArray(B.sal)) return;
@@ -359,6 +368,7 @@ function mergeState(cur, bk) {
 	const add = { txns: 0, other: 0 };
 	const skip = { txns: 0, other: 0 };
 	mergeRecordLists(out, B, add, skip);
+	mergeFundNavs(out, B);
 	mergeSalary(out, B, add, skip);
 	mergeTransactions(out, B, add, skip);
 	mergeReferencedAccounts(out, B);

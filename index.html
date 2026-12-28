@@ -15142,7 +15142,7 @@ function txAccountGroup(t, type) {
 		[
 			`<label id="fnvl" style="display:none">`,
 			`<span>NAV paid ₹</span>`,
-			`<input id="fnv" type="number" inputmode="decimal" min="0" step="any">`,
+			`<input id="fnv" type="number" inputmode="decimal" min="0" step="0.0001">`,
 			`</label>`,
 		].join(''),
 		`<label><span>Paid with</span><select id="fme">${methods}</select></label></div>`,
@@ -17220,7 +17220,7 @@ function fundFormBody(c, isNew) {
 		[
 			`<label>`,
 			`<span>Units held</span>`,
-			`<input id="cfu" type="number" inputmode="decimal" value="${c.units}">`,
+			`<input id="cfu" type="number" step="0.001" inputmode="decimal" value="${c.units}">`,
 			`</label>`,
 		].join(''),
 		[
@@ -17232,7 +17232,7 @@ function fundFormBody(c, isNew) {
 		[
 			`<label>`,
 			`<span>Current NAV ₹</span>`,
-			`<input id="cfv" type="number" inputmode="decimal" value="${c.nav}">`,
+			`<input id="cfv" type="number" step="0.0001" inputmode="decimal" value="${c.nav}">`,
 			`</label>`,
 		].join(''),
 		`<label><span>Held since</span><input id="cfd" type="date" value="${c.since}"></label>`,
@@ -27833,6 +27833,15 @@ function mergeRecordLists(out, B, add, skip) {
 	});
 }
 
+/** A hand-added fund's NAV is kept apart from the fund, so bring it too where there is none. */
+function mergeFundNavs(out, B) {
+	const navs = (B.mf && B.mf.nav) || {};
+	(out.cfunds || []).forEach((customFund) => {
+		if (!out.mf.nav[customFund.id] && navs[customFund.id] > 0)
+			out.mf.nav[customFund.id] = navs[customFund.id];
+	});
+}
+
 /** Adds payslips for months that have none, keeping the list in month order. */
 function mergeSalary(out, B, add, skip) {
 	if (!Array.isArray(B.sal)) return;
@@ -27921,6 +27930,7 @@ function mergeState(cur, bk) {
 	const add = { txns: 0, other: 0 };
 	const skip = { txns: 0, other: 0 };
 	mergeRecordLists(out, B, add, skip);
+	mergeFundNavs(out, B);
 	mergeSalary(out, B, add, skip);
 	mergeTransactions(out, B, add, skip);
 	mergeReferencedAccounts(out, B);

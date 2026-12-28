@@ -21,7 +21,7 @@ function fundFormBody(c, isNew) {
 		[
 			`<label>`,
 			`<span>Units held</span>`,
-			`<input id="cfu" type="number" inputmode="decimal" value="${c.units}">`,
+			`<input id="cfu" type="number" step="0.001" inputmode="decimal" value="${c.units}">`,
 			`</label>`,
 		].join(''),
 		[
@@ -33,7 +33,7 @@ function fundFormBody(c, isNew) {
 		[
 			`<label>`,
 			`<span>Current NAV ₹</span>`,
-			`<input id="cfv" type="number" inputmode="decimal" value="${c.nav}">`,
+			`<input id="cfv" type="number" step="0.0001" inputmode="decimal" value="${c.nav}">`,
 			`</label>`,
 		].join(''),
 		`<label><span>Held since</span><input id="cfd" type="date" value="${c.since}"></label>`,
