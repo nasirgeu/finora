@@ -63,3 +63,28 @@ table.tb {
 .tb td:first-child {
 	text-align: left;
 }
+
+/* rows that open something: a finger-sized height, a chevron and a pressed state */
+.tb tr[data-act] {
+	cursor: pointer;
+}
+
+.tb tr[data-act] td {
+	padding-top: 11px;
+	padding-bottom: 11px;
+}
+
+.tb tr[data-act]:active td {
+	background: var(--press);
+}
+
+.tb td.chev {
+	width: 14px;
+	color: var(--mute);
+}
+
+.tb td.chev svg {
+	display: block;
+	width: 14px;
+	height: 14px;
+}

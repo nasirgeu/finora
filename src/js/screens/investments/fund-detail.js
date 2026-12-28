@@ -111,23 +111,31 @@ function fundSipBlock(sip) {
 	return `<div class="sh">SIP</div><div class="list">${row}</div>`;
 }
 
-/** One purchase row of the table: date, amount, NAV and units. */
-function fundLotRow(l) {
+/** One purchase row of the table: date, amount, NAV and units. A tap opens the entry; the opening units open the fund. */
+function fundLotRow(l, fundId) {
+	const open = l.t ? navAttrs('txn', { id: l.t.id }) : `data-act="editFund" data-id="${fundId}"`;
 	return [
-		`<tr>`,
+		`<tr ${open}>`,
 		`<td>`,
 		`${dateLabelShort(l.date)} ${l.date.slice(2, 4)}`,
+		l.t ? '' : `<div class="tiny sub">opening</div>`,
 		`</td>`,
 		`<td>${formatMoney(l.amt)}</td>`,
 		`<td>${l.nav.toFixed(2)}</td>`,
 		`<td>${l.units.toFixed(3)}</td>`,
+		`<td class="chev">${iconSvg('chevron-right')}</td>`,
 		`</tr>`,
 	].join('');
 }
 
 /** The "Purchases" table: the latest 24 purchases, newest first. */
 function fundPurchasesCard(f) {
-	const rows = f.lots.slice().reverse().slice(0, 24).map(fundLotRow).join('');
+	const rows = f.lots
+		.slice()
+		.reverse()
+		.slice(0, 24)
+		.map((l) => fundLotRow(l, f.id))
+		.join('');
 	const more =
 		f.lots.length > 24
 			? `<div class="tiny sub" style="padding:6px 0">Showing latest 24 of ${f.lots.length}</div>`
@@ -140,8 +148,9 @@ function fundPurchasesCard(f) {
 			`</div>`,
 			`<div class="card" style="padding:8px 12px">`,
 		].join(''),
-		`<table class="tb"><thead><tr><th>Date</th><th>Amount</th><th>NAV</th><th>Units</th></tr></thead>`,
-		`<tbody>${rows}</tbody></table>${more}</div>`,
+		`<table class="tb"><thead><tr><th>Date</th><th>Amount</th><th>NAV</th><th>Units</th><th></th></tr></thead>`,
+		`<tbody>${rows}</tbody></table>${more}`,
+		`<div class="tiny sub" style="padding:6px 0">Tap a purchase to edit or delete it.</div></div>`,
 	].join('');
 }
 
