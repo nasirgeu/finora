@@ -10,7 +10,7 @@ function savedTile(b) {
 	const parts = [
 		['Put aside', b.inv, 'var(--acc)'],
 		['Debt', b.debt, 'var(--c-teal)'],
-		['In bank', b.kept, 'var(--c-slate)'],
+		[keptLabel(b.kept), b.kept, 'var(--c-slate)'],
 	];
 	const legend = parts.map(savedTileLegendRow).join('');
 	// The parts are joined with a newline and a space, exactly as the old single template did.
@@ -21,6 +21,11 @@ function savedTile(b) {
 		].join(''),
 		`<div style="margin-top:8px;display:grid;gap:3px">${legend}</div></div>`,
 	].join('\n ');
+}
+
+/** Names what is left after Put aside and Debt; below zero, that much came from older savings. */
+function keptLabel(kept) {
+	return kept < 0 ? 'Old savings' : 'In bank';
 }
 
 /** The Saved tile when spending is ahead of income: zero saved and a warning. */

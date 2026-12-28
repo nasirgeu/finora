@@ -76,7 +76,7 @@ function analyticsStat(label, tone, value) {
 /** "Put aside · Debt · In bank" under a Savings tile; amounts are formatted by `fmt` (M or MS). */
 function analyticsSavingsSplit(s, fmt) {
 	return [
-		`<div class="tiny sub">Put aside ${fmt(s.sinv)} · Debt ${fmt(s.sdebt)} · In bank ${fmt(s.skept)}`,
+		`<div class="tiny sub">Put aside ${fmt(s.sinv)} · Debt ${fmt(s.sdebt)} · ${keptLabel(s.skept)} ${fmt(s.skept)}`,
 		`</div>`,
 	].join('');
 }

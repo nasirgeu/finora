@@ -159,7 +159,7 @@ function homeOverviewTotals(ps) {
 			`<div class="num" style="font-weight:600">${formatMoneyShort(ps.sav)}</div>`,
 		].join(''),
 		[
-			`<div class="tiny sub">Put aside ${formatMoneyShort(ps.inv || 0)} · Debt ${formatMoneyShort(ps.debt || 0)} · In bank ${formatMoneyShort(ps.kept || 0)}`,
+			`<div class="tiny sub">Put aside ${formatMoneyShort(ps.inv || 0)} · Debt ${formatMoneyShort(ps.debt || 0)} · ${keptLabel(ps.kept || 0)} ${formatMoneyShort(ps.kept || 0)}`,
 			`</div>`,
 			`</div>`,
 			`</div>`,

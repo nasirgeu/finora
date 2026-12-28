@@ -82,13 +82,15 @@ function savedWhereList(b) {
 		savedWhereRow(
 			'var(--c-teal)',
 			'Debt repaid',
-			'Loan principal paid (interest is a cost, not saving)',
+			'Loan EMIs (interest included) and prepayments',
 			b.debt,
 		),
 		savedWhereRow(
 			'var(--c-slate)',
-			'Kept in the bank',
-			'Everything else you did not spend',
+			b.kept < 0 ? 'From old savings' : 'Kept in the bank',
+			b.kept < 0
+				? 'Put aside and repaid beyond this month’s saving'
+				: 'Everything else you did not spend',
 			b.kept,
 		),
 	].join('');

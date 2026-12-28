@@ -121,6 +121,7 @@ The stored keys keep their short names (`txns`, `acct`, `mer`, `sal` ...) becaus
 - **Loans:** the outstanding balance comes **only** from recorded EMI transactions (`loan:<id>`, cat `EMI`) and prepayments (`type:'transfer'`, cat `Loan prepayment`). See `loanInfo()`.
 - **Spending** = `type:'expense'` only. Transfers, card payments, investments and prepayments are **not** spending.
 - **Never double count.** Don't add an asset that's already derived from transactions.
+- **Saved** (a month or a range) = income − spending. Under it: Debt is every loan payment in full (EMI with interest, and prepayments), Put aside is everything invested from the owner's own money, and the rest is In bank; when the rest is negative it is shown as "From old savings" (`splitSaved`). This is the owner's rule. Overall progress counts loan principal only.
 
 ### Calculation engine (`src/js/domain/`, plus `src/js/core/storage.js`, `format.js`, `migrations.js`)
 

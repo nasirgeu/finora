@@ -82,7 +82,7 @@ const ok = (c, m) => {
 		/Saved ·/.test(t) &&
 			/Put aside/.test(t) &&
 			/Debt repaid/.test(t) &&
-			/Kept in the bank/.test(t),
+			/Kept in the bank|From old savings/.test(t),
 		'Saved card explains where the saving went',
 	);
 	ok(!/NaN|undefined/.test(t), 'no NaN or undefined in the sheet');

@@ -33,9 +33,9 @@ function monthlyAggregates() {
 	}
 	keys.forEach((k) => {
 		const b = by[k];
-		const cs = capSavings(
+		const cs = splitSaved(
 			investedSavingsIn(k + '-01', k + '-31'),
-			debtRepaidSavingsIn(k + '-01', k + '-31'),
+			loanPaidSavingsIn(k + '-01', k + '-31'),
 			b.inc,
 			b.exp,
 		);
@@ -90,9 +90,9 @@ function summariseTransactions(tx) {
 		(t) => t.amt,
 	);
 	const ds = tx.map((t) => t.date).sort();
-	const cs = capSavings(
+	const cs = splitSaved(
 		ds.length ? investedSavingsIn(ds[0], ds[ds.length - 1]) : 0,
-		ds.length ? debtRepaidSavingsIn(ds[0], ds[ds.length - 1]) : 0,
+		ds.length ? loanPaidSavingsIn(ds[0], ds[ds.length - 1]) : 0,
 		inc,
 		exp,
 	);

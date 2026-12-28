@@ -164,7 +164,7 @@ Generated from the header comment of every module (`node tools/module-map.js`). 
 | `salary.js` | **Salary.** Net and gross pay from a payslip. |
 | `net-worth.js` | **Net worth.** Assets minus liabilities, now or at any past date. |
 | `aggregates.js` | **Monthly aggregates.** Cached per-month income/expense totals, net-worth history, period filters. |
-| `savings.js` | **Savings views.** Actual savings, investment savings, debt reduction and the capped "saved" figure. |
+| `savings.js` | **Savings views.** Actual savings, investment savings, debt reduction and how a period's "saved" figure splits. |
 | `budget.js` | **Budget period and safe to spend.** Budget period boundaries, last salary, safe-to-spend and budget thresholds (75/90/100%). |
 | `upcoming.js` | **Upcoming events.** Bills, SIPs, EMIs, card dues, insurance, FD maturity, salary and custom reminders between two dates. |
 | `sip-auto.js` | **Automatic SIP entries.** A SIP has a known fund, amount, date and account, so Finora records the purchase itself on the SIP date, or the next time the app is opened. `sip.upTo` is the date dealt with so far: nothing on or before it is recorded again, so a deleted entry stays deleted and nothing older than the SIP (or than this feature) is added. |

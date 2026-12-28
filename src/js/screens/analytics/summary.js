@@ -37,7 +37,7 @@ function analyticsSummary(tx, months, whole) {
 		sav: sv,
 		sinv: iv,
 		sdebt: dv,
-		skept: Math.max(0, sv - iv - dv),
+		skept: sv - iv - dv,
 		rate: inc ? (sv / inc) * 100 : 0,
 		cats,
 		meth,
@@ -79,9 +79,9 @@ function analyticsSavedSplit(ds, whole, inc, exp) {
 		});
 		return { iv, dv };
 	}
-	const cs = capSavings(
+	const cs = splitSaved(
 		investedSavingsIn(ds[0], ds[ds.length - 1]),
-		debtRepaidSavingsIn(ds[0], ds[ds.length - 1]),
+		loanPaidSavingsIn(ds[0], ds[ds.length - 1]),
 		inc,
 		exp,
 	);

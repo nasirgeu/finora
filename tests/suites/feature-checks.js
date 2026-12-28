@@ -258,10 +258,8 @@ const ok = (c, m) => {
 		'EMI with no loan record is left alone and marked Needs review',
 	);
 	ok(
-		dm.debt == 7885 && dm.sav >= dm.inv + dm.debt,
-		'debt reduction saving = principal only (7,885 of 8,885); interest is not saving (' +
-			dm.debt +
-			')',
+		dm.debt == 8885,
+		'the Debt part of Saved is the full EMI, interest included (8,885) (' + dm.debt + ')',
 	);
 	ok(
 		await p.evaluate(() => {

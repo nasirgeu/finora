@@ -1,7 +1,7 @@
 /**
  * Savings views
  *
- * Actual savings, investment savings, debt reduction and the capped "saved" figure.
+ * Actual savings, investment savings, debt reduction and how a period's "saved" figure splits.
  */
 
 /* Two savings views. Actual savings = what you hold now (all assets, not family money or repaid loans). Overall progress = actual savings + family savings + loan principal repaid (a tracking number, never part of net worth). */
@@ -91,11 +91,18 @@ function debtRepaidSavingsIn(from, to) {
 	return Math.round(a);
 }
 
-/* Saved = income − spending (never below 0): money you kept in the bank counts, and so does money you put into FDs, funds, gold, loan principal or family. Those are only the places it went.
-   You can't save more in a month than you earned and didn't spend. Money moved from older savings into an FD or fund is a change of form, not new saving, so it stays out of the month's "saved". */
-function capSavings(inv, debt, inc, exp) {
-	const cap = Math.max(0, inc - exp);
-	const i = Math.min(inv, cap);
-	const d = Math.min(debt, cap - i);
-	return { inv: i, debt: d, sav: cap, kept: cap - i - d };
+/* The "Debt" part of a month's or a range's Saved: everything paid into loans, so each EMI in full (interest included) and any prepayment. The owner counts the whole EMI as saving; Overall progress above counts principal only. */
+function loanPaidSavingsIn(from, to) {
+	let a = 0;
+	for (const loan of appState.loans || [])
+		for (const t of loanPays(loan, to)) if (t.type === 'transfer' && t.date >= from) a += t.amt;
+	return a;
+}
+
+/* Saved = income − spending (never below 0): money you kept in the bank counts, and so does money you put into FDs, funds, gold, loan EMIs or family. Those are only the places it went.
+   You can't save more in a month than you earned and didn't spend. Money moved from older savings into an FD or fund is a change of form, not new saving, so it doesn't raise the month's "saved".
+   Put aside (`inv`) and Debt are shown in full, and what is left (`kept`) stayed in the bank. When they come to more than was saved, `kept` is negative: that much came from older savings. */
+function splitSaved(inv, debt, inc, exp) {
+	const sav = Math.max(0, inc - exp);
+	return { inv, debt, sav, kept: sav - inv - debt };
 }
